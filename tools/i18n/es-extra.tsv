@@ -51,3 +51,6 @@ toggle_manual_gk	Movimiento manual del portero: R3
 toggle_super_cancel	Supercancelación: RB + RT
 toggle_shielding	Protección: LT
 toggle_player_movement	Movimiento del jugador: LS
+install_language_hint	Elige el idioma de este instalador y de todas las pantallas siguientes. La elección se conserva al instalar los archivos del juego.
+install_complete_title	INSTALACIÓN COMPLETADA
+install_complete_hint	Los archivos del juego están instalados. Da el saque inicial, o cierra esta ventana y vuelve al menú.

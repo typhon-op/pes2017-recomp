@@ -51,3 +51,6 @@ toggle_manual_gk	Ручное движение вратаря: R3
 toggle_super_cancel	Суперотмена: RB + RT
 toggle_shielding	Прикрытие мяча: LT
 toggle_player_movement	Движение игрока: LS
+install_language_hint	Выберите язык этого установщика и всех следующих экранов. Выбор сохраняется после установки файлов игры.
+install_complete_title	УСТАНОВКА ЗАВЕРШЕНА
+install_complete_hint	Файлы игры установлены. Начните матч или закройте это окно и вернитесь в меню.

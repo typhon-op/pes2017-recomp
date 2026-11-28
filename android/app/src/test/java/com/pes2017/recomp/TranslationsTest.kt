@@ -136,6 +136,9 @@ class TranslationsTest {
             "capture_button", "capture_stop_button",
             "macro_record_button", "macro_stop_button",
             "game_files_title", "game_files_warning", "patch_import_game_files",
+            // The first-install page's language row and the install-complete
+            // card: a fresh install reads these before anything else exists.
+            "install_language_hint", "install_complete_title", "install_complete_hint",
         )) {
             assertTrue("$key is missing from the base strings", base.containsKey(key))
             for (locale in locales) {

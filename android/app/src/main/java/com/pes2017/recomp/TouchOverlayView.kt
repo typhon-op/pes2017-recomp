@@ -1426,6 +1426,14 @@ class TouchOverlayView @JvmOverloads constructor(
                                 // has to move, or the knob under the finger sits
                                 // at centre while the shot is being aimed.
                                 moveStick(element, x, y, id)
+                                // And the new deflection has to reach the title.
+                                // This branch used to return without pushing, so
+                                // in flick mode RS only ever arrived as the
+                                // runtime's short skill pulses: the held right
+                                // stick the player was drawing never left the
+                                // app. The left stick is untouched -- it has its
+                                // own branch and its own `changed`.
+                                changed = true
                             } else {
                                 moveStick(element, x, y, id)
                                 // A sustained deflection of the match stick is

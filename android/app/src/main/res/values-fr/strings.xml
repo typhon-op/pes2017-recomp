@@ -37,6 +37,9 @@
     <string name="chosen">Installation depuis :\n%1$s</string>
     <string name="installing">%1$s  (%2$d %%)</string>
     <string name="install_done">Les fichiers du jeu sont installés.</string>
+    <string name="install_language_hint">Choisissez la langue de cet installateur et de tous les écrans suivants. Le choix est conservé une fois les fichiers du jeu installés.</string>
+    <string name="install_complete_title">INSTALLATION TERMINÉE</string>
+    <string name="install_complete_hint">Les fichiers du jeu sont installés. Donnez le coup d’envoi, ou fermez cette fenêtre et revenez au menu.</string>
     <string name="install_failed">L’installation ne s’est pas terminée :\n%1$s</string>
     <string name="install_cancelled">Annulé. Ce qui a été copié est conservé : relancer l’installation reprendra à cet endroit.</string>
     <string name="install_not_recognised">le jeu copié n’a pas été reconnu</string>

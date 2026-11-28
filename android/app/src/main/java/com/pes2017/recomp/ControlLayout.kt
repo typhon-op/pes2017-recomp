@@ -347,12 +347,25 @@ data class ControlElement(
         if (sector < 0 || sector >= sectorCount) return
         trickMoves[sector] = if (SkillMoves.valid(move)) move else -1
     }
-    /** Whether it is on screen at all: the player's switch, the phase and the pad, all three. */
+    /**
+     * Whether it is on screen at all: the player's switch, the phase and the pad.
+     *
+     * The skill wheel ([ControlKind.TRICK]) is the one exception, on purpose:
+     * it ignores the phase and the engine's match state. It is the player's own
+     * control -- a hold, a sector, a move -- and it shipped attached to
+     * `PhaseMask.MATCH`, so every time the engine named a menu (the in-match
+     * pause sheet, a substitution screen, the walk-out) the button vanished
+     * under the thumb and came back a moment later. The wheel now stays put in
+     * every phase; the player's own visibility switch still applies, and the
+     * loads of layouts saved while it was a MATCH control keep working because
+     * the mask is ignored rather than merely changed.
+     */
     fun shownIn(
         phase: GamePhase,
         stance: PadStance = PadStance.ATTACK,
         matchState: MatchState = MatchState.UNKNOWN,
-    ): Boolean = visibleIn(stance) && phase.shows(shownWhen, stance, matchState)
+    ): Boolean = visibleIn(stance) &&
+        (kind == ControlKind.TRICK || phase.shows(shownWhen, stance, matchState))
 
     // ---- per-stance geometry ------------------------------------------------
 
@@ -1184,7 +1197,12 @@ class ControlLayout private constructor(
                     // area: hold it and a ring of eight moves opens under the
                     // thumb; slide and lift to play one. Nothing happens on a
                     // quick tap.
-                    place("trick", ControlKind.TRICK, 0, "SKILL", -240f, -268f, 64f, 0.45f, shownWhen = PhaseMask.MATCH),
+                    // Always on screen: the wheel is the player's own control
+                    // and `shownIn` ignores the phase mask for it, so the engine
+                    // naming a menu can never take it away. It is still marked
+                    // ALWAYS here so a newly written layout says the same thing
+                    // the code does.
+                    place("trick", ControlKind.TRICK, 0, "SKILL", -240f, -268f, 64f, 0.45f, shownWhen = PhaseMask.ALWAYS),
 
                     // Four-way swipes, hidden until the player binds a direction:
                     // an unbound swipe stays out of the way rather than

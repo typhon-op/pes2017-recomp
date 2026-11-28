@@ -131,6 +131,44 @@ class ControlLayoutPhaseTest {
     }
 
     @Test
+    fun theSkillWheelIsNeverHiddenByTheEnginesPhaseOrMatchSignal() {
+        // The wheel shipped attached to PhaseMask.MATCH, so every menu the
+        // engine named (the in-match pause sheet, a substitution screen, the
+        // walk-out) took the SKILL button away under the thumb and gave it back
+        // a moment later. The attachment is gone: no phase and no match state
+        // can hide it now.
+        val layout = ControlLayout.defaults(800f, 360f)
+        val wheel = layout.find("trick") ?: error("the skill wheel ships on the pad")
+
+        assertEquals(ControlKind.TRICK, wheel.kind)
+        for (phase in GamePhase.entries) {
+            for (state in MatchState.entries) {
+                for (stance in PadStance.entries) {
+                    assertTrue(
+                        "the wheel is on screen at $phase/$state/$stance",
+                        wheel.shownIn(phase, stance, state),
+                    )
+                }
+            }
+        }
+        // A layout saved while it was still a MATCH control loads to the same
+        // button in the menus: the mask is ignored for the wheel, not rewritten
+        // in the file.
+        val saved = ControlElement(
+            "trick", ControlKind.TRICK, 0, "SKILL", 0.2f, 0.2f, 64f,
+            shownWhen = PhaseMask.MATCH,
+        )
+        assertTrue(saved.shownIn(GamePhase.MENUS, matchState = MatchState.MENUS))
+        assertTrue(saved.shownIn(GamePhase.MATCH, matchState = MatchState.IN_PLAY))
+        // The player's own switch still means off, and no other control lost
+        // its phase rule: the exception is the wheel and nothing else.
+        val switchedOff = saved.copy(visible = false)
+        assertFalse(switchedOff.shownIn(GamePhase.MATCH))
+        val hud = control(id = "hud", kind = ControlKind.LOOK, shownWhen = PhaseMask.MATCH)
+        assertFalse(hud.shownIn(GamePhase.MENUS))
+    }
+
+    @Test
     fun theDefaultLayoutHasADpadForTheMenusAndTheMatch() {
         val layout = ControlLayout.defaults(800f, 360f)
         val dpad = layout.find("dpad") ?: error("the default pad has a d-pad")

@@ -12,6 +12,12 @@
         <item name="android:textColorHint">@color/pes_muted</item>
         <item name="buttonStyle">@style/PanelButton</item>
         <item name="android:buttonStyle">@style/PanelButton</item>
+        <!-- Every dialog the wrapper opens takes its surface and its action
+             labels from the same palette as the page under it. Without this
+             the alert's button bar fell back to a stock style and its labels
+             were drawn in a colour that matched the surface behind them. -->
+        <item name="alertDialogTheme">@style/Theme.PES17.Dialog</item>
+        <item name="android:alertDialogTheme">@style/Theme.PES17.Dialog</item>
         <!-- The wrapper's palette (attrs.xml): the original light values. -->
         <item name="pesPage">@color/pes_page</item>
         <item name="pesPanel">@color/pes_panel</item>
@@ -53,6 +59,8 @@
         <item name="android:textColorHint">@color/pes_muted_dark</item>
         <item name="buttonStyle">@style/PanelButton</item>
         <item name="android:buttonStyle">@style/PanelButton</item>
+        <item name="alertDialogTheme">@style/Theme.PES17.Dialog.Dark</item>
+        <item name="android:alertDialogTheme">@style/Theme.PES17.Dialog.Dark</item>
         <item name="pesPage">@color/pes_page_dark</item>
         <item name="pesPanel">@color/pes_panel_dark</item>
         <item name="pesPanelSurface">@color/pes_panel_overlay_dark</item>
@@ -68,6 +76,72 @@
         <item name="pesTicker">@color/pes_ticker_dark</item>
         <item name="pesTickerText">@color/pes_ticker_text_dark</item>
         <item name="pesScrimStart">@color/pes_page_dark</item>
+    </style>
+
+    <!--
+      A wrapper dialog: the app's own card rather than AppCompat's stock grey
+      one, with the palette attributes the layouts already ask for.
+
+      It inherits the mode it was opened in (Light here, `.Dark` below), so a
+      dialog over the main menu takes the menu's card, ink and accent: a navy
+      panel with light type in Dark Mode, the light panel in Light Mode. The
+      action labels are styled here too, through `buttonBarButtonStyle`, because
+      that is the style the alert button bar resolves, and a label that inherits
+      `buttonStyle` instead is drawn in the page buttons' white ink with no page
+      button behind it, which is how the install popup's two labels disappeared.
+    -->
+    <style name="Theme.PES17.Dialog" parent="Theme.PES17">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowBackground">@drawable/bg_dialog_surface</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+        <item name="android:windowMinWidthMajor">68%</item>
+        <item name="android:windowMinWidthMinor">90%</item>
+        <item name="android:windowNoTitle">false</item>
+        <item name="buttonBarButtonStyle">@style/DialogTextAction</item>
+        <item name="android:buttonBarButtonStyle">@style/DialogTextAction</item>
+    </style>
+
+    <style name="Theme.PES17.Dialog.Dark" parent="Theme.PES17.Dark">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowBackground">@drawable/bg_dialog_surface</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+        <item name="android:windowMinWidthMajor">68%</item>
+        <item name="android:windowMinWidthMinor">90%</item>
+        <item name="android:windowNoTitle">false</item>
+        <item name="buttonBarButtonStyle">@style/DialogTextAction</item>
+        <item name="android:buttonBarButtonStyle">@style/DialogTextAction</item>
+    </style>
+
+    <!-- A dialog that draws its own card (the install-complete popup): a
+         transparent window, dim behind, and no theme minimum to squeeze the
+         two buttons it lays out itself. -->
+    <style name="Theme.PES17.Card" parent="Theme.AppCompat.Dialog">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowMinWidthMajor">0%</item>
+        <item name="android:windowMinWidthMinor">0%</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.62</item>
+        <item name="android:windowCloseOnTouchOutside">false</item>
+    </style>
+
+    <!--
+      A dialog's action label. It is ink and nothing else, with no page-button
+      fill, so it has to pick an ink that reads on the dialog's card in both
+      modes: the theme's info blue (deep blue on the light card, pale blue on
+      the navy one). This is the style the alert button bar resolves, and it is
+      what the post-install labels needed to stop disappearing.
+    -->
+    <style name="DialogTextAction" parent="Widget.AppCompat.Button.Borderless.Colored">
+        <item name="android:textColor">?attr/pesInfoText</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
     </style>
 
     <!-- The run: black behind the surface, and the dark pad editor over it. -->

@@ -85,7 +85,10 @@ class SkillWheelTest {
         assertNotNull("the wheel is part of the default pad", wheel)
         wheel!!
         assertEquals(ControlKind.TRICK, wheel.kind)
-        assertEquals(PhaseMask.MATCH, wheel.shownWhen)
+        // The wheel is not a match control any more: it ships ALWAYS and its
+        // shownIn ignores the phase mask outright, so the engine naming a menu
+        // cannot take the SKILL button away (ControlLayoutPhaseTest pins that).
+        assertEquals(PhaseMask.ALWAYS, wheel.shownWhen)
         val bound = mutableSetOf<Int>()
         for (sector in 0 until TrickWheel.SECTORS) {
             val move = wheel.trickMove(sector)

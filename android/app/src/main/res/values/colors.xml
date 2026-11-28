@@ -43,6 +43,16 @@
     <color name="pes_ticker_dark">#15233B</color>
     <color name="pes_ticker_text_dark">#D7E2F2</color>
 
+    <!-- Crystal blue: the accent of the install-complete card. `pes_crystal`
+         is the outline and CLOSE's ink, `pes_crystal_soft` the translucent halo
+         around KICK OFF, and `pes_crystal_deep` the fill behind CLOSE. The card
+         itself is `pes_card_deep`, a fixed near-black navy in both modes: white
+         and crystal are read against it, so neither button can wash out. -->
+    <color name="pes_crystal">#6FE9FF</color>
+    <color name="pes_crystal_soft">#336FE9FF</color>
+    <color name="pes_crystal_deep">#0B2233</color>
+    <color name="pes_card_deep">#08131F</color>
+
     <!-- The light theme's surfaces, named so the drawables can ask the theme
          for them (a shape's colours are attributes, not resources). -->
     <color name="pes_panel_overlay_light">#EBF2F4F8</color>

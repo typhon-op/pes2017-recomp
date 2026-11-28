@@ -51,3 +51,6 @@ toggle_manual_gk	Movimento manual do guarda-redes: R3
 toggle_super_cancel	Super cancelamento: RB + RT
 toggle_shielding	Proteção: LT
 toggle_player_movement	Movimento do jogador: LS
+install_language_hint	Escolhe o idioma deste instalador e de todos os ecrãs seguintes. A escolha fica guardada depois de instalares os ficheiros do jogo.
+install_complete_title	INSTALAÇÃO CONCLUÍDA
+install_complete_hint	Os ficheiros do jogo estão instalados. Dá o pontapé de saída, ou fecha esta janela e volta ao menu.

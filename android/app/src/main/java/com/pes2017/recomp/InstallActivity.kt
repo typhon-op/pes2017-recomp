@@ -54,6 +54,8 @@ class InstallActivity : AppCompatActivity() {
     private lateinit var pickFolder: Button
     private lateinit var allFiles: Button
     private lateinit var cancel: Button
+    private lateinit var languageRow: View
+    private lateinit var languageValue: TextView
 
     private val handler = Handler(Looper.getMainLooper())
     private var source: String = ""
@@ -117,7 +119,13 @@ class InstallActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The player's Light or Dark Mode, before any view resolves a colour.
+        // The language first: this page is the first screen a fresh install
+        // shows, and the selector on it is written in the language it saves.
+        // Then the player's Light or Dark Mode, before any view resolves a
+        // colour. Both read the same Prefs the rest of the app reads, so a
+        // choice made here is already in force when the launcher comes back.
+        prefs = Prefs(this)
+        Localization.ensure(prefs)
         WrapperTheme.apply(this)
         setContentView(R.layout.activity_install)
         // BACK on the strip along the top; through the dispatcher, so a screen's own back handling (the install's
@@ -125,7 +133,6 @@ class InstallActivity : AppCompatActivity() {
         findViewById<android.view.View>(R.id.back_button).setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         // Opened because there is no game yet: no menu to go back to until it is installed.
         if (required) (findViewById<View>(R.id.back_button).parent as View).visibility = View.GONE
-        prefs = Prefs(this)
         title = getString(R.string.install_game)
 
         sourceText = findViewById(R.id.source)
@@ -137,8 +144,20 @@ class InstallActivity : AppCompatActivity() {
         pickFolder = findViewById(R.id.pick_folder)
         allFiles = findViewById(R.id.all_files)
         cancel = findViewById(R.id.cancel)
+        languageRow = findViewById(R.id.language_row)
+        languageValue = findViewById(R.id.language_value)
 
         sourceText.text = getString(R.string.no_source)
+
+        // The language is the one thing this page offers before any game file
+        // exists. The value shown is the language's own name, the whole card is
+        // the button, and the picker applies the choice at once -- AppCompat
+        // rebuilds this screen in it, and the saved source comes back with it.
+        languageRow.setOnClickListener {
+            if (running || copying) return@setOnClickListener
+            LanguagePicker.show(this, prefs)
+        }
+        refreshLanguage()
 
         allFiles.setOnClickListener { requestAllFiles() }
         prepareRuntime()
@@ -179,16 +198,25 @@ class InstallActivity : AppCompatActivity() {
             }
         })
 
-        // A folder the launcher could not run in place: copy its files in.
-        intent.data?.let { tree ->
-            if (intent.getStringExtra(EXTRA_INITIAL_PATH) == null) importTree(tree)
-        }
-        val initial = intent.getStringExtra(EXTRA_INITIAL_PATH)
-        if (!initial.isNullOrEmpty() && File(initial).exists()) {
-            useSource(initial)
-            if (intent.getBooleanExtra(EXTRA_AUTO_START, false)) {
-                startWhenReady = true
-                if (runtimeReady) onRuntimeReady()
+        // A source the player chose before the language rebuilt this page is
+        // still their choice. Read before the intent's own source, which is only
+        // for a fresh launch.
+        savedInstanceState?.getString(STATE_SOURCE)
+            ?.takeIf { it.isNotEmpty() && File(it).exists() }
+            ?.let { useSource(it) }
+
+        if (savedInstanceState == null) {
+            // A folder the launcher could not run in place: copy its files in.
+            intent.data?.let { tree ->
+                if (intent.getStringExtra(EXTRA_INITIAL_PATH) == null) importTree(tree)
+            }
+            val initial = intent.getStringExtra(EXTRA_INITIAL_PATH)
+            if (source.isEmpty() && !initial.isNullOrEmpty() && File(initial).exists()) {
+                useSource(initial)
+                if (intent.getBooleanExtra(EXTRA_AUTO_START, false)) {
+                    startWhenReady = true
+                    if (runtimeReady) onRuntimeReady()
+                }
             }
         }
     }
@@ -196,6 +224,23 @@ class InstallActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         updateAllFiles()
+        refreshLanguage()
+    }
+
+    /** The chosen language's own name, and whether the row may be tapped now. */
+    private fun refreshLanguage() {
+        if (!::languageValue.isInitialized) return
+        languageValue.text = getString(Localization.label(Localization.tagOf(prefs)))
+        languageRow.isEnabled = !running && !copying
+        languageRow.alpha = if (languageRow.isEnabled) 1f else 0.45f
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        // Picking a language recreates this activity (AppCompat applies a locale
+        // by rebuilding the screen). A source the player has already chosen has
+        // to come back with it, or the list they just navigated is lost.
+        outState.putString(STATE_SOURCE, source)
     }
 
     /**
@@ -272,6 +317,7 @@ class InstallActivity : AppCompatActivity() {
         const val EXTRA_INITIAL_PATH = "initial_path"
         const val EXTRA_AUTO_START = "auto_start"
         const val EXTRA_REQUIRED = "required"
+        private const val STATE_SOURCE = "chosen_source"
     }
 
     private fun useSource(path: String) {
@@ -595,6 +641,9 @@ class InstallActivity : AppCompatActivity() {
         progress.visibility = if (busy) View.VISIBLE else View.GONE
         cancel.visibility = if (busy) View.VISIBLE else View.GONE
         cancel.isEnabled = busy
+        // No language change under a running install: the page is rebuilt when
+        // the locale changes, and that would tear down the copy in progress.
+        refreshLanguage()
     }
 
     private fun finished(error: String?, target: File) {
@@ -629,15 +678,19 @@ class InstallActivity : AppCompatActivity() {
             GameActivity.start(this)
             finish()
         } else {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.install_game)
-                .setMessage(R.string.install_done)
-                .setPositiveButton(R.string.play) { _, _ ->
-                    GameActivity.start(this)
-                    finish()
+            // A card of its own rather than the alert's stock button bar: the
+            // two labels there were drawn invisibly (see InstallCompleteDialog).
+            // KICK OFF starts the match, CLOSE leaves the installer on the
+            // launcher, and Back counts as CLOSE.
+            InstallCompleteDialog.show(this) { choice ->
+                when (choice) {
+                    InstallCompleteDialog.Choice.KICK_OFF -> {
+                        GameActivity.start(this)
+                        finish()
+                    }
+                    InstallCompleteDialog.Choice.CLOSE -> finish()
                 }
-                .setNegativeButton(R.string.close) { _, _ -> finish() }
-                .show()
+            }
         }
     }
 

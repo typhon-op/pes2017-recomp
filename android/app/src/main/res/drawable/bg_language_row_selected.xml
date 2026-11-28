@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The language that is on, drawn as the main menu draws the row the cursor
+     is on: a raised band and the theme's accent around it. The band and the
+     accent come from the theme, so the selection is gold-on-navy in Dark Mode
+     and blue-on-white in Light Mode, never a grey stock list item. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="?attr/pesRowTop" />
+    <corners android:radius="7dp" />
+    <stroke
+        android:width="2dp"
+        android:color="?attr/pesInfoText" />
+</shape>

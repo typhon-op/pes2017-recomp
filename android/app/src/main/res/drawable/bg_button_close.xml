@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CLOSE: crystal-blue text on a dark chip with a quiet crystal edge.
+
+     The label alone on the card would be readable but would not look
+     pressable next to KICK OFF's outline, so the chip gives it the same
+     geometry and the same accent at a lower weight. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#446FE9FF">
+    <item>
+        <selector>
+            <item android:state_enabled="false">
+                <shape android:shape="rectangle">
+                    <solid android:color="#191D24" />
+                    <stroke
+                        android:width="1dp"
+                        android:color="#5A6675" />
+                    <corners android:radius="11dp" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/pes_crystal_deep" />
+                    <stroke
+                        android:width="1dp"
+                        android:color="@color/pes_crystal_soft" />
+                    <corners android:radius="11dp" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

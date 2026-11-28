@@ -50,6 +50,14 @@
     <string name="installing">%1$s  (%2$d%%)</string>
     <string name="install_done">The game files are installed.</string>
     <string name="install_failed">The install did not finish:\n%1$s</string>
+    <!-- The first-install page: the language is chosen here, before a single
+         game file exists, and the same choice is what every screen after the
+         install reads. -->
+    <string name="install_language_hint">Choose the language for this installer and every screen after it. The choice is kept once the game files are installed.</string>
+    <!-- The confirmation popup's own words. Its two buttons are KICK OFF and
+         CLOSE, which are the launcher's `play` and `close` strings. -->
+    <string name="install_complete_title">INSTALLATION COMPLETE</string>
+    <string name="install_complete_hint">The game files are installed. Kick off the match, or close this window and go back to the menu.</string>
     <string name="install_cancelled">Cancelled. What was copied is kept, so starting again carries on from there.</string>
     <string name="install_not_recognised">the copied game was not recognised</string>
     <string name="install_running_warning">The install is still running. Leaving now stops it; it can be carried on later.</string>

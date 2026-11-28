@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- KICK OFF: a white label inside a crystal-blue outline.
+
+     Three layers, each drawn on purpose, because this button shipped
+     invisible once already:
+       * a soft crystal halo just outside the shape,
+       * a two-dp crystal stroke around a near-black fill, so the white label
+         has a hard edge to sit against,
+       * the fill itself, which is opaque rather than the theme's translucent
+         button so nothing behind the dialog can wash the label out.
+     A disabled button keeps the same geometry in grey, so a button that
+     cannot be pressed still reads as a button. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#556FE9FF">
+    <item>
+        <selector>
+            <item android:state_enabled="false">
+                <shape android:shape="rectangle">
+                    <solid android:color="#20242B" />
+                    <stroke
+                        android:width="2dp"
+                        android:color="#6E7A8A" />
+                    <corners android:radius="11dp" />
+                </shape>
+            </item>
+            <item>
+                <layer-list>
+                    <item>
+                        <shape android:shape="rectangle">
+                            <solid android:color="@color/pes_crystal_soft" />
+                            <corners android:radius="12dp" />
+                        </shape>
+                    </item>
+                    <item
+                        android:left="2dp"
+                        android:right="2dp"
+                        android:top="2dp"
+                        android:bottom="2dp">
+                        <shape android:shape="rectangle">
+                            <solid android:color="#0A1728" />
+                            <stroke
+                                android:width="2dp"
+                                android:color="@color/pes_crystal" />
+                            <corners android:radius="10dp" />
+                        </shape>
+                    </item>
+                </layer-list>
+            </item>
+        </selector>
+    </item>
+</ripple>

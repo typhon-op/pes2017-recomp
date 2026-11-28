@@ -37,6 +37,9 @@
     <string name="chosen">Установка из:\n%1$s</string>
     <string name="installing">%1$s  (%2$d %%)</string>
     <string name="install_done">Файлы игры установлены.</string>
+    <string name="install_language_hint">Выберите язык этого установщика и всех следующих экранов. Выбор сохраняется после установки файлов игры.</string>
+    <string name="install_complete_title">УСТАНОВКА ЗАВЕРШЕНА</string>
+    <string name="install_complete_hint">Файлы игры установлены. Начните матч или закройте это окно и вернитесь в меню.</string>
     <string name="install_failed">Установка не завершилась:\n%1$s</string>
     <string name="install_cancelled">Отменено. Скопированное сохранено, поэтому при повторном запуске установка продолжится с этого места.</string>
     <string name="install_not_recognised">скопированная игра не распознана</string>

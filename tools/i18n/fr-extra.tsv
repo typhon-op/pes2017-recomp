@@ -51,3 +51,6 @@ toggle_manual_gk	Déplacement manuel du gardien : R3
 toggle_super_cancel	Super annulation : RB + RT
 toggle_shielding	Protection : LT
 toggle_player_movement	Déplacement du joueur : LS
+install_language_hint	Choisissez la langue de cet installateur et de tous les écrans suivants. Le choix est conservé une fois les fichiers du jeu installés.
+install_complete_title	INSTALLATION TERMINÉE
+install_complete_hint	Les fichiers du jeu sont installés. Donnez le coup d’envoi, ou fermez cette fenêtre et revenez au menu.
