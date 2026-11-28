@@ -1262,3 +1262,18 @@ refuses it as an update: uninstall 0.3.8 first, which also clears its saved
 layout and settings. Uploaded as a new guest page, `https://gofile.io/d/oHGGXyLn`
 (not added to the `DgDYjpTS` folder: writing into that account needs its own
 session token, which was left in the browser).
+
+**APK 0.3.10.** Everything above, plus the guide's removal and the disabled
+scene-quality controls on 2x/3x. versionCode 60, versionName
+`0.3.10-tfix6-debug`, debug-signed with the same key as 0.3.9
+(`cf2f99f9…b1455f`), 58,176,098 B, SHA-256
+`cf42a11e83fa1b03818e154b43baaec17dc064c6e20ac73a5d60cff2634d1654`, md5
+`c027781ec7d7ae1e026292865e019428`; engine `0f23d706…`, byte-identical to the
+`libpes17.so` in the 0.3.8 APK, packaged with `-PprebuiltNative` (nothing of the
+runtime was compiled). Built from `tfix6` `71f0a92`, `:app:assembleDebug`
+BUILD SUCCESSFUL in 1 m 5 s after 444 JVM tests with 0 failures; `aapt2 dump
+badging` reads the version, `apksigner verify` the debug certificate, and
+`ControlGuideActivity` is absent from the APK while `quality_needs_1x` is in its
+`resources.arsc`. On GoFile: <https://gofile.io/d/IH2CxQHI>. Still not verified
+on a phone: the dimmed controls, the guide being gone, and the fast
+Start/Start menu pairs.
