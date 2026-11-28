@@ -197,19 +197,19 @@ class PadGesturesTest {
     }
 
     @Test
-    fun everySectorIsFortyFiveDegrees() {
+    fun everySectorIsNinetyDegrees() {
         val radius = 100f
         val r = 50f
         val d = r * 0.70710678f
-        // 0 right, then anticlockwise: up is screen-negative y.
+        // 0 right, then anticlockwise: up is screen-negative y. A diagonal is
+        // not a sector of its own any more; it belongs to the cardinal it leans
+        // toward, which is what a four-place ring means.
         assertEquals(0, TrickWheel.sector(r, 0f, radius))
-        assertEquals(1, TrickWheel.sector(d, -d, radius))
-        assertEquals(2, TrickWheel.sector(0f, -r, radius))
-        assertEquals(3, TrickWheel.sector(-d, -d, radius))
-        assertEquals(4, TrickWheel.sector(-r, 0f, radius))
-        assertEquals(5, TrickWheel.sector(-d, d, radius))
-        assertEquals(6, TrickWheel.sector(0f, r, radius))
-        assertEquals(7, TrickWheel.sector(d, d, radius))
+        assertEquals("exact tie leans to the upper sector", 1, TrickWheel.sector(d, -d, radius))
+        assertEquals(1, TrickWheel.sector(0f, -r, radius))
+        assertEquals(0, TrickWheel.sector(d, d, radius))
+        assertEquals(2, TrickWheel.sector(-r, 0f, radius))
+        assertEquals(3, TrickWheel.sector(0f, r, radius))
     }
 
     @Test
@@ -224,8 +224,9 @@ class PadGesturesTest {
     fun aSectorEdgeFallsOnTheNearerSide() {
         val radius = 100f
         val r = 50.0
-        val justBelow = Math.toRadians(22.4)
-        val justAbove = Math.toRadians(22.6)
+        // The edge between right and up is at 45 degrees in a four-sector ring.
+        val justBelow = Math.toRadians(44.4)
+        val justAbove = Math.toRadians(45.6)
         assertEquals(0, TrickWheel.sector((r * Math.cos(justBelow)).toFloat(),
             (-r * Math.sin(justBelow)).toFloat(), radius))
         assertEquals(1, TrickWheel.sector((r * Math.cos(justAbove)).toFloat(),

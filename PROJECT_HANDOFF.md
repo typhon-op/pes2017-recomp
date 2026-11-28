@@ -1122,3 +1122,46 @@ No Android device or emulator here: the install page's language row, the
 popup's two buttons, the wheel through an in-match pause sheet, the language
 dialog in both modes, and RS in a real match were not viewed or played. What is
 verified is the sources, the JVM suite, the build, and the APK's contents.
+
+## tfix6 (2026-11-28): the skill system, app-side
+
+**What changed.** The wheel's `nativeSkillPlay` path is replaced by timed macros
+built in Kotlin: the packaged engine cannot play a left-stick exit, a button
+sequence or a two-part RS gesture, so `SkillCatalog` (50 skills and combos),
+`SkillMacro` (milliseconds to guest frames at 30-60 fps) and `SkillPlayback`
+(one macro at a time, with the input lock) now own the whole move. `docs/skill-macros.md`
+has the catalogue, timings, lock, migration and the list of what is unverified.
+
+**Two buttons.** `trick` and `trick2`, four sectors each (right, up, left, down),
+independent geometry, switch and mapping, with every catalogue entry available
+on both. The editor edits whichever is selected. `controls.json` is version 10;
+the migration folds the old eight-sector ring into four cardinals, borrowing an
+unused diagonal where an axis was empty, and renames native indices onto the
+catalogue.
+
+**The disappearing button.** Root cause was `ControlElement.shownIn` consulting
+the engine phase/match state against the shipped `MATCH` mask; the exemption for
+`ControlKind.TRICK` (both buttons now) keeps them up through every menu the
+engine names.
+
+**The lock.** `pushState()` returns early while a macro plays, the physical pad is
+sent neutral, a second macro cannot start, and pause/cancel/focus-loss/detach/
+phase change/release all stop it and reset the wheel, flick, tap and latch
+classifiers.
+
+**Checks actually run.** `:app:testDebugUnitTest` **440 tests, 0 failures**
+(`SkillMacroTest` new, `SkillWheelTest` rewritten, `WheelGestureTest`,
+`PadGesturesTest`, `LayoutEnvelopeTest` updated for four sectors and version 10);
+`:app:assembleDebug -PprebuiltNative=…` **BUILD SUCCESSFUL**, JDK 17 / SDK 35.
+The packaged `lib/arm64-v8a/libpes17.so` is `0f23d706…`, i.e. the same engine as
+0.3.0-0.3.5: nothing in the runtime was rebuilt or patched.
+
+**APK.** `android/app/build/outputs/apk/debug/app-debug.apk`, versionCode 56 /
+0.3.6, debug (debug keystore only), 58,217,014 bytes, SHA-256
+`73a1d6179a49b4d379247b202329fe081e9d46551f56fc1d13c72103ae2cd8d6`, md5
+`9c05bc98f08aca73e3384786868df966`, arm64-v8a. On GoFile:
+<https://gofile.io/d/hkquDtPw>.
+
+**Still not verified.** No device or emulator: no macro was played in the title,
+no sequence was tuned against it, and the buttons were not seen on a phone. The
+mappings follow the supplied sheet; the timings are its initial ranges.

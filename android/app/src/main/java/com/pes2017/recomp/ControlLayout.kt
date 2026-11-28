@@ -43,22 +43,22 @@ enum class ControlKind {
     SWIPE,
 
     /**
-     * One tap, one skill: pressing it plays the move its `value` names
-     * (runtime/skill_moves.h) on the skill stick, so a feint that needs a
-     * two-part stick gesture is a thumb on a button. It holds no bit of its own
-     * and fires once, on the press; the runtime owns the stick until the move's
-     * last frame, so a second thumb cannot interrupt it.
+     * One tap, one skill: pressing it plays the timed macro its `value` names
+     * (an index into [SkillCatalog]), so a feint that needs a two-part stick
+     * gesture and a left-stick exit is a thumb on a button. It holds no bit of
+     * its own and fires once, on the press; the macro player owns the pad until
+     * the move's last frame, so a second thumb cannot interrupt it.
      */
     SKILL,
 
     /**
-     * The skill wheel: hold it and the eight sectors of a ring appear, each one
-     * a move from runtime/skill_moves.h; slide to a sector and lift to play it.
-     * A quick tap does nothing -- the wheel only opens after [TrickWheel.HOLD_MS]
-     * -- so a thumb resting near it cannot set off a feint. It holds no bit of
-     * its own; the runtime owns the stick and buttons until the move's last
-     * frame, and the player's left stick supplies whatever exit the move waits
-     * for.
+     * A skill button: hold it and the four sectors of a ring appear, each one a
+     * whole timed macro from [SkillCatalog]; slide to a sector and lift to play
+     * it. A quick tap does nothing -- the ring only opens after
+     * [TrickWheel.HOLD_MS] -- so a thumb resting near it cannot set off a feint.
+     * It holds no bit of its own. Two of them ship (`trick`, `trick2`), each with
+     * its own geometry, opacity, switch and four-sector mapping, and both use
+     * the same exclusive playback and input lock ([SkillPlayback]).
      */
     TRICK,
 
@@ -307,13 +307,14 @@ data class ControlElement(
     var swipeLeftFlick: SwipeFlick = SwipeFlick.NONE,
     var swipeRightFlick: SwipeFlick = SwipeFlick.NONE,
     /**
-     * What a TRICK wheel plays in each sector, as an index into
-     * runtime/skill_moves.h, or -1 for a sector with no move. The order is the
-     * wheel's: 0 right, then anticlockwise (up-right, up, ...). Changing this
-     * array in place keeps the element's identity, which the overlay uses to
-     * find the control under a finger.
+     * What a skill button plays in each sector, as an index into [SkillCatalog],
+     * or -1 for a sector with no move. The order is the wheel's: 0 right, then
+     * anticlockwise (up, left, down). Every skill button has its own array, so
+     * the two buttons are mapped independently and may share moves. Changing
+     * this array in place keeps the element's identity, which the overlay uses
+     * to find the control under a finger.
      */
-    var trickMoves: IntArray = IntArray(SkillMoves.COUNT) { -1 },
+    var trickMoves: IntArray = IntArray(TrickWheel.SECTORS) { -1 },
     /**
      * The saved layout this latch switches to when it is engaged, as a
      * [LayoutStore] slot id, or "" for a plain toggle. Layouts written before
@@ -328,11 +329,9 @@ data class ControlElement(
     var toggleAction: ToggleAction = ToggleAction.NOTHING,
 ) {
     /**
-     * The sectors a wheel has: the eight places on the ring, never a ninth
-     * because the move table grew. The array is one entry per move on purpose
-     * (a sector stores an index into runtime/skill_moves.h), so its length is
-     * not the wheel's shape -- bounding a sector by it let an off-wheel index
-     * read back as a sector, which the wheel's own test caught.
+     * The sectors a skill button has: the four places on its ring. The array is
+     * exactly one entry per sector, so a sector off the wheel cannot read back
+     * as a move.
      */
     private val sectorCount: Int get() = min(trickMoves.size, TrickWheel.SECTORS)
 
@@ -345,7 +344,7 @@ data class ControlElement(
     /** Binds one sector of the wheel; -1 leaves it empty. */
     fun setTrickMove(sector: Int, move: Int) {
         if (sector < 0 || sector >= sectorCount) return
-        trickMoves[sector] = if (SkillMoves.valid(move)) move else -1
+        trickMoves[sector] = if (SkillCatalog.valid(move)) move else -1
     }
     /**
      * Whether it is on screen at all: the player's switch, the phase and the pad.
@@ -710,8 +709,14 @@ class ControlLayout private constructor(
          * layout written by an older build cannot leave two controls in the
          * same place. 9 adds the stick throws a swipe can send; a file from
          * before it simply has none, which is what its plain bits meant.
+         *
+         * 10 moves the skill buttons from one eight-sector ring storing indices
+         * into the runtime's table to two four-sector rings storing indices into
+         * [SkillCatalog]. The migration in [applyJson] folds the old ring's
+         * pairs of sectors into the four cardinals and renames each move as it
+         * goes, so a saved assignment survives the reshape.
          */
-        private const val FORMAT_VERSION = 9
+        private const val FORMAT_VERSION = 10
 
         /** The four directions, in the order the file and the editor list them. */
         private val DIRECTIONS = arrayOf(Swipe.UP, Swipe.DOWN, Swipe.LEFT, Swipe.RIGHT)
@@ -772,7 +777,7 @@ class ControlLayout private constructor(
                     .toFloat().coerceIn(240f, 1600f)
                 val profile = root.optString("profile", PROFILE_MODERN)
                 val layout = defaults(widthDp, heightDp, profile)
-                applyJson(root, layout)
+                applyJson(root, layout, version)
                 if (version < 8) foldDefendOverrides(layout)
                 sanitize(layout)
                 layout
@@ -781,8 +786,12 @@ class ControlLayout private constructor(
             }
         }
 
-        private fun applyJson(root: JSONObject, layout: ControlLayout) {
+        private fun applyJson(root: JSONObject, layout: ControlLayout, version: Int) {
             val array = root.optJSONArray("elements") ?: return
+            // Before 10 a skill was an index into runtime/skill_moves.h and a
+            // wheel had eight sectors. Both are renamed onto the app's own
+            // catalogue below rather than discarded.
+            val legacySkills = version < 10
             for (i in 0 until array.length()) {
                 val item = array.optJSONObject(i) ?: continue
                 // The RS d-pad was removed. A pad saved while it existed names
@@ -865,9 +874,46 @@ class ControlLayout private constructor(
                 // plain bits, and the compound half is read over the top when
                 // this build wrote it.
                 item.optJSONArray("trick")?.let { moves ->
-                    for (sector in 0 until min(element.trickMoves.size, moves.length())) {
-                        element.setTrickMove(sector, moves.optInt(sector, element.trickMoves[sector]))
+                    if (legacySkills) {
+                        // Eight sectors, 45 degrees apart, into four, 90 apart.
+                        // Each new cardinal takes the old sector on its own axis
+                        // (right, up, left, down = 0, 2, 4, 6); a cardinal the
+                        // player had left empty borrows the nearest diagonal
+                        // that is still unused, so one old binding can never
+                        // appear on two new sectors.
+                        val old = IntArray(8) { moves.optInt(it, -1) }
+                        val chosen = IntArray(TrickWheel.SECTORS) { -1 }
+                        val used = BooleanArray(8)
+                        for (sector in 0 until min(element.trickMoves.size, TrickWheel.SECTORS)) {
+                            val cardinal = sector * 2
+                            if (old[cardinal] < 0) continue
+                            chosen[sector] = old[cardinal]
+                            used[cardinal] = true
+                        }
+                        for (sector in 0 until min(element.trickMoves.size, TrickWheel.SECTORS)) {
+                            if (chosen[sector] >= 0) continue
+                            for (candidate in intArrayOf((sector * 2 + 7) % 8, (sector * 2 + 1) % 8)) {
+                                if (old[candidate] < 0 || used[candidate]) continue
+                                chosen[sector] = old[candidate]
+                                used[candidate] = true
+                                break
+                            }
+                        }
+                        for (sector in chosen.indices) {
+                            element.setTrickMove(sector, SkillCatalog.fromNativeIndex(chosen[sector]))
+                        }
+                    } else {
+                        for (sector in 0 until min(element.trickMoves.size, moves.length())) {
+                            element.setTrickMove(sector, moves.optInt(sector, element.trickMoves[sector]))
+                        }
                     }
+                }
+                // A one-tap palette button stored its move the same way: an
+                // index into the runtime's table. Only the elements that are
+                // still skill buttons are touched, so a rebound spare is safe.
+                if (legacySkills && element.kind == ControlKind.SKILL) {
+                    val moved = SkillCatalog.fromNativeIndex(element.value)
+                    if (moved >= 0) element.value = moved
                 }
                 // A custom toggle's target layout. A slot that has since been
                 // deleted leaves the id in place: the player can point the
@@ -1175,34 +1221,35 @@ class ControlLayout private constructor(
                     // The skill stick, left of the actions.
                     place("right_stick", ControlKind.STICK, 1, "RS", -250f, -170f, 100f, 0.40f),
 
-                    // The skill palette: one button per move, played on the skill
-                    // stick by the runtime. Hidden until the player turns it on,
-                    // as the swipe pad is, and shown only over the pitch, where a
-                    // move means anything. `value` is an index into
-                    // runtime/skill_moves.h, so the order here is the table's and
-                    // must not be shuffled.
+                    // The skill palette: one button per move, played as a whole
+                    // macro. Hidden until the player turns it on, as the swipe
+                    // pad is, and shown only over the pitch, where a move means
+                    // anything. `value` is an index into [SkillCatalog], so the
+                    // order there is the order here and must not be shuffled.
                     // 60 dp apart so no two of their touch areas meet: a button
                     // 48 dp across is a 24 dp circle plus 6 dp of slack, so
                     // anything closer is a thumb that means one and gets the
                     // other. The column stops 40 dp above the bottom edge, clear
                     // of the gesture bar.
-                    place("skill_double_touch", ControlKind.SKILL, 0, "D.TOUCH", -330f, -280f, 48f, 0.40f, visible = false, shownWhen = PhaseMask.MATCH),
-                    place("skill_roulette", ControlKind.SKILL, 1, "ROULETTE", -330f, -220f, 48f, 0.40f, visible = false, shownWhen = PhaseMask.MATCH),
-                    place("skill_rainbow", ControlKind.SKILL, 2, "RAINBOW", -330f, -160f, 48f, 0.40f, visible = false, shownWhen = PhaseMask.MATCH),
-                    place("skill_drag_back", ControlKind.SKILL, 3, "DRAG BK", -330f, -100f, 48f, 0.40f, visible = false, shownWhen = PhaseMask.MATCH),
-                    place("skill_body_feint", ControlKind.SKILL, 4, "BODY FNT", -330f, -40f, 48f, 0.40f, visible = false, shownWhen = PhaseMask.MATCH),
+                    place("skill_double_touch", ControlKind.SKILL, SkillCatalog.indexOfId("double-touch-up"), "D.TOUCH", -330f, -280f, 48f, 0.40f, visible = false, shownWhen = PhaseMask.MATCH),
+                    place("skill_roulette", ControlKind.SKILL, SkillCatalog.indexOfId("roulette-up"), "ROULETTE", -330f, -220f, 48f, 0.40f, visible = false, shownWhen = PhaseMask.MATCH),
+                    place("skill_rainbow", ControlKind.SKILL, SkillCatalog.indexOfId("rainbow-flick"), "RAINBOW", -330f, -160f, 48f, 0.40f, visible = false, shownWhen = PhaseMask.MATCH),
+                    place("skill_drag_back", ControlKind.SKILL, SkillCatalog.indexOfId("drag-back-up"), "DRAG BK", -330f, -100f, 48f, 0.40f, visible = false, shownWhen = PhaseMask.MATCH),
+                    place("skill_body_feint", ControlKind.SKILL, SkillCatalog.indexOfId("body-feint-up"), "BODY FNT", -330f, -40f, 48f, 0.40f, visible = false, shownWhen = PhaseMask.MATCH),
 
-                    // The skill wheel, above the action diamond and clear of
-                    // both the shoot-to-pass drag and the skill stick's touch
-                    // area: hold it and a ring of eight moves opens under the
-                    // thumb; slide and lift to play one. Nothing happens on a
-                    // quick tap.
-                    // Always on screen: the wheel is the player's own control
-                    // and `shownIn` ignores the phase mask for it, so the engine
-                    // naming a menu can never take it away. It is still marked
-                    // ALWAYS here so a newly written layout says the same thing
-                    // the code does.
+                    // The two skill buttons: hold one and a ring of four moves
+                    // opens under the thumb; slide and lift to play the whole
+                    // macro. Nothing happens on a quick tap. They are
+                    // independent -- own position, size, opacity, switch and
+                    // four sectors each -- and the second ships beside the
+                    // first so the feature is there without an edit.
+                    // Always on screen: the buttons are the player's own
+                    // controls and `shownIn` ignores the phase mask for them,
+                    // so the engine naming a menu can never take them away. It
+                    // is still marked ALWAYS here so a newly written layout says
+                    // the same thing the code does.
                     place("trick", ControlKind.TRICK, 0, "SKILL", -240f, -268f, 64f, 0.45f, shownWhen = PhaseMask.ALWAYS),
+                    place("trick2", ControlKind.TRICK, 0, "SKILL 2", -132f, -268f, 64f, 0.45f, shownWhen = PhaseMask.ALWAYS),
 
                     // Four-way swipes, hidden until the player binds a direction:
                     // an unbound swipe stays out of the way rather than
@@ -1441,18 +1488,22 @@ class ControlLayout private constructor(
         }
 
         /**
-         * The wheel's eight starting moves, one per sector, in the wheel's own
-         * order: right, up-right, up, up-left, left, down-left, down,
-         * down-right. No two sectors share one, so the default wheel can be
-         * used without opening the editor at all; the rest of the verified
-         * catalogue (docs/skill-moves.md) is one binding away in the editor.
+         * The two skill buttons' four starting moves each, in the wheel's own
+         * order: right, up, left, down. No two sectors of one button share a
+         * move, both buttons are useful without an edit, and the rest of the
+         * catalogue is one binding away in the editor.
          */
         private fun applyDefaultTrick(pad: ControlLayout) {
-            val element = pad.find("trick") ?: return
-            // ronaldo chop, elastico, body feint, rainbow, drag back, step
-            // over, double touch, roulette -- indices into runtime/skill_moves.h.
-            val sectors = intArrayOf(6, 7, 4, 2, 3, 5, 0, 1)
-            for (sector in sectors.indices) element.setTrickMove(sector, sectors[sector])
+            pad.find("trick")?.let { element ->
+                for (sector in SkillCatalog.DEFAULT_WHEEL.indices) {
+                    element.setTrickMove(sector, SkillCatalog.DEFAULT_WHEEL[sector])
+                }
+            }
+            pad.find("trick2")?.let { element ->
+                for (sector in SkillCatalog.DEFAULT_WHEEL_TWO.indices) {
+                    element.setTrickMove(sector, SkillCatalog.DEFAULT_WHEEL_TWO[sector])
+                }
+            }
         }
 
         /**
@@ -1481,6 +1532,7 @@ class ControlLayout private constructor(
                 "stick" -> "L"
                 "right_stick" -> "R"
                 "trick" -> "SKILL"
+                "trick2" -> "SKILL 2"
                 "jockey" -> "JCK"
                 "tg1" -> "TG1"
                 "tg2" -> "TG2"
@@ -1506,6 +1558,7 @@ class ControlLayout private constructor(
             "right_stick" -> "RS"
             "stick2" -> "LS2"
             "trick" -> "SKILL"
+            "trick2" -> "SKILL 2"
             "jockey" -> "JCK"
             "start" -> "START"
             "back" -> "SELECT"

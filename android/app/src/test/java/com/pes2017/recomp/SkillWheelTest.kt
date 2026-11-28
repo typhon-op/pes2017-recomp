@@ -5,112 +5,129 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.json.JSONObject
 
 /**
- * The skill wheel's data (SkillMoves.kt, ControlLayout's `trick` element).
+ * The two skill buttons' data: [SkillCatalog], the `trick` / `trick2` elements
+ * and the layout migration.
  *
- * The wheel is only a picker: it plays a move index through the runtime. What is
- * checked here is that the table the app names is the native table's (fifteen
- * entries, all named), that the eight default sectors ship bound and unique,
- * and that an index the app should not have accepted is refused rather than
- * stored.
+ * The wheel is only a picker: it plays a whole timed macro through
+ * [SkillPlayback]. What is checked here is that the catalogue covers the sheet,
+ * that the four sectors of both buttons ship bound and independent, that an
+ * index the app should not have accepted is refused rather than stored, and
+ * that a layout saved by the old eight-sector build keeps its moves.
  */
 class SkillWheelTest {
 
-    // ---- the table's names ----------------------------------------------------
+    // ---- the catalogue --------------------------------------------------------
 
     @Test
-    fun theTableHasTheVerifiedCatalogue() {
-        // Eight original moves plus the seven the verification added; the
-        // native table is runtime/skill_moves.h and the order is the contract.
-        assertEquals(15, SkillMoves.COUNT)
+    fun theCatalogueCoversTheSheet() {
+        assertEquals("every skill in the mapping list", 50, SkillCatalog.COUNT)
+        val ids = mutableSetOf<String>()
         val names = mutableSetOf<String>()
         val shorts = mutableSetOf<String>()
-        for (index in 0 until SkillMoves.COUNT) {
-            val name = SkillMoves.name(index)
-            assertTrue("move $index has a name", name.isNotEmpty())
-            assertTrue("move $index has a short label", SkillMoves.short(index).isNotEmpty())
-            assertTrue("move $index is valid", SkillMoves.valid(index))
-            assertTrue("move $index is named once", names.add(name))
-            assertTrue("move $index has its own short label", shorts.add(SkillMoves.short(index)))
+        for (index in 0 until SkillCatalog.COUNT) {
+            val skill = SkillCatalog.at(index)
+            assertNotNull("skill $index exists", skill)
+            assertTrue("skill $index has an id", skill!!.id.isNotEmpty())
+            assertTrue("skill $index has a name", SkillCatalog.name(index).isNotEmpty())
+            assertTrue("skill $index has a short label", SkillCatalog.short(index).isNotEmpty())
+            assertTrue("skill $index has a group", SkillCatalog.group(index).isNotEmpty())
+            assertTrue("skill $index is valid", SkillCatalog.valid(index))
+            assertTrue("skill $index is named once", ids.add(skill.id))
+            assertTrue("skill $index name is unique", names.add(SkillCatalog.name(index)))
+            assertTrue("skill $index short is unique", shorts.add(SkillCatalog.short(index)))
+            assertFalse("skill $index has steps", skill.steps.isEmpty())
         }
-        assertFalse(SkillMoves.valid(-1))
-        assertFalse(SkillMoves.valid(SkillMoves.COUNT))
+        assertFalse(SkillCatalog.valid(-1))
+        assertFalse(SkillCatalog.valid(SkillCatalog.COUNT))
+        assertEquals(null, SkillCatalog.at(-1))
     }
 
     @Test
-    fun theMovesThatWaitForThePlayerSaySo() {
-        // These end by asking for a left-stick direction; the rainbow does not,
-        // and neither do the two closed circles.
-        assertTrue(SkillMoves.leavesExit(1))   // roulette
-        assertTrue(SkillMoves.leavesExit(3))   // drag back: then LS left
-        assertFalse(SkillMoves.leavesExit(4))  // body feint: the flick is all of it
-        assertFalse(SkillMoves.leavesExit(2))  // rainbow: 2x R3
-        assertFalse(SkillMoves.leavesExit(11)) // reverse step over
-        assertFalse(SkillMoves.leavesExit(12)) // multiple step overs
-        assertTrue(SkillMoves.leavesExit(13))  // sombrero: hold R3 + LS
-        assertTrue(SkillMoves.leavesExit(14))  // nutmeg: then LS
+    fun everyGroupHoldsTheSkillsTheSheetPutsThere() {
+        assertEquals(
+            listOf("Dribbling", "Flicks", "Step overs", "Spins", "Directional", "Combos"),
+            SkillCatalog.groups(),
+        )
+        assertEquals(9, SkillCatalog.inGroup("Dribbling").size)
+        assertEquals(8, SkillCatalog.inGroup("Flicks").size)
+        assertEquals(5, SkillCatalog.inGroup("Step overs").size)
+        assertEquals(6, SkillCatalog.inGroup("Spins").size)
+        assertEquals(11, SkillCatalog.inGroup("Directional").size)
+        assertEquals(11, SkillCatalog.inGroup("Combos").size)
     }
 
     @Test
-    fun theHintsAndGatesMatchTheNativeTable() {
-        // The editor shows both; runtime/skill_moves.h holds the same values and
-        // prints them to logcat. The rainbow and the two closed circles are the
-        // moves with nothing left to supply.
-        val closed = setOf(2, 11, 12)
-        for (index in 0 until SkillMoves.COUNT) {
-            if (index in closed) {
-                assertEquals("move $index has no exit", "", SkillMoves.hint(index))
-            } else {
-                assertTrue("move $index says what the player owes", SkillMoves.hint(index).isNotEmpty())
+    fun theAbilitiesAreTheOnesTheSheetNames() {
+        assertEquals("Flip Flap", SkillCatalog.ability(SkillCatalog.indexOfId("elastico")))
+        assertEquals("Flip Flap", SkillCatalog.ability(SkillCatalog.indexOfId("reverse-elastico")))
+        assertEquals("Flip Flap", SkillCatalog.ability(SkillCatalog.indexOfId("hocus-pocus")))
+        assertEquals("Sombrero", SkillCatalog.ability(SkillCatalog.indexOfId("sombrero")))
+        assertEquals("Marseille Turn", SkillCatalog.ability(SkillCatalog.indexOfId("mcgeady-up")))
+        assertEquals("", SkillCatalog.ability(SkillCatalog.indexOfId("rainbow-flick")))
+    }
+
+    @Test
+    fun everyMacroHasAWholeTimedSequence() {
+        for (index in 0 until SkillCatalog.COUNT) {
+            val skill = SkillCatalog.at(index)!!
+            for (rate in intArrayOf(30, 35, 40, 45, 50, 55, 60)) {
+                val frames = SkillMacro.compile(skill, rate)
+                assertTrue("${skill.id} plays at $rate fps", frames.isNotEmpty())
+                // At least one frame carries an input, and the macro ends neutral
+                // so the release edge is clean.
+                assertTrue(
+                    "${skill.id} moves something at $rate fps",
+                    frames.any {
+                        it.buttons != 0 || it.lt != 0 || it.rt != 0 ||
+                            it.rx != 0f || it.ry != 0f || it.lx != 0f || it.ly != 0f
+                    },
+                )
+                assertTrue("${skill.id} ends neutral", frames.last().isNeutral())
             }
         }
-        val gated = setOf(7, 8, 9, 10, 13)
-        for (index in 0 until SkillMoves.COUNT) {
-            if (index in gated) {
-                assertTrue("move $index names its ability", SkillMoves.ability(index).isNotEmpty())
-            } else {
-                assertEquals("move $index has no ability gate", "", SkillMoves.ability(index))
+    }
+
+    private fun PadFrame.isNeutral(): Boolean =
+        buttons == 0 && lt == 0 && rt == 0 && lx == 0f && ly == 0f && rx == 0f && ry == 0f
+
+    // ---- the default buttons --------------------------------------------------
+
+    @Test
+    fun bothSkillButtonsShipBoundAndIndependent() {
+        val layout = ControlLayout.defaults(800f, 360f)
+        val first = layout.find("trick")
+        val second = layout.find("trick2")
+        assertNotNull("the first skill button is part of the default pad", first)
+        assertNotNull("the second skill button is part of the default pad", second)
+        assertEquals(ControlKind.TRICK, first!!.kind)
+        assertEquals(ControlKind.TRICK, second!!.kind)
+        assertEquals("both ship visible", true, first.visible && second.visible)
+        // Both are outside the phase mask: the engine naming a menu cannot take
+        // them away (ControlLayoutPhaseTest pins the shownIn rule).
+        assertEquals(PhaseMask.ALWAYS, first.shownWhen)
+        assertEquals(PhaseMask.ALWAYS, second.shownWhen)
+        // Independent geometry: moving one must not move the other.
+        assertTrue(first.xFrac != second.xFrac)
+
+        for ((button, default) in listOf(first to SkillCatalog.DEFAULT_WHEEL,
+            second to SkillCatalog.DEFAULT_WHEEL_TWO)) {
+            val bound = mutableSetOf<Int>()
+            assertEquals("four sectors", TrickWheel.SECTORS, button.trickMoves.size)
+            for (sector in 0 until TrickWheel.SECTORS) {
+                val move = button.trickMove(sector)
+                assertTrue("sector $sector plays a catalogue move", SkillCatalog.valid(move))
+                assertEquals("sector $sector keeps its default", default[sector], move)
+                assertTrue("sector $sector is not a duplicate", bound.add(move))
             }
+            assertEquals("the four sectors are four different moves", 4, bound.size)
         }
-        assertEquals("Flip Flap", SkillMoves.ability(7))
-        assertEquals("Sombrero", SkillMoves.ability(13))
-    }
-
-    // ---- the default wheel ----------------------------------------------------
-
-    @Test
-    fun everySectorShipsBoundAndNoTwoShareAMove() {
-        val wheel = ControlLayout.defaults(800f, 360f).find("trick")
-        assertNotNull("the wheel is part of the default pad", wheel)
-        wheel!!
-        assertEquals(ControlKind.TRICK, wheel.kind)
-        // The wheel is not a match control any more: it ships ALWAYS and its
-        // shownIn ignores the phase mask outright, so the engine naming a menu
-        // cannot take the SKILL button away (ControlLayoutPhaseTest pins that).
-        assertEquals(PhaseMask.ALWAYS, wheel.shownWhen)
-        val bound = mutableSetOf<Int>()
-        for (sector in 0 until TrickWheel.SECTORS) {
-            val move = wheel.trickMove(sector)
-            assertTrue("sector $sector plays a move the table has", SkillMoves.valid(move))
-            assertTrue("sector $sector is not a duplicate", bound.add(move))
-        }
-        assertEquals("the eight default sectors are eight different moves", 8, bound.size)
-    }
-
-    @Test
-    fun theWheelMatchesTheSectorsTheSheetNames() {
-        // 0 right, then anticlockwise. Right is the chop, up is the feint, down
-        // is the double touch: the two leaves that used to share a script.
-        val wheel = ControlLayout.defaults(800f, 360f).find("trick")!!
-        assertEquals(6, wheel.trickMove(0))   // ronaldo chop
-        assertEquals(7, wheel.trickMove(1))   // elastico
-        assertEquals(4, wheel.trickMove(2))   // body feint
-        assertEquals(2, wheel.trickMove(3))   // rainbow
-        assertEquals(3, wheel.trickMove(4))   // drag back
-        assertEquals(5, wheel.trickMove(5))   // step over
-        assertEquals(0, wheel.trickMove(6))   // double touch
-        assertEquals(1, wheel.trickMove(7))   // roulette
+        // The two buttons may share a move; the defaults simply do not.
+        val all = (0 until TrickWheel.SECTORS).map { first.trickMove(it) } +
+            (0 until TrickWheel.SECTORS).map { second.trickMove(it) }
+        assertEquals("eight distinct default macros", 8, all.toSet().size)
     }
 
     @Test
@@ -118,27 +135,109 @@ class SkillWheelTest {
         val wheel = ControlLayout.defaults(800f, 360f).find("trick")!!
         wheel.setTrickMove(0, -1)
         assertEquals(-1, wheel.trickMove(0))
-        wheel.setTrickMove(0, SkillMoves.COUNT)
-        assertEquals("an index past the table is not stored", -1, wheel.trickMove(0))
+        wheel.setTrickMove(0, SkillCatalog.COUNT)
+        assertEquals("an index past the catalogue is not stored", -1, wheel.trickMove(0))
         wheel.setTrickMove(-1, 2)
         wheel.setTrickMove(TrickWheel.SECTORS, 2)
         assertEquals("off the wheel stays off the wheel", -1, wheel.trickMove(-1))
         assertEquals(-1, wheel.trickMove(TrickWheel.SECTORS))
-        // The newly appended moves are bindable even though the ring has eight
-        // sectors: the editor lists the whole table.
-        wheel.setTrickMove(0, SkillMoves.COUNT - 1)
-        assertEquals(SkillMoves.COUNT - 1, wheel.trickMove(0))
+        // Every catalogue entry is bindable, the last included.
+        wheel.setTrickMove(0, SkillCatalog.COUNT - 1)
+        assertEquals(SkillCatalog.COUNT - 1, wheel.trickMove(0))
+    }
+
+    @Test
+    fun theButtonsHaveThePadBitsTheMacrosPress() {
+        // The catalogue repeats the bits so it stays free of Android; this is
+        // the check that they are still the pad's own values.
+        assertEquals(NativeBridge.R3, SkillCatalog.Bits.R3)
+        assertEquals(NativeBridge.RB, SkillCatalog.Bits.RB)
+        assertEquals(NativeBridge.A, SkillCatalog.Bits.A)
+        assertEquals(NativeBridge.B, SkillCatalog.Bits.B)
+        assertEquals(NativeBridge.X, SkillCatalog.Bits.X)
+    }
+
+    // ---- migration ------------------------------------------------------------
+
+    @Test
+    fun aLegacyEightSectorLayoutKeepsItsMovesInFour() {
+        // The old default wheel, index for index: ronaldo chop, elastico, body
+        // feint, rainbow, drag back, step over, double touch, roulette.
+        val legacy = JSONObject(
+            """
+            {
+              "version": 9, "w": 800.0, "h": 360.0, "profile": "modern",
+              "elements": [
+                { "id": "trick", "trick": [6, 7, 4, 2, 3, 5, 0, 1] }
+              ]
+            }
+            """.trimIndent(),
+        )
+        val layout = ControlLayout.parse(legacy.toString(), 800f, 360f)
+        assertNotNull(layout)
+        val wheel = layout!!.find("trick")!!
+        // New sector i takes old sector 2i: right, up, left, down.
+        assertEquals(SkillCatalog.indexOfId("ronaldo-chop-up"), wheel.trickMove(0))
+        assertEquals(SkillCatalog.indexOfId("body-feint-up"), wheel.trickMove(1))
+        assertEquals(SkillCatalog.indexOfId("drag-back-up"), wheel.trickMove(2))
+        assertEquals(SkillCatalog.indexOfId("double-touch-up"), wheel.trickMove(3))
+        // The second button keeps the defaults it never had a file for.
+        val second = layout.find("trick2")!!
+        assertEquals(SkillCatalog.DEFAULT_WHEEL_TWO[0], second.trickMove(0))
+    }
+
+    @Test
+    fun aLegacyEmptyCardinalFallsBackToItsDiagonal() {
+        val legacy = JSONObject(
+            """
+            {
+              "version": 9, "w": 800.0, "h": 360.0, "profile": "modern",
+              "elements": [ { "id": "trick", "trick": [-1, 7, -1, -1, -1, -1, -1, -1] } ]
+            }
+            """.trimIndent(),
+        )
+        val wheel = ControlLayout.parse(legacy.toString(), 800f, 360f)!!.find("trick")!!
+        // Every cardinal was empty, so the one diagonal the player had bound is
+        // borrowed by the nearest sector -- right -- and only there: a stored
+        // binding is never duplicated onto a second sector.
+        assertEquals(SkillCatalog.indexOfId("elastico"), wheel.trickMove(0))
+        assertEquals(-1, wheel.trickMove(1))
+        assertEquals(-1, wheel.trickMove(2))
+        assertEquals(-1, wheel.trickMove(3))
+    }
+
+    @Test
+    fun aRoundTripKeepsBothButtonsAndTheirCatalogIndices() {
+        val layout = ControlLayout.defaults(800f, 360f)
+        layout.find("trick")!!.setTrickMove(0, SkillCatalog.indexOfId("rainbow-flick"))
+        layout.find("trick2")!!.setTrickMove(2, SkillCatalog.indexOfId("rainbow-flick"))
+        layout.find("trick2")!!.setTrickMove(3, SkillCatalog.indexOfId("hocus-pocus"))
+        val restored = ControlLayout.parse(layout.toJson(), 800f, 360f)
+        assertNotNull(restored)
+        assertEquals(
+            SkillCatalog.indexOfId("rainbow-flick"),
+            restored!!.find("trick")!!.trickMove(0),
+        )
+        // The same macro may sit on both buttons: the arrays are independent.
+        assertEquals(
+            SkillCatalog.indexOfId("rainbow-flick"),
+            restored.find("trick2")!!.trickMove(2),
+        )
+        assertEquals(
+            SkillCatalog.indexOfId("hocus-pocus"),
+            restored.find("trick2")!!.trickMove(3),
+        )
     }
 
     @Test
     fun thePaletteIsStillThereAndStillHidden() {
-        // The wheel is the default; the five buttons are not removed, only off
-        // the pad until a player turns them on.
+        // The buttons are the default; the five one-tap buttons are not removed,
+        // only off the pad until a player turns them on.
         val layout = ControlLayout.defaults(800f, 360f)
         val palette = layout.elements.filter { it.kind == ControlKind.SKILL }
         assertEquals(5, palette.size)
         assertTrue(palette.none { it.visible })
-        assertEquals(1, layout.elements.count { it.kind == ControlKind.TRICK })
+        assertEquals(2, layout.elements.count { it.kind == ControlKind.TRICK })
         assertTrue(layout.find("trick")!!.visible)
     }
 }

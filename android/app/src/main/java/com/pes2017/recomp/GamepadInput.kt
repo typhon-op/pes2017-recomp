@@ -235,6 +235,14 @@ class GamepadInput {
     }
 
     private fun push(slot: Int) {
+        // A skill macro owns the pad while it plays. A physical stick or button
+        // arriving inside its RS/LS sequence would be merged into the same
+        // frame, so the pad is muted -- with a neutral state, not silence, or
+        // the runtime would keep the last one it was given.
+        if (SkillPlayback.active) {
+            NativeBridge.nativePadState(slot, 0, 0, 0, 0f, 0f, 0f, 0f)
+            return
+        }
         Macro.record(
             slot, buttons[slot], triggers[slot][0], triggers[slot][1],
             axes[slot][0], axes[slot][1], axes[slot][2], axes[slot][3],

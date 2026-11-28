@@ -526,9 +526,9 @@ class ControlEditPanel(
         element.setSwipeAction(swipe, action)
     }
 
-    // ---- what the skill wheel plays ------------------------------------------
+    // ---- what the skill buttons play -----------------------------------------
 
-    /** The eight sectors, in the wheel's own order, so the list reads like the ring. */
+    /** The four sectors, in the wheel's own order, so the list reads like the ring. */
     private fun showSkillWheel() {
         val element = current ?: return
         val labels = (0 until TrickWheel.SECTORS).map { sector ->
@@ -536,7 +536,7 @@ class ControlEditPanel(
             activity.getString(
                 R.string.skill_wheel_sector,
                 sectorName(sector),
-                if (move < 0) activity.getString(R.string.button_none) else SkillMoves.name(move),
+                if (move < 0) activity.getString(R.string.button_none) else SkillCatalog.name(move),
             )
         }
         listScreen(activity.getString(R.string.skill_wheel), labels) { sector ->
@@ -544,30 +544,33 @@ class ControlEditPanel(
         }
     }
     /**
-     * One sector's move: none, or any move the runtime's table carries. The
-     * hint and the ability ride beside the name because the wheel deliberately
-     * stops where the player's left stick takes over, and because a move the
-     * player's squad cannot do looks identical to a move that is broken. Both
-     * strings come from the move table (SkillMoves mirrors runtime/skill_moves.h)
-     * and are technical labels rather than translated prose, like the names.
+     * One sector's move: none, or any macro the app's catalogue carries, listed
+     * under its group. The timing and the ability ride beside the name because
+     * a macro supplies the whole input -- RS, LS exit and buttons -- and because
+     * a move the player's squad cannot do looks identical to a move that is
+     * broken. Both strings come from the catalogue and are technical labels
+     * rather than translated prose, like the names.
      */
     private fun pickSkillMove(element: ControlElement, sector: Int) {
-        val labels = (0..SkillMoves.COUNT).map { index ->
-            if (index == 0) activity.getString(R.string.button_none)
-            else {
-                val move = index - 1
-                val hint = SkillMoves.hint(move)
-                val needs = SkillMoves.ability(move)
-                buildString {
-                    append(SkillMoves.name(move))
-                    if (hint.isNotEmpty()) append(" — ").append(hint)
+        val labels = ArrayList<String>(SkillCatalog.COUNT + 1)
+        val indices = ArrayList<Int>(SkillCatalog.COUNT + 1)
+        labels.add(activity.getString(R.string.button_none))
+        indices.add(-1)
+        for (group in SkillCatalog.groups()) {
+            for (move in SkillCatalog.inGroup(group)) {
+                val hint = SkillCatalog.hint(move)
+                val needs = SkillCatalog.ability(move)
+                labels.add(buildString {
+                    append(SkillCatalog.name(move))
                     if (needs.isNotEmpty()) append(" (").append(needs).append(')')
-                }
+                    if (hint.isNotEmpty()) append(" — ").append(hint)
+                })
+                indices.add(move)
             }
         }
         listScreen(activity.getString(R.string.skill_wheel_sector_title), labels) { which ->
             remember()
-            element.setTrickMove(sector, if (which == 0) -1 else which - 1)
+            element.setTrickMove(sector, indices[which])
             overlay.refresh()
             show(element)
             save()
@@ -577,13 +580,9 @@ class ControlEditPanel(
     private fun sectorName(sector: Int): String = activity.getString(
         when (sector) {
             0 -> R.string.swipe_right
-            1 -> R.string.skill_sector_up_right
-            2 -> R.string.swipe_up
-            3 -> R.string.skill_sector_up_left
-            4 -> R.string.swipe_left
-            5 -> R.string.skill_sector_down_left
-            6 -> R.string.swipe_down
-            else -> R.string.skill_sector_down_right
+            1 -> R.string.swipe_up
+            2 -> R.string.swipe_left
+            else -> R.string.swipe_down
         },
     )
 

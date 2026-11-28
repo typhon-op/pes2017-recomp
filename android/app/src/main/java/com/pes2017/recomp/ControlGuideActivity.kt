@@ -192,22 +192,27 @@ class ControlGuideActivity : AppCompatActivity() {
         return getString(R.string.guide_custom_buttons_summary, used, spares.size)
     }
 
-    /** The wheel as the player has it now: each sector and the move in it. */
+    /**
+     * The two skill buttons as the player has them now: four sectors each, and
+     * the macro bound to every one of them.
+     */
     private fun wheelSummary(layout: ControlLayout): String {
-        val wheel = layout.find("trick") ?: return getString(R.string.skill_wheel)
         val sectors = arrayOf(
-            R.string.swipe_right, R.string.skill_sector_up_right, R.string.swipe_up,
-            R.string.skill_sector_up_left, R.string.swipe_left, R.string.skill_sector_down_left,
-            R.string.swipe_down, R.string.skill_sector_down_right,
+            R.string.swipe_right, R.string.swipe_up, R.string.swipe_left, R.string.swipe_down,
         )
-        val lines = ArrayList<String>(sectors.size)
-        for (sector in sectors.indices) {
-            if (sector >= wheel.trickMoves.size) break
-            val move = wheel.trickMove(sector)
-            val name = if (move < 0) getString(R.string.button_none) else SkillMoves.name(move)
-            lines.add("· " + getString(sectors[sector]) + " — " + name)
+        val lines = ArrayList<String>(sectors.size * 2)
+        for (id in arrayOf("trick", "trick2")) {
+            val wheel = layout.find(id) ?: continue
+            if (lines.isNotEmpty()) lines.add("")
+            lines.add(ControlLayout.labelFor(wheel, Prefs(this).playStationButtons))
+            for (sector in sectors.indices) {
+                if (sector >= wheel.trickMoves.size) break
+                val move = wheel.trickMove(sector)
+                val name = if (move < 0) getString(R.string.button_none) else SkillCatalog.name(move)
+                lines.add("· " + getString(sectors[sector]) + " — " + name)
+            }
         }
-        return lines.joinToString("\n")
+        return if (lines.isEmpty()) getString(R.string.skill_wheel) else lines.joinToString("\n")
     }
 
     /** The four action buttons and the second line each carries while defending. */

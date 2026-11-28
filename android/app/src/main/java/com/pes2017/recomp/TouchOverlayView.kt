@@ -285,10 +285,41 @@ class TouchOverlayView @JvmOverloads constructor(
     // runnable can lose, which is what used to make the ring disappear while a
     // thumb was still rolling through sectors.
     private val wheel = WheelGesture()
+
+    /**
+     * The second skill button's gesture. It is a wheel of its own -- own owner
+     * finger, own origin, own sector -- so both buttons can be open at once and
+     * neither can steal the other's thumb.
+     */
+    private val wheelTwo = WheelGesture()
+
+    /** The gesture that belongs to a skill button: [wheelTwo] only for `trick2`. */
+    private fun wheelFor(element: ControlElement): WheelGesture =
+        if (element.id == "trick2") wheelTwo else wheel
+
     // A repaint when the hold threshold passes. It changes no state, so a late
     // or dropped tick can only delay the first repaint, never close the wheel;
     // the next touch sample draws it from `wheel.isOpen` anyway.
     private val wheelTick = Runnable { invalidate() }
+
+    // ---- the skill macro's clock --------------------------------------------
+    //
+    // A macro is a whole pad state per guest frame, compiled from the skill's
+    // milliseconds at the run's own rate (SkillMacro). One tick per guest frame
+    // is what keeps its steps the length the catalogue says, and the overlay is
+    // the only thing that pushes the pad while it runs: touch samples are
+    // ignored, so a thumb cannot land inside the RS or LS sequence.
+    private val skillTick = object : Runnable {
+        override fun run() {
+            if (!SkillPlayback.active) {
+                finishSkill()
+                return
+            }
+            pushSkillFrame()
+            invalidate()
+            if (SkillPlayback.active) postDelayed(this, skillFrameMs()) else finishSkill()
+        }
+    }
 
     // Whether the Match flow has reached kick-off. The engine calls the whole
     // Match/... flow a match, so the lineups and the walk-out read as MATCH as
@@ -451,6 +482,10 @@ class TouchOverlayView @JvmOverloads constructor(
         set(value) {
             if (field == value) return
             field = value
+            // A macro does not run through a pause: the title is not sampling
+            // the pad, and its RS/LS sequence would resume into a different
+            // match state. End it and let go of what it was holding.
+            if (value && SkillPlayback.active) stopSkill()
             reconsiderStick()
         }
 
@@ -993,7 +1028,109 @@ class TouchOverlayView @JvmOverloads constructor(
 
     // ---- the state the guest sees -------------------------------------------
 
+    // ---- the skill macro ------------------------------------------------------
+
+    /** One guest frame at the run's own limit, in milliseconds (30..60 fps). */
+    private fun skillFrameMs(): Long =
+        (1000L / prefs.fpsLimit.coerceIn(30, 60)).coerceAtLeast(8L)
+
+    /**
+     * Plays the whole macro at [index] (a [SkillCatalog] index).
+     *
+     * A skill is a timed sequence of RS directions, LS exits and buttons, not a
+     * stick pulse: the macro compiles to one pad state per guest frame at the
+     * run's own rate and the ticker below sends them, one a frame. While it
+     * runs the overlay's own pushes are dropped ([pushState]) and the physical
+     * pad is muted ([GamepadInput]), so nothing can land inside the sequence.
+     *
+     * A second skill cannot start: [SkillPlayback.start] refuses while one is
+     * playing, which is the "only a safe cancel ends it" rule. Callers do not
+     * queue presses -- a thumb that taps through a macro is asking for one
+     * move, not two.
+     */
+    private fun playSkill(index: Int) {
+        if (index < 0) return
+        val skill = SkillCatalog.at(index) ?: return
+        // A move means something only over the pitch. The buttons stay visible
+        // in every phase (their `shownIn` ignores the mask), so the gate lives
+        // here rather than in visibility.
+        if (gamePhase != GamePhase.MATCH || paused) return
+        if (SkillPlayback.active) return
+        // A recorded macro owns the pad the same way, and its playback thread
+        // writes the touch slot directly: a skill started under it would be
+        // overwritten a millisecond later.
+        if (Macro.playing) return
+        if (!NativeBridge.isLoaded()) return
+        if (!SkillPlayback.start(skill, prefs.fpsLimit.coerceIn(30, 60))) return
+        // Every classifier that could still be mid-gesture is reset: a wheel
+        // left open, a flick half-classified or a trigger's grace would
+        // otherwise ride into the macro's first frames.
+        removeCallbacks(wheelTick)
+        wheel.cancel()
+        wheelTwo.cancel()
+        skillPointer = -1
+        if (NativeBridge.skillStick) NativeBridge.nativeSkillEnd()
+        leftSmoothing.reset()
+        sprintLatch.reset()
+        burstCadence.reset()
+        passDoubleTap.reset()
+        pendingSwipes = 0
+        pulseBits = 0
+        pulseUntil = 0L
+        removeCallbacks(pulseClear)
+        removeCallbacks(skillTick)
+        pushSkillFrame()
+        postDelayed(skillTick, skillFrameMs())
+        invalidate()
+    }
+
+    /** Sends the macro's next guest frame, exactly one per tick. */
+    private fun pushSkillFrame() {
+        val frame = SkillPlayback.nextFrame() ?: return
+        NativeBridge.nativeTouchState(
+            frame.buttons, frame.lt, frame.rt, frame.lx, frame.ly, frame.rx, frame.ry,
+        )
+    }
+
+    /**
+     * The macro played out. Every input it held is let go, the classifiers are
+     * clean, and the pad sends the thumb's own state again.
+     */
+    private fun finishSkill() {
+        removeCallbacks(skillTick)
+        SkillPlayback.stop()
+        wheel.cancel()
+        wheelTwo.cancel()
+        removeCallbacks(wheelTick)
+        skillPointer = -1
+        leftSmoothing.reset()
+        sprintLatch.reset()
+        sprintHeld = false
+        burstCadence.reset()
+        passDoubleTap.reset()
+        // Taps made during the lock are not owed to the game afterwards.
+        pendingSwipes = 0
+        pulseBits = 0
+        pulseUntil = 0L
+        removeCallbacks(pulseClear)
+        if (NativeBridge.isLoaded()) pushState()
+        invalidate()
+    }
+
+    /** Ends a macro now, releasing everything it was holding. */
+    private fun stopSkill() {
+        removeCallbacks(skillTick)
+        SkillPlayback.stop()
+        if (NativeBridge.isLoaded()) pushState()
+        invalidate()
+    }
+
     private fun pushState() {
+        // A macro owns the pad while it plays. Every other push -- a thumb
+        // moving, a pulse, a trigger's grace expiring -- would interleave with
+        // its sequence, so they are dropped and the macro ticker is the only
+        // writer until it has finished and released.
+        if (SkillPlayback.active) return
         var buttons = 0
         var leftTrigger = 0
         var rightTrigger = 0
@@ -1273,6 +1410,11 @@ class TouchOverlayView @JvmOverloads constructor(
         skillPointer = -1
         removeCallbacks(wheelTick)
         wheel.cancel()
+        wheelTwo.cancel()
+        // A macro is an input like any other: everything up ends it, releases
+        // the frame it was holding and leaves the thumb in charge again.
+        removeCallbacks(skillTick)
+        SkillPlayback.stop()
         burstCadence.reset()
         mentality.reset()
         trace.reset()
@@ -1366,6 +1508,12 @@ class TouchOverlayView @JvmOverloads constructor(
         reconsiderStick()
     }
 
+    /** Losing focus is a lifecycle interruption: a macro does not outlive it. */
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (!hasWindowFocus && SkillPlayback.active) stopSkill()
+    }
+
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         removeCallbacks(dpadTick)
@@ -1374,6 +1522,10 @@ class TouchOverlayView @JvmOverloads constructor(
         // a posted callback holding the detached view alive.
         removeCallbacks(wheelTick)
         wheel.cancel()
+        wheelTwo.cancel()
+        // The macro's ticker must not hold a detached view alive either.
+        removeCallbacks(skillTick)
+        SkillPlayback.stop()
         invalidate()
     }
 
@@ -1497,22 +1649,23 @@ class TouchOverlayView @JvmOverloads constructor(
                             }
                         }
                         ControlKind.TRICK -> {
-                            if (id != wheel.pointer) continue
+                            val gesture = wheelFor(element)
+                            if (id != gesture.pointer) continue
                             val now = SystemClock.uptimeMillis()
                             // The sector follows the thumb from the moment it
                             // lands, so the ring is already showing the right
                             // move when it opens; only a change after that is
                             // worth a tick.
-                            val before = wheel.sector
-                            wheel.aim(x - wheel.originX, y - wheel.originY, radius(element))
-                            if (wheel.sector != before) {
-                                if (wheel.isOpen(now) && wheel.sector >= 0) triggerHaptic()
+                            val before = gesture.sector
+                            gesture.aim(x - gesture.originX, y - gesture.originY, radius(element))
+                            if (gesture.sector != before) {
+                                if (gesture.isOpen(now) && gesture.sector >= 0) triggerHaptic()
                                 changed = true
                             }
                             // Opening is a repaint as well: if the hold ran out
                             // between two samples the ring appears on this one
                             // instead of waiting for a callback.
-                            if (wheel.isOpen(now)) changed = true
+                            if (gesture.isOpen(now)) changed = true
                         }
                         else -> Unit
                     }
@@ -1665,14 +1818,16 @@ class TouchOverlayView @JvmOverloads constructor(
             }
             // One tap, one move: the runtime plays it on the skill stick and
             // holds the stick until its last frame, so nothing here has to.
-            ControlKind.SKILL -> if (NativeBridge.skillStick) NativeBridge.nativeSkillPlay(element.value)
+            ControlKind.SKILL -> playSkill(element.value)
             // The wheel opens on a hold, and the move is chosen by where the
             // thumb is when it lifts: nothing to send while it is down.
             ControlKind.TRICK -> {
                 // A wheel already open owns the gesture. A second thumb landing
                 // on the button must not close it or move its origin out from
                 // under the first; WheelGesture says whether this press took it.
-                if (wheel.press(pointerId, x, y, SystemClock.uptimeMillis())) {
+                // Each of the two buttons has its own gesture, so a thumb on
+                // one never opens, closes or moves the other.
+                if (wheelFor(element).press(pointerId, x, y, SystemClock.uptimeMillis())) {
                     removeCallbacks(wheelTick)
                     postDelayed(wheelTick, TrickWheel.HOLD_MS)
                     invalidate()
@@ -1782,13 +1937,10 @@ class TouchOverlayView @JvmOverloads constructor(
             // Only the owning finger's lift may close the wheel; a second
             // thumb's lift is not a lift of the wheel. A tap does nothing at
             // all: only a wheel that was actually held plays a move.
-            val done = wheel.release(pointerId, SystemClock.uptimeMillis())
+            val done = wheelFor(released.element).release(pointerId, SystemClock.uptimeMillis())
             if (done != null) {
                 removeCallbacks(wheelTick)
-                if (done.wasHold) {
-                    val move = released.element.trickMove(done.sector)
-                    if (move >= 0 && NativeBridge.skillStick) NativeBridge.nativeSkillPlay(move)
-                }
+                if (done.wasHold) playSkill(released.element.trickMove(done.sector))
                 invalidate()
             }
         }
@@ -2613,11 +2765,12 @@ class TouchOverlayView @JvmOverloads constructor(
                     // Open is derived every frame from the owning finger and
                     // the clock. Nothing can clear a flag mid-hold, so the ring
                     // stays up for as long as the thumb keeps rolling.
-                    val owner = wheel.pointer
+                    val gesture = wheelFor(element)
+                    val owner = gesture.pointer
                     if (owner >= 0 && claims.elementFor(owner) === element &&
-                        wheel.isOpen(SystemClock.uptimeMillis())
+                        gesture.isOpen(SystemClock.uptimeMillis())
                     ) {
-                        drawTrickRing(canvas, element, alpha)
+                        drawTrickRing(canvas, element, alpha, gesture)
                     }
                 }
             }
@@ -2644,17 +2797,22 @@ class TouchOverlayView @JvmOverloads constructor(
     }
 
     /**
-     * The wheel itself: eight wedges around the thumb that opened it, the one
+     * The wheel itself: four wedges around the thumb that opened it, the one
      * under the thumb lit, each labelled with its move's short name. Drawn
      * around the landing point rather than the control, so the ring comes to the
-     * thumb and the thumb never has to find a circle.
+     * thumb and the thumb never has to find a circle. Each of the two skill
+     * buttons draws from its own gesture, so both rings can be up at once.
      */
-    private fun drawTrickRing(canvas: Canvas, element: ControlElement, alpha: Float) {
-        val cx = wheel.originX
-        val cy = wheel.originY
+    private fun drawTrickRing(
+        canvas: Canvas, element: ControlElement, alpha: Float, gesture: WheelGesture,
+    ) {
+        val cx = gesture.originX
+        val cy = gesture.originY
         val r = radius(element)
         val outer = r * 1.95f
         val inner = r * 0.72f
+        val step = 360f / TrickWheel.SECTORS
+        val half = step / 2f
         val previousAlign = text.textAlign
         val previousSize = text.textSize
         text.textAlign = Paint.Align.CENTER
@@ -2662,29 +2820,29 @@ class TouchOverlayView @JvmOverloads constructor(
         for (sector in 0 until TrickWheel.SECTORS) {
             // Canvas angles run clockwise from the right and the wheel's
             // sectors run the other way, so this is squarely on the wedge.
-            val start = -22.5f - 45f * sector
-            val chosen = sector == wheel.sector
+            val start = -half - step * sector
+            val chosen = sector == gesture.sector
             tempRect.set(cx - outer, cy - outer, cx + outer, cy + outer)
             fill.color = if (chosen) {
                 Color.argb((alpha * 205f).toInt().coerceIn(0, 255), 56, 189, 248)
             } else {
                 Color.argb((alpha * 130f).toInt().coerceIn(0, 255), 15, 23, 42)
             }
-            canvas.drawArc(tempRect, start, 45f, true, fill)
+            canvas.drawArc(tempRect, start, step, true, fill)
             if (chosen) {
                 stroke.color = Color.argb(235, 224, 242, 254)
                 stroke.strokeWidth = max(1.5f, density * 1.5f)
-                canvas.drawArc(tempRect, start, 45f, true, stroke)
+                canvas.drawArc(tempRect, start, step, true, stroke)
             }
             // An empty sector says nothing rather than showing a wrong name.
             val move = element.trickMove(sector)
             if (move < 0) continue
-            val radians = Math.toRadians(-45.0 * sector)
+            val radians = Math.toRadians(-step.toDouble() * sector)
             val labelRadius = (inner + outer) * 0.5f
             val lx = cx + (Math.cos(radians) * labelRadius).toFloat()
             val ly = cy + (Math.sin(radians) * labelRadius).toFloat()
             text.color = if (chosen) Color.WHITE else Color.argb(225, 226, 232, 240)
-            canvas.drawText(SkillMoves.short(move), lx, ly - (text.descent() + text.ascent()) * 0.5f, text)
+            canvas.drawText(SkillCatalog.short(move), lx, ly - (text.descent() + text.ascent()) * 0.5f, text)
         }
         // The deadzone is drawn too: a thumb inside it has chosen nothing.
         fill.color = Color.argb((alpha * 200f).toInt().coerceIn(0, 255), 9, 12, 18)

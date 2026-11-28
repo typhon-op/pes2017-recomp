@@ -23,7 +23,8 @@ class WheelGestureTest {
 
     /** A point [sector]'s direction, far enough out to leave the deadzone. */
     private fun at(sector: Int, distance: Float = radius): Pair<Float, Float> {
-        val degrees = Math.toRadians(sector * 45.0)
+        // Four sectors, 90 degrees apart: 0 right, 1 up, 2 left, 3 down.
+        val degrees = Math.toRadians(sector * 90.0)
         return (kotlin.math.cos(degrees) * distance).toFloat() to
             (-kotlin.math.sin(degrees) * distance).toFloat()
     }
@@ -50,8 +51,8 @@ class WheelGestureTest {
         // dropped out during exactly this, so the assertion is made at every
         // single sample, not only at the end.
         for (lap in 0 until 2) {
-            for (step in 0 until 8 * 6) {
-                val now = TrickWheel.HOLD_MS + step * 16L + lap * 8 * 6 * 16L
+            for (step in 0 until TrickWheel.SECTORS * 6) {
+                val now = TrickWheel.HOLD_MS + step * 16L + lap * TrickWheel.SECTORS * 6 * 16L
                 val sector = (step / 6) % TrickWheel.SECTORS
                 val (dx, dy) = at(sector)
                 wheel.aim(dx, dy, radius)
@@ -72,11 +73,11 @@ class WheelGestureTest {
         assertEquals(0, wheel.sector)
         assertTrue(wheel.isOpen(now))
         // Straight across to the opposite sector, then to each diagonal in turn.
-        val (leftX, leftY) = at(4)
+        val (leftX, leftY) = at(2)
         wheel.aim(leftX, leftY, radius)
-        assertEquals(4, wheel.sector)
+        assertEquals(2, wheel.sector)
         assertTrue(wheel.isOpen(now))
-        for (sector in intArrayOf(7, 1, 5, 3, 6, 2)) {
+        for (sector in intArrayOf(3, 1, 2, 0)) {
             val (dx, dy) = at(sector)
             wheel.aim(dx, dy, radius)
             assertEquals(sector, wheel.sector)
@@ -116,7 +117,7 @@ class WheelGestureTest {
         // with samples whose id == wheel.pointer, so the stranger's movement
         // never reaches aim(). The owner's own does.
         wheel.aim(-radius, 0f, radius)
-        assertEquals(4, wheel.sector)
+        assertEquals(2, wheel.sector)
         assertTrue(wheel.isOpen(now + 10L))
     }
 
@@ -137,12 +138,12 @@ class WheelGestureTest {
     fun theOwnersLiftClosesItAndReportsTheMove() {
         val wheel = WheelGesture()
         wheel.press(4, 250f, 250f, 1_000L)
-        val (dx, dy) = at(2)
+        val (dx, dy) = at(1)
         wheel.aim(dx, dy, radius)
         val done = wheel.release(4, 1_000L + TrickWheel.HOLD_MS + 30L)
         assertNotNull(done)
         assertTrue("held, so the move plays", done!!.wasHold)
-        assertEquals(2, done.sector)
+        assertEquals(1, done.sector)
         assertEquals(-1, wheel.pointer)
         assertEquals(-1, wheel.sector)
         assertFalse(wheel.isOpen(1_000L + TrickWheel.HOLD_MS + 40L))
@@ -152,7 +153,7 @@ class WheelGestureTest {
     fun aQuickTapClosesWithNoMove() {
         val wheel = WheelGesture()
         wheel.press(5, 250f, 250f, 1_000L)
-        val (dx, dy) = at(1)
+        val (dx, dy) = at(0)
         wheel.aim(dx, dy, radius)
         val done = wheel.release(5, 1_000L + TrickWheel.HOLD_MS - 1)
         assertNotNull(done)

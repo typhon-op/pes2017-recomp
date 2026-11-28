@@ -388,13 +388,17 @@ class SprintLatch(
  * Which sector of the skill wheel a thumb is over, and when the wheel is open
  * at all.
  *
- * Eight sectors, 45 degrees each, starting at the right and running the way a
- * clock face's numbers do the other way: sector 0 right, 1 up-right, 2 up, 3
- * up-left, 4 left, 5 down-left, 6 down, 7 down-right. The screen's y grows
+ * Four sectors, 90 degrees each, starting at the right and running
+ * anticlockwise: sector 0 right, 1 up, 2 left, 3 down. The screen's y grows
  * downward, so the angle is taken from -dy. The deadzone is what makes a
  * quick tap nothing at all: inside a quarter of the radius the thumb has not
  * said which move it wants, and the hold threshold is what keeps an ordinary
  * press from opening the wheel in the first place.
+ *
+ * Four is the shape the two skill buttons ship with: one thumb, four places,
+ * and every one of them a whole macro from [SkillCatalog]. The 45-degree ring
+ * it replaced put eight names under one thumb and left the diagonals too easy
+ * to hit by accident.
  */
 object TrickWheel {
     /** How long the thumb has to stay down before the wheel opens. */
@@ -403,7 +407,7 @@ object TrickWheel {
     /** The fraction of the radius that is "no move chosen". */
     const val DEADZONE = 0.25f
 
-    const val SECTORS = 8
+    const val SECTORS = 4
 
     /** Degrees per sector. */
     private const val STEP_DEGREES = 360.0 / SECTORS
