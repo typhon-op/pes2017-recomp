@@ -309,6 +309,13 @@ class TouchOverlayView @JvmOverloads constructor(
     // is what keeps its steps the length the catalogue says, and the overlay is
     // the only thing that pushes the pad while it runs: touch samples are
     // ignored, so a thumb cannot land inside the RS or LS sequence.
+    // Deadlines are absolute (start + n frames), not one delay after another:
+    // postDelayed only guarantees "not before", and a few late wakes in a row
+    // would otherwise stretch the macro away from the milliseconds it was
+    // written in.
+    private var skillStartedAt = 0L
+    private var skillFrameIndex = 0L
+
     private val skillTick = object : Runnable {
         override fun run() {
             if (!SkillPlayback.active) {
@@ -317,7 +324,13 @@ class TouchOverlayView @JvmOverloads constructor(
             }
             pushSkillFrame()
             invalidate()
-            if (SkillPlayback.active) postDelayed(this, skillFrameMs()) else finishSkill()
+            if (SkillPlayback.active) {
+                skillFrameIndex++
+                val due = skillStartedAt + skillFrameIndex * skillFrameMs()
+                postDelayed(this, (due - SystemClock.uptimeMillis()).coerceAtLeast(0L))
+            } else {
+                finishSkill()
+            }
         }
     }
 
@@ -1069,7 +1082,19 @@ class TouchOverlayView @JvmOverloads constructor(
         wheel.cancel()
         wheelTwo.cancel()
         skillPointer = -1
-        if (NativeBridge.skillStick) NativeBridge.nativeSkillEnd()
+        // The runtime's own flick sequencer has to be empty before the macro
+        // starts: `android::input::Poll` lets a draining pulse *overwrite* the
+        // right stick it was given, so a direction left over from the thumb's
+        // last flick would replace the macro's first RS frames. Toggling the
+        // flick mode off clears the classifier, the pulses and the clicks; it
+        // is set back at once if the player had it on.
+        if (NativeBridge.skillStick) {
+            NativeBridge.nativeSkillStick(false)
+            if (prefs.flickSkillStick) NativeBridge.nativeSkillStick(true)
+        }
+        // And the physical pad: a button held down before the macro started has
+        // no new event to mute it, and would be merged into every frame.
+        mutePhysicalPads()
         leftSmoothing.reset()
         sprintLatch.reset()
         burstCadence.reset()
@@ -1079,9 +1104,19 @@ class TouchOverlayView @JvmOverloads constructor(
         pulseUntil = 0L
         removeCallbacks(pulseClear)
         removeCallbacks(skillTick)
+        skillStartedAt = SystemClock.uptimeMillis()
+        skillFrameIndex = 1
         pushSkillFrame()
-        postDelayed(skillTick, skillFrameMs())
+        postDelayed(
+            skillTick,
+            (skillStartedAt + skillFrameMs() - SystemClock.uptimeMillis()).coerceAtLeast(0L),
+        )
         invalidate()
+    }
+
+    /** Hands the physical pads' own state to [GamepadInput] to let go of. */
+    private fun mutePhysicalPads() {
+        (context as? GameActivity)?.muteGamepads()
     }
 
     /** Sends the macro's next guest frame, exactly one per tick. */
@@ -1099,6 +1134,8 @@ class TouchOverlayView @JvmOverloads constructor(
     private fun finishSkill() {
         removeCallbacks(skillTick)
         SkillPlayback.stop()
+        skillStartedAt = 0L
+        skillFrameIndex = 0L
         wheel.cancel()
         wheelTwo.cancel()
         removeCallbacks(wheelTick)
@@ -1121,6 +1158,8 @@ class TouchOverlayView @JvmOverloads constructor(
     private fun stopSkill() {
         removeCallbacks(skillTick)
         SkillPlayback.stop()
+        skillStartedAt = 0L
+        skillFrameIndex = 0L
         if (NativeBridge.isLoaded()) pushState()
         invalidate()
     }
@@ -2480,6 +2519,10 @@ class TouchOverlayView @JvmOverloads constructor(
      */
     private fun sendSkill(x: Float, y: Float) {
         if (!flicking) return
+        // A macro owns the right stick: a thumb that keeps moving on the RS
+        // would feed the runtime's flick sequencer, whose pulse is written over
+        // the macro's RS in `Poll`.
+        if (SkillPlayback.active) return
         val element = claims.elementFor(skillPointer) ?: return
         if (element.kind != ControlKind.STICK) return
         val travel = RightStick.flickTravel(

@@ -112,3 +112,49 @@ Not verified: no Android device or emulator is available here, so no macro has
 been played inside PES 2017, no sequence has been tuned against the real title,
 and the two buttons have not been seen on a phone. The mappings come from the
 supplied sheet; the timings are the requested initial ranges, not Konami's.
+
+## Verification pass (0.3.7): the engine, the signature, the input path
+
+**The reference engine is not newer.** `https://gofile.io/d/lvE7MgKA` was
+downloaded again through a browser session (the guest contents API answers
+`error-notPremium` from this VM). The APK is `pes2017-recomp-tfix6-0.3.5-language-kickoff-skill-rs.apk`,
+58,202,322 bytes, SHA-256 `32ef9113…a32206`, and its `lib/arm64-v8a/libpes17.so`
+is `0f23d706edc36ecbd0173fd410a9489079482edd31cb56957817b5a185635e68` — byte for
+byte the engine inside 0.3.6 and 0.3.7. There was no newer engine to integrate.
+
+**Signature.** The project's Gradle config has no debug signing block of its own;
+AGP signs the debug variant with the standard Android debug key. `apksigner`
+reports for both the 0.3.5 reference and 0.3.7: verifies, v2 scheme true, one
+signer, `CN=Android Debug`, certificate SHA-256
+`313c86251348b6607cb12831c0be3a5203d78544ddc2a67b7b7d8984a5aa69d0`. No release
+key is used. An unsigned copy of 0.3.7 is produced for inspection by stripping
+the v2 APK Signing Block (`app-debug-unsigned.apk`, zip-valid, `apksigner` says
+"DOES NOT VERIFY"); it is not installable, because Android requires a signature.
+
+**The input path, as built.** `playSkill` → `SkillPlayback.start` compiles the
+catalogue's milliseconds into `PadFrame`s at the run's rate → one frame per
+`skillTick` → `NativeBridge.nativeTouchState(buttons, lt, rt, lx, ly, rx, ry)` →
+JNI builds `Pad{buttons, leftTrigger, rightTrigger, leftX…, rightX…}` and stores
+it under the touch lock → `android::input::Poll` copies it and merges the native
+skill pulses and the hardware pads. Order is carried by the frame sequence, and
+each frame is a whole state: X, then A, then the RS flick, then the LS exit; RT
+is 255 only for its own steps; RB's two taps are separated by neutral frames.
+
+Three integration faults were found by following that path and fixed:
+
+1. `Poll` lets the runtime's flick sequencer **overwrite** the right stick
+   (`if (flick) out.rightX = skillX`). A pulse still draining from the thumb's
+   last flick — or any RS touch during the macro — would replace the macro's RS
+   frames. The native flick state is now cleared at macro start (mode off/on) and
+   `sendSkill` ignores touch travel while a macro runs.
+2. `GamepadInput.push` only muted the slot of the *next event*; a button held
+   down before the macro started had no new event and stayed merged into every
+   frame by `Poll`. `GamepadInput.muteAll()` now sends neutral for every
+   connected slot at macro start.
+3. The ticker used one `postDelayed` after another, so late wakes stretched the
+   macro. Deadlines are now absolute (`start + n × frame`).
+
+**Still not verified in-game.** `adb devices` lists no device and there is no
+`/dev/kvm`, so no emulator either. No skill or combo has been played in PES 2017;
+the JVM tests prove the compiled frames and their order, not the title's
+recognition of them.

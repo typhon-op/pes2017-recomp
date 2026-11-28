@@ -1165,3 +1165,28 @@ The packaged `lib/arm64-v8a/libpes17.so` is `0f23d706…`, i.e. the same engine 
 **Still not verified.** No device or emulator: no macro was played in the title,
 no sequence was tuned against it, and the buttons were not seen on a phone. The
 mappings follow the supplied sheet; the timings are its initial ranges.
+
+## tfix6 (2026-11-28, later): engine re-check, signature, input-path fixes — 0.3.7
+
+**Reference re-checked.** `lvE7MgKA` re-downloaded (58,202,322 B, SHA-256
+`32ef9113…a32206`); its `libpes17.so` is `0f23d706…` — identical to 0.3.6, so
+there was no newer engine to integrate.
+
+**Signature.** Debug variant signed by AGP with the Android debug key
+(`CN=Android Debug`, cert SHA-256 `313c8625…69d0`), v2 only, no release key.
+An unsigned copy (`app-debug-unsigned.apk`) is produced by stripping the signing
+block; it is zip-valid but not installable.
+
+**Input-path fixes.** Native flick pulses could overwrite the macro's RS in
+`android::input::Poll`; the flick sequencer is now cleared at macro start and RS
+touch travel is ignored while it plays. Physical-pad state held down before the
+macro was merged into every frame; `GamepadInput.muteAll()` now runs at macro
+start. Ticker scheduling is absolute rather than cumulative.
+
+**Checks.** 442 JVM tests, 0 failures (two combo/order tests added);
+`:app:assembleDebug` BUILD SUCCESSFUL. No device (`adb devices` empty) and no
+`/dev/kvm`, so in-game behaviour remains unverified.
+
+**APK 0.3.7.** versionCode 57, debug-signed, 58,217,314 B, SHA-256
+`f639dd7c…3035`, md5 `0af589e11236e481dd38b2e05f2d3620`; unsigned copy
+58,213,218 B, SHA-256 `c4adc80a…9650`. Engine `0f23d706…` in both.

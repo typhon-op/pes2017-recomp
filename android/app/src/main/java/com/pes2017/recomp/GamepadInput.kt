@@ -77,6 +77,25 @@ class GamepadInput {
 
     fun isEnabled(): Boolean = enabled
 
+    /**
+     * Lets go of every slot a physical pad is on. A skill macro takes the pad
+     * for its whole length, and a state the runtime already holds would
+     * otherwise be merged into every frame of it: `push` only mutes the slot
+     * the next event belongs to, and a button held down with no new event never
+     * sends one. Called once when a macro starts, and by the overlay's
+     * everything-up path.
+     */
+    fun muteAll() {
+        for (slot in 0 until 4) {
+            if (!slots.containsValue(slot)) continue
+            buttons[slot] = 0
+            axes[slot].fill(0f)
+            triggers[slot][0] = 0
+            triggers[slot][1] = 0
+            push(slot)
+        }
+    }
+
     /** Called at start-up and whenever a device is added or removed. */
     fun refreshDevices() {
         val seen = HashSet<Int>()

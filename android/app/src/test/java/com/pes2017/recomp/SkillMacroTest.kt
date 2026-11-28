@@ -148,6 +148,44 @@ class SkillMacroTest {
     }
 
     @Test
+    fun aComboRunsItsFourInputsInTheSheetsOrder() {
+        // Fake shot -> Ronaldo chop: X, A, an RS flick right, then the LS up.
+        val frames = SkillMacro.compile(
+            SkillCatalog.at(SkillCatalog.indexOfId("fake-chop-up"))!!, 60,
+        )
+        val x = frames.indexOfFirst { it.buttons == SkillCatalog.Bits.X }
+        val a = frames.indexOfFirst { it.buttons == SkillCatalog.Bits.A }
+        val chop = frames.indexOfFirst { it.rx != 0f }
+        val exit = frames.indexOfFirst { it.lx != 0f || it.ly != 0f }
+        assertTrue("X first", x >= 0)
+        assertTrue("then A", a > x)
+        assertTrue("then the RS flick", chop > a)
+        assertTrue("then the LS exit", exit > chop)
+        // The flick is right and the exit up, the chop's own directions.
+        assertTrue(frames[chop].rx > 0f && frames[chop].ry == 0f)
+        assertTrue(frames[exit].ly > 0f && frames[exit].lx == 0f)
+    }
+
+    @Test
+    fun aShieldComboHoldsRtThenDragsAndTurns() {
+        // Shield -> drag back -> turn up: RT + LS, RS down, LS left, LS up-right.
+        val frames = SkillMacro.compile(
+            SkillCatalog.at(SkillCatalog.indexOfId("shield-drag-turn-up"))!!, 60,
+        )
+        assertTrue("the shield holds RT", frames.first().rt == 255)
+        assertTrue("with the LS already pushing", frames.first().ly > 0f)
+        val drag = frames.indexOfFirst { it.rx == 0f && it.ry < 0f }
+        val left = frames.indexOfFirst { it.lx < 0f }
+        val turn = frames.indexOfFirst { it.lx > 0f && it.ly > 0f }
+        assertTrue("the drag comes after the shield", drag > 0)
+        assertTrue("then the LS left", left > drag)
+        assertTrue("then the turn", turn > left)
+        // RT is a hold of the first leg only: every later frame has let go, or
+        // the turn would still be a shield.
+        assertTrue("RT is released", frames.drop(drag).all { it.rt == 0 })
+    }
+
+    @Test
     fun theDeflectionsAreThePadScaledOnes() {
         val frames = SkillMacro.compile(
             SkillCatalog.at(SkillCatalog.indexOfId("knock-forward"))!!, 60,

@@ -1355,6 +1355,16 @@ class GameActivity : AppCompatActivity(), NativeListener {
         pads.setEnabled(on)
     }
 
+    /**
+     * Lets go of every physical pad. A skill macro owns the pad for the whole
+     * of its sequence, and a state the runtime is already holding -- a button
+     * pressed before the macro started, with no new event to replace it --
+     * would otherwise be merged into each of its frames.
+     */
+    fun muteGamepads() {
+        pads.muteAll()
+    }
+
     private fun setDefendingPad(defending: Boolean) {
         prefs.defendingPad = defending
         // One path for the pause menu and the on-pitch chip, so the two can
