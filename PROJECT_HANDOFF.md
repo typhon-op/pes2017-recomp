@@ -1286,7 +1286,8 @@ as an update), versionName `V0.2.4`, **unsigned** on purpose:
 `59f47ebb230a171fa042f4aed4852161add7a6f0a6849cc62f2a0caa80089870`.
 `:app:assembleRelease` BUILD SUCCESSFUL in 5 m 36 s with
 `-PprebuiltNative=libpes17_prebuilt` (nothing of the runtime was compiled);
-446 JVM tests, 0 failures. `apksigner verify` says `DOES NOT VERIFY — Missing
+451 JVM tests, 0 failures (BuiltinLayoutTest checks the shipped pad parses
+to the reference fractions). `apksigner verify` says `DOES NOT VERIFY — Missing
 META-INF/MANIFEST.MF`, which is what an unsigned apk is. R8 ran
 (`minifyReleaseWithR8`, 79,296-line `mapping.txt`, 20,566-line `usage.txt`) and
 the dex went from 7.9 MB to 1.2 MB; the manifest's sixteen components and the
