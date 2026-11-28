@@ -483,7 +483,9 @@ class TouchOverlayView @JvmOverloads constructor(
      * the stage it asks for. While auto is on, nothing else moves the switch:
      * there is no second latch, timer or callback that can decide on its own.
      */
-    private val stickSwitch = StickSwitch()
+    // Seeded from the saved choice before the first input arrives, so a pad
+    // whose default is Manual never follows a phase or a pause on the way in.
+    private val stickSwitch = StickSwitch().apply { auto = prefs.stickAuto }
 
     /**
      * A stick, a d-pad or the pill used while the sheet is up. A controller's

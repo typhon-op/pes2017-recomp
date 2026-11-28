@@ -1282,16 +1282,17 @@ Start/Start menu pairs.
 
 **APK V0.2.4.** versionCode 61 (over the 0.3.10 debug build's 60, so it installs
 as an update), versionName `V0.2.4`, **unsigned** on purpose:
-`app-release-unsigned.apk`, 50,288,352 B, SHA-256
-`59f47ebb230a171fa042f4aed4852161add7a6f0a6849cc62f2a0caa80089870`.
-`:app:assembleRelease` BUILD SUCCESSFUL in 5 m 36 s with
+`app-release-unsigned.apk`, 50,288,456 B, SHA-256
+`b0a40a47769ccbef77be004a8d5b23ffcb560ae1234b109c0c29b1818a7c49f5`.
+`:app:assembleRelease` BUILD SUCCESSFUL in 1 m 15 s with
 `-PprebuiltNative=libpes17_prebuilt` (nothing of the runtime was compiled);
-451 JVM tests, 0 failures (BuiltinLayoutTest checks the shipped pad parses
-to the reference fractions). `apksigner verify` says `DOES NOT VERIFY — Missing
-META-INF/MANIFEST.MF`, which is what an unsigned apk is. R8 ran
-(`minifyReleaseWithR8`, 79,296-line `mapping.txt`, 20,566-line `usage.txt`) and
-the dex went from 7.9 MB to 1.2 MB; the manifest's sixteen components and the
-JNI bridge are kept by name in `proguard-rules.pro`.
+455 JVM tests, 0 failures (BuiltinLayoutTest checks the shipped pad parses to
+the reference fractions, StickSwitchTest that a fresh install is Manual and
+that Auto still follows when it is switched on). `apksigner verify` says
+`DOES NOT VERIFY — Missing META-INF/MANIFEST.MF`, which is what an unsigned apk
+is. R8 ran (`minifyReleaseWithR8`, 79,315-line `mapping.txt`, 20,567-line
+`usage.txt`) and the dex went from 7.9 MB to 1.2 MB; the manifest's own
+components and the JNI bridge are kept by name in `proguard-rules.pro`.
 
 Engine: `0f23d706edc36ecbd0173fd410a9489079482edd31cb56957817b5a185635e68`,
 taken from the supplied `pes2017-recomp-tfix6-0.3.10-debug.apk`
@@ -1304,8 +1305,10 @@ re-cut from the signed `pes17native.apk` when it is uploaded.
 What changed on the Android side: the pass button's down swipe is LB alone
 (`Switch Player`), its tap is still the pass and is held back until the lift so
 the two can never fire together; ATTACK / DEFENSE are `ALWAYS` instead of
-`MATCH`; the Stick Switch row is gone from the pause menu while auto stays the
-default; the shipped pad is the reference `controls-slot_1.json` (sizes,
+`MATCH`; the Stick Switch row is gone from the pause menu and the Left Stick
+mode defaults to **Manual** (`Prefs.DEFAULT_STICK_AUTO = false`, a saved choice
+still wins, Auto works whenever it is set); the shipped pad is the reference
+`controls-slot_1.json` (sizes,
 positions, stick placement) so a fresh install and Reset to default both give
 it. Not verified: any on-device claim — there is no phone or emulator here, so
 the new pad, the swipe, the hidden row and the release apk itself are untested

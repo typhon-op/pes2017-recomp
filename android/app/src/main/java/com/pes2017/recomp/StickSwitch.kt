@@ -41,8 +41,11 @@ class StickSwitch {
      * Whether the switch follows the game at all ([Prefs.stickAuto]). Turning it
      * off forgets everything the pad inferred, so turning it back on starts from
      * the engine's answer instead of a menu that may have closed meanwhile.
+     *
+     * It starts off, which is [Prefs.DEFAULT_STICK_AUTO]: a fresh installation
+     * uses the Manual mode, and Auto is a choice the player makes.
      */
-    var auto: Boolean = true
+    var auto: Boolean = Prefs.DEFAULT_STICK_AUTO
         set(value) {
             if (field == value) return
             field = value

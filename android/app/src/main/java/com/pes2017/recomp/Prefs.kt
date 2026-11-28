@@ -654,13 +654,17 @@ class Prefs(context: Context) {
      * waiting for a tap. On, a running match gets the MATCH half (the sprint at
      * the rim), the title's menus and a pause get the MENU half (no RB at all);
      * a tap on the pill is then a one-off override (StickSwitch). Off is what
-     * the pad shipped with, so an update does not move anyone's switch.
+     * the pad ships with -- [DEFAULT_STICK_AUTO] -- so a fresh install starts on
+     * Manual and an update does not move anyone's switch.
+     *
+     * Hiding the Stick Switch row from the pause menu did not change this: the
+     * choice is gone from the menu, not from the pad, and auto is still there to
+     * be turned on by whoever restores the setting.
      */
     var stickAuto: Boolean
-        // Auto is the default now that the choice is no longer offered in the
-        // pause menu: the switch follows the title, which is what a fresh pad
-        // wants. A player who had picked manual keeps the value already stored.
-        get() = store.getBoolean(KEY_STICK_AUTO, true)
+        // Manual unless this player has stored a choice: a value written by an
+        // earlier build wins, so nobody's Auto or Manual is overwritten here.
+        get() = store.getBoolean(KEY_STICK_AUTO, DEFAULT_STICK_AUTO)
         set(value) = store.edit().putBoolean(KEY_STICK_AUTO, value).apply()
 
     /**
@@ -873,6 +877,15 @@ class Prefs(context: Context) {
         private const val KEY_OBSOLETE_THREAD_LIMIT = "cpuThreadLimit"
         private const val KEY_STICK_STAGE = "stickStage"
         private const val KEY_STICK_AUTO = "stickAuto"
+
+        /**
+         * What a fresh installation gets for [stickAuto]: Manual.
+         *
+         * Public and constant so the default can be checked without a device --
+         * [StickSwitch] starts from the same value, and `StickSwitchTest` pins
+         * both, together with Auto still working when it is switched on.
+         */
+        const val DEFAULT_STICK_AUTO = false
         private const val KEY_DEFENDING_PAD = "defendingPad"
 
         /** The movement stick under the thumb, anywhere in its half of the screen. */

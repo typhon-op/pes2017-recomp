@@ -294,4 +294,78 @@ class StickSwitchTest {
         // A tap made in play stops standing once the sheet opens.
         assertNotEquals(playing.key(), sheet.key())
     }
+    // ---- what a fresh installation gets --------------------------------------
+
+    /**
+     * Manual, not Auto: the switch waits for the pill unless the player has
+     * asked for otherwise. Nothing the game does may move it on its own, and
+     * the hidden Stick Switch row is not a reason to turn Auto on.
+     */
+    @Test
+    fun aFreshInstallationIsManual() {
+        assertFalse("the saved default is Manual", Prefs.DEFAULT_STICK_AUTO)
+        assertFalse("the switch starts Manual too", StickSwitch().auto)
+
+        val pad = Pad(auto = Prefs.DEFAULT_STICK_AUTO)
+        pad.inMatch()
+        pad.inMenus()
+        pad.inMatch()
+        pad.start()
+        pad.cross()
+        pad.sync()
+        pad.feed(pad.switch.onPaused(true))
+        pad.feed(pad.switch.onMatchState(MatchState.IN_PLAY))
+
+        assertTrue("Manual never moves the switch by itself", pad.applied.isEmpty())
+        assertNull(pad.switch.mode)
+    }
+
+    /** Auto still follows the title, exactly as before, once it is switched on. */
+    @Test
+    fun autoStillWorksWhenItIsEnabled() {
+        val pad = Pad(auto = true)
+
+        pad.inMatch()
+        assertEquals(listOf(MATCH), pad.applied)
+        pad.inMenus()
+        assertEquals(listOf(MATCH, MENU), pad.applied)
+        pad.inMatch()
+        assertEquals(listOf(MATCH, MENU, MATCH), pad.applied)
+    }
+
+    /** A player who turns Auto on later starts following from that moment. */
+    @Test
+    fun autoCanBeSwitchedOnLater() {
+        val pad = Pad(auto = Prefs.DEFAULT_STICK_AUTO)
+        pad.inMatch()
+        assertTrue(pad.applied.isEmpty())
+
+        pad.switch.auto = true
+        pad.sync()
+        assertEquals(listOf(MATCH), pad.applied)
+        pad.start()
+        assertEquals(listOf(MATCH, MENU), pad.applied)
+    }
+
+    /**
+     * And a tap on the pill still overrides a switch that is on: it is applied
+     * by the caller directly, and the next sync in the same game state leaves it
+     * alone. With auto off the tap is not an override -- Manual has no auto to
+     * override.
+     */
+    @Test
+    fun thePillStillOverridesAuto() {
+        val pad = Pad(auto = true)
+        pad.inMatch()
+        pad.tap(Prefs.STAGE_TWO)
+        assertEquals(MENU, pad.switch.mode)
+        pad.sync()
+        assertEquals("the override holds", MENU, pad.switch.mode)
+        assertEquals(listOf(MATCH), pad.applied)
+
+        val manual = Pad(auto = Prefs.DEFAULT_STICK_AUTO)
+        manual.inMatch()
+        manual.tap(Prefs.STAGE_TWO)
+        assertNull("Manual has no auto to override", manual.switch.mode)
+    }
 }
