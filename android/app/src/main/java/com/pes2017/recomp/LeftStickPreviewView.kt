@@ -172,7 +172,11 @@ class LeftStickPreviewView @JvmOverloads constructor(
         val r = radius()
         if (r <= 0f) return
 
-        // The pad's own stick, at this page's radius and full opacity.
+        // The pad's own stick, at this page's radius and full opacity. The run's
+        // halo is the pad's too: the same latch, drawn by the same StickArt, so
+        // the preview shows exactly the glow a match stick shows while RB is
+        // being sent. The page has no RB of its own, so the latch is the whole
+        // of the condition here -- the same one that turns the readout to RUN.
         StickArt.draw(
             canvas = canvas,
             density = density,
@@ -182,6 +186,7 @@ class LeftStickPreviewView @JvmOverloads constructor(
             alpha = 1f,
             faded = false,
             deflection = if (touched) floatArrayOf(outX, outY) else null,
+            sprintHalo = touched && sprintLatch.active,
             label = "LS",
         )
 

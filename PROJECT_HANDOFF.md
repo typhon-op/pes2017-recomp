@@ -1190,3 +1190,24 @@ start. Ticker scheduling is absolute rather than cumulative.
 **APK 0.3.7.** versionCode 57, debug-signed, 58,217,314 B, SHA-256
 `f639dd7c…3035`, md5 `0af589e11236e481dd38b2e05f2d3620`; unsigned copy
 58,213,218 B, SHA-256 `c4adc80a…9650`. Engine `0f23d706…` in both.
+
+## tfix6 (2026-11-28, later again): the preview's sprint halo — 0.3.8
+
+**The change.** The Left stick customization preview (`LeftStickPreviewView`) now
+passes `sprintHalo = touched && sprintLatch.active` to the shared `StickArt.draw`,
+so a run lights the preview's rim with the same two blue rings the MATCH stick
+wears in the touchscreen layout. It is the one drawing routine and the one
+condition; the pad, its geometry, its throw and every other control are
+untouched, and the flag is read only by that call. `docs/touch-controls.md`
+records it.
+
+**Checks.** 442 JVM tests, 0 failures; `:app:assembleDebug` BUILD SUCCESSFUL
+(JDK 17, SDK 35). No device (`adb devices` empty) and no `/dev/kvm`, so the halo
+was not seen on a phone: the drawing path and the condition it passes are what
+was verified.
+
+**APK 0.3.8.** versionCode 58, debug-signed (Android debug key, v2), 58,217,290
+B, SHA-256 `7532693954b4e8c92bba5e6c3049627a530663553c06f26def4935b308ad59b3`,
+md5 `65dd751ec02fb24ee724ae26bdaa68e4`; unsigned copy 58,213,194 B, SHA-256
+`f676e17ca00a4e32b96a7a15f0d05d835d24a8fff082ffe8edd4f9f63027cb61`. Engine
+`0f23d706…` in both.

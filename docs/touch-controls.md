@@ -285,7 +285,11 @@ Six new `Prefs` keys (`leftStickPreset`, `leftStickDeadzone`,
 `leftStickSprint`), each clamped on read and write; a missing or unknown value
 falls back to the shipped numbers, and no existing Match/Menu key is touched.
 The preview is its own view on its own screen: it shares no touch stream with
-the pad.
+the pad. It is drawn by the pad's own `StickArt.draw`, and it passes the same
+`sprintHalo` the MATCH stick does whenever its own sprint latch is engaged, so a
+run lights the preview's rim with the identical blue halo (0.3.8). Nothing about
+the stick's geometry, throw, hit area or the pad itself changes: the flag is
+read only by that one drawing call.
 
 ## The two-stage stick
 
