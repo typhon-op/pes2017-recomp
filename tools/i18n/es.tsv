@@ -430,28 +430,6 @@ restore_backup_done	Copia restaurada
 backup_missing	Todavía no hay ninguna copia
 restore_controls_confirm_title	¿Restaurar los controles predeterminados?
 restore_confirm_text	Cada control vuelve a su posición, tamaño y asignación de fábrica. El mando actual se guarda como copia, y «Restaurar la última copia» lo devuelve.
-controls_guide	Guía de controles
-guide_intro	Todo lo que puede hacer el mando, leído de los controles que usas ahora.
-guide_essentials	Lo esencial
-guide_essentials_text	Pulgar izquierdo: mover. El stick se coloca donde apoyas el pulgar en la mitad izquierda, o se queda en su sitio si lo prefieres fijo. Empújalo hasta el borde para esprintar: funciona con el stick normal y solo mientras hay un partido en pantalla, y la carrera se mantiene hasta que vuelves dentro del punto de suelta. El stick de dos etapas da más alcance y no esprinta, así que puede usarse en los menús del juego. Pulgar derecho: el rombo de acciones. La cruceta sobre el stick es para tácticas; se desvanece tras tres segundos sin tocarla y vuelve cuando tocas, o deslizas un pulgar, donde está.
-guide_dribbling	Regate
-guide_dribbling_text	Rueda el pulgar entre pase, centro, tiro y pase al hueco sin levantarlo: la dirección con la que sales se lee como un deslizamiento. Mantén RB y centra el stick para amagar. Pulsa RB dos veces para el arranque.
-guide_wheel	Rueda de recursos
-guide_wheel_text	Mantén SKILL un momento y se abre bajo el pulgar un anillo de ocho gestos. Desliza hacia un sector y levanta. Una pulsación rápida no hace nada, así que un pulgar en reposo no dispara un regate.
-guide_defending	Defensa
-guide_defending_text	Elige el mando defensivo en Ajustes, Controles. Los botones de acción mantienen su posición y ganan una segunda etiqueta: presión, equipo, entrada y portero. El LB cercano al pulgar cambia de jugador; el LB lejano es la copia de ataque.
-guide_swipes	Deslizamientos
-guide_swipes_text	Cada botón de acción, extra y táctico envía una orden distinta en cada una de sus cuatro direcciones. Selecciona uno y toca Direcciones de deslizamiento: cada dirección abre primero un grupo — nada, los botones del mando, dobles pulsaciones, un modificador mantenido con un botón de acción (L1 + pase, R2 + tiro), un golpe completo del stick izquierdo o derecho, o un modificador con un golpe de stick — y luego las entradas de ese grupo. Una dirección asignada se envía al levantar el pulgar: un botón simple como una pulsación, una combinación o un golpe de stick como una secuencia corta mantenida, una doble pulsación como dos pulsaciones. Las flechas del borde muestran lo asignado, y el editor avisa cuando un recorrido está bloqueado. L1 y R1 son modificadores, así que no llevan deslizamientos propios.
-guide_customization	Personalización
-guide_custom_buttons	Botones extra (C1–C10)
-guide_custom_buttons_text	Diez botones extra vienen ocultos: círculos tenues en la parte superior del editor, fuera del mando hasta que les des una tarea. Selecciona uno, asigna su pulsación central y sus cuatro deslizamientos, y se une al mando. La pareja táctica es SW1 y ADV (instrucciones avanzadas: mantén LT y usa los brazos de la cruceta). L1 y R1 siguen siendo modificadores — L1 + pase, R1 + tiro — en vez de destinos de deslizamiento, y una doble pulsación en pase juega el uno-dos.
-guide_custom_buttons_summary	%1$d de %2$d botones extra están asignados.
-guide_customization_text	Pausa y elige Editar controles, o abre Ajustes, Controles, Colocar los controles en pantalla. Arrastra el control seleccionado y usa la banda de abajo: los deslizadores cambian su tamaño y opacidad, el interruptor lo oculta, Guardar disposición y Disposiciones guardan, cargan o comparten el mando, y Direcciones de deslizamiento y Rueda de recursos asignan lo que envía. Con un control seleccionado, Más ofrece Asignar, Cambiar nombre, Quitar, Deshacer y Rehacer; sin nada seleccionado ofrece Añadir un control, Perfiles, Exportar, Importar, Deshacer y Rehacer. Restablecer este y Restablecer todo están junto a Listo, y Restaurar controles predeterminados siempre a un toque.
-guide_menus	Menús
-guide_menus_text	En un partido, Menú pausa el juego y abre Continuar, Editar controles, Guía de controles, los interruptores del mando táctil y del mando físico, Gráficos rápidos, el nivel del HUD y Salir; el partido sigue en pausa hasta que sales del menú o del editor. Antes de un partido, el menú ofrece Jugar, Instalar el juego, Controlador gráfico, Ajustes, Ver registro y Buscar actualizaciones. Ajustes contiene Controles, Gráficos y rendimiento y Avanzado; Sacar el mando defensivo, Colocar los controles y la restauración de controles predeterminados están en Controles.
-guide_security	Seguridad de entrada
-guide_security_text	Un toque pertenece al control donde cae hasta que ese dedo se levanta. El movimiento nunca se convierte en tiro, un deslizamiento pertenece al botón donde empezó, y ningún control retiene una tecla que no muestra.
-guide_close	Cerrar
 language	IDIOMA
 language_title	Idioma
 language_hint	Todas las pantallas se muestran en este idioma. La elección se conserva al cerrar la aplicación y se aplica al instante al cambiarla.

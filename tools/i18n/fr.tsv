@@ -430,28 +430,6 @@ restore_backup_done	Sauvegarde restaurée
 backup_missing	Aucune sauvegarde pour l’instant
 restore_controls_confirm_title	Restaurer les contrôles par défaut ?
 restore_confirm_text	Chaque contrôle reprend sa position, sa taille et son attribution d’usine. Le pavé actuel est conservé en sauvegarde, et « Restaurer la dernière sauvegarde » le ramène.
-controls_guide	Guide des contrôles
-guide_intro	Tout ce que le pavé peut faire, d’après les contrôles que vous utilisez actuellement.
-guide_essentials	Essentiel
-guide_essentials_text	Pouce gauche : déplacement. Le stick se place là où vous posez le pouce sur la moitié gauche, ou reste dans son logement si vous le préférez fixe. Poussez-le jusqu’au bord pour sprinter : cela fonctionne avec le stick normal et seulement pendant un match ; la course se maintient jusqu’à ce que vous reveniez en deçà du point de relâchement. Le stick à deux étages donne une portée plus longue et pas de sprint, il peut donc servir dans les menus du jeu. Pouce droit : le losange d’actions. La croix directionnelle au-dessus du stick sert aux tactiques ; elle s’efface après trois secondes sans contact et revient quand vous touchez, ou faites glisser un pouce, à son emplacement.
-guide_dribbling	Dribble
-guide_dribbling_text	Faites rouler le pouce entre passe, centre, tir et passe en profondeur sans le lever : la direction de sortie est lue comme un balayage. Maintenez RB et centrez le stick pour une feinte. Appuyez deux fois sur RB pour l’accélération.
-guide_wheel	Roue de gestes
-guide_wheel_text	Maintenez SKILL un instant et un anneau de huit gestes s’ouvre sous votre pouce. Glissez dans un secteur et levez. Un appui rapide ne fait rien, pour qu’un pouce au repos ne déclenche pas de feinte.
-guide_defending	Défense
-guide_defending_text	Choisissez le pavé défensif dans Paramètres, Contrôles. Les boutons d’action gardent leur position et gagnent une seconde étiquette : pressing, équipe, tacle et gardien. Le LB proche du pouce change de joueur ; le LB éloigné est la copie offensive.
-guide_swipes	Balayages
-guide_swipes_text	Chaque bouton d’action, supplémentaire et tactique envoie une commande différente dans chacune de ses quatre directions. Sélectionnez-en un et touchez Directions de balayage : chaque direction ouvre d’abord un groupe — rien, les boutons du pavé, les doubles appuis, un modificateur maintenu avec un bouton d’action (L1 + passe, R2 + tir), un coup complet du stick gauche ou droit, ou un modificateur avec un coup de stick — puis les entrées de ce groupe. Une direction attribuée est envoyée au lever du pouce : un simple bouton en un appui, une combinaison ou un coup de stick en une courte séquence maintenue, un double appui en deux pressions. Les flèches sur le bord montrent ce qui est attribué, et l’éditeur avertit quand une trajectoire est bloquée. L1 et R1 sont des modificateurs : ils ne portent pas de balayages propres.
-guide_customization	Personnalisation
-guide_custom_buttons	Boutons supplémentaires (C1–C10)
-guide_custom_buttons_text	Dix boutons supplémentaires sont livrés masqués : des cercles estompés en haut de l’éditeur, hors du pavé jusqu’à ce que vous leur donniez une tâche. Sélectionnez-en un, attribuez son appui central et ses quatre balayages, et il rejoint le pavé. La paire tactique est SW1 et ADV (consignes avancées : maintenez LT et utilisez les branches de la croix). L1 et R1 restent des modificateurs — L1 + passe, R1 + tir — et non des cibles de balayage ; un double appui sur passe joue le une-deux.
-guide_custom_buttons_summary	%1$d des %2$d boutons supplémentaires sont attribués.
-guide_customization_text	Pause puis Modifier les contrôles, ou Paramètres, Contrôles, Disposer les contrôles. Faites glisser le contrôle sélectionné et utilisez la bande du bas : les curseurs le redimensionnent et le font pâlir, l’interrupteur le masque, Enregistrer la disposition et Dispositions enregistrent, chargent ou partagent le pavé, et Directions de balayage et Roue de gestes attribuent ce qu’il envoie. Avec un contrôle sélectionné, Plus propose Attribuer, Renommer, Retirer, Annuler et Rétablir ; sans sélection, il propose Ajouter un contrôle, Profils, Exporter, Importer, Annuler et Rétablir. Réinitialiser celui-ci et Tout réinitialiser sont à côté de Terminé, et Restaurer les contrôles par défaut toujours à un toucher.
-guide_menus	Menus
-guide_menus_text	Pendant un match, Menu met le jeu en pause et ouvre Continuer, Modifier les contrôles, Guide des contrôles, les interrupteurs du pavé tactile et de la manette, Graphismes rapides, le niveau du HUD et Quitter ; le match reste en pause jusqu’à ce que vous quittiez le menu ou l’éditeur. Avant un match, le menu propose Jouer, Installer le jeu, Pilote graphique, Paramètres, Journal et Rechercher les mises à jour. Paramètres contient Contrôles, Graphismes et performances et Avancé ; Afficher le pavé défensif, Disposer les contrôles et la restauration des contrôles par défaut se trouvent sous Contrôles.
-guide_security	Sécurité des entrées
-guide_security_text	Un toucher appartient au contrôle sur lequel il se pose jusqu’au lever de ce doigt. Le déplacement ne devient jamais un tir, un balayage appartient au bouton sur lequel il a commencé, et aucun contrôle ne retient une touche qu’il n’affiche pas.
-guide_close	Fermer
 language	LANGUE
 language_title	Langue
 language_hint	Chaque écran est affiché dans cette langue. Le choix est conservé à la fermeture de l’application et s’applique immédiatement au changement.

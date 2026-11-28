@@ -33,7 +33,6 @@ ISO importing and the Bluetooth/USB gamepad path were not modified.
 | Visual theme: glass surfaces, accent rims, short press glow/scale, draw-time safeguard, effects off switch | Implemented; pure timing helpers; **not device-profiled** |
 | Swipe corridors and collision-free spacing | 64 dp retune + nearest-centre hit testing + corridor checker and editor warning; geometrically unit-tested |
 | Failsafe: schema v7 migration, backup, repair-on-load, Restore defaults / Restore backup | Implemented; migration and reset unit-tested |
-| Control guide (launcher and pause menu, live bindings) | Implemented; not device-viewed |
 | D-Pad auto-hide: four idle seconds in a match, 280 ms fade, instant wake, Settings switch | Implemented; timing unit-tested (`DpadAutoHideTest`); not device-tested |
 | Manual attacking/defending pads | Implemented (editor arrangement, Settings and pause-menu switch); automatic switching is **not** implemented and must not be claimed |
 | Skill palette and flick skill stick with native capability probes | Previously implemented; palette kept, hidden by default |
@@ -1218,8 +1217,7 @@ md5 `65dd751ec02fb24ee724ae26bdaa68e4`; unsigned copy 58,213,194 B, SHA-256
 appended every note and ability, and a sector row read `Right: SHIELD -> DRAG
 BACK -> TURN UP`. `SkillCatalog` now carries a compact `label` per id (Double
 Touch Up, Reverse Elastico, Fake Shot → Chop Up, …; the label and ring-fit checks
-are in `SkillWheelTest`), used by the sector list, the picker and the control
-guide. The ring's own `short` codes were trimmed to 8 characters so a wedge
+are in `SkillWheelTest`), used by the sector list and the picker. The ring's own `short` codes were trimmed to 8 characters so a wedge
 holds them. The whole mapping and the timed sequence moved to a new **Skill
 details** page in the same editor (`SkillCatalog.describe`), so no instruction
 was dropped, only moved. No macro, timing, mapping or layout index changed.

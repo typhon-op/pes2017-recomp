@@ -1202,12 +1202,6 @@ class GameActivity : AppCompatActivity(), NativeListener {
             getString(R.string.stick_switch) + " \u00b7 " +
                 getString(if (prefs.stickAuto) R.string.stick_switch_auto else R.string.stick_switch_manual),
         ) { paused -> paused.push { stickScreen() } }
-        rows += PesMenu.Row(getString(R.string.controls_guide)) { paused ->
-            // The guide is its own screen: close the menu first, as the old
-            // list did, so returning from it lands on the match.
-            paused.dismissNow()
-            startActivity(Intent(this, ControlGuideActivity::class.java))
-        }
         // Macros are a test tool: only with developer tools on (Settings > Advanced).
         // Recording has its own button beside Menu; playing is picked here.
         if (prefs.developerTools || Macro.recording || Macro.playing) {

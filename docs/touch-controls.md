@@ -87,8 +87,8 @@ The editor offers the whole vocabulary in two levels (`SwipeCatalogue`): a group
 first — Nothing, Buttons, Double taps, Modifier + button, Stick flicks,
 Modifier + stick — then that group's entries. The catalogue is 65 bindings
 (none, 16 plain bits, 8 double taps, 16 modifier + face, 8 stick flicks, 16
-modifier + stick), and the editor, `SwipeLabels` and the control guide all read
-it, so a command the pad can perform is always one the player can bind.
+modifier + stick), and the editor and `SwipeLabels` both read it, so a command
+the pad can perform is always one the player can bind.
 
 ## Default sixteen slots
 
@@ -679,15 +679,6 @@ per-stance copy, role, display names, and removed controls.
   all) confirms, saves the current pad as the backup, then writes the factory
   pad for the active profile.
 - **Restore last backup** brings back the one generation kept.
-
-## The control guide
-
-`ControlGuideActivity` is a full-screen, landscape guide reached from the
-launcher (**Controls guide**) and from the pause menu. Its cards read the
-player's **current** layout: the live wheel sectors, the defending labels, and
-every bound swipe on the action buttons, plus essentials, dribbling, input
-safety and where the editor lives. It is built from the same glass/accent
-tokens as the pad and has no image assets to drift out of date.
 
 ## The d-pad and its idle fade
 
