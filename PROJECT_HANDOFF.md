@@ -1004,3 +1004,121 @@ not touch the Adreno path, and measure on both.
   (re-configure only if the CMake cache is lost; the command is in `CHECKPOINT-RESUME.md`).
 - **Progress:** Lowest preset + switch fix + preset hint + frame-stats patch committed and pushed; the last
   commit is test-only (Snapdragon/Adreno regression checks, 423 tests green). No device measurement exists.
+
+## tfix6 (2026-11-28): first-install language, a readable install popup, a permanent SKILL button, the RS that pushes
+
+**Reference build.** `pes2017-recomp-tfix6-0.3.4-snapdragon-regression.apk`
+(<https://gofile.io/d/emMhAT7d>), downloaded and unpacked:
+versionCode 54 / 0.3.4, arm64-v8a. Its `lib/arm64-v8a/libpes17.so` is 139,437,904
+bytes, SHA-256
+`0f23d706edc36ecbd0173fd410a9489079482edd31cb56957817b5a185635e68` (the engine
+0.3.0-0.3.3 packaged), and that directory is the `-PprebuiltNative` input this
+pass built with. It exports `nativeSkillStick` and `nativeMatchState` and carries
+`PES17_PRESENT_MODE` / `fstats:`.
+
+The GoFile *contents API* answers `error-notPremium` to guest tokens and this
+VM's egress times out against `api.gofile.io`/`gofile.io`, while the `store-*.gofile.io`
+hosts answer. The APK was fetched through the cloud browser's own download URL,
+and this pass's upload used the store host's `contents/uploadfile` endpoint.
+
+### 1. Language before the game files
+
+`activity_install.xml` has a LANGUAGE row above the source: a 56 dp card whose
+left side is the translated label and hint and whose right side is the current
+language's own name. `InstallActivity` initialises `Prefs` and calls
+`Localization.ensure` before `WrapperTheme.apply`, so the installer itself opens
+in the saved language; tapping the row opens the same `LanguagePicker` the
+launcher uses, the row is disabled while a copy or install runs (the locale
+change rebuilds the activity), and the chosen source is saved in
+`onSaveInstanceState` so that rebuild does not lose it. New strings
+`install_language_hint`, `install_complete_title`, `install_complete_hint` are
+in all six languages (`tools/i18n/*-extra.tsv` plus the `values-*` files;
+`TranslationsTest` pins them).
+
+### 2. The install popup's two invisible buttons
+
+The popup was an `AlertDialog` with `setPositiveButton(play)` /
+`setNegativeButton(close)`. Its labels are drawn by AppCompat's alert button
+bar, which resolved the theme's `buttonStyle` (`PanelButton`: white ink,
+`pes_on_dark`) without that style's blue page background, so two white labels
+sat on nothing. Both fixes are in: the wrapper themes now set
+`alertDialogTheme` to `Theme.PES17.Dialog` / `.Dark`, which define a
+theme-following surface (`bg_dialog_surface`) and a `buttonBarButtonStyle`
+(`DialogTextAction`, theme ink) for every dialog; and the install popup is now
+`InstallCompleteDialog`, a card the app owns (`dialog_install_complete.xml`,
+`bg_install_card`, `bg_button_kickoff`, `bg_button_close`): deep-navy card,
+KICK OFF white inside a 2 dp crystal-blue outline with a halo, CLOSE crystal
+blue (`#6FE9FF`) on a dark chip, both opaque, 54 dp minimum height, equal
+weight, wrapping labels, width 92 % of the screen capped at 520 dp, and Back =
+CLOSE. The buttons read `R.string.play` ("KICK OFF") and `R.string.close`
+("CLOSE"), so they are translated in the other five languages.
+
+### 3. The SKILL button that vanished
+
+The wheel is `ControlElement("trick", TRICK, shownWhen = MATCH)` and
+`shownIn` consulted `phase.shows(...)`, so every menu the engine named
+(`MatchState.MENUS`: the in-match pause sheet, substitutions, the walk-out)
+took the button off the pad. `ControlElement.shownIn` now ignores the phase and
+match state for `ControlKind.TRICK` only; `visibleIn` (the player's switch)
+still applies, and the default mask is `ALWAYS`. Layouts saved with
+`"when": "MATCH"` load unchanged and show the wheel. No other control's phase
+rule moved. `ControlLayoutPhaseTest` pins all phases/states/stances, a saved
+MATCH layout and that LOOK still hides in menus; `SkillWheelTest` now expects
+ALWAYS.
+
+### 4. RS is the right stick, pushed every sample
+
+The flick path (`flicking`, the default) handles an RS thumb in
+`ACTION_MOVE`: it sends the flick travel (`nativeSkillTouch`) and writes the
+same travel into `stickPositions` for the analogue axes — but the branch
+returned without `changed = true`, so `pushState()` was never called for those
+moves and the held deflection never left the app: RS arrived at the title only
+as the runtime's short skill pulses. The branch now marks the change, so the
+summed right axes go out exactly as they do for a non-flick sample
+(`rightStick.add` -> `rightX/rightY` -> `nativeTouchState` -> `pad.rightX/Y` ->
+`thumbRX/thumbRY`). The left stick, the look region, the sweep and every button
+mapping are untouched; `RightStickTest` still pins the axes arithmetic.
+
+### 5. The language submenu under Dark Mode
+
+`LanguagePicker` was `AlertDialog.Builder(...).setSingleChoiceItems(...)`, i.e.
+a stock AppCompat list on the stock dialog surface: grey under the navy main
+menu, and it did not follow the mode. It is now an `AppCompatDialog` on
+`Theme.PES17.Dialog` or `.Dark` (chosen from `Prefs.darkMode` when it opens)
+with `dialog_language.xml` and rows built in code: card `?attr/pesCard`, ink
+`?attr/pesText` / `?attr/pesMuted`, the chosen row on `?attr/pesRowTop` with a
+2 dp `?attr/pesInfoText` edge, a tick and bold-italic, 48 dp rows, and a
+scrolling list so six rows plus CLOSE fit a landscape phone. Light Mode gets the
+light card from the same code.
+
+### Checks actually run
+
+- `./gradlew :app:assembleDebug -PprebuiltNative=<0.3.4 lib dir>
+  -PES17_VERSION_NAME=0.3.5 -PES17_VERSION_CODE=55`: **BUILD SUCCESSFUL**
+  (3 m 13 s), JDK 17 / SDK 35 / build-tools 35.0.0.
+- `./gradlew :app:testDebugUnitTest`: **424 tests, 0 failures** (after updating
+  `SkillWheelTest`'s `shownWhen` expectation; the new
+  `ControlLayoutPhaseTest.theSkillWheelIsNeverHiddenByTheEnginesPhaseOrMatchSignal`
+  and the three new keys in `TranslationsTest` are included).
+- Every `res/**/*.xml` parses; `aapt2 dump resources` shows
+  `install_complete_title` in `()`/ar/fr/es/ru/pt-rPT; the packaged
+  `lib/arm64-v8a/libpes17.so` hashes to `0f23d706…`.
+
+### APK this pass
+
+`android/app/build/outputs/apk/debug/app-debug.apk` (copied to
+`pes2017-recomp-tfix6-0.3.5-language-kickoff-skill-rs.apk`): **58,202,322
+bytes**, SHA-256
+`32ef9113ca1778731f004e0cdc8f939984be732e87946fc96b645e9fb8a32206`, md5
+`f7f67132d4cf5c562cb74c8a1ae5677f`, versionCode 55 / versionName 0.3.5,
+minSdk 26 / target 35, arm64-v8a, **debug build, not release-signed** (the debug
+keystore only, as built; no signing step was run). On GoFile:
+<https://gofile.io/d/lvE7MgKA> (58.2 MB, md5 matching the local file; the
+round-trip download re-hashes to the same SHA-256).
+
+### Still not verified
+
+No Android device or emulator here: the install page's language row, the
+popup's two buttons, the wheel through an in-match pause sheet, the language
+dialog in both modes, and RS in a real match were not viewed or played. What is
+verified is the sources, the JVM suite, the build, and the APK's contents.
