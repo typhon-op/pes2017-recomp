@@ -24,6 +24,12 @@ object SwipeLabels {
         translate: (String) -> String = { it },
     ): String {
         if (!action.bound) return ""
+        // The player switch is one bumper with no button beside it, and it has a
+        // name of its own in the title: "LB" is a binding, not the thing the
+        // thumb is asking for. Named before the role table, because no face
+        // button is involved and the role table would call it by a command the
+        // gesture does not send.
+        if (action.switchPlayer) return translate("Switch Player")
         // A stick throw is its own vocabulary: "LS Up", "LB + RS Left". It has
         // no button to name and no PES command to resolve to, so it is read the
         // same way on every control.

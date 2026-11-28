@@ -1196,12 +1196,10 @@ class GameActivity : AppCompatActivity(), NativeListener {
             menu = null
             startActivity(Intent(this, LeftStickActivity::class.java))
         }
-        // The row names the mode in use, so the setting can be seen to have
-        // taken without opening it again.
-        rows += PesMenu.Row(
-            getString(R.string.stick_switch) + " \u00b7 " +
-                getString(if (prefs.stickAuto) R.string.stick_switch_auto else R.string.stick_switch_manual),
-        ) { paused -> paused.push { stickScreen() } }
+        // The Stick Switch row is deliberately not offered here any more: the
+        // switch follows the title on its own (Prefs.stickAuto defaults to on,
+        // and the tap override on the MODE pill still works), so the manual /
+        // auto choice has nothing left to ask the player for.
         // Macros are a test tool: only with developer tools on (Settings > Advanced).
         // Recording has its own button beside Menu; playing is picked here.
         if (prefs.developerTools || Macro.recording || Macro.playing) {
@@ -1261,43 +1259,6 @@ class GameActivity : AppCompatActivity(), NativeListener {
             }
         }
         return PesMenu.Screen(getString(R.string.hud_menu), rows = rows)
-    }
-
-    /**
-     * Auto or manual for the MATCH/MENU switch above the movement socket. Auto
-     * follows the title -- MATCH from kick-off, MENU in its menus, MENU while
-     * this menu or the editor has the game paused, and MENU while the title's
-     * own in-match menu is open (TouchOverlayView follows START for that, since
-     * the engine keeps calling the flow a match) -- and a tap on the pill is a
-     * one-off override that lasts until the next of those changes. Manual is
-     * what the pad shipped with.
-     */
-    private fun stickScreen(): PesMenu.Screen {
-        val auto = prefs.stickAuto
-        val rows = ArrayList<PesMenu.Row>()
-        rows += PesMenu.Row(
-            getString(R.string.stick_switch_auto),
-            detail = getString(R.string.stick_switch_auto_detail),
-            checked = if (auto) true else null,
-        ) { paused ->
-            prefs.stickAuto = true
-            overlay.stickModeChanged()
-            paused.refresh()
-        }
-        rows += PesMenu.Row(
-            getString(R.string.stick_switch_manual),
-            detail = getString(R.string.stick_switch_manual_detail),
-            checked = if (!auto) true else null,
-        ) { paused ->
-            prefs.stickAuto = false
-            overlay.stickModeChanged()
-            paused.refresh()
-        }
-        return PesMenu.Screen(
-            getString(R.string.stick_switch),
-            message = getString(R.string.stick_switch_hint),
-            rows = rows,
-        )
     }
 
     private fun quitScreen(): PesMenu.Screen = PesMenu.Screen(

@@ -84,12 +84,31 @@ data class SwipeAction(
     val flick: SwipeFlick = SwipeFlick.NONE,
     val holdMs: Long = SwipeSequence.HOLD_MS,
 ) {
-    val bound: Boolean get() = bit != 0 || flick != SwipeFlick.NONE
+    /**
+     * Whether the direction sends anything. A modifier on its own counts: the
+     * player switch is LB with no button beside it, and a gesture that holds
+     * one bumper is a command even though it holds no face button.
+     */
+    val bound: Boolean
+        get() = bit != 0 || flick != SwipeFlick.NONE ||
+            (modifier != SwipeModifier.NONE && !doubleTap)
+
+    /**
+     * The player switch: LB alone, with no button of the control's own beside
+     * it. It is the one gesture that must not carry the button that started it,
+     * because a pass and a switch at once is a pass.
+     */
+    val switchPlayer: Boolean
+        get() = bit == 0 && modifier == SwipeModifier.LB && !doubleTap &&
+            flick == SwipeFlick.NONE
 
     companion object {
         val NONE = SwipeAction()
 
         fun of(bit: Int): SwipeAction = SwipeAction(bit = bit)
+
+        /** The modifier-only player switch: LB, and nothing else. */
+        fun switchPlayer(): SwipeAction = SwipeAction(modifier = SwipeModifier.LB)
 
         fun held(modifier: SwipeModifier, bit: Int): SwipeAction =
             SwipeAction(bit = bit, modifier = modifier)

@@ -1360,10 +1360,15 @@ class ControlLayout private constructor(
                     // d-pad. Nothing is held, so no thumb can leave a direction
                     // down. Parked in the band between the d-pad and the action
                     // diamond, clear of both and of every swipe corridor.
+                    // Always on screen: the mentality pair is part of the pad,
+                    // not a match-only extra. It used to be hidden whenever the
+                    // engine named a menu, which left the touch layout without
+                    // its ATTACK and DEFENSE buttons in exactly the screens the
+                    // player was looking at them from.
                     place("mentality_atk", ControlKind.MENTALITY, NativeBridge.UP, "ATTACK",
-                        410f, 222f, 132f, 0.55f, shownWhen = PhaseMask.MATCH, sub = "ATTACKING"),
+                        410f, 222f, 132f, 0.55f, sub = "ATTACKING"),
                     place("mentality_def", ControlKind.MENTALITY, NativeBridge.DOWN, "DEFENSE",
-                        410f, 150f, 132f, 0.55f, shownWhen = PhaseMask.MATCH, sub = "DEFENSE"),
+                        410f, 150f, 132f, 0.55f, sub = "DEFENSE"),
                 ),
                 widthDp, heightDp, profile,
             )
@@ -1413,11 +1418,14 @@ class ControlLayout private constructor(
                 element.setSwipeAction(Swipe.RIGHT, right)
             }
 
-            // Pass: one-two, manual, driven ground, controlled.
+            // Pass: one-two on the up swipe, the player switch on the down
+            // swipe (LB alone: the pass the thumb pressed is never sent with
+            // it), manual, driven ground, controlled. The one-two is still on
+            // the double tap of the button itself.
             bind(
                 "a",
                 SwipeAction.held(SwipeModifier.LB, NativeBridge.A),
-                SwipeAction.held(SwipeModifier.LT, NativeBridge.A),
+                SwipeAction.switchPlayer(),
                 SwipeAction.held(SwipeModifier.RB, NativeBridge.A),
                 SwipeAction.held(SwipeModifier.RT, NativeBridge.A),
             )

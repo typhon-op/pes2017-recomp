@@ -111,7 +111,11 @@ class TouchGeometryTest {
             y(attack) - y(defend) > radius(attack) * 0.96f,
         )
         assertTrue(attack.shownIn(GamePhase.MATCH))
-        assertFalse("the pair is for a match, not a menu", attack.shownIn(GamePhase.MENUS))
+        // Part of the pad, not a match-only extra: the pair is on screen in the
+        // title's menus too, and stays once the touch layout is displayed.
+        assertTrue("the pair stays in a menu", attack.shownIn(GamePhase.MENUS))
+        assertTrue(defend.shownIn(GamePhase.MENUS))
+        assertTrue(defend.shownIn(GamePhase.UNKNOWN))
         assertTrue(y(attack) + radius(attack) * 0.48f <= 360f - 8f)
         assertTrue(y(defend) - radius(defend) * 0.48f >= 8f)
     }

@@ -63,9 +63,12 @@ android {
         // 17: v0.1.0. 18: v0.1.1. 40: v0.2.0. 42: v0.2.2. 43: v0.2.3. 44: v0.2.4.
         // tools/release_engine.sh moves both of these when it publishes an
         // engine: the version belongs with the engine the apk carries.
-        versionCode = setting("PES17_VERSION_CODE")?.toIntOrNull() ?: 44
-        // Which build this is, carried inside the apk. Exactly "0.2.4" for clean release.
-        versionName = setting("PES17_VERSION_NAME") ?: "0.2.4"
+        // 61: over the 0.3.10 debug build (60), so this release installs as an
+        // update on a phone that has one, as Android requires.
+        versionCode = setting("PES17_VERSION_CODE")?.toIntOrNull() ?: 61
+        // Which build this is, carried inside the apk and shown in the launcher:
+        // exactly "V0.2.4".
+        versionName = setting("PES17_VERSION_NAME") ?: "V0.2.4"
         buildConfigField("String", "PES_XEX_SHA256", "\"$pesXexSha256\"")
         buildConfigField("String", "BUILD_SHA", "\"${setting("PES17_BUILD_SHA") ?: "local"}\"")
         buildConfigField("String", "BUILD_STAMP", "\"${setting("PES17_BUILD_STAMP") ?: "unstamped"}\"")
@@ -148,10 +151,12 @@ android {
         sourceSets.getByName("main").jniLibs.srcDir(prebuiltNative)
     }
 
-    // A release apk with no key is not installable, and an app nobody can
-    // install is not a build. A key given in the environment is used; without
-    // one the debug key signs it, which Android accepts and which makes it
-    // plain that this is not a store build.
+    // A key given in the environment signs the release. Without one the
+    // release is left UNSIGNED on purpose: the apk under
+    // app/build/outputs/apk/release is then app-release-unsigned.apk, which is
+    // the artifact that is signed on a phone afterwards. It used to fall back
+    // to the debug key, which made a "release" nobody could tell from a debug
+    // build and could not be re-signed without stripping it first.
     signingConfigs {
         val keystorePath = setting("PES17_KEYSTORE")
         if (keystorePath != null && file(keystorePath).exists()) {
@@ -166,8 +171,9 @@ android {
 
     buildTypes {
         release {
+            // Null when no key was supplied: AGP then emits the unsigned
+            // release apk and no signing key is required to build it.
             signingConfig = signingConfigs.findByName("supplied")
-                ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

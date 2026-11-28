@@ -411,6 +411,18 @@ class TouchOverlayView @JvmOverloads constructor(
     private var pendingSwipes = 0
 
     /**
+     * The fingers on a pass button whose tap has not been sent yet.
+     *
+     * The pass button's down swipe is the player switch (LB alone), and a pass
+     * followed by a switch is a pass: the title has already seen it by the time
+     * the thumb lifts. So a press on that button is held back -- recorded but
+     * not pushed -- until the lift says what the gesture was. A lift along the
+     * down swipe sends the switch only; any other lift sends the pass, exactly
+     * as a press would have.
+     */
+    private val deferredPass = HashSet<Int>()
+
+    /**
      * What the title is doing, as the runtime reports it. Controls marked for a
      * phase come and go with it; one that is about to leave the screen is let go
      * first, so a menu cannot keep a direction held into a match.
@@ -1244,6 +1256,7 @@ class TouchOverlayView @JvmOverloads constructor(
         // and stuck in the game, so a latch does not outlive the pad it was set
         // on: the jockey button starts off again on the next kick-off.
         claims.clearAll()
+        deferredPass.clear()
         dpadBits.clear()
         swipeClassifier.clear()
         pendingSwipes = 0
@@ -1559,9 +1572,13 @@ class TouchOverlayView @JvmOverloads constructor(
         // a pulse as well, which is what a double tap is built out of.
         val pulse = element.kind != ControlKind.BUTTON || element.value != NativeBridge.RB ||
             burstCadence.accept(SystemClock.uptimeMillis())
+        // The pass button waits for its lift when its down swipe is the player
+        // switch: sending the pass now would send it beside the switch.
+        val deferPass = !editing && isSwitchPlayerPass(element)
         // Recorded, not assigned: a second finger on the same control must not
         // take it from the first, and the control stays down until both lift.
-        claims.press(pointerId, element, pulse)
+        claims.press(pointerId, element, pulse, deferPass)
+        if (deferPass) deferredPass.add(pointerId)
         when (element.kind) {
             ControlKind.STICK -> when {
                 // The movement stick, floating: its socket is the thumb's
@@ -1601,8 +1618,11 @@ class TouchOverlayView @JvmOverloads constructor(
                 )
                 // Double-tapping pass is the one-two. The single tap is still a
                 // single pass: the pair only adds L1 + pass on the second press,
-                // so a tap that misses the window is simply two passes.
-                if (element.role == ControlRole.PASS &&
+                // so a tap that misses the window is simply two passes. A pass
+                // held back for the player switch has no press to double yet,
+                // so it is not part of this pair; its up swipe still plays the
+                // one-two.
+                if (!deferPass && element.role == ControlRole.PASS &&
                     passDoubleTap.press(SystemClock.uptimeMillis()) &&
                     NativeBridge.isLoaded()
                 ) {
@@ -1661,6 +1681,7 @@ class TouchOverlayView @JvmOverloads constructor(
             if (lookPointers.isEmpty()) NativeBridge.nativeLookEnd()
             return false
         }
+        val wasDeferredPass = deferredPass.remove(pointerId)
         val released = claims.release(pointerId) ?: return false
         // The lift's own coordinates are the last sample of a gesture. A fast
         // flick can travel the whole way inside the UP event -- the thumb leaves
@@ -1721,7 +1742,7 @@ class TouchOverlayView @JvmOverloads constructor(
             }
             // A swipe on the button the thumb is already on: the held bit has
             // been sent all along, and a bound direction is what the lift adds.
-            finishSwipe(pointerId, released.element, released.lastClaim)
+            finishSwipe(pointerId, released.element, released.lastClaim, wasDeferredPass)
         }
         if (released.element.kind == ControlKind.CUSTOM ||
             released.element.kind == ControlKind.TACTICAL
@@ -1927,7 +1948,12 @@ class TouchOverlayView @JvmOverloads constructor(
      * Shared by an action button and a spare: the button keeps its held bit, and
      * both add the direction the thumb ended on.
      */
-    private fun finishSwipe(pointerId: Int, element: ControlElement, lastClaim: Boolean) {
+    private fun finishSwipe(
+        pointerId: Int,
+        element: ControlElement,
+        lastClaim: Boolean,
+        deferredPass: Boolean = false,
+    ) {
         val direction = if (lastClaim) {
             swipeClassifier.end(pointerId, SystemClock.uptimeMillis())
         } else {
@@ -1935,6 +1961,24 @@ class TouchOverlayView @JvmOverloads constructor(
             Swipe.NONE
         }
         val action = element.swipeAction(direction)
+        if (deferredPass) {
+            // The pass this finger landed on was never sent. A lift along the
+            // switch sends LB and only LB; a lift that was not a swipe sends
+            // the pass the press owed; any other bound direction sends what it
+            // is bound to, which for a rebound pad may still carry the pass.
+            if (action.switchPlayer) {
+                if (SwipePriority.sendsSwipe(action)) emitSwipe(action)
+            } else if (direction != Swipe.NONE && SwipePriority.sendsSwipe(action)) {
+                emitSwipe(action)
+            } else {
+                pendingSwipes = pendingSwipes or element.value
+                liveSwipeHoldBits = element.value
+                holdLiveSwipeThroughTail()
+            }
+            Log.i(TouchTraceGate.TAG, TouchTraceGate.swipe(element.id, direction, action))
+            noteSwipeTrail(element, direction)
+            return
+        }
         // If the modifier was already held alongside the charging button, the
         // title has the combination and the lift releases it; replaying the
         // sequence would send the same command twice.
@@ -1981,6 +2025,14 @@ class TouchOverlayView @JvmOverloads constructor(
      * to a different button than the one under the thumb has no held pair to
      * keep.
      */
+    /**
+     * Whether this control's down swipe is the player switch, which is what
+     * makes its pass a gesture to read before sending rather than a press.
+     */
+    private fun isSwitchPlayerPass(element: ControlElement): Boolean =
+        element.kind == ControlKind.BUTTON && element.role == ControlRole.PASS &&
+            element.swipeAction(Swipe.DOWN).switchPlayer
+
     private fun carriesHeldButton(element: ControlElement, action: SwipeAction): Boolean =
         element.kind == ControlKind.BUTTON && element.value != 0 &&
             action.bound && !action.doubleTap && action.flick == SwipeFlick.NONE &&

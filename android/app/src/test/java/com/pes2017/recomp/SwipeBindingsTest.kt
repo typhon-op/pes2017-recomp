@@ -66,9 +66,11 @@ class SwipeBindingsTest {
         fun action(id: String, direction: Swipe) =
             pad.find(id)?.swipeAction(direction) ?: error("the default pad has $id")
 
-        // Pass: one-two, manual, driven ground, controlled.
+        // Pass: one-two, the player switch, driven ground, controlled. The
+        // switch took the down swipe; the one-two is still on the up swipe and
+        // on the button's own double tap.
         assertEquals(SwipeAction.held(SwipeModifier.LB, NativeBridge.A), action("a", Swipe.UP))
-        assertEquals(SwipeAction.held(SwipeModifier.LT, NativeBridge.A), action("a", Swipe.DOWN))
+        assertEquals(SwipeAction.switchPlayer(), action("a", Swipe.DOWN))
         assertEquals(SwipeAction.held(SwipeModifier.RB, NativeBridge.A), action("a", Swipe.LEFT))
         assertEquals(SwipeAction.held(SwipeModifier.RT, NativeBridge.A), action("a", Swipe.RIGHT))
 
@@ -98,7 +100,9 @@ class SwipeBindingsTest {
         val element = ControlLayout.defaults(800f, 360f).find("a")!!
 
         assertEquals(NativeBridge.A, element.swipeBit(Swipe.UP))
-        assertEquals(NativeBridge.A, element.swipeBit(Swipe.DOWN))
+        // The down swipe is the player switch: LB with no pass beside it.
+        assertEquals(0, element.swipeBit(Swipe.DOWN))
+        assertEquals(SwipeModifier.LB, element.swipeAction(Swipe.DOWN).modifier)
         assertEquals(NativeBridge.A, element.swipeBit(Swipe.LEFT))
         assertEquals(NativeBridge.A, element.swipeBit(Swipe.RIGHT))
     }
@@ -125,5 +129,41 @@ class SwipeBindingsTest {
         assertEquals(0, one.swipeBit(Swipe.UP))
         assertEquals(0, one.swipeBit(Swipe.DOWN))
         assertEquals(0, one.swipeBit(Swipe.LEFT))
+    }
+    /**
+     * The shipped pass button: its tap is the pass, and its down swipe is the
+     * player switch (LB alone) with a name of its own. The switch sends no pass
+     * bit at all, which is what keeps the two from firing together.
+     */
+    @Test
+    fun theShippedPassButtonTapsPassAndSwipesDownToTheSwitch() {
+        val layout = ControlLayout.defaults(800f, 360f)
+        val pass = layout.find("a") ?: error("the pad has a pass button")
+
+        assertEquals(ControlRole.PASS, pass.role)
+        assertEquals(NativeBridge.A, pass.value)
+
+        val down = pass.swipeAction(Swipe.DOWN)
+        assertTrue("the down swipe is the switch", down.switchPlayer)
+        assertEquals("LB alone", 0, down.bit)
+        assertEquals(SwipeModifier.LB, down.modifier)
+        assertEquals("Switch Player", SwipeLabels.describe(pass, down))
+
+        // The lift sends the switch sequence on its own: LB, held, then clear.
+        val steps = SwipeSequence.steps(down)
+        assertEquals(NativeBridge.LB, steps.first().buttons)
+        assertEquals(0, steps.last().buttons)
+        for (step in steps) assertEquals(0, step.buttons and NativeBridge.A)
+    }
+
+    /** Every other direction of the pass button still carries the pass. */
+    @Test
+    fun theOtherPassSwipesStillCarryThePass() {
+        val pass = ControlLayout.defaults(800f, 360f).find("a") ?: error("the pad has a pass button")
+
+        assertEquals(NativeBridge.A, pass.swipeAction(Swipe.UP).bit)
+        assertEquals(NativeBridge.A, pass.swipeAction(Swipe.LEFT).bit)
+        assertEquals(NativeBridge.A, pass.swipeAction(Swipe.RIGHT).bit)
+        assertTrue(pass.swipeAction(Swipe.UP).modifier == SwipeModifier.LB)
     }
 }

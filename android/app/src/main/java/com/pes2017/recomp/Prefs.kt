@@ -657,7 +657,10 @@ class Prefs(context: Context) {
      * the pad shipped with, so an update does not move anyone's switch.
      */
     var stickAuto: Boolean
-        get() = store.getBoolean(KEY_STICK_AUTO, false)
+        // Auto is the default now that the choice is no longer offered in the
+        // pause menu: the switch follows the title, which is what a fresh pad
+        // wants. A player who had picked manual keeps the value already stored.
+        get() = store.getBoolean(KEY_STICK_AUTO, true)
         set(value) = store.edit().putBoolean(KEY_STICK_AUTO, value).apply()
 
     /**

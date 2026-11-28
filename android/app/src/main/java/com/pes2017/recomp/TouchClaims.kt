@@ -66,10 +66,23 @@ internal class TouchClaims {
      * A finger went down on [element]. Returns whether the guest's buttons or
      * triggers changed; a stick's deflection is the caller's to compute.
      */
-    fun press(pointerId: Int, element: ControlElement, pulse: Boolean = true): Boolean {
+    fun press(
+        pointerId: Int,
+        element: ControlElement,
+        pulse: Boolean = true,
+        /** The press is recorded but holds nothing yet (see deferredPass). */
+        deferred: Boolean = false,
+    ): Boolean {
         // A pointer cannot press twice without lifting; drop whatever it had,
         // so a lost ACTION_UP cannot leave a count that never comes back down.
         release(pointerId)
+        // A deferred press owns the control for the gesture -- the finger is on
+        // it, the editor and the overlay track it -- but holds no bit: the
+        // caller sends the button when it knows the gesture was a tap.
+        if (deferred) {
+            byPointer[pointerId] = Claim(element, holds = false)
+            return false
+        }
         // A stick deflects instead of holding a bit; a skill palette button
         // fires its move on the press and holds nothing; and the wheel holds
         // nothing at all until the thumb lifts. None of their `value`s is a
