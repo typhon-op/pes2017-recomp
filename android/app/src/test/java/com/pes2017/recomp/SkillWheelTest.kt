@@ -46,6 +46,69 @@ class SkillWheelTest {
     }
 
     @Test
+    fun everySkillHasOneShortLabelWithNoInstructionsInIt() {
+        val labels = mutableSetOf<String>()
+        // Words that mean an instruction rather than a name. A label is what a
+        // button shows; the button, the direction and the timing belong to
+        // SkillCatalog.describe and to the details page.
+        // Whole words only: "Burst" contains the letters of RS and is still a
+        // name, while a standalone "RS" or "LS" is an instruction.
+        val instruction = Regex("\\b(then|LS|RS|hold|click|ms)\\b", RegexOption.IGNORE_CASE)
+        for (index in 0 until SkillCatalog.COUNT) {
+            val label = SkillCatalog.label(index)
+            assertTrue("skill $index has a label", label.isNotEmpty())
+            assertTrue("skill $index label is unique", labels.add(label))
+            assertTrue("skill $index label fits a button: '$label'", label.length <= 24)
+            assertFalse(
+                "skill $index label carries no instruction: '$label'",
+                instruction.containsMatchIn(label),
+            )
+        }
+        // The names the sheet gives by hand, so a reworded catalogue is caught.
+        assertEquals("Double Touch Up", SkillCatalog.label(SkillCatalog.indexOfId("double-touch-up")))
+        assertEquals("Reverse Elastico", SkillCatalog.label(SkillCatalog.indexOfId("reverse-elastico")))
+        assertEquals("Roulette Up", SkillCatalog.label(SkillCatalog.indexOfId("roulette-up")))
+        assertEquals("Fake Shot → Chop Up", SkillCatalog.label(SkillCatalog.indexOfId("fake-chop-up")))
+    }
+
+    @Test
+    fun theRingLabelFitsTheWedge() {
+        // The four-sector ring draws these inside a wedge, so a long one is
+        // clipped rather than wrapped.
+        for (index in 0 until SkillCatalog.COUNT) {
+            val short = SkillCatalog.short(index)
+            assertTrue("skill $index ring label fits: '$short'", short.length <= 8)
+        }
+    }
+
+    @Test
+    fun theDetailsKeepTheWholeMappingAndSequence() {
+        for (index in 0 until SkillCatalog.COUNT) {
+            val detail = SkillCatalog.describe(index)
+            assertTrue("skill $index details name it", detail.contains(SkillCatalog.label(index)))
+            assertTrue(
+                "skill $index details keep the catalogue name",
+                detail.contains(SkillCatalog.name(index)),
+            )
+            // One numbered line per step of the macro that actually plays.
+            for (step in 1..SkillCatalog.at(index)!!.steps.size) {
+                assertTrue("skill $index step $step is described", detail.contains("\n$step. "))
+            }
+            if (SkillCatalog.ability(index).isNotEmpty()) {
+                assertTrue(
+                    "skill $index details keep its ability",
+                    detail.contains(SkillCatalog.ability(index)),
+                )
+            }
+        }
+        // A move with an RS/LS half says both, in words.
+        val elastico = SkillCatalog.describe(SkillCatalog.indexOfId("elastico"))
+        assertTrue(elastico, elastico.contains("RS down-right"))
+        assertTrue(elastico, elastico.contains("LS up-right"))
+        assertTrue(elastico, elastico.contains("Flip Flap"))
+    }
+
+    @Test
     fun everyGroupHoldsTheSkillsTheSheetPutsThere() {
         assertEquals(
             listOf("Dribbling", "Flicks", "Step overs", "Spins", "Directional", "Combos"),

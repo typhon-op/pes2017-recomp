@@ -528,7 +528,15 @@ class ControlEditPanel(
 
     // ---- what the skill buttons play -----------------------------------------
 
-    /** The four sectors, in the wheel's own order, so the list reads like the ring. */
+    /**
+     * The four sectors, in the wheel's own order, so the list reads like the
+     * ring, plus the details page.
+     *
+     * A row names the move and nothing else: the button, the direction and the
+     * timing are in [showSkillDetails], not in every label. A sector's row used
+     * to carry the move's whole execution too, which is wider than a phone and
+     * makes the picker read as a wall of text instead of four choices.
+     */
     private fun showSkillWheel() {
         val element = current ?: return
         val labels = (0 until TrickWheel.SECTORS).map { sector ->
@@ -536,20 +544,18 @@ class ControlEditPanel(
             activity.getString(
                 R.string.skill_wheel_sector,
                 sectorName(sector),
-                if (move < 0) activity.getString(R.string.button_none) else SkillCatalog.name(move),
+                if (move < 0) activity.getString(R.string.button_none) else SkillCatalog.label(move),
             )
-        }
-        listScreen(activity.getString(R.string.skill_wheel), labels) { sector ->
-            pickSkillMove(element, sector)
+        } + activity.getString(R.string.skill_details)
+        listScreen(activity.getString(R.string.skill_wheel), labels) { which ->
+            if (which < TrickWheel.SECTORS) pickSkillMove(element, which) else showSkillDetails()
         }
     }
+
     /**
      * One sector's move: none, or any macro the app's catalogue carries, listed
-     * under its group. The timing and the ability ride beside the name because
-     * a macro supplies the whole input -- RS, LS exit and buttons -- and because
-     * a move the player's squad cannot do looks identical to a move that is
-     * broken. Both strings come from the catalogue and are technical labels
-     * rather than translated prose, like the names.
+     * under its group by its short name. The execution belongs to the details
+     * page: a picker row is a name to choose, not a manual entry.
      */
     private fun pickSkillMove(element: ControlElement, sector: Int) {
         val labels = ArrayList<String>(SkillCatalog.COUNT + 1)
@@ -558,13 +564,7 @@ class ControlEditPanel(
         indices.add(-1)
         for (group in SkillCatalog.groups()) {
             for (move in SkillCatalog.inGroup(group)) {
-                val hint = SkillCatalog.hint(move)
-                val needs = SkillCatalog.ability(move)
-                labels.add(buildString {
-                    append(SkillCatalog.name(move))
-                    if (needs.isNotEmpty()) append(" (").append(needs).append(')')
-                    if (hint.isNotEmpty()) append(" — ").append(hint)
-                })
+                labels.add(SkillCatalog.label(move))
                 indices.add(move)
             }
         }
@@ -574,6 +574,32 @@ class ControlEditPanel(
             overlay.refresh()
             show(element)
             save()
+        }
+    }
+
+    /**
+     * Every macro, with everything its button label leaves out: the catalogue's
+     * full name, the ability the title gates it on, what the player supplies
+     * and the whole timed sequence. Read-only -- choosing a move is the sector
+     * page's job -- so this is the reference the short labels point at.
+     */
+    private fun showSkillDetails() {
+        val labels = ArrayList<String>(SkillCatalog.COUNT)
+        val indices = ArrayList<Int>(SkillCatalog.COUNT)
+        for (group in SkillCatalog.groups()) {
+            for (move in SkillCatalog.inGroup(group)) {
+                labels.add(SkillCatalog.label(move))
+                indices.add(move)
+            }
+        }
+        listScreen(activity.getString(R.string.skill_details), labels) { which ->
+            val move = indices[which]
+            screen {
+                PesMenu.Screen(
+                    SkillCatalog.label(move),
+                    message = SkillCatalog.describe(move),
+                )
+            }
         }
     }
     /** 0 right, then anticlockwise, the way [TrickWheel] numbers them. */

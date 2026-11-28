@@ -1,140 +1,248 @@
 package com.pes2017.recomp
 
 /**
- * What the pad knows about the title's own in-match menu -- the sheet START
- * opens over a running match (Resume, Game Plan, Substitutions, the way out).
+ * The one authority on the MATCH/MENU switch above the movement socket.
  *
- * The engine cannot answer this quickly. While the sheet is up the title keeps
- * naming the flow it was already in, and the name it returns to when the sheet
- * closes is not announced until the title is actually back in play, seconds
- * later. Waiting for that is what left the switch on MENU after Cross.
+ * The switch follows one piece of state -- is the title's menu up? -- and every
+ * input that can answer it goes through this class. There is no second latch in
+ * the view, no timer, and no callback that can move the switch on its own: the
+ * caller feeds in what happened (a press, the engine's flow, a pause) and
+ * applies the stage this class returns.
+ *
+ * The game answers the question in two ways, and they are not equally good:
+ *
+ *  * The engine's *named flow* (`runtime/match_state.h`) is pushed the moment
+ *    the title enters a procedure. `Menus` is a menu; `Match/...` is the match
+ *    flow. It is authoritative, and it is what resets the pad's own knowledge.
+ *  * The title's own in-match pause sheet -- Resume, Game Plan, Substitutions
+ *    -- stays inside the `Match/...` flow: the engine keeps calling it a
+ *    match. Nothing in the engine says when that sheet opens or closes, so
+ *    the pad follows the two keys that do: START (which toggles it) and Cross
+ *    (which is its Resume while it is untouched). Those are read as press
+ *    edges -- a held START is one press, not sixty -- and only while the match
+ *    is actually being played.
+ *
+ * The result is idempotent by construction: [publish] only reports a stage when
+ * it differs from the one the switch already holds, so asking for MATCH in
+ * MATCH cannot cause a side effect, and a fast START/START or START/Cross pair
+ * is two transitions in the order the player made them, never a suppressed one.
+ *
+ * Pure and free of `Context`, so `StickSwitchTest` checks every sequence without
+ * a device.
  */
-enum class StickSheet {
-    /** No sheet the pad opened: the engine's answer is the whole rule. */
-    ABSENT,
+class StickSwitch {
 
-    /** The sheet is up: MENU, whatever flow name the engine is still saying. */
-    OPEN,
+    companion object {
+        /** No tap override: auto owns the switch. */
+        const val NO_OVERRIDE = Int.MIN_VALUE
+    }
 
     /**
-     * The player has just left the sheet -- Cross on Resume, or START again.
-     *
-     * This is the one thing the pad knows and the engine does not: the match is
-     * coming back, so the switch goes to MATCH on this frame rather than on the
-     * next phase sample. It outranks the engine only until the engine says
-     * something *different* from what it said while the sheet was open, which
-     * is when [TouchOverlayView] drops it and the flow is the rule again.
+     * Whether the switch follows the game at all ([Prefs.stickAuto]). Turning it
+     * off forgets everything the pad inferred, so turning it back on starts from
+     * the engine's answer instead of a menu that may have closed meanwhile.
      */
-    RESUMED,
-}
-
-/**
- * Where the MATCH/MENU switch above the movement socket belongs when the player
- * has asked it to follow the game (`Prefs.stickAuto`), instead of tapping it.
- *
- * The rule is one sentence: **MATCH while a match is running, MENU in the
- * title's menus, whenever the game is paused, and while the title's own
- * in-match menu is open** (a paused match is still the match flow, so the pause
- * has to be a source of its own, and the in-match menu -- Game Plan,
- * Substitutions, the pause sheet START opens -- is a menu even though the engine
- * still calls the flow `Match/...`).
- *
- * Two sources are read in a fixed order, because they answer at different
- * speeds. The engine's *named flow* (`MatchState`, pushed the moment the title
- * enters a procedure) is the game's own state and outranks the *phase*, which
- * is the last name the title said and is sampled twice a second. A state
- * neither has named yet is not an answer, so auto leaves the switch alone
- * there rather than guessing: a build whose phase signal never arrives must
- * behave like Manual, not like a pad that can never sprint.
- *
- * Pure and free of `Context`, so `StickSwitchTest` checks every case without a
- * device -- the same arrangement `GamePhase`/`PhaseMask` have.
- */
-object StickSwitch {
-
-    /** No tap override: auto owns the switch. */
-    const val NO_OVERRIDE = Int.MIN_VALUE
-
-    /**
-     * The stage auto wants, or `null` to leave the player's own switch alone.
-     *
-     * `sheet` is the title's sheet as the pad followed it (see [StickSheet]) and
-     * `matchState` is the flow the engine named, which outranks the sampled
-     * `phase`.
-     *
-     * `override` is the state a tap on the pill was made in ([key]): while the
-     * game is still in that state the tap stands, and the moment it changes --
-     * kick-off, a pause, the title's menu opening or closing, another screen --
-     * auto takes the switch back.
-     */
-    fun stage(
-        auto: Boolean,
-        phase: GamePhase,
-        paused: Boolean,
-        sheet: StickSheet,
-        matchState: MatchState = MatchState.UNKNOWN,
-        override: Int = NO_OVERRIDE,
-    ): Int? {
-        if (!auto) return null
-        if (override != NO_OVERRIDE && override == key(phase, paused, sheet)) return null
-        // A sheet is a menu even while the flow name still says match.
-        if (paused || sheet == StickSheet.OPEN) return Prefs.STAGE_TWO
-        // The player has just resumed: MATCH on this frame. The engine's own
-        // answer is still the sheet's for as long as the title takes to walk
-        // back into play, and waiting for it is the delay this removes.
-        if (sheet == StickSheet.RESUMED) return Prefs.STAGE_ONE
-        // The flow the engine named: pushed, one event per change.
-        return when (matchState) {
-            MatchState.LOADING, MatchState.IN_PLAY -> Prefs.STAGE_ONE
-            MatchState.MENUS -> Prefs.STAGE_TWO
-            // Nothing named yet: the last flow name is all there is.
-            MatchState.UNKNOWN -> when (phase) {
-                GamePhase.MATCH -> Prefs.STAGE_ONE
-                GamePhase.MENUS -> Prefs.STAGE_TWO
-                GamePhase.UNKNOWN -> null
+    var auto: Boolean = true
+        set(value) {
+            if (field == value) return
+            field = value
+            if (!value) {
+                mode = null
+                override = NO_OVERRIDE
+                menu = false
+                navigated = false
+                resumedUnder = null
             }
         }
+
+    /** What the title named last, sampled twice a second. */
+    var phase: GamePhase = GamePhase.UNKNOWN
+        private set
+
+    /** What the engine named last, pushed on the change. */
+    var matchState: MatchState = MatchState.UNKNOWN
+        private set
+
+    /** Whether the app has paused the guest (its menu, the editor, the way out). */
+    var paused: Boolean = false
+        private set
+
+    /**
+     * The title's own in-match pause sheet, as the pad followed it. START opens
+     * it in a match and closes it again; Cross on its untouched Resume closes
+     * it; anything the engine names that is not the match closes it.
+     */
+    var menu: Boolean = false
+        private set
+
+    /** The stage last asked for, or null when the switch has no answer. */
+    var mode: Int? = null
+        private set
+
+    /** Why [mode] was last asked for, for the logcat line. */
+    var because: String = ""
+        private set
+
+    /** Whether a thumb or a d-pad has walked the sheet since it opened. */
+    private var navigated = false
+
+    /** The state a tap on the pill was made in, while auto is on. */
+    private var override = NO_OVERRIDE
+
+    /**
+     * The engine's answer when a resume outranked it: the press is fresher than
+     * a menu the engine has not stopped naming yet, and the pad holds MATCH
+     * until the engine names the match again. Cleared by that confirmation, never
+     * by a clock.
+     */
+    private var resumedUnder: Pair<GamePhase, MatchState>? = null
+
+    // ---- the inputs ----------------------------------------------------------
+
+    /** Recompute from the state the game is in now. */
+    fun sync(): Int? = publish(decide())
+
+    fun onPaused(value: Boolean): Int? {
+        if (paused == value) return null
+        paused = value
+        return publish(decide())
+    }
+
+    fun onPhase(value: GamePhase): Int? {
+        if (phase == value) return null
+        phase = value
+        // With no named flow, the coarse sample is the only engine answer. A
+        // sample that says the match is back does close the pad's sheet -- that
+        // is the title playing again, which is what the sheet was covering. A
+        // sample that says menus does not: it can lag behind a resume, and the
+        // press the pad followed is fresher than a menu the title already left.
+        if (matchState == MatchState.UNKNOWN && value == GamePhase.MATCH) closeMenu()
+        return publish(decide())
+    }
+
+    fun onMatchState(value: MatchState): Int? {
+        if (matchState == value) return null
+        matchState = value
+        when (value) {
+            // The title really is in a menu: whatever the pad thought was open
+            // is not, and the engine's answer is the rule again.
+            MatchState.MENUS -> closeMenu()
+            // The engine named the match: the resume is confirmed.
+            MatchState.IN_PLAY, MatchState.LOADING -> resumedUnder = null
+            MatchState.UNKNOWN -> Unit
+        }
+        return publish(decide())
     }
 
     /**
-     * The sheet's next state from one key press, with no clock and no phase.
+     * One START press edge from the pad, already on its way to the title.
      *
-     * START toggles it: open in a match, and the title's own resume when it is
-     * already up. Cross (A) is the sheet's Resume while the sheet is untouched,
-     * because the sheet opens with **Resume** highlighted; once a thumb has
-     * navigated (the stick, the d-pad, the pill), Cross selects another row
-     * instead and closes nothing. Nothing here reads a button on its own: a
-     * press counts only together with the state it was made in.
+     * In the title's menus, and while a match is still loading (`MatchSetup`,
+     * where START is the title's own skip through the pre-match), the press is
+     * the title's and changes nothing. In play it opens the pause sheet, and
+     * closes it when it is already open.
      */
-    fun sheetAfter(
-        current: StickSheet,
-        startPressed: Boolean = false,
-        cancelPressed: Boolean = false,
-        navigated: Boolean = false,
-    ): StickSheet = when {
-        startPressed -> if (current == StickSheet.OPEN) StickSheet.RESUMED else StickSheet.OPEN
-        cancelPressed && current == StickSheet.OPEN && !navigated -> StickSheet.RESUMED
-        else -> current
+    fun onStart(): Int? {
+        if (!auto || paused) return null
+        if (!engineInMatch()) return null
+        if (matchState == MatchState.LOADING) return null
+        if (menu) {
+            closeMenu()
+            if (!engineInMatch()) resumedUnder = phase to matchState
+        } else {
+            menu = true
+            navigated = false
+            resumedUnder = null
+        }
+        return publish(decide())
     }
 
     /**
-     * Whether the engine's answer says the title is still in a match flow.
-     *
-     * The named flow wins where there is one, because it is pushed; the sampled
-     * phase is the fallback for a build that has not named a flow yet.
+     * One Cross/A press edge. While the sheet is open and nothing has been
+     * navigated, A is its Resume: the match is back on this press, not on the
+     * engine's next sample. Once a thumb has walked the sheet, Cross selects the
+     * highlighted row instead and the sheet stays open.
      */
-    fun inMatchFlow(phase: GamePhase, matchState: MatchState): Boolean = when (matchState) {
+    fun onCross(): Int? {
+        if (!auto || paused || !menu || navigated) return null
+        closeMenu()
+        if (!engineInMatch()) resumedUnder = phase to matchState
+        return publish(decide())
+    }
+
+    /** A stick, a d-pad or the pill used while the sheet is up. */
+    fun onNavigate() {
+        if (menu) navigated = true
+    }
+
+    /**
+     * A tap on the pill, which the player applied by hand: it stands while the
+     * game stays in the state it was made in, and auto takes the switch back the
+     * moment that changes.
+     */
+    fun onTap(applied: Int) {
+        if (!auto) return
+        override = key()
+        mode = applied
+        because = "the player's tap"
+    }
+
+    /** The state a tap is made in: phase, pause and the pad's sheet together. */
+    fun key(): Int =
+        (phase.ordinal * 2 + if (paused) 1 else 0) * 2 + if (menu) 1 else 0
+
+    // ---- the rule ------------------------------------------------------------
+
+    private fun decide(): Int? {
+        if (!auto) return null
+        if (override != NO_OVERRIDE) {
+            if (override == key()) return null
+            override = NO_OVERRIDE
+        }
+        // The app's own pause is a menu whatever the title is doing.
+        if (paused) return Prefs.STAGE_TWO
+        // A resume stands over a menu the engine is still naming.
+        if (resumedUnder != null) {
+            if (engineInMatch()) resumedUnder = null else return Prefs.STAGE_ONE
+        }
+        if (matchState == MatchState.MENUS) return Prefs.STAGE_TWO
+        if (matchState == MatchState.UNKNOWN && phase == GamePhase.MENUS) return Prefs.STAGE_TWO
+        if (menu) return Prefs.STAGE_TWO
+        if (engineInMatch()) return Prefs.STAGE_ONE
+        // Nothing named yet, and no sheet: leave the player's switch alone rather
+        // than guess (a build whose signal is broken must behave like Manual).
+        return null
+    }
+
+    /** The engine's answer: the named flow wins where there is one. */
+    private fun engineInMatch(): Boolean = when (matchState) {
         MatchState.LOADING, MatchState.IN_PLAY -> true
         MatchState.MENUS -> false
         MatchState.UNKNOWN -> phase == GamePhase.MATCH
     }
 
-    /**
-     * The state a tap was made in: one number per (phase, paused, sheet)
-     * combination. A tap with the pad editor open, a tap on the pitch and a tap
-     * inside the title's pause sheet are different states, so leaving one does
-     * not keep an override alive.
-     */
-    fun key(phase: GamePhase, paused: Boolean, sheet: StickSheet): Int =
-        (phase.ordinal * 2 + if (paused) 1 else 0) * StickSheet.entries.size + sheet.ordinal
+    private fun closeMenu() {
+        menu = false
+        navigated = false
+        resumedUnder = null
+    }
+
+    /** One stage change, and only one: a repeat of the current stage is silence. */
+    private fun publish(next: Int?): Int? {
+        if (!auto || next == null) return null
+        if (next == mode) return null
+        mode = next
+        because = reason(next)
+        return next
+    }
+
+    private fun reason(next: Int): String = when {
+        paused -> "paused"
+        next == Prefs.STAGE_ONE && resumedUnder != null -> "resumed"
+        next == Prefs.STAGE_TWO && menu -> "the title's pause sheet"
+        next == Prefs.STAGE_TWO && matchState == MatchState.MENUS -> "the engine's menu"
+        next == Prefs.STAGE_TWO -> "the menus"
+        matchState == MatchState.IN_PLAY || matchState == MatchState.LOADING -> "the match flow"
+        else -> "the match"
+    }
 }

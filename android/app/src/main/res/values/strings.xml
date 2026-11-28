@@ -496,6 +496,7 @@
     <string name="stance_toast_attack">Attacking pad</string>
     <string name="stance_toast_defend">Defending pad</string>
     <string name="skill_wheel">Skill wheel</string>
+    <string name="skill_details">Skill details</string>
     <string name="skill_wheel_sector">%1$s: %2$s</string>
     <string name="skill_wheel_sector_title">Skill for this direction</string>
     <string name="skill_sector_up_right">Up-right</string>

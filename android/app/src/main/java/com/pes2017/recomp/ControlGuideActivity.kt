@@ -194,7 +194,8 @@ class ControlGuideActivity : AppCompatActivity() {
 
     /**
      * The two skill buttons as the player has them now: four sectors each, and
-     * the macro bound to every one of them.
+     * the macro bound to every one of them, by its short name. The execution
+     * sequence is on the editor's details page, not in this summary.
      */
     private fun wheelSummary(layout: ControlLayout): String {
         val sectors = arrayOf(
@@ -208,7 +209,7 @@ class ControlGuideActivity : AppCompatActivity() {
             for (sector in sectors.indices) {
                 if (sector >= wheel.trickMoves.size) break
                 val move = wheel.trickMove(sector)
-                val name = if (move < 0) getString(R.string.button_none) else SkillCatalog.name(move)
+                val name = if (move < 0) getString(R.string.button_none) else SkillCatalog.label(move)
                 lines.add("· " + getString(sectors[sector]) + " — " + name)
             }
         }

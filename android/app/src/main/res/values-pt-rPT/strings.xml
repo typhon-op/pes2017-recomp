@@ -372,6 +372,7 @@
     <string name="stance_toast_attack">Comando de ataque</string>
     <string name="stance_toast_defend">Comando defensivo</string>
     <string name="skill_wheel">Roda de fintas</string>
+    <string name="skill_details">Detalhes da finta</string>
     <string name="skill_wheel_sector">%1$s: %2$s</string>
     <string name="skill_wheel_sector_title">Finta para esta direção</string>
     <string name="skill_sector_up_right">Cima à direita</string>

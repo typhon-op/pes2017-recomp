@@ -372,6 +372,7 @@
     <string name="stance_toast_attack">لوحة الهجوم</string>
     <string name="stance_toast_defend">لوحة الدفاع</string>
     <string name="skill_wheel">عجلة المهارات</string>
+    <string name="skill_details">تفاصيل المهارة</string>
     <string name="skill_wheel_sector">%1$s: %2$s</string>
     <string name="skill_wheel_sector_title">مهارة هذا الاتجاه</string>
     <string name="skill_sector_up_right">أعلى يمينًا</string>

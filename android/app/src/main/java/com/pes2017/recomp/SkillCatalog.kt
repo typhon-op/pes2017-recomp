@@ -361,33 +361,33 @@ object SkillCatalog {
         // 6. Skill combinations.
 
         Skill(
-            "double-touch-burst-up", "DOUBLE TOUCH UP -> BURST", "DBL-BURST", "Combos",
+            "double-touch-burst-up", "DOUBLE TOUCH UP -> BURST", "DBL-BRST", "Combos",
             listOf(flick(Dir.UP), exit(Dir.RIGHT), tapPair(Bits.RB), tapPair(Bits.RB), run(Dir.UP_RIGHT)),
         ),
         Skill(
-            "double-touch-burst-down", "DOUBLE TOUCH DOWN -> BURST", "DBL-BURST-D", "Combos",
+            "double-touch-burst-down", "DOUBLE TOUCH DOWN -> BURST", "DBL-BR-D", "Combos",
             listOf(flick(Dir.DOWN), exit(Dir.RIGHT), tapPair(Bits.RB), tapPair(Bits.RB), run(Dir.DOWN_RIGHT)),
         ),
         Skill(
-            "step-over-combo-up", "STEP OVER COMBO UP", "STEPCOMBO-U", "Combos",
+            "step-over-combo-up", "STEP OVER COMBO UP", "STEP-C-U", "Combos",
             listOf(
                 legGap(Dir.RIGHT), leg(Dir.UP), leg(Dir.UP), legGap(Dir.RIGHT),
                 exit(Dir.UP_RIGHT),
             ),
         ),
         Skill(
-            "step-over-combo-down", "STEP OVER COMBO DOWN", "STEPCOMBO-D", "Combos",
+            "step-over-combo-down", "STEP OVER COMBO DOWN", "STEP-C-D", "Combos",
             listOf(
                 legGap(Dir.RIGHT), leg(Dir.DOWN), leg(Dir.DOWN), legGap(Dir.RIGHT),
                 exit(Dir.DOWN_RIGHT),
             ),
         ),
         Skill(
-            "fake-chop-up", "FAKE SHOT -> CHOP UP", "FAKE-CHOP-U", "Combos",
+            "fake-chop-up", "FAKE SHOT -> CHOP UP", "FKE-CH-U", "Combos",
             listOf(tap(Bits.X), tap(Bits.A), flick(Dir.RIGHT), exit(Dir.UP)),
         ),
         Skill(
-            "fake-chop-down", "FAKE SHOT -> CHOP DOWN", "FAKE-CHOP-D", "Combos",
+            "fake-chop-down", "FAKE SHOT -> CHOP DOWN", "FKE-CH-D", "Combos",
             listOf(tap(Bits.X), tap(Bits.A), flick(Dir.RIGHT), exit(Dir.DOWN)),
         ),
         Skill(
@@ -405,15 +405,15 @@ object SkillCatalog {
             ),
         ),
         Skill(
-            "roulette-burst-up", "ROULETTE UP -> BURST", "ROUL-BURST", "Combos",
+            "roulette-burst-up", "ROULETTE UP -> BURST", "ROL-BR-U", "Combos",
             spin(clockwise = false) + listOf(exit(Dir.RIGHT), tapPair(Bits.RB), tapPair(Bits.RB), run(Dir.UP)),
         ),
         Skill(
-            "roulette-burst-down", "ROULETTE DOWN -> BURST", "ROUL-BURST-D", "Combos",
+            "roulette-burst-down", "ROULETTE DOWN -> BURST", "ROL-BR-D", "Combos",
             spin(clockwise = true) + listOf(exit(Dir.RIGHT), tapPair(Bits.RB), tapPair(Bits.RB), run(Dir.DOWN)),
         ),
         Skill(
-            "knock-nutmeg-burst", "KNOCK FORWARD -> NUTMEG", "KNOCK-NUT", "Combos",
+            "knock-nutmeg-burst", "KNOCK FORWARD -> NUTMEG", "KNK-NUT", "Combos",
             listOf(
                 hold(Timing.FLICK + 40, rt = true),
                 flick(Dir.RIGHT),
@@ -421,6 +421,75 @@ object SkillCatalog {
             ),
             note = "the burst goes through the gap the knock opened",
         ),
+    )
+
+    /**
+     * The short name a skill button, a list row and the guide show.
+     *
+     * A label is a name and nothing else: no button combination, no direction
+     * and no timing. Those belong to [describe] and to docs/skill-moves.md, and
+     * putting them in a label is what made the rows wider than the screen and
+     * the four-sector ring unreadable. The full `name` stays the catalogue's
+     * own (it carries the family a shared mapping belongs to); this is the part
+     * that has to fit in a button.
+     */
+    private val LABELS: Map<String, String> = linkedMapOf(
+        // 1. Dribbling and ball control.
+        "close-control" to "Close Control",
+        "sprint-dribble" to "Sprint Dribble",
+        "speed-burst" to "Speed Burst",
+        "knock-forward" to "Knock Forward",
+        "stop-face-goal" to "Stop Ball Goal",
+        "stop-face-opponent" to "Stop Ball Opp",
+        "let-ball-run" to "Let Ball Run",
+        "nutmeg" to "Nutmeg",
+        "fake-shot" to "Fake Shot",
+        // 2. Flicks.
+        "rainbow-flick" to "Rainbow Flick",
+        "sombrero" to "Sombrero",
+        "body-feint-up" to "Body Feint Up",
+        "body-feint-down" to "Body Feint Down",
+        "double-touch-up" to "Double Touch Up",
+        "double-touch-down" to "Double Touch Down",
+        "inside-double-touch-up" to "Inside Touch Up",
+        "inside-double-touch-down" to "Inside Touch Down",
+        // 3. Step overs.
+        "step-over-up" to "Step Over Up",
+        "step-over-down" to "Step Over Down",
+        "reverse-step-over-up" to "Reverse Step Up",
+        "reverse-step-over-down" to "Reverse Step Down",
+        "multiple-step-overs" to "Multiple Steps",
+        // 4. Spins.
+        "roulette-up" to "Roulette Up",
+        "roulette-down" to "Roulette Down",
+        "half-roulette-up" to "Half Roulette Up",
+        "half-roulette-down" to "Half Roulette Down",
+        "mcgeady-up" to "McGeady Up",
+        "mcgeady-down" to "McGeady Down",
+        // 5. Directional skills.
+        "ronaldo-chop-up" to "Ronaldo Chop Up",
+        "ronaldo-chop-down" to "Ronaldo Chop Down",
+        "elastico" to "Elastico",
+        "reverse-elastico" to "Reverse Elastico",
+        "hocus-pocus" to "Hocus Pocus",
+        "drag-back-up" to "Drag Back Up",
+        "drag-back-down" to "Drag Back Down",
+        "l-feint-up" to "L-Feint Up",
+        "l-feint-down" to "L-Feint Down",
+        "cruyff-up" to "Cruyff Turn Up",
+        "cruyff-down" to "Cruyff Turn Down",
+        // 6. Combinations.
+        "double-touch-burst-up" to "Touch → Burst Up",
+        "double-touch-burst-down" to "Touch → Burst Down",
+        "step-over-combo-up" to "Step Over Combo Up",
+        "step-over-combo-down" to "Step Over Combo Down",
+        "fake-chop-up" to "Fake Shot → Chop Up",
+        "fake-chop-down" to "Fake Shot → Chop Down",
+        "shield-drag-turn-up" to "Shield → Drag Up",
+        "shield-drag-turn-down" to "Shield → Drag Down",
+        "roulette-burst-up" to "Roulette → Burst Up",
+        "roulette-burst-down" to "Roulette → Burst Down",
+        "knock-nutmeg-burst" to "Knock → Nutmeg",
     )
 
     /** The catalogue, in the order a saved layout stores. */
@@ -435,6 +504,12 @@ object SkillCatalog {
     fun name(index: Int): String = at(index)?.name ?: "—"
 
     fun short(index: Int): String = at(index)?.short ?: ""
+
+    /** The compact name a button or a list row shows: no instructions in it. */
+    fun label(index: Int): String {
+        val skill = at(index) ?: return "—"
+        return LABELS[skill.id] ?: skill.name
+    }
 
     fun hint(index: Int): String = at(index)?.note ?: ""
 
@@ -451,6 +526,65 @@ object SkillCatalog {
     /** The skills of one group, as indices. */
     fun inGroup(group: String): List<Int> =
         SKILLS.indices.filter { SKILLS[it].group == group }
+
+    /**
+     * The whole mapping behind one entry, for the editor's details page.
+     *
+     * This is what the short label leaves out and what checking a move needs:
+     * the catalogue's own name, the ability the title gates the move on, what
+     * the player supplies, and every step of the macro with its length. The
+     * steps are the compiled macro's own data, so nothing here can drift from
+     * what [SkillMacro] plays. English like the notes and the move names, not
+     * translated prose, for the same reason.
+     */
+    fun describe(index: Int): String {
+        val skill = at(index) ?: return ""
+        val lines = ArrayList<String>(16)
+        lines += label(index)
+        lines += "Full name: ${skill.name}"
+        lines += "Group: ${skill.group}"
+        if (skill.ability.isNotEmpty()) lines += "Ability: ${skill.ability}"
+        if (skill.note.isNotEmpty()) lines += skill.note
+        lines += ""
+        lines += "Sequence:"
+        skill.steps.forEachIndexed { number, step ->
+            val parts = ArrayList<String>(5)
+            if (step.rs != Dir.NONE) parts += "RS " + direction(step.rs)
+            if (step.ls != Dir.NONE) parts += "LS " + direction(step.ls)
+            val bits = buttons(step.buttons)
+            if (bits.isNotEmpty()) parts += bits
+            if (step.rt) parts += "RT"
+            if (parts.isEmpty()) parts += "neutral"
+            val gap = if (step.gapMs > 0) ", then ${step.gapMs} ms neutral" else ""
+            lines += "${number + 1}. ${parts.joinToString(" + ")} — ${step.ms} ms$gap"
+        }
+        return lines.joinToString("\n")
+    }
+
+    /** A direction in words, for [describe]. */
+    private fun direction(dir: Dir): String = when (dir) {
+        Dir.RIGHT -> "right"
+        Dir.UP_RIGHT -> "up-right"
+        Dir.UP -> "up"
+        Dir.UP_LEFT -> "up-left"
+        Dir.LEFT -> "left"
+        Dir.DOWN_LEFT -> "down-left"
+        Dir.DOWN -> "down"
+        Dir.DOWN_RIGHT -> "down-right"
+        Dir.NONE -> "neutral"
+    }
+
+    /** The pad bits a step holds, as the pad names them, for [describe]. */
+    private fun buttons(bits: Int): String {
+        if (bits == 0) return ""
+        val names = ArrayList<String>(5)
+        if (bits and Bits.R3 != 0) names += "R3"
+        if (bits and Bits.RB != 0) names += "RB"
+        if (bits and Bits.A != 0) names += "A"
+        if (bits and Bits.B != 0) names += "B"
+        if (bits and Bits.X != 0) names += "X"
+        return names.joinToString(" + ")
+    }
 
     /**
      * The old native table's indices (runtime/skill_moves.h) as this catalogue's,

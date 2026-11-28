@@ -372,6 +372,7 @@
     <string name="stance_toast_attack">Pavé offensif</string>
     <string name="stance_toast_defend">Pavé défensif</string>
     <string name="skill_wheel">Roue de gestes</string>
+    <string name="skill_details">Détails du geste</string>
     <string name="skill_wheel_sector">%1$s : %2$s</string>
     <string name="skill_wheel_sector_title">Geste pour cette direction</string>
     <string name="skill_sector_up_right">Haut droite</string>

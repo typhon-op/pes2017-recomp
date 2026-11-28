@@ -147,12 +147,6 @@ class TouchOverlayView @JvmOverloads constructor(
     private val sprintLatch = SprintLatch()
 
     /**
-     * The state a tap on the MATCH/MENU pill was made in, while auto is on: the
-     * tap stands until the game changes state (StickSwitch.key).
-     */
-    private var stickOverride = StickSwitch.NO_OVERRIDE
-
-    /**
      * Whether the state the pad last sent held RB, from any source: the Sprint
      * control, one of the latches, a compound sequence or the MATCH stick's own
      * rim. Drawing cannot see a bit no thumb is holding, and the MATCH stick's
@@ -334,23 +328,6 @@ class TouchOverlayView @JvmOverloads constructor(
         }
     }
 
-    // Whether the Match flow has reached kick-off. The engine calls the whole
-    // Match/... flow a match, so the lineups and the walk-out read as MATCH as
-    // well; a START in that window is the title's skip, not its pause sheet.
-    // Real steering marks the kick-off: the stick must stay deflected for a
-    // moment, so a nudge through a lineup screen is not mistaken for play. A
-    // physical pad's left stick counts too, and a long time fallback covers a
-    // match played without either.
-    private var kickOffPending = false
-    private var matchEnteredAt = 0L
-    private var steerHeldSince = 0L
-    private var padSteerSince = 0L
-    private var padSteerAt = 0L
-    private var padX = 0f
-    private var padY = 0f
-    private val kickOffProbe = Runnable { probeKickOff() }
-    private val padKickOffProbe = Runnable { probePadKickOff() }
-
     // Sprint's press pulse is gated: two taps are the speed burst, a bounce of
     // one tap is not. The hold itself is never gated.
     private val burstCadence = TapCadence()
@@ -442,24 +419,8 @@ class TouchOverlayView @JvmOverloads constructor(
         set(value) {
             if (field == value) return
             field = value
-            // A sampled phase is not news a sheet the pad opened cannot
-            // survive: the title keeps naming `Match/...` under its own sheet,
-            // and a menu the engine really enters arrives through [matchState].
-            // Clearing the sheet here is what left the switch on MENU for
-            // seconds after Cross, waiting for a sample. A resume is settled
-            // instead, and only against a different answer.
-            settleSheet()
-            // Entering the Match flow is not the kick-off: the lineups, the
-            // walk-out and the pre-match cutscenes are inside it too, and START
-            // there skips them rather than opening the pause sheet. The switch
-            // must stay on MATCH through those, or it is already on MENU when
-            // the whistle goes and the next START flips it the wrong way.
-            kickOffPending = value == GamePhase.MATCH
-            if (kickOffPending) matchEnteredAt = SystemClock.uptimeMillis()
-            steerHeldSince = 0L
-            padSteerSince = 0L
-            removeCallbacks(kickOffProbe)
-            removeCallbacks(padKickOffProbe)
+            // The engine's coarse answer is one of the switch's sources; a
+            // named flow, where there is one, outranks it inside [stickSwitch].
             // Everything the pad was holding is let go across a phase change, the
             // two-stage stick's ring included: RB means "next" in the title's
             // menus, so a sprint still held while the match ended would scroll a
@@ -468,9 +429,9 @@ class TouchOverlayView @JvmOverloads constructor(
             invalidate()
             // Entering or leaving a match starts the d-pad's idle clock fresh.
             refreshDpad()
-            // ...and it is one of the two things that can move the movement
-            // stick's switch while auto is on; the pause is the other.
-            reconsiderStick()
+            // ...and it is one of the things that can move the movement stick's
+            // switch while auto is on.
+            stickSwitch.onPhase(value)?.let { applyStickStage(it) }
         }
 
     /**
@@ -499,33 +460,18 @@ class TouchOverlayView @JvmOverloads constructor(
             // the pad, and its RS/LS sequence would resume into a different
             // match state. End it and let go of what it was holding.
             if (value && SkillPlayback.active) stopSkill()
-            reconsiderStick()
+            stickSwitch.onPaused(value)?.let { applyStickStage(it) }
         }
 
     /**
-     * The title's own in-match menu, as the pad followed it.
+     * The one authority on the MATCH/MENU switch ([StickSwitch]).
      *
-     * The engine keeps naming the flow `Match/...` while the sheet is up, and
-     * the name it returns to is only announced once the title is actually back
-     * in play -- seconds after the player pressed Resume. So the sheet is the
-     * pad's own state: START opens it, START or Cross closes it, and
-     * [StickSheet.RESUMED] carries that close through until the engine says
-     * something different. The app's own pause does not touch it: closing that
-     * lands back in the title's menu, where the MENU stick is still the right
-     * one.
+     * The pad feeds it the engine's flow, the pause, and the two keys that
+     * follow the title's own in-match sheet -- START and Cross -- and applies
+     * the stage it asks for. While auto is on, nothing else moves the switch:
+     * there is no second latch, timer or callback that can decide on its own.
      */
-    var sheet: StickSheet = StickSheet.ABSENT
-        private set
-
-    /**
-     * Whether a thumb has navigated the title's sheet since it opened. The sheet
-     * opens with **Resume** highlighted, so Cross resumes an untouched sheet and
-     * selects another row once one has been walked to.
-     */
-    private var titleMenuNavigated = false
-
-    /** What the phase and the named flow were when the player resumed. */
-    private var resumedIn: Pair<GamePhase, MatchState>? = null
+    private val stickSwitch = StickSwitch()
 
     /**
      * A stick, a d-pad or the pill used while the sheet is up. A controller's
@@ -533,7 +479,7 @@ class TouchOverlayView @JvmOverloads constructor(
      * sheet selects a row exactly as a thumb's does.
      */
     fun noteSheetNavigate() {
-        if (sheet == StickSheet.OPEN) titleMenuNavigated = true
+        stickSwitch.onNavigate()
     }
 
     /**
@@ -547,41 +493,11 @@ class TouchOverlayView @JvmOverloads constructor(
         set(value) {
             if (field == value) return
             field = value
-            // The engine moved on: a resume stops outranking it, and a match
-            // that is loading cannot still be under an old sheet.
-            settleSheet()
-            if (sheet == StickSheet.OPEN && value == MatchState.LOADING) {
-                noteSheet(StickSheet.ABSENT, "a new match is loading")
-            }
             invalidate()
-            // A named flow is what the switch follows, so a change in it moves
-            // the switch here -- pushed, never sampled.
-            reconsiderStick()
+            // A named flow is pushed on the change, so it is the fresher of the
+            // engine's two answers: the switch follows it here.
+            stickSwitch.onMatchState(value)?.let { applyStickStage(it) }
         }
-
-    /** The one writer of [sheet], so every path clears the same bookkeeping. */
-    private fun noteSheet(value: StickSheet, because: String) {
-        resumedIn = if (value == StickSheet.RESUMED) gamePhase to matchState else null
-        if (value != StickSheet.OPEN) titleMenuNavigated = false
-        if (sheet == value) return
-        sheet = value
-        Log.i(TAG, "stick: the title's menu ${value.name.lowercase()} ($because)")
-        reconsiderStick()
-        invalidate()
-    }
-
-    /**
-     * A resume outranks the engine only until the engine says something else:
-     * the moment the phase or the named flow differs from what they were when
-     * the player resumed, the engine's answer is the rule again. A stale sample
-     * can therefore never hold MATCH on, and a menu walked into after the
-     * resume takes the switch back at once.
-     */
-    private fun settleSheet() {
-        val at = resumedIn ?: return
-        if (at.first == gamePhase && at.second == matchState) return
-        noteSheet(StickSheet.ABSENT, "the engine moved on")
-    }
 
     /**
      * One Cross/A press from the pad, already on its way to the title. While the
@@ -590,49 +506,18 @@ class TouchOverlayView @JvmOverloads constructor(
      * and without waiting for a flow name the title has not said yet.
      */
     fun noteMenuCancel() {
-        if (sheet != StickSheet.OPEN) return
-        noteSheet(
-            StickSwitch.sheetAfter(
-                sheet, cancelPressed = true, navigated = titleMenuNavigated,
-            ),
-            "Cross on the sheet's Resume",
-        )
+        stickSwitch.onCross()?.let { applyStickStage(it) }
     }
 
     /**
      * One START press, from the on-screen button (press) or a physical pad
-     * (GameActivity.dispatchKeyEvent). Only a running match has a menu to open,
-     * so anywhere else this is just the title's own Start and changes nothing;
-     * it never touches the phase or the pause.
+     * (GameActivity.dispatchKeyEvent). The switch decides what it means: in the
+     * title's menus it is the title's own key, in a match it opens or closes the
+     * pause sheet, and while a match is loading it is the title's skip.
      */
     fun noteStartPressed() {
         if (editing || paused) return
-        // A sheet the pad opened closes on START wherever the engine thinks it
-        // is: while the title's sheet is up the flow name is still a match's,
-        // and refusing the press on a stale phase is what left the switch on
-        // MENU until the engine caught up.
-        if (sheet == StickSheet.ABSENT && !StickSwitch.inMatchFlow(gamePhase, matchState)) return
-        if (sheet == StickSheet.ABSENT && kickOffPending) {
-            // Holding a stick at this moment is live play, even if no MOVE has
-            // arrived since the hold began (a still thumb sends nothing).
-            if (steeringSustained() || padSteeringSustained()) {
-                noteKickOff("a stick held at START")
-            } else if (SystemClock.uptimeMillis() - matchEnteredAt < KICK_OFF_FALLBACK_MS) {
-                // The title's own START before kick-off: it skips the pre-match,
-                // so it is not the pause sheet and must not move the switch. The
-                // press itself is already on its way to the title untouched.
-                reconsiderStick()
-                invalidate()
-                return
-            } else {
-                kickOffPending = false
-                removeCallbacks(kickOffProbe)
-                removeCallbacks(padKickOffProbe)
-            }
-        }
-        // START toggles the sheet: it opens one in a match, and is the title's
-        // own resume when one is already up.
-        noteSheet(StickSwitch.sheetAfter(sheet, startPressed = true), "START")
+        stickSwitch.onStart()?.let { applyStickStage(it) }
     }
 
     private var stanceToast: Toast? = null
@@ -666,89 +551,6 @@ class TouchOverlayView @JvmOverloads constructor(
      * from the state the game is in now, and redraw the pill.
      */
     fun stickModeChanged() {
-        reconsiderStick()
-        invalidate()
-    }
-
-    /**
-     * A physical pad's left stick, from GameActivity's motion events. The
-     * screen is hidden while a pad drives, so its steering cannot come through
-     * the touch path -- without this a pad player's match would not count as
-     * kicked off until the time fallback.
-     */
-    fun notePadStick(x: Float, y: Float) {
-        padX = x
-        padY = y
-        if (!kickOffPending) return
-        if (!padSteeringMatch()) {
-            padSteerSince = 0L
-            removeCallbacks(padKickOffProbe)
-            return
-        }
-        val now = SystemClock.uptimeMillis()
-        padSteerAt = now
-        if (padSteerSince == 0L) {
-            padSteerSince = now
-            removeCallbacks(padKickOffProbe)
-            postDelayed(padKickOffProbe, KICK_OFF_STEER_MS)
-        } else if (now - padSteerSince >= KICK_OFF_STEER_MS) {
-            noteKickOff("a pad's stick")
-        }
-    }
-
-    /** The touch stick is deflected far enough to be play, not a menu nudge. */
-    private fun steeringMatch(): Boolean {
-        if (gamePhase != GamePhase.MATCH || sheet == StickSheet.OPEN || paused || editing) return false
-        val p = stickPositions[MOVE_STICK] ?: return false
-        return hypot(p[0], p[1]) >= KICK_OFF_STEER
-    }
-
-    /** That deflection has lasted long enough to be steering a player. */
-    private fun steeringSustained(): Boolean =
-        steerHeldSince != 0L && steeringMatch() &&
-            SystemClock.uptimeMillis() - steerHeldSince >= KICK_OFF_STEER_MS
-
-    private fun padSteeringMatch(): Boolean =
-        kickOffPending && sheet != StickSheet.OPEN && !paused && !editing &&
-            hypot(padX, padY) >= KICK_OFF_STEER
-
-    private fun padSteeringSustained(): Boolean {
-        if (padSteerSince == 0L || !padSteeringMatch()) return false
-        val now = SystemClock.uptimeMillis()
-        return now - padSteerSince >= KICK_OFF_STEER_MS &&
-            now - padSteerAt <= PAD_STEER_FRESH_MS
-    }
-
-    private fun probeKickOff() {
-        if (!kickOffPending) return
-        if (steeringSustained()) noteKickOff("the match stick held")
-        else steerHeldSince = 0L
-    }
-
-    private fun probePadKickOff() {
-        if (!kickOffPending) return
-        if (padSteeringSustained()) noteKickOff("a pad's stick")
-        else padSteerSince = 0L
-    }
-
-    /**
-     * The match is being played. Done once per Match flow: the switch goes to
-     * MATCH and a pre-match tap on the pill stops standing, because kick-off is
-     * exactly the state change it was made to wait for.
-     */
-    private fun noteKickOff(because: String) {
-        if (!kickOffPending) return
-        kickOffPending = false
-        steerHeldSince = 0L
-        padSteerSince = 0L
-        removeCallbacks(kickOffProbe)
-        removeCallbacks(padKickOffProbe)
-        if (stickOverride ==
-            StickSwitch.key(GamePhase.MATCH, paused = false, sheet = StickSheet.ABSENT)
-        ) {
-            stickOverride = StickSwitch.NO_OVERRIDE
-        }
-        Log.i(TAG, "stick: kick-off seen ($because)")
         reconsiderStick()
         invalidate()
     }
@@ -1464,10 +1266,6 @@ class TouchOverlayView @JvmOverloads constructor(
         stickArrows.clear()
         pulseBits = 0
         pulseUntil = 0L
-        steerHeldSince = 0L
-        padSteerSince = 0L
-        removeCallbacks(kickOffProbe)
-        removeCallbacks(padKickOffProbe)
         removeCallbacks(pulseClear)
         if (NativeBridge.isLoaded()) {
             NativeBridge.nativeLookEnd()
@@ -1627,26 +1425,6 @@ class TouchOverlayView @JvmOverloads constructor(
                                 changed = true
                             } else {
                                 moveStick(element, x, y, id)
-                                // A sustained deflection of the match stick is
-                                // the kick-off. One sample is not: a thumb
-                                // nudging a lineup screen crosses it too, and
-                                // moving through the title's menu is not play.
-                                // The probe covers a thumb that holds still.
-                                if (kickOffPending && element.id == MOVE_STICK) {
-                                    if (!steeringMatch()) {
-                                        steerHeldSince = 0L
-                                        removeCallbacks(kickOffProbe)
-                                    } else {
-                                        val now = SystemClock.uptimeMillis()
-                                        if (steerHeldSince == 0L) {
-                                            steerHeldSince = now
-                                            removeCallbacks(kickOffProbe)
-                                            postDelayed(kickOffProbe, KICK_OFF_STEER_MS)
-                                        } else if (now - steerHeldSince >= KICK_OFF_STEER_MS) {
-                                            noteKickOff("the match stick held")
-                                        }
-                                    }
-                                }
                                 changed = true
                             }
                         }
@@ -1752,11 +1530,11 @@ class TouchOverlayView @JvmOverloads constructor(
         pressAt[pointerId] = floatArrayOf(x, y)
         markPressed(element)
         // A thumb that walks the title's sheet has left Resume, so a Cross after
-        // that selects a row instead of resuming (StickSwitch.sheetAfter).
-        if (sheet == StickSheet.OPEN && (element.kind == ControlKind.DPAD ||
-                element.kind == ControlKind.STICK || element.kind == ControlKind.STICK_MODE)
+        // that selects a row instead of resuming ([StickSwitch.onCross]).
+        if (element.kind == ControlKind.DPAD || element.kind == ControlKind.STICK ||
+            element.kind == ControlKind.STICK_MODE
         ) {
-            titleMenuNavigated = true
+            stickSwitch.onNavigate()
         }
         // Cross is the sheet's Resume: the menu closes without a second START.
         if (element.kind == ControlKind.BUTTON && element.value == NativeBridge.A &&
@@ -1903,11 +1681,6 @@ class TouchOverlayView @JvmOverloads constructor(
         // The lift counts as activity too: a long hold should not make the
         // d-pad vanish the instant it is let go.
         if (released.element.kind == ControlKind.DPAD) wakeDpad()
-        // A steering run ends with the thumb; a new one starts its own clock.
-        if (released.element.kind == ControlKind.STICK && released.element.id == MOVE_STICK) {
-            steerHeldSince = 0L
-            removeCallbacks(kickOffProbe)
-        }
         liveSwipes.remove(pointerId)
         // The two-stage switch: one tap, one flip, and a thumb that slid off it
         // said something else. Nothing is sent -- the mode changes what the left
@@ -1920,9 +1693,9 @@ class TouchOverlayView @JvmOverloads constructor(
                 // stands until the game changes state, and auto has the switch
                 // back after that. Auto itself is turned off in the pause menu,
                 // so a stray tap can never quietly take the switch over.
-                if (prefs.stickAuto) stickOverride = StickSwitch.key(gamePhase, paused, sheet)
                 val stage =
                     if (prefs.stickStage == Prefs.STAGE_TWO) Prefs.STAGE_ONE else Prefs.STAGE_TWO
+                if (prefs.stickAuto) stickSwitch.onTap(stage)
                 setStickStage(stage, automatic = false)
             }
         }
@@ -2445,13 +2218,16 @@ class TouchOverlayView @JvmOverloads constructor(
      * is released: a held pass is not a reason for a stick bookkeeping change.
      */
     private fun setStickStage(stage: Int, automatic: Boolean, because: String = "") {
+        // Idempotent: asking for the stage already in use is not a change, so it
+        // cannot release a run or a dwell the player is holding for no reason.
         if (stage == prefs.stickStage) return
         prefs.stickStage = stage
+        // A stage is a different reading of the same thumb: let go of what the
+        // old one was holding, and of its deflection, so gameplay steering and
+        // the menu's two-stage dwell can never leak across the switch.
         resetTwoStage()
         sprintLatch.reset()
-        twoStageSprint = false
-        twoStagePointer = -1
-        stickRaw.clear()
+        stickPositions.remove(MOVE_STICK)
         if (automatic) {
             val name = if (stage == Prefs.STAGE_ONE) "MATCH" else "MENU"
             Log.i(TAG, "stick: auto -> $name ($because)")
@@ -2463,45 +2239,26 @@ class TouchOverlayView @JvmOverloads constructor(
     }
 
     /**
-     * Auto mode's one decision point: the phase, the pause and a tap the player
-     * made, read together. Every input that can change the answer calls this, so
-     * the two setters cannot disagree and the switch is never moved twice for
-     * one change.
+     * Auto mode's one decision point: whatever changed -- a press, the engine's
+     * flow, the pause, the setting -- ends here, and the stage the machine asks
+     * for is applied once. There is no other path into the switch.
      */
     private fun reconsiderStick() {
-        if (!prefs.stickAuto) {
-            stickOverride = StickSwitch.NO_OVERRIDE
-            return
-        }
-        // A tap stands until the game itself moves on -- kick-off, a pause,
-        // another screen -- and auto has the switch back then.
-        if (stickOverride != StickSwitch.NO_OVERRIDE &&
-            stickOverride != StickSwitch.key(gamePhase, paused, sheet)
-        ) stickOverride = StickSwitch.NO_OVERRIDE
-        val stage = StickSwitch.stage(
-            prefs.stickAuto, gamePhase, paused, sheet, matchState, stickOverride,
-        )
+        stickSwitch.auto = prefs.stickAuto
+        val stage = stickSwitch.sync() ?: return
+        applyStickStage(stage)
+    }
+
+    /** Applies one stage from [stickSwitch], and is idempotent in the stage. */
+    private fun applyStickStage(stage: Int) {
+        if (stage == prefs.stickStage) return
         Log.i(
             TAG,
-            "stick: auto phase=$gamePhase match=$matchState paused=$paused sheet=$sheet " +
-                "override=$stickOverride -> " +
-                (stage?.let { if (it == Prefs.STAGE_ONE) "MATCH" else "MENU" } ?: "keep"),
+            "stick: auto -> ${if (stage == Prefs.STAGE_ONE) "MATCH" else "MENU"} " +
+                "(${stickSwitch.because}; phase=$gamePhase match=$matchState " +
+                "paused=$paused menu=${stickSwitch.menu})",
         )
-        if (stage == null) return
-        setStickStage(
-            stage, automatic = true,
-            because = when {
-                paused -> "paused"
-                sheet == StickSheet.OPEN -> "the title's in-match menu"
-                sheet == StickSheet.RESUMED -> "resumed from it"
-                matchState == MatchState.IN_PLAY || matchState == MatchState.LOADING ->
-                    "the match flow"
-                matchState == MatchState.MENUS -> "the engine's menu"
-                gamePhase == GamePhase.MATCH -> "match"
-                gamePhase == GamePhase.MENUS -> "menus"
-                else -> "no phase yet"
-            },
-        )
+        setStickStage(stage, automatic = true, because = stickSwitch.because)
     }
 
     /** Every stage let go: a lift, a cancel, a phase change, the editor, a pause. */
@@ -2924,23 +2681,6 @@ class TouchOverlayView @JvmOverloads constructor(
 
         /** How long the last skill-stick sample is held after the thumb lifts. */
         private const val SKILL_RELEASE_HOLD_MS = 90L
-
-        /**
-         * How long after entering the Match flow a START still counts as the
-         * pre-match skip. Most matches are kicking off well before this, and a
-         * match that is played without ever touching the stick is treated as
-         * live after it, so the pause sheet can still move the switch.
-         */
-        private const val KICK_OFF_FALLBACK_MS = 60_000L
-
-        /** How far the stick must be held before it counts as playing. */
-        private const val KICK_OFF_STEER = 0.6f
-
-        /** How long it must stay there: a nudge through a lineup is shorter. */
-        private const val KICK_OFF_STEER_MS = 600L
-
-        /** A pad axis older than this is a released stick, not a deflection. */
-        private const val PAD_STEER_FRESH_MS = 500L
 
         /** How long a released swipe's trail takes to fly out and fade. */
         private const val SWIPE_TRAIL_MS = 200L

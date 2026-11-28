@@ -1507,14 +1507,10 @@ class GameActivity : AppCompatActivity(), NativeListener {
             // match already being played with a controller, and both drive
             // player 1.
             hideTouchForPad()
-            // Let the overlay's auto stick follow a pad's steering too: with
-            // the touchscreen hidden, touch MOVE events never arrive, and a
-            // pad player's kick-off would otherwise only be seen by the timer.
-            val padX = event.getAxisValue(MotionEvent.AXIS_X)
-            val padY = event.getAxisValue(MotionEvent.AXIS_Y)
-            overlay.notePadStick(padX, padY)
             // A stick walked into the title's sheet has left Resume behind, so
             // the Cross after it picks a row instead of resuming.
+            val padX = event.getAxisValue(MotionEvent.AXIS_X)
+            val padY = event.getAxisValue(MotionEvent.AXIS_Y)
             if (abs(padX) > PAD_SHEET_NAVIGATE || abs(padY) > PAD_SHEET_NAVIGATE) {
                 overlay.noteSheetNavigate()
             }

@@ -362,28 +362,32 @@ The pause menu's **Stick switch** row picks who moves the MATCH/MENU pill:
 | Manual (default) | the player, one tap at a time |
 | Auto | the game: MATCH while a match is running, MENU in the title's menus, whenever the game is paused, and while the title's own in-match menu is open |
 
-Auto reads three things and nothing else: the phase the runtime reports (a
-`Match/` flow, see `runtime/game_phase.h`), the app's own pause (`menuOpen` or
-the pad editor), and the title's in-match menu. A paused match is still the
-match flow, so the pause has to be a source of its own -- that is the whole
-reason it is in the rule.
+Auto reads the engine first. The **named flow** (`runtime/match_state.h`) is
+pushed the moment the title enters a procedure: `Match/...` is the match flow and
+anything else is a menu, and where it has spoken it decides. The **phase**
+(`nativeGamePhase`, the last name sampled twice a second) is the fallback for a
+build that has not named a flow yet; a state neither has named is not an answer,
+so auto leaves the switch alone there rather than guessing. The app's own pause
+(`menuOpen` or the pad editor) is MENU whatever the title is doing, because a
+paused match is still the match flow.
 
-The third source is START. PES keeps the flow named `Match/...` while Game Plan,
-Substitutions or the pause sheet is up, so the phase cannot tell that a menu is
-open; the key that opens it can. A START press in a running match puts the
-switch on MENU and the next START -- the title's own resume -- puts it back on
-MATCH. The latch is cleared when the phase changes (the match ends, or the
-title returns to a menu) and is kept when the app's pause menu opens and closes
-over the top, because carrying on from it lands back in the title's menu. A
-tap on the pill still overrides auto until the next state change, and a START
-bound to a swipe or sent by a macro is not followed: only the plain START
-button and a pad's Start key are.
+The title's own in-match menu -- Game Plan, Substitutions, the pause sheet START
+opens -- stays inside the `Match/...` flow, so the engine cannot say it is up.
+The pad follows the two keys that open and close it instead: a START press
+toggles the sheet in a running match, and Cross is its Resume while nothing in it
+has been navigated. Both are press edges, never a held key, and a START the
+title spends before the ball is in play (`MatchSetup`, where it is the title's
+own skip) does not open the sheet. A named flow that is not the match closes the
+sheet, so the engine's answer always wins in the end.
 
-The phase is both pushed (only on a change) and *read*: `nativeGamePhase()` is
-polled twice a second, because a flow named before the app was listening would
-otherwise be lost for the session. A phase the engine has not named yet is not
-an answer, so auto leaves the switch alone there: a broken signal has to behave
-like Manual, never like a pad that can no longer sprint.
+Both presses are answered on the frame they happen: START to MENU opens the
+sheet's half immediately, and START or Cross back to MATCH does the same for the
+resume, with no timer, debounce or cooldown between them -- a fast open-and-close
+is two transitions, in the order the player made them. The rule is one class
+(`StickSwitch`) with one `decide()`, its state is what the pad actually followed,
+`StickSwitchTest` drives every required sequence through it, and
+`setStickStage` is the only thing that applies a stage (and does nothing when the
+stage is already the one in use).
 
 A tap on the pill while auto is on is an **override**: it stands until the game
 changes state (the next kick-off, pause, menu, or the title's menu opening or

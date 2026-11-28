@@ -372,6 +372,7 @@
     <string name="stance_toast_attack">Панель атаки</string>
     <string name="stance_toast_defend">Панель защиты</string>
     <string name="skill_wheel">Колесо финтов</string>
+    <string name="skill_details">Подробности финта</string>
     <string name="skill_wheel_sector">%1$s: %2$s</string>
     <string name="skill_wheel_sector_title">Финт для этого направления</string>
     <string name="skill_sector_up_right">Вверх-вправо</string>
