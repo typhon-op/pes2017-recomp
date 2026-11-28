@@ -13,6 +13,11 @@
 // the target lies, and hold the sticks that get them there. Diagnostics only.
 namespace player
 {
+    // The title's own world units (the ones setviewpos and the routes use, not
+    // metres): x and y on the ground, z the height. yaw is degrees
+    // counter-clockwise from +x; pitch is degrees, positive looking down. Both
+    // come from the local client's angle block -- the player's body/aim heading.
+    // The camera is a separate object and is not what this reports.
     struct Where
     {
         float x = 0, y = 0, z = 0;

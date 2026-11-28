@@ -69,6 +69,92 @@ clock, or from what the player touched -- would put a wrong answer where the
 app currently gets a correct silence. The enumeration has room to grow: adding
 a state and an event is a change to one header and one enum on each side.
 
+## The player's position and facing: not signalled, and why
+
+The runtime already knows the *shape* of this answer, because the title's own
+`viewpos` command walks the chain to it. What it does not have is the chain.
+
+### The structures and functions that hold it
+
+| What | Where | Notes |
+|---|---|---|
+| The pose | `player::Where` (`runtime/player.h`) | `float x, y, z, yaw, pitch` |
+| The read | `player::Locate(Where&)` (`runtime/player.cpp`) | Three guest floats at the origin, two at the angles, behind a validity word |
+| The chain | `runtime/title.h`: `T_DATA_ClientStates`, `T_CLIENT_VALID`, `T_CLIENT_ORIGIN`, `T_CLIENT_ANGLES` | Exactly the arithmetic `sub_821237C0` (the multiplayer's `viewpos`) does |
+| The only other user | `player::NowRunning()` | The same validity word, as the phase fallback |
+
+`Locate` reads, in order: the client-state pointer, the validity word at
+`+T_CLIENT_VALID` (the field `viewpos` checks before printing), the origin as
+three `float`s at `+T_CLIENT_ORIGIN`, and the angle block as `pitch` at
+`+T_CLIENT_ANGLES` and `yaw` at `+T_CLIENT_ANGLES + 4`.
+
+### Why nothing is emitted today
+
+All five constants in `runtime/title.h` are **0**: "not derived for this title".
+`Locate` therefore returns `false` on its first line, and every diagnostic built
+on it (`PES17_WALK_TO`, `PES17_RECORD_PATH`, `PES17_RECORD_FLIGHT`,
+`PES17_FLY_PATH`, the `left`/`fire` replay) is inert in this build rather than
+walking a player. The shipped engine is a release build
+(`PES17_DIAGNOSTICS=0`), so even the reader is compiled out of `libpes17.so`:
+neither `player: at %.1f` nor `PES17_WALK_TO` is among its strings.
+
+That is also why the app has no pose call beside `nativeGamePhase` /
+`nativeMatchState`: there is no native symbol to call, and adding one means
+relinking the engine from the generated guest tree — not possible in a worktree
+with no `pes/default.xex` (`CMakeLists.txt` stops with `pes/default.xex is
+missing -- build.sh extracts it from the ISO`) and no `ppc/` output.
+
+### The conventions, for whoever derives the chain
+
+These are the ones the existing arithmetic assumes; they are not guessed from
+the renderer.
+
+* **Units**: the title's own world units, the same ones `setviewpos` and the
+  route files use. No conversion to metres is established (the walk treats 96
+  units as "close" and 110 as a route point's spacing).
+* **Axes**: X and Y are the ground plane -- the walk compares `dx, dy` only and
+  treats 1500 units in either as a spawn -- and Z is height: `setviewpos`'s
+  third value is where it lifts to, and the replay subtracts one unit because
+  the title's teleport adds one.
+* **Yaw**: degrees, counter-clockwise from +X, i.e. what `atan2` answers in
+  (`player.cpp`, the turn helper). The right stick pushed positive looks right,
+  which counts yaw *down*, so the walk's stick takes the opposite sign.
+* **Pitch**: degrees, positive is looking **down**; stick up looks up, so it
+  takes the opposite sign too.
+* **Facing is not the camera.** The angle block belongs to the local client
+  (the player's own body/aim heading, the one `viewpos` prints and `setviewpos`
+  sets). The match camera is a separate object the right stick moves, and the
+  runtime writes only that intent (`look_scale.h`, the look region); nothing
+  reads a camera back. So a pose signal must never be filled from camera data,
+  and while the player strafes the heading is not the direction of travel
+  either — it is where the body points.
+
+### What a signal would look like
+
+`NativeListener.onPlayerPose(x, y, z, heading, pitch)` pushed on change, plus
+`NativeBridge.nativePlayerPose()` for a listener that missed one or an activity
+rebuilt mid-match — the same pairing as `onMatchState` / `nativeMatchState`, and
+the same Kotlin mirrors. Cheap enough for the input poll
+(`android::input::Poll`, every guest frame): the read is one pointer load, one
+validity word and five floats out of guest memory, and the push is two stores
+and an atomic. A 10-20 Hz sample with a small change epsilon (the values are
+`float`s moving hundreds of units a second) would cost less than the phase
+sampler already does at 2 Hz, and would not touch the pad, the sticks or any
+existing signal.
+
+### The closest live data this build does have
+
+* `phase` / `match_state` (`runtime/game_phase.h`, `runtime/match_state.h`):
+  menus or a match, loading or in play, and the events between them. No places.
+* The input poll's own axes: what the player is being *told* to do, not where
+  they are.
+* The GPU's per-draw vertex float constants (`runtime/gpu/registers.h`,
+  `kConstantBaseAlu`): the world and view-projection matrices the title uploads
+  for each draw. The camera's pose could be read out of them, and a character's
+  world translation too, but a draw is not "the controlled player" (22 of them
+  share a mesh) and this is scene space, not the title's player heading. It was
+  deliberately not used.
+
 ## Checks
 
 `tests/match_state_test.cpp` (ctest `match-state`) pins the classification, the

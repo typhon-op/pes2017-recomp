@@ -21,6 +21,14 @@
 // #define T_D3D_ArenaWait        ........
 
 // Data the diagnostics read; zero means "not derived for this title".
+//
+// The client-state chain is the one the title's own `viewpos` walks
+// (sub_821237C0 in the multiplayer): a pointer to the local client's state, a
+// validity word that is zero until there is a player, the origin as three
+// floats (x, y on the ground, z the height), and the angles as pitch then yaw,
+// both degrees -- yaw counter-clockwise from +x, pitch positive looking down.
+// That is the player's own heading, not the camera. Zero in all five keeps
+// player::Locate returning false; see docs/game-state-signals.md.
 #define T_DATA_DeviceTable     0u
 #define T_DATA_ClientStates    0u
 #define T_CLIENT_VALID         0u
