@@ -1211,3 +1211,47 @@ B, SHA-256 `7532693954b4e8c92bba5e6c3049627a530663553c06f26def4935b308ad59b3`,
 md5 `65dd751ec02fb24ee724ae26bdaa68e4`; unsigned copy 58,213,194 B, SHA-256
 `f676e17ca00a4e32b96a7a15f0d05d835d24a8fff082ffe8edd4f9f63027cb61`. Engine
 `0f23d706…` in both.
+
+## tfix6 (2026-11-28, 0.3.9 debug): short skill labels, one stick-switch owner
+
+**Skill labels.** A label was the move's name plus its execution: `pickSkillMove`
+appended every note and ability, and a sector row read `Right: SHIELD -> DRAG
+BACK -> TURN UP`. `SkillCatalog` now carries a compact `label` per id (Double
+Touch Up, Reverse Elastico, Fake Shot → Chop Up, …; the label and ring-fit checks
+are in `SkillWheelTest`), used by the sector list, the picker and the control
+guide. The ring's own `short` codes were trimmed to 8 characters so a wedge
+holds them. The whole mapping and the timed sequence moved to a new **Skill
+details** page in the same editor (`SkillCatalog.describe`), so no instruction
+was dropped, only moved. No macro, timing, mapping or layout index changed.
+
+**The switch.** The auto MATCH/MENU switch had three owners: the overlay's sheet
+latch, a kick-off heuristic (`kickOffPending`, two probes, a 60 s window) and
+`StickSwitch`. The heuristic is what ate the second START: every re-entry into
+the Match phase restarted the window, and a press with a neutral stick was read
+as the pre-match skip, so the pause sheet never moved the switch. `StickSwitch`
+is now a class with one state and one `decide()`, fed press edges, the engine's
+named flow, the phase and the pause; it reports only real transitions, a named
+flow that is not the match closes the pad's sheet, and only `MatchSetup`
+(`MatchState.LOADING`) is the pre-match skip. The overlay's own override field,
+`StickSheet`, `sheetAfter`, `inMatchFlow` and the kick-off probes are gone.
+`setStickStage` also drops the movement stick's deflection with the run, so
+neither half leaks into the other. `StickSwitchTest` drives the nine required
+sequences (MATCH→Start→MENU, MENU→Start/Cross→MATCH, both fast pairs, a real
+menu's START, repeats, auto off, and a navigated sheet) and asserts the mode and
+the order of the stages, not that a callback ran.
+
+**Checks.** 443 JVM tests, 0 failures (`:app:testDebugUnitTest`, JDK 17, SDK
+35); `:app:assembleDebug` BUILD SUCCESSFUL with the 0.3.8 engine
+(`-PprebuiltNative`, `libpes17.so` `0f23d706…`). No device (`adb devices` empty)
+and no `/dev/kvm`: the fast transitions are covered by the unit tests and by
+nothing else yet, so they still need a phone.
+
+**APK 0.3.9.** versionCode 59, versionName `0.3.9-tfix6-debug`, debug-signed
+(cert SHA-256 `cf2f99f9…b1455f`), 58,219,294 B, SHA-256
+`75cbee598316cf3272b496f53e9a24acf269b6ac76da1f07059fc009e34b2ddd`, md5
+`ce8bde6e194a6b1c7c941334d161ff3f`; engine `0f23d706…`. The debug key generated
+on this machine is not the one that signed 0.3.8 (`313c8625…`), so Android
+refuses it as an update: uninstall 0.3.8 first, which also clears its saved
+layout and settings. Uploaded as a new guest page, `https://gofile.io/d/oHGGXyLn`
+(not added to the `DgDYjpTS` folder: writing into that account needs its own
+session token, which was left in the browser).
