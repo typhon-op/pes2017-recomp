@@ -265,6 +265,8 @@
     <string name="scene_scale_hint" formatted="false">Tamanho a que a cena 3D é desenhada antes de ser esticada para o fotograma (PES17_SCENE_SCALE). 75 % é a predefinição: cerca de 44 % menos píxeis para uma imagem que a maioria dos jogadores não distingue. Passa a 100 % num telemóvel potente.</string>
     <string name="heat_scale">Baixar a qualidade com o calor</string>
     <string name="heat_scale_hint" formatted="false">A qualidade de renderização acima passa a ser o máximo a que a imagem é desenhada. Quando o Android avisa que o telemóvel está a aquecer (moderado, grave, crítico), a imagem desce, até aos 50 %, antes de a GPU ser limitada, e sobe outra vez ao arrefecer (PES17_HEAT_SCALE). Os passos duram alguns segundos; um vê-se como a cena a ser redesenhada por um momento.</string>
+    <string name="quality_needs_1x">Só com resolução interna 1x: a 2x e 3x é o multiplicador que define o tamanho do desenho da cena, por isso está desativado.</string>
+    <string name="qg_only_1x">Só a 1x</string>
     <string name="load_scale">Baixar a qualidade quando a GPU fica para trás</string>
     <string name="load_scale_hint">Baixa a imagem quando as passagens de renderização demoram demasiado para o fotograma e volta a subir quando há folga (PES17_LOAD_SCALE). Só vê o tempo das passagens de GPU, que num Snapdragon 865 não era o que tornava um jogo lento, por isso raramente age aí. Experimental.</string>
     <string name="perf_hint">Sugestão de desempenho do sistema</string>

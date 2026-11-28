@@ -460,3 +460,5 @@ choose_another_source	اختيار مصدر آخر
 update_download_name	تحديث PES 2017
 update_download_description	جارٍ تنزيل APK
 install_not_recognised	لم يتم التعرف على اللعبة المنسوخة
+quality_needs_1x	فقط عند الدقة الداخلية 1x: عند 2x و3x يحدد المضاعف حجم رسم المشهد، لذا هذا الخيار معطّل.
+qg_only_1x	1x فقط

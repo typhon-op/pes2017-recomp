@@ -2,6 +2,8 @@ package com.pes2017.recomp
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -21,6 +23,15 @@ class GraphicsOptionsTest {
         assertEquals(3, GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, 2, 1))
         // The press after 3x is 1x: the one the page used to swallow.
         assertEquals(1, GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, 3, 1))
+    }
+
+    @Test
+    fun sceneQualityOnlyAppliesAtOneX() {
+        // PES17_SCENE_SCALE and PES17_HEAT_SCALE are read only at PES17_SCALE=1: at 2x and
+        // 3x the multiplier sets the scene's size, so both pages disable those controls.
+        assertTrue(GraphicsOptions.sceneScaleApplies(1))
+        assertFalse(GraphicsOptions.sceneScaleApplies(2))
+        assertFalse(GraphicsOptions.sceneScaleApplies(3))
     }
 
     @Test

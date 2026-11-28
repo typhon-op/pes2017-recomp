@@ -460,3 +460,5 @@ choose_another_source	Выбрать другой источник
 update_download_name	Обновление PES 2017
 update_download_description	Загрузка APK
 install_not_recognised	скопированная игра не распознана
+quality_needs_1x	Только при внутреннем разрешении 1x: при 2x и 3x размер отрисовки сцены задаёт множитель, поэтому пункт отключён.
+qg_only_1x	Только 1x

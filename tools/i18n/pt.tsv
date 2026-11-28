@@ -460,3 +460,5 @@ choose_another_source	Escolher outra origem
 update_download_name	Atualização do PES 2017
 update_download_description	A descarregar o APK
 install_not_recognised	o jogo copiado não foi reconhecido
+quality_needs_1x	Só com resolução interna 1x: a 2x e 3x é o multiplicador que define o tamanho do desenho da cena, por isso está desativado.
+qg_only_1x	Só a 1x

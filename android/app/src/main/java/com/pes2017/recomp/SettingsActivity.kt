@@ -140,6 +140,7 @@ class SettingsActivity : AppCompatActivity() {
         hudLevel.check(hudChoices[prefs.hudLevel])
         hudLevel.setOnCheckedChangeListener { _, id -> prefs.hudLevel = hudChoices.indexOf(id).coerceAtLeast(0) }
         switch(R.id.heat_scale, prefs.heatScale) { prefs.heatScale = it; presetTouched() }
+        showSceneScaleOptions()
         switch(R.id.perf_hint, prefs.perfHint) { prefs.perfHint = it }
         switch(R.id.crowd, prefs.crowd) { prefs.crowd = it }
 
@@ -196,6 +197,9 @@ class SettingsActivity : AppCompatActivity() {
             GraphicsOptions.INTERNAL_SCALE.indexOf(prefs.renderScale),
             { getString(R.string.render_scale, GraphicsOptions.INTERNAL_SCALE[it]) }) {
             prefs.renderScale = GraphicsOptions.INTERNAL_SCALE[it]
+            // 2x and 3x set the scene's size themselves, so the two controls that
+            // move it follow the multiplier rather than look live while ignored.
+            showSceneScaleOptions()
         }
         switch(R.id.load_scale, prefs.loadScale) { prefs.loadScale = it; presetTouched() }
         switch(R.id.low_memory, prefs.lowMemory) { prefs.lowMemory = it; presetTouched() }
@@ -513,6 +517,31 @@ class SettingsActivity : AppCompatActivity() {
     private fun textureText(step: Int): String =
         if (step == 0) getString(R.string.texture_budget_auto)
         else getString(R.string.texture_budget, step * 128)
+
+    /**
+     * Match render quality and Lower quality when hot both move the scene's drawn size
+     * (PES17_SCENE_SCALE, PES17_HEAT_SCALE), which the runtime reads only at 1x internal
+     * resolution: at 2x and 3x the multiplier sets that size itself. They stay on the page
+     * -- dimmed, with the reason under them -- rather than vanish or look live while ignored,
+     * as the 30 FPS refresh choice does while frame generation owns 60 Hz.
+     */
+    private fun showSceneScaleOptions() {
+        val applies = GraphicsOptions.sceneScaleApplies(prefs.renderScale)
+        for (id in intArrayOf(R.id.scene_scale_label, R.id.scene_scale, R.id.scene_scale_hint)) {
+            val view = findViewById<android.view.View>(id)
+            view.alpha = if (applies) 1f else 0.45f
+            view.isEnabled = applies
+        }
+        findViewById<android.view.View>(R.id.scene_scale_off).visibility =
+            if (applies) android.view.View.GONE else android.view.View.VISIBLE
+        for (id in intArrayOf(R.id.heat_scale, R.id.heat_scale_hint)) {
+            val view = findViewById<android.view.View>(id)
+            view.alpha = if (applies) 1f else 0.45f
+            view.isEnabled = applies
+        }
+        findViewById<android.view.View>(R.id.heat_scale_off).visibility =
+            if (applies) android.view.View.GONE else android.view.View.VISIBLE
+    }
 
     private fun switch(id: Int, initial: Boolean, onChange: (Boolean) -> Unit) {
         val view: SwitchCompat = findViewById(id)

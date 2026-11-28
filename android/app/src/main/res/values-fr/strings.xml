@@ -265,6 +265,8 @@
     <string name="scene_scale_hint" formatted="false">Taille à laquelle la scène 3D est dessinée avant d’être étirée vers l’image (PES17_SCENE_SCALE). 75 % est la valeur par défaut : environ 44 % de pixels en moins pour une image que la plupart des joueurs ne distinguent pas. Passez à 100 % sur un téléphone puissant.</string>
     <string name="heat_scale">Réduire la qualité quand il fait chaud</string>
     <string name="heat_scale_hint" formatted="false">La qualité de rendu du match ci-dessus devient le maximum auquel l’image est dessinée. Quand Android signale que le téléphone chauffe (modéré, sévère, critique), l’image est réduite, jusqu’à 50 %, avant que le GPU ne soit bridé, puis augmentée en refroidissant (PES17_HEAT_SCALE). Les paliers durent quelques secondes ; l’un d’eux se voit à la scène redessinée un instant.</string>
+    <string name="quality_needs_1x">Uniquement en résolution interne 1x : en 2x et 3x le multiplicateur fixe la taille de dessin de la scène, donc ceci est désactivé.</string>
+    <string name="qg_only_1x">1x seulement</string>
     <string name="load_scale">Réduire la qualité quand le GPU prend du retard</string>
     <string name="load_scale_hint">Réduit l’image quand les passes de rendu prennent trop de temps pour l’image et la remonte quand il y a de la marge (PES17_LOAD_SCALE). Il ne voit que le temps des passes GPU, qui n’était pas la cause d’un match lent sur Snapdragon 865 : il agit donc rarement là. Expérimental.</string>
     <string name="perf_hint">Indication de performances système</string>

@@ -44,6 +44,14 @@ object GraphicsOptions {
         options.firstOrNull { it >= value } ?: options.last()
 
     /**
+     * Whether the scene's drawn size can be chosen at all: the runtime reads PES17_SCENE_SCALE
+     * and PES17_HEAT_SCALE only at 1x internal resolution. At 2x and 3x the multiplier sets the
+     * scene's size itself (runtime/gpu/vulkan/renderer.cpp), so the quality slider and the heat
+     * rule are inert there and both pages disable them rather than let them look live.
+     */
+    fun sceneScaleApplies(renderScale: Int): Boolean = renderScale <= 1
+
+    /**
      * One press further along [options], wrapping at both ends: a step of 1 from
      * the last option is the first, and a step of -1 from the first is the last.
      * The index of the current value is found through [normalize], so a stored

@@ -373,6 +373,8 @@
     <string name="scene_scale_hint">How large the 3D scene is drawn before it is stretched to the frame (PES17_SCENE_SCALE). 75% is the default: about 44% fewer pixels for a picture most players cannot tell apart. Go to 100% on a strong phone.</string>
     <string name="heat_scale">Lower quality when hot</string>
     <string name="heat_scale_hint">Match render quality above becomes the most the picture is drawn at. As Android reports the phone heating up (moderate, severe, critical) the picture is lowered, down to 50%, before the GPU is throttled, and raised again as it cools (PES17_HEAT_SCALE). Steps are held a few seconds; one shows as the scene being redrawn for a moment.</string>
+    <string name="quality_needs_1x">Only at 1x internal resolution: at 2x and 3x the multiplier sets the scene\'s drawn size, so this is disabled.</string>
+    <string name="qg_only_1x">1x only</string>
     <string name="load_scale">Lower quality when the GPU falls behind</string>
     <string name="load_scale_hint">Steps the picture down when the render passes take too long for the frame and back up when there is room (PES17_LOAD_SCALE). It only sees GPU pass time, which on the Snapdragon 865 was not what made a slow match slow, so it rarely acts there. Experimental.</string>
     <string name="perf_hint">System performance hint</string>

@@ -122,9 +122,15 @@ object QuickGraphics {
                     m.refresh()
                 },
             )
+            // The scene size the heat rule moves is read only at 1x internal resolution
+            // (GraphicsOptions.sceneScaleApplies), so the two rows that set it say so and
+            // take no press at 2x and 3x. A disabled row ignores its onAdjust (PesMenu).
+            val sceneApplies = GraphicsOptions.sceneScaleApplies(v.scale)
             rows += PesMenu.Row(
                 activity.getString(R.string.qg_scene),
-                detail = activity.getString(R.string.qg_scene_value, v.scene),
+                detail = if (sceneApplies) activity.getString(R.string.qg_scene_value, v.scene)
+                         else activity.getString(R.string.qg_only_1x),
+                enabled = sceneApplies,
                 onAdjust = { m, d ->
                     v.scene = GraphicsOptions.step(GraphicsOptions.SCENE_PERCENT, v.scene, d)
                     touched()
@@ -141,10 +147,12 @@ object QuickGraphics {
                 },
             )
 
-            fun toggle(label: String, get: () -> Boolean, set: (Boolean) -> Unit) {
+            fun toggle(label: String, get: () -> Boolean, enabled: Boolean = true, set: (Boolean) -> Unit) {
                 rows += PesMenu.Row(
                     label,
-                    detail = activity.getString(if (get()) R.string.on else R.string.off),
+                    detail = if (!enabled) activity.getString(R.string.qg_only_1x)
+                             else activity.getString(if (get()) R.string.on else R.string.off),
+                    enabled = enabled,
                     onAdjust = { m, _ -> set(!get()); touched(); m.refresh() },
                 )
             }
@@ -159,7 +167,7 @@ object QuickGraphics {
             )
             toggle(activity.getString(R.string.qg_msaa), { v.msaa }) { v.msaa = it }
             toggle(activity.getString(R.string.qg_fsr), { v.fsr }) { v.fsr = it }
-            toggle(activity.getString(R.string.qg_heat), { v.heat }) { v.heat = it }
+            toggle(activity.getString(R.string.qg_heat), { v.heat }, enabled = sceneApplies) { v.heat = it }
             // The load rule is what keeps a GPU with no headroom steady; Low turns it on.
             toggle(activity.getString(R.string.load_scale), { v.loadScale }) { v.loadScale = it }
             toggle(activity.getString(R.string.qg_crowd), { v.crowd }) { v.crowd = it }

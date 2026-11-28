@@ -881,6 +881,15 @@ moved onto a new preset by installing an update.
 | Heat rule (dynamic scale) | on | on | `PES17_HEAT_SCALE=1` |
 | Load rule | on | on | `PES17_LOAD_SCALE=1` |
 
+**Where the two scene-size switches act.** `PES17_SCENE_SCALE` and `PES17_HEAT_SCALE`
+are read only at 1x internal resolution (`runtime/gpu/vulkan/renderer.cpp`: `g.scale == 1`);
+at 2x and 3x the multiplier sets the scene's drawn size itself, and `SceneScaleFor` keeps
+full-size surfaces. On those settings both controls used to look live while the runtime
+ignored them. Settings now dims and disables Match render quality and Lower quality when
+hot, and Quick graphics shows them as `1x only`, with the reason printed under the slider
+(`GraphicsOptions.sceneScaleApplies`, pinned in `GraphicsOptionsTest`). Turning internal
+resolution back to 1x restores them with the saved values.
+
 Every value is one the pages already offer (`GraphicsOptions.SCENE_PERCENT`,
 `INTERNAL_SCALE`, `MAX_ANISO`, `FPS_LIMIT`), not a new number: 50% is the
 smallest scene, 1x the smallest internal scale and the smallest anisotropy, 30

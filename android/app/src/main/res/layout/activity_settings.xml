@@ -244,10 +244,19 @@
                         android:layout_height="wrap_content" />
 
                     <TextView
+                        android:id="@+id/scene_scale_hint"
                         style="@style/SettingHint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/scene_scale_hint" />
+
+                    <TextView
+                        android:id="@+id/scene_scale_off"
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/quality_needs_1x"
+                        android:visibility="gone" />
 
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/msaa"
@@ -591,10 +600,19 @@
                         android:text="@string/heat_scale" />
 
                     <TextView
+                        android:id="@+id/heat_scale_hint"
                         style="@style/SettingHint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/heat_scale_hint" />
+
+                    <TextView
+                        android:id="@+id/heat_scale_off"
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/quality_needs_1x"
+                        android:visibility="gone" />
 
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/perf_hint"
