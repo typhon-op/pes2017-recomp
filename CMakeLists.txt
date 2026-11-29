@@ -6,10 +6,16 @@ project(pes2017recomp CXX)
 # of one LSE instruction. Every phone since the Snapdragon 845 / Cortex-A75 has it;
 # the app checks /proc/cpuinfo before loading (NativeBridge.kt). Turn off for a
 # build that must run on ARMv8.0 cores.
-option(PES_ARMV82 "Build for ARMv8.2-A (LSE atomics, fp16, dotprod) on Android" ON)
+#
+# DotProd is deliberately not requested. The pinned engine has no SDOT/UDOT, and
+# the Snapdragon 845 (POCO F1) has LSE atomics and FP16 but no DotProd: asking
+# for +dotprod made the compiler free to emit those instructions and made the
+# app's preflight refuse a phone that can run the library. FP16 stays because
+# the title's guest code needs it and every ARMv8.2 core has it.
+option(PES_ARMV82 "Build for ARMv8.2-A (LSE atomics, fp16) on Android" ON)
 if(ANDROID AND PES_ARMV82)
-    string(APPEND CMAKE_C_FLAGS " -march=armv8.2-a+fp16+dotprod")
-    string(APPEND CMAKE_CXX_FLAGS " -march=armv8.2-a+fp16+dotprod")
+    string(APPEND CMAKE_C_FLAGS " -march=armv8.2-a+fp16")
+    string(APPEND CMAKE_CXX_FLAGS " -march=armv8.2-a+fp16")
 endif()
 
 set(CMAKE_CXX_STANDARD 20)

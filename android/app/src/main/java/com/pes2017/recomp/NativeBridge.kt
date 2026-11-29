@@ -27,9 +27,13 @@ object NativeBridge {
     fun load(context: Context? = null): Boolean {
         if (loaded) return true
         // The library is built for ARMv8.2-A (inline LSE atomics for the guest's
-        // lwarx/stwcx., fp16, dot product). On an older core the first such
-        // instruction is SIGILL inside loadLibrary, which no catch below sees, so
-        // the CPU is checked first and the launcher says why.
+        // lwarx/stwcx., fp16). On an older core the first such instruction is
+        // SIGILL inside loadLibrary, which no catch below sees, so the CPU is
+        // checked first and the launcher says why.
+        //
+        // DotProd (asimddp) is not required: the engine has no SDOT/UDOT, and
+        // the Snapdragon 845 (POCO F1) has atomics and fp16 without it. Asking
+        // for it here rejected a phone the library runs on.
         missingCpuFeature()?.let { feature ->
             loadError = context?.getString(R.string.cpu_missing_feature, feature)
                 ?: "This phone's CPU lacks $feature (ARMv8.2-A is required)"
@@ -45,13 +49,36 @@ object NativeBridge {
         }
     }
 
+    /**
+     * The ARMv8.2-A features the preflight requires, as the kernel spells them
+     * and as the launcher names them to the player.
+     *
+     * DotProd (`asimddp`) is not one of them: the engine has no SDOT/UDOT and
+     * the Snapdragon 845 (POCO F1) lists atomics and fphp without it, so
+     * requiring it refused a phone the library runs on. [CpuPreflightTest]
+     * keeps it out.
+     */
+    internal val requiredCpuFeatures: List<Pair<String, String>> = listOf(
+        "atomics" to "LSE atomics",
+        "fphp" to "half-precision FP",
+    )
+
+    /**
+     * The first required feature that [features] (a kernel `Features` line,
+     * already split) does not list, or null when it lists them all. Null also
+     * when there was no line to read, which lets the loader try.
+     */
+    internal fun missingCpuFeature(features: Set<String>?): String? =
+        features?.let { present -> requiredCpuFeatures.firstOrNull { it.first !in present }?.second }
+
+    /** The kernel's own list of what this CPU has, or null when unreadable. */
+    private fun cpuFeatures(): Set<String>? =
+        java.io.File("/proc/cpuinfo").readLines()
+            .firstOrNull { it.startsWith("Features") }?.substringAfter(':')?.trim()?.split(' ')?.toSet()
+
     /** The first ARMv8.2 feature /proc/cpuinfo does not list, or null. */
     private fun missingCpuFeature(): String? = try {
-        val features = java.io.File("/proc/cpuinfo").readLines()
-            .firstOrNull { it.startsWith("Features") }?.substringAfter(':')?.trim()?.split(' ')?.toSet()
-        if (features == null) null            // unreadable: let the loader try
-        else listOf("atomics" to "LSE atomics", "asimddp" to "dot product", "fphp" to "half-precision FP")
-            .firstOrNull { it.first !in features }?.second
+        missingCpuFeature(cpuFeatures())
     } catch (_: Exception) { null }
 
     fun isLoaded(): Boolean = loaded

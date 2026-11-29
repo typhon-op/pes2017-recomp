@@ -81,11 +81,15 @@ Skate3-Port's equivalent files were maintained by hand.
   `fmul` followed by `fadd` must not be fused by the host compiler, and every
   access goes through one base pointer. Pinyon Shift, UnleashedRecomp and
   Skate3 all do this.
-- `-march=armv8.2-a+fp16+dotprod` (CMake option `PES_ARMV82`, default on): turns
-  every guest `lwarx`/`stwcx.` (a `std::atomic` compare-exchange) into an inline
-  LSE instruction instead of a call into the outline-atomics helpers. The app
-  checks `/proc/cpuinfo` for `atomics`, `asimddp`, `fphp` before loading the
-  library, because a SIGILL inside `loadLibrary` cannot be caught.
+- `-march=armv8.2-a+fp16` (CMake option `PES_ARMV82`, default on): turns every
+  guest `lwarx`/`stwcx.` (a `std::atomic` compare-exchange) into an inline LSE
+  instruction instead of a call into the outline-atomics helpers. The app checks
+  `/proc/cpuinfo` for `atomics`, `fphp` before loading the library, because a
+  SIGILL inside `loadLibrary` cannot be caught. `+dotprod` is deliberately not
+  requested: the engine has no SDOT/UDOT, and the Snapdragon 845 (POCO F1) has
+  atomics and FP16 without DotProd, so requiring it rejected a phone that runs
+  the library. `tools/verify_android_libs.sh` fails a build whose library
+  contains SDOT/UDOT, so the flag cannot come back unnoticed.
 - `-Wl,-Bsymbolic-functions`: calls between the generated units never need
   the PLT. Pinyon Shift measured PLT stubs falling from 1.6 % to 0.1 % of
   cycles.
