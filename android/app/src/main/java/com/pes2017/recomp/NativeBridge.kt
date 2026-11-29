@@ -15,7 +15,12 @@ object NativeBridge {
     @Volatile
     var listener: NativeListener? = null
 
+    // Written by whichever thread runs the load and read by the screen that
+    // reports it, which are no longer the same one, so both are volatile.
+    @Volatile
     private var loaded = false
+
+    @Volatile
     private var loadError: String? = null
 
     /**

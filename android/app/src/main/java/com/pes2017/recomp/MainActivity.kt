@@ -55,6 +55,7 @@ class MainActivity : AppCompatActivity() {
     private var detectedSource: GameSource? = null
     private var detectedSources: List<GameSource> = emptyList()
     private var nativeReady = false
+    private var runtimeLoading = false
     private var hasAutoLaunched = false
 
     /**
@@ -285,9 +286,31 @@ class MainActivity : AppCompatActivity() {
         // The library is loaded after the screen exists, so a failure here
         // is reported rather than fatal. The breadcrumb is what identifies a
         // native crash inside the load itself, which no handler can catch.
+        //
+        // Off the UI thread, and that is the point: the work is a 139 MB
+        // library, a Vulkan device and a pipeline cache, and run inline in
+        // onCreate it holds the first frame back -- the solid window this
+        // class promises not to be. A phone the CPU preflight used to turn
+        // away does that work for the first time after the preflight lets it
+        // through, so the page comes up with the note below and fills in when
+        // the runtime answers.
+        runtimeLoading = true
         Trail.note(this, "launcher: loading the runtime library")
-        nativeReady = NativeBridge.ensureInitialized(this)
-        Trail.clear(this)
+        val runtimeContext = applicationContext
+        thread(name = "runtime-init", isDaemon = true) {
+            val ready = NativeBridge.ensureInitialized(runtimeContext)
+            // Cleared here rather than inside the post: the answer is in, so the
+            // breadcrumb has done its job even when this activity is already on
+            // its way out -- left behind, a later crash report would quote this
+            // load as what the app was doing.
+            Trail.clear(runtimeContext)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                runtimeLoading = false
+                nativeReady = ready
+                refresh()
+            }
+        }
         ContextCompat.registerReceiver(
             this, downloadDone,
             android.content.IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE),
@@ -495,10 +518,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun refresh() {
         if (!nativeReady) {
-            status.text = getString(
-                R.string.status_library_missing,
-                NativeBridge.loadError() ?: getString(R.string.unknown_reason),
-            )
+            status.text = if (runtimeLoading) {
+                getString(R.string.runtime_preparing)
+            } else {
+                getString(
+                    R.string.status_library_missing,
+                    NativeBridge.loadError() ?: getString(R.string.unknown_reason),
+                )
+            }
             play.isEnabled = false
             setTicker(getString(
                 R.string.footer, device(), getString(R.string.driver_system),
