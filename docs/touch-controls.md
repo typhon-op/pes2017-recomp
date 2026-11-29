@@ -574,11 +574,15 @@ the attacking name while the defending pad is out:
 | LB | LB | **SWITCH** | Player switch |
 | RB | RB | RB | Sprint dribble while held (the MATCH stick's rim holds it too) |
 
-The far top-left LB is an **attacking** control now (`PhaseMask.ATTACK`): without
-the ball the switch has to be under the right thumb, so the defending pad has its
-own `switch` control at the left of the diamond, holding the same LB bit. No
-binding changes; a duplicate bit is harmless, and the two are never on screen
-together.
+The far top-left L1 is part of the pad in every phase and on both pads
+(`PhaseMask.ALWAYS`): it shipped as an attacking control, so every menu the
+engine named -- the pause sheet, a substitution screen, the walk-out -- and the
+whole defending pad used to take it away and put it back a moment later. Pads
+saved with the old mask, and with a defending-pad visibility switch, are levelled
+on load in `ControlLayout.sanitize`, so the player's own visibility switch is the
+only thing that can hide it. The defending pad keeps its own `switch` control at
+the left of the diamond, holding the same LB bit: without the ball there is also
+a copy under the right thumb, and a duplicate bit is harmless.
 
 **These labels are presentation, not remapping.** The game decides what A/B/X/Y
 mean from possession. The public sources also disagree on one of them: the

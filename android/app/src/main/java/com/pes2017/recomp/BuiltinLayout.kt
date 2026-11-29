@@ -41,7 +41,7 @@ internal object BuiltinLayout {
       "swipes": [32768, 32768, 32768, 32768, 0],
       "swipeActions": [ { "b": 32768, "m": "LB" }, { "b": 32768, "m": "LT" }, { "b": 32768, "m": "RB" }, { "b": 32768, "m": "RT" } ] },
     { "id": "lt", "x": 0.6478469371795654, "y": 0.44005900621414185, "size": 56, "alpha": 0.44999998807907104, "visible": true, "toggle": false, "when": "ALWAYS", "role": "NONE", "label": "LT" },
-    { "id": "lb", "x": 0.8943958282470703, "y": 0.36999034881591797, "size": 56, "alpha": 0.44999998807907104, "visible": true, "toggle": false, "when": "ATTACK", "role": "NONE", "label": "LB" },
+    { "id": "lb", "x": 0.8943958282470703, "y": 0.36999034881591797, "size": 56, "alpha": 0.44999998807907104, "visible": true, "toggle": false, "when": "ALWAYS", "role": "NONE", "label": "LB" },
     { "id": "switch", "x": 0.7466135621070862, "y": 0.883217990398407, "size": 56, "alpha": 0.44999998807907104, "visible": true, "toggle": false, "when": "DEFEND", "role": "NONE", "label": "LB", "sub2": "SWITCH" },
     { "id": "rb", "x": 0.8742685317993164, "y": 0.1254982054233551, "size": 56, "alpha": 0.44999998807907104, "visible": false, "toggle": false, "when": "ALWAYS", "role": "NONE", "label": "RB" },
     { "id": "rt", "x": 0.7473573684692383, "y": 0.4898075461387634, "size": 56, "alpha": 0.44999998807907104, "visible": true, "toggle": false, "when": "ALWAYS", "role": "NONE", "label": "RT" },

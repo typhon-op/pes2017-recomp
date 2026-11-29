@@ -50,11 +50,39 @@ class DefensiveLayoutTest {
     }
 
     @Test
-    fun theFarLbBelongsToTheAttackingPadOnly() {
-        // Without the ball LB is the player switch; the one across the screen is
-        // the attacking copy, and the switch above is the reachable one.
+    fun theFarLbIsOnThePadInEveryPhaseAndBothStances() {
+        // L1 is the change-player key with or without the ball, and it must not
+        // come and go with a menu: it ships ALWAYS, with the place, size, look
+        // and bit it always had.
         val lb = layout().find("lb")!!
-        assertEquals(PhaseMask.ATTACK, lb.shownWhen)
+        assertEquals(PhaseMask.ALWAYS, lb.shownWhen)
+        assertEquals(NativeBridge.LB, lb.value)
+        assertEquals(56f, lb.sizeDp, 0.001f)
+        assertEquals(0.45f, lb.alpha, 0.001f)
+        assertEquals(110f, lb.xFrac * 800f, 0.01f)
+        assertEquals(76f, lb.yFrac * 360f, 0.01f)
+        for (stance in PadStance.values()) {
+            for (phase in GamePhase.entries) {
+                assertTrue("L1 is on screen in $phase / $stance", lb.shownIn(phase, stance))
+            }
+        }
+    }
+
+    @Test
+    fun aSavedPadThatStillHadL1ConditionalIsLevelledOnLoad() {
+        // The reference export, and any pad saved before this build, carries
+        // "when": "ATTACK" on L1 and may carry a defending-pad switch. Loading
+        // one must not bring the disappearing act back.
+        val saved = """
+            {"version":10,"w":800,"h":360,"elements":[
+              {"id":"lb","when":"ATTACK","visible":true,"defend":{"visible":false}}
+            ]}
+        """.trimIndent()
+        val lb = ControlLayout.parse(saved)!!.find("lb")!!
+        assertEquals(PhaseMask.ALWAYS, lb.shownWhen)
+        assertEquals("the second hidden switch is gone", null, lb.defendVisible)
+        assertTrue("a menu keeps it", lb.shownIn(GamePhase.MENUS, PadStance.ATTACK))
+        assertTrue("the defending pad keeps it", lb.shownIn(GamePhase.MATCH, PadStance.DEFEND))
     }
 
     @Test
@@ -79,9 +107,6 @@ class DefensiveLayoutTest {
             if (other === near || other.kind == ControlKind.LOOK) continue
             if (!other.shownIn(GamePhase.MATCH, PadStance.DEFEND)) continue
             if (!other.visible) continue
-            // The attacking LB is not on the defending pad: compare only what
-            // actually coexists.
-            if (other.id == "lb") continue
             assertTrue(
                 "defending switch overlaps ${other.id}",
                 clearance(near, other) > 0f,

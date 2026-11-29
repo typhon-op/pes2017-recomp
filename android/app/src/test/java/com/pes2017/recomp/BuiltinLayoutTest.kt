@@ -70,6 +70,20 @@ class BuiltinLayoutTest {
     }
 
     @Test
+    fun theShippedL1IsAlwaysOnThePad() {
+        // The reference export shipped L1 as an attacking control, which is what
+        // made it vanish in menus and on the defending pad. The pad this build
+        // starts from says ALWAYS.
+        val lb = element("lb")
+        assertEquals(PhaseMask.ALWAYS, lb.shownWhen)
+        for (stance in PadStance.values()) {
+            for (phase in GamePhase.entries) {
+                assertTrue("L1 in $phase / $stance", lb.shownIn(phase, stance))
+            }
+        }
+    }
+
+    @Test
     fun theMentalityPairIsOnThePadAndAlwaysShown() {
         val attack = element("mentality_atk")
         val defend = element("mentality_def")

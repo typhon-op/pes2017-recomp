@@ -987,6 +987,19 @@ class ControlLayout private constructor(
             // hide all but one control, and wiping that would be a bug.
             if (layout.elements.isEmpty()) layout.resetAll()
             for (element in layout.elements) {
+                // L1 belongs to the pad, not to one stance or one screen. It
+                // shipped as an attacking control, so every menu the engine named
+                // -- the pause sheet, a substitution screen, the walk-out -- and
+                // the whole defending pad took it off the screen and put it back
+                // a moment later. A pad saved while it was conditional (the
+                // reference export included) is levelled here, which is the one
+                // place every saved pad passes, and its second defending-pad
+                // switch is dropped so the player's own visibility switch is the
+                // only thing that can hide it.
+                if (element.id == "lb") {
+                    element.shownWhen = PhaseMask.ALWAYS
+                    element.defendVisible = null
+                }
                 // SW2 is the advanced-instructions button, and its factory word
                 // is ADV now. A pad saved under the old word keeps that word as
                 // if the player had typed it, so the rename would never show.
@@ -1201,12 +1214,13 @@ class ControlLayout private constructor(
                     place("y", ControlKind.BUTTON, NativeBridge.Y, "Y", -110f, -172f, 64f, sub = "THROUGH", sub2 = "GK"),
 
                     // The shoulders where a pad has them: L2 / L1 along the top left,
-                    // R1 / R2 along the top right, triggers outermost. LB is an
-                    // attacking control now: without the ball it is the player
-                    // switch, and the switch below is the one within reach.
+                    // R1 / R2 along the top right, triggers outermost. L1 is on the
+                    // pad in every phase and on both pads: it is the change-player
+                    // key with or without the ball, and a control that came and went
+                    // with the stance or with a menu was pressed a moment after it
+                    // had gone. The switch below is the near-thumb copy.
                     place("lt", ControlKind.TRIGGER, 0, "LT", 44f, 76f, 56f),
-                    place("lb", ControlKind.BUTTON, NativeBridge.LB, "LB", 110f, 76f, 56f,
-                        shownWhen = PhaseMask.ATTACK),
+                    place("lb", ControlKind.BUTTON, NativeBridge.LB, "LB", 110f, 76f, 56f),
 
                     // The defending player switch, one thumb slide left of pass
                     // and clear of it and of the slide tackle: the top-left LB is
