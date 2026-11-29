@@ -780,6 +780,87 @@ existed still loads: the reader skips `"id": "rs_dpad"` and any d-pad marked
   covered by the JVM stick tests; the in-game right-stick commands were not run
   on a phone in this workspace.
 
+## A physical pad, over USB/OTG or Bluetooth
+
+A controller is the other way to state the same pad: `GamepadInput` reads it
+and writes the pad state the runtime already takes (`nativePadState`), so the
+title cannot tell a thumb from a stick -- one Xbox 360 pad per player either
+way, merged by slot with whatever the touch pad is sending. What is mapped is
+the **port's own control set**, never a game action:
+
+| physical | port control | notes |
+|---|---|---|
+| left stick | LS `X`/`Y` | the guest's Y is up, Android's is down |
+| right stick | RS `X`/`Y` | the axes the `rs` touch stick writes |
+| LT / RT, analogue | triggers `0..255` | scaled from the axis's own range |
+| L2 / R2 as buttons | triggers `0`/`255` | a DualShock 3 over USB, most pads in PS3 mode |
+| A B X Y | `0x1000`..`0x8000` | the face bits above |
+| LB / RB | `0x0100` / `0x0200` | |
+| L3 / R3 | `0x0040` / `0x0080` | |
+| START / MENU | `0x0010` | |
+| SELECT / BACK | `0x0020` | |
+| d-pad keys, or the hat | `0x0001`..`0x0008` | the hat is read only on a pad that reports one |
+
+Which raw axis carries which part is **not** assumed from a name. Android does
+not put a controller's parts in the same place from one device to the next, and
+here the difference is not cosmetic: an Xbox 360 pad -- wired over USB/OTG or
+over Bluetooth -- reports its **triggers** on `Z`/`RZ` (0..1) and its right
+stick on `RX`/`RY`, while an older DirectInput-shaped pad puts the **right
+stick** on `Z`/`RZ` and has no analogue triggers at all. The previous "Z first"
+reading therefore took the left trigger for the right stick's X on every Xbox
+and PlayStation pad and left both triggers at zero. `PadMapping` asks the
+device's own ranges instead -- a stick's range is centred (-1..1) and a
+trigger's starts at zero (0..1) -- decides once per device, and caches it:
+
+| part of the port's pad | axis, in priority order |
+|---|---|
+| right stick | `RX`/`RY` if either is centred, else `Z`/`RZ` if either is centred, else none |
+| LT | `LTRIGGER`, then `Z`, then `BRAKE`, then `THROTTLE` split in two |
+| RT | `RTRIGGER`, then `RZ`, then `GAS`, then `THROTTLE` split in two |
+
+An axis is claimed once, so a trigger is never taken from the pair the right
+stick owns; `THROTTLE` is the pad that reports both triggers on one axis (+1 is
+RT, -1 is LT) and is only read when no pair was found at all. The left stick is
+`X`/`Y` on every pad. The table and its arithmetic are pure (`PadMapping`), in
+the shape the RS d-pad and `RightStick` were written in, so `PadMappingTest`
+pins each family -- Xbox, DualShock, DirectInput, a wheel, a shared trigger
+axis -- without a cable.
+
+What it settled on is said once per pad, in logcat under the `PES17.Input` tag
+(`adb logcat -s PES17.Input`):
+
+```
+input: Xbox Wireless Controller (id 3) -> right stick RX/RY, LT Z / RT RZ, d-pad hat
+```
+
+One line per device, on the first event it sends, so a controller that behaves
+unexpectedly can be identified before anything is changed: `no right stick`,
+`no analogue triggers`, `LT/RT split on THROTTLE` and `d-pad keys` each name a
+part the pad does not report the usual way.
+
+What the same rules keep from changing:
+
+- **The feel.** A centred axis keeps the shaping the physical path always had:
+  the device's own flat zone, never below `0.08`, rescaled from the edge of that
+  zone to the rim, so a stick that worked is not made twitchy and a full throw
+  is still full.
+- **A digital trigger survives a stick move.** Where a pad has no trigger axis,
+  every motion sample says "leave that trigger alone" rather than zero, so a
+  held L2 is not cleared sixty times a second by the other thumb.
+- **A d-pad that is keys stays keys.** Only pads that report the hat have their
+  four bits rewritten from it, so a held d-pad key is no longer dropped by the
+  next stick sample.
+- **Bluetooth is the same code.** A pad over Bluetooth and one over USB are one
+  device class here (`isExternal`, `SOURCE_JOYSTICK`/`SOURCE_GAMEPAD`), so the
+  change is the axis decision only: a Bluetooth Xbox or DualShock pad reads
+  exactly the axes it read before, and a Bluetooth pad that reports the hat
+  still has its hat.
+
+Not device-tested: no USB or OTG controller was plugged into a phone in this
+workspace. The axis arrangement per family comes from the platforms' own HID
+mappings and is pinned by the unit test, but which family a given pad claims to
+be is what a cable would settle.
+
 ## Verification
 
 - `PadGesturesTest`: the sprint latch, the pass double tap's window and its

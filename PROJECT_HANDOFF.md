@@ -1313,3 +1313,54 @@ positions, stick placement) so a fresh install and Reset to default both give
 it. Not verified: any on-device claim — there is no phone or emulator here, so
 the new pad, the swipe, the hidden row and the release apk itself are untested
 on a device.
+
+## tfix6-otg-gamepad (2026-11-29): a USB/OTG controller's sticks and triggers
+
+**The change.** The physical pad's axis reading was "Z first": the right stick
+was `AXIS_Z`/`AXIS_RZ` when the device had them, and the triggers were
+`LTRIGGER` then `BRAKE` / `RTRIGGER` then `GAS`. On the pads a cable actually
+delivers that is wrong twice over: an Xbox 360 pad -- wired over USB/OTG or over
+Bluetooth -- and a DualShock 4 report their **triggers** on Z/RZ (0..1) and the
+right stick on RX/RY, so the left trigger drove the right stick's X and both
+triggers read zero; an older DirectInput-shaped pad is the other way round. A
+DualShock 3 and most pads in their PS3 mode report L2/R2 as **buttons**, which
+were dropped entirely.
+
+`PadMapping` (new, pure, no Android types -- the shape RsDpad and `RightStick`
+were written in) now decides which raw axis carries which part of the port's
+pad, from the device's own ranges (a stick is centred -1..1, a trigger starts at
+0): right stick `RX`/`RY`, else `Z`/`RZ`, else none; LT `LTRIGGER`, else `Z`,
+else `BRAKE`, else `THROTTLE` split in two; RT the same on the right side. An
+axis is claimed once. It shapes the sticks exactly as before (device flat zone,
+never below 0.08, rescaled to the rim), scales a trigger from its own range, and
+reports `UNCHANGED` for a trigger the pad does not have. `GamepadInput` asks for
+the roles once per device and keeps them, accepts `SOURCE_GAMEPAD` motion as
+well as `SOURCE_JOYSTICK`, states a digital L2/R2 as a full trigger, and only
+rewrites the four d-pad bits from the hat on pads that report one (a pad whose
+d-pad is keys used to lose a held direction on the next stick sample).
+
+Nothing else changed: the same device filter (`isExternal` plus the joystick or
+gamepad source), the same slots, the same enable/mute/first-slot paths, the same
+bundle-facing entry points. A Bluetooth pad reads the same axes it read before,
+because the decision is the same one for the same ranges.
+
+**The log line.** Each pad says what it resolved to, once, when it is first
+seen, on the `PES17.Input` tag (`adb logcat -s PES17.Input`):
+`input: Xbox Wireless Controller (id 3) -> right stick RX/RY, LT Z / RT RZ,
+d-pad hat`. It is `Roles.describe()`, a pure function of the same table, so its
+wording is pinned by the test rather than read off a phone: a pad that reports
+no right stick, no analogue trigger, both triggers on one axis or its d-pad as
+keys says so in that line.
+
+**Checks.** `PadMappingTest` (new) pins the axis ids against `MotionEvent`'s,
+each family (Xbox, DualShock 4, DirectInput, wheel, shared trigger axis), the
+sign of both sticks, the deadzone and rescale, trigger scaling from a late
+range, "no trigger axis leaves a digital one alone", "no right stick is
+neutral", and "the hat is read only when reported". No JDK, Kotlin compiler or
+Android SDK exists in this workspace and `sudo` is not available, so the tests
+were not executed here; `docs/touch-controls.md` has the table.
+
+**Not verified.** No controller was plugged into a phone: which family a given
+USB/OTG pad claims to be is what a cable would settle, and the triggers/latency
+on real hardware are unmeasured. The branch `tfix6-otg-gamepad` holds this work;
+it was not committed or pushed as part of this pass.

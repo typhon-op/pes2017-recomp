@@ -4,7 +4,6 @@ import android.util.Log
 import android.view.InputDevice
 import android.view.KeyEvent
 import android.view.MotionEvent
-import kotlin.math.abs
 
 /**
  * A physical controller, turned into the same state the touch pad produces.
@@ -51,6 +50,14 @@ class GamepadInput {
 
     /** Android device id -> player slot, 0..3. */
     private val slots = HashMap<Int, Int>()
+
+    /**
+     * Android device id -> where that device keeps its sticks and triggers
+     * ([PadMapping]). A wired, OTG pad and a Bluetooth one do not agree about
+     * that, and the ranges a device reports are what settles it, once, rather
+     * than a "Z first" guess on every event.
+     */
+    private val mappings = HashMap<Int, PadMapping.Roles>()
     private val buttons = IntArray(4)
     private val axes = Array(4) { FloatArray(4) }       // lx, ly, rx, ry
     private val triggers = Array(4) { IntArray(2) }
@@ -126,6 +133,7 @@ class GamepadInput {
         val gone = slots.keys.filter { it !in seen }
         for (id in gone) {
             val slot = slots.remove(id) ?: continue
+            mappings.remove(id)
             buttons[slot] = 0
             axes[slot].fill(0f)
             triggers[slot][0] = 0
@@ -180,12 +188,28 @@ class GamepadInput {
             source and InputDevice.SOURCE_JOYSTICK == InputDevice.SOURCE_JOYSTICK
         if (!fromPad) return false
         val bit = bitFor(event.keyCode)
-        if (bit == 0) return false
+        // A trigger reported as a button (a DualShock 3 over USB, most pads in
+        // their PS3 mode) states the trigger rather than a bit. A pad that has
+        // the axis as well simply overwrites this on its next motion event.
+        val trigger = when (event.keyCode) {
+            KeyEvent.KEYCODE_BUTTON_L2 -> 0
+            KeyEvent.KEYCODE_BUTTON_R2 -> 1
+            else -> -1
+        }
+        if (bit == 0 && trigger < 0) return false
         val slot = slotFor(event.deviceId)
         if (slot < 0 || slot >= 4) return false
         when (event.action) {
-            KeyEvent.ACTION_DOWN -> buttons[slot] = buttons[slot] or bit
-            KeyEvent.ACTION_UP -> buttons[slot] = buttons[slot] and bit.inv()
+            KeyEvent.ACTION_DOWN -> when {
+                bit != 0 -> buttons[slot] = buttons[slot] or bit
+                else -> triggers[slot][trigger] = PadMapping.TRIGGER_MAX
+            }
+
+            KeyEvent.ACTION_UP -> when {
+                bit != 0 -> buttons[slot] = buttons[slot] and bit.inv()
+                else -> triggers[slot][trigger] = 0
+            }
+
             else -> return false
         }
         push(slot)
@@ -195,62 +219,69 @@ class GamepadInput {
     fun onMotion(event: MotionEvent): Boolean {
         if (!enabled) return false
         if (Macro.playing) return false
-        if (event.source and InputDevice.SOURCE_JOYSTICK != InputDevice.SOURCE_JOYSTICK) return false
+        // A pad names either source, and a USB one in its PS3 or D-input mode
+        // often names only the joystick while a Bluetooth one names both.
+        val fromPad = event.source and InputDevice.SOURCE_JOYSTICK == InputDevice.SOURCE_JOYSTICK ||
+            event.source and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD
+        if (!fromPad) return false
         if (event.action != MotionEvent.ACTION_MOVE) return false
         val slot = slotFor(event.deviceId)
         if (slot < 0 || slot >= 4) return false
 
-        val lx = axis(event, MotionEvent.AXIS_X)
-        val ly = axis(event, MotionEvent.AXIS_Y)
-        val rx = if (has(event, MotionEvent.AXIS_Z)) axis(event, MotionEvent.AXIS_Z)
-        else axis(event, MotionEvent.AXIS_RX)
-        val ry = if (has(event, MotionEvent.AXIS_RZ)) axis(event, MotionEvent.AXIS_RZ)
-        else axis(event, MotionEvent.AXIS_RY)
+        // The device's own ranges say which axis is which part (PadMapping):
+        // an Xbox pad's triggers are on Z/RZ, an older pad's right stick is.
+        val roles = rolesFor(event.deviceId)
+        val sample = roles.sample { event.getAxisValue(it) }
+        axes[slot][0] = sample.leftX
+        axes[slot][1] = sample.leftY
+        axes[slot][2] = sample.rightX
+        axes[slot][3] = sample.rightY
+        // A pad with no trigger axis leaves the value a digital L2/R2 button
+        // put there alone; otherwise every stick move would clear the press.
+        if (sample.leftTrigger != PadMapping.UNCHANGED) triggers[slot][0] = sample.leftTrigger
+        if (sample.rightTrigger != PadMapping.UNCHANGED) triggers[slot][1] = sample.rightTrigger
 
-        axes[slot][0] = lx
-        // The guest's sticks point up; Android's point down.
-        axes[slot][1] = -ly
-        axes[slot][2] = rx
-        axes[slot][3] = -ry
-
-        val lt = event.getAxisValue(MotionEvent.AXIS_LTRIGGER).takeIf { it > 0f }
-            ?: event.getAxisValue(MotionEvent.AXIS_BRAKE)
-        val rt = event.getAxisValue(MotionEvent.AXIS_RTRIGGER).takeIf { it > 0f }
-            ?: event.getAxisValue(MotionEvent.AXIS_GAS)
-        triggers[slot][0] = (lt.coerceIn(0f, 1f) * 255f).toInt()
-        triggers[slot][1] = (rt.coerceIn(0f, 1f) * 255f).toInt()
-
-        // Some pads report the d-pad as a hat rather than as keys.
-        val hatX = event.getAxisValue(MotionEvent.AXIS_HAT_X)
-        val hatY = event.getAxisValue(MotionEvent.AXIS_HAT_Y)
-        var bits = buttons[slot] and
-            (NativeBridge.UP or NativeBridge.DOWN or NativeBridge.LEFT or NativeBridge.RIGHT).inv()
-        if (hatX < -0.5f) bits = bits or NativeBridge.LEFT
-        if (hatX > 0.5f) bits = bits or NativeBridge.RIGHT
-        if (hatY < -0.5f) bits = bits or NativeBridge.UP
-        if (hatY > 0.5f) bits = bits or NativeBridge.DOWN
-        buttons[slot] = bits
+        // Some pads report the d-pad as a hat rather than as keys. Only those
+        // are read, so a pad whose d-pad is keys does not have its held bit
+        // cleared by every stick move.
+        if (roles.hasHat) {
+            val hatX = if (roles.hatX == PadMapping.NO_AXIS) 0f else event.getAxisValue(roles.hatX)
+            val hatY = if (roles.hatY == PadMapping.NO_AXIS) 0f else event.getAxisValue(roles.hatY)
+            var bits = buttons[slot] and
+                (NativeBridge.UP or NativeBridge.DOWN or NativeBridge.LEFT or NativeBridge.RIGHT).inv()
+            if (hatX < -0.5f) bits = bits or NativeBridge.LEFT
+            if (hatX > 0.5f) bits = bits or NativeBridge.RIGHT
+            if (hatY < -0.5f) bits = bits or NativeBridge.UP
+            if (hatY > 0.5f) bits = bits or NativeBridge.DOWN
+            buttons[slot] = bits
+        }
 
         push(slot)
         return true
     }
 
-    private fun has(event: MotionEvent, axis: Int): Boolean =
-        event.device?.getMotionRange(axis, event.source) != null
-
     /**
-     * One axis, with the device's own flat zone taken out. A worn stick that
-     * rests at 0.12 would otherwise walk the player into a wall; the device
-     * knows how far it drifts and says so.
+     * Where one device keeps its parts, asked of the device once and kept.
+     *
+     * A device that has not been enumerated yet has no ranges to offer; that
+     * answer is not kept, so the next event asks again.
      */
-    private fun axis(event: MotionEvent, which: Int): Float {
-        val range = event.device?.getMotionRange(which, event.source)
-        val raw = event.getAxisValue(which)
-        val flat = range?.flat ?: 0.05f
-        val dead = maxOf(flat, 0.08f)
-        if (abs(raw) <= dead) return 0f
-        val sign = if (raw < 0) -1f else 1f
-        return sign * ((abs(raw) - dead) / (1f - dead)).coerceIn(0f, 1f)
+    private fun rolesFor(deviceId: Int): PadMapping.Roles {
+        mappings[deviceId]?.let { return it }
+        val device = InputDevice.getDevice(deviceId)
+        val ranges = HashMap<Int, PadMapping.Range>()
+        device?.motionRanges?.forEach { range ->
+            ranges[range.axis] = PadMapping.Range(range.min, range.max, range.flat)
+        }
+        val roles = PadMapping.resolve(ranges)
+        if (device != null) {
+            mappings[deviceId] = roles
+            // Said once per pad, and only here: this is the line a logcat is
+            // read for when a controller does something unexpected, so it names
+            // the axes rather than their numbers (`adb logcat -s PES17.Input`).
+            Log.i(TAG, "input: ${device.name} (id $deviceId) -> ${roles.describe()}")
+        }
+        return roles
     }
 
     private fun push(slot: Int) {
