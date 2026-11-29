@@ -34,6 +34,8 @@ internal class TouchClaims {
     // and pushState has to know which without asking the layout again.
     private val latched = LinkedHashMap<String, LatchHold>()
     private var newPresses = 0                       // button bits that went down since the last take
+    // A deferred press and when it landed: see [matureDeferredHolds].
+    private val deferredAt = HashMap<Int, Long>()
 
     fun elementFor(pointerId: Int): ControlElement? = byPointer[pointerId]?.element
 
@@ -70,8 +72,10 @@ internal class TouchClaims {
         pointerId: Int,
         element: ControlElement,
         pulse: Boolean = true,
-        /** The press is recorded but holds nothing yet (see deferredPass). */
+        /** The press is recorded but holds nothing yet (see [matureDeferredHolds]). */
         deferred: Boolean = false,
+        /** When the press landed, for a deferred one: the clock the hold matures on. */
+        now: Long = 0L,
     ): Boolean {
         // A pointer cannot press twice without lifting; drop whatever it had,
         // so a lost ACTION_UP cannot leave a count that never comes back down.
@@ -81,6 +85,7 @@ internal class TouchClaims {
         // caller sends the button when it knows the gesture was a tap.
         if (deferred) {
             byPointer[pointerId] = Claim(element, holds = false)
+            deferredAt[pointerId] = now
             return false
         }
         // A stick deflects instead of holding a bit; a skill palette button
@@ -132,8 +137,54 @@ internal class TouchClaims {
         return pressed
     }
 
+    /** Whether this pointer's press is still waiting to become a hold. */
+    fun isDeferred(pointerId: Int): Boolean = deferredAt.containsKey(pointerId)
+
+    /**
+     * A deferred press that is still down after [windowMs] is the hold it always
+     * was: a thumb resting on a button is the title's pressure (and a pass's
+     * charge), not a gesture that has not been classified yet.
+     *
+     * [dragged] names the pointers whose thumb has already travelled far enough
+     * to be a swipe. Those stay deferred on purpose: their lift sends the swipe
+     * and the title must not see the button's own action beside it.
+     *
+     * A press that matures starts holding its bit exactly as a plain press does,
+     * and its bit is left in [takeNewPresses] so the overlay can pulse the edge.
+     * Returns whether anything matured.
+     */
+    fun matureDeferredHolds(
+        now: Long,
+        windowMs: Long,
+        dragged: (Int) -> Boolean = { false },
+    ): Boolean {
+        if (deferredAt.isEmpty()) return false
+        var matured = false
+        val entries = deferredAt.entries.iterator()
+        while (entries.hasNext()) {
+            val (pointerId, at) = entries.next()
+            if (now - at < windowMs) continue
+            val claim = byPointer[pointerId]
+            if (claim == null || claim.element.toggle) {
+                // The finger is gone, or this was never a hold to begin with.
+                entries.remove()
+                continue
+            }
+            if (dragged(pointerId)) continue
+            entries.remove()
+            if (claim.holds) continue
+            val element = claim.element
+            byPointer[pointerId] = Claim(element, holds = true)
+            holds[element.id] = (holds[element.id] ?: 0) + 1
+            if (element.kind == ControlKind.BUTTON) newPresses = newPresses or element.value
+            matured = true
+        }
+        return matured
+    }
+
     /** A finger lifted. Null when no finger was on that pointer id. */
     fun release(pointerId: Int): Released? {
+        deferredAt.remove(pointerId)
         val claim = byPointer.remove(pointerId) ?: return null
         val id = claim.element.id
         val last = when {
@@ -157,6 +208,8 @@ internal class TouchClaims {
         byPointer.clear()
         holds.clear()
         stickOwners.clear()
+        // A press still waiting to become a hold belongs to this gesture too.
+        deferredAt.clear()
         // A press that was on its way to the guest is dropped with the holds:
         // it belonged to a gesture the pad has just let go of.
         newPresses = 0

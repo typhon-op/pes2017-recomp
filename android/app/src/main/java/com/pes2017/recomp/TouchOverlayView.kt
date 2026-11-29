@@ -411,16 +411,38 @@ class TouchOverlayView @JvmOverloads constructor(
     private var pendingSwipes = 0
 
     /**
-     * The fingers on a pass button whose tap has not been sent yet.
+     * How long a pass press waits before it becomes the hold it looks like.
      *
      * The pass button's down swipe is the player switch (LB alone), and a pass
      * followed by a switch is a pass: the title has already seen it by the time
-     * the thumb lifts. So a press on that button is held back -- recorded but
-     * not pushed -- until the lift says what the gesture was. A lift along the
-     * down swipe sends the switch only; any other lift sends the pass, exactly
-     * as a press would have.
+     * the thumb lifts. So a press on that button is held back at first -- the
+     * lift decides between the switch and the pass, and a drag never starts a
+     * pass beside its own switch.
+     *
+     * A thumb that just stays down is not a gesture at all. After this window it
+     * becomes the pass button's ordinary hold, which is what the title reads as
+     * pressure while defending and as a charge while attacking. The window is
+     * short enough that the press lands within the next couple of polls at the
+     * title's 30 Hz, and longer than a switch flick, which is read on its lift.
      */
-    private val deferredPass = HashSet<Int>()
+    private val passHoldMs = 120L
+    private val passHoldTick = Runnable {
+        if (!isAttachedToWindow) return@Runnable
+        val matured = claims.matureDeferredHolds(
+            SystemClock.uptimeMillis(), passHoldMs,
+        ) { pointerId -> swipeClassifier.peek(pointerId) != Swipe.NONE }
+        if (matured) pushState()
+    }
+
+    /**
+     * Wakes once per press, one window later, to turn a resting thumb into the
+     * pass button's hold. A later press re-arms it: its deadline is later, so
+     * the single wake covers both.
+     */
+    private fun armPassHold() {
+        removeCallbacks(passHoldTick)
+        postDelayed(passHoldTick, passHoldMs)
+    }
 
     /**
      * What the title is doing, as the runtime reports it. Controls marked for a
@@ -1258,7 +1280,7 @@ class TouchOverlayView @JvmOverloads constructor(
         // and stuck in the game, so a latch does not outlive the pad it was set
         // on: the jockey button starts off again on the next kick-off.
         claims.clearAll()
-        deferredPass.clear()
+        removeCallbacks(passHoldTick)
         dpadBits.clear()
         swipeClassifier.clear()
         pendingSwipes = 0
@@ -1575,12 +1597,14 @@ class TouchOverlayView @JvmOverloads constructor(
         val pulse = element.kind != ControlKind.BUTTON || element.value != NativeBridge.RB ||
             burstCadence.accept(SystemClock.uptimeMillis())
         // The pass button waits for its lift when its down swipe is the player
-        // switch: sending the pass now would send it beside the switch.
-        val deferPass = !editing && isSwitchPlayerPass(element)
+        // switch, so a swipe sends the switch alone -- but only for a moment: a
+        // thumb that stays down matures into the hold, which is the title's
+        // pressure while defending (see [passHoldMs]).
+        val deferPass = !editing && !element.toggle && isSwitchPlayerPass(element)
         // Recorded, not assigned: a second finger on the same control must not
         // take it from the first, and the control stays down until both lift.
-        claims.press(pointerId, element, pulse, deferPass)
-        if (deferPass) deferredPass.add(pointerId)
+        claims.press(pointerId, element, pulse, deferPass, SystemClock.uptimeMillis())
+        if (deferPass) armPassHold()
         when (element.kind) {
             ControlKind.STICK -> when {
                 // The movement stick, floating: its socket is the thumb's
@@ -1683,7 +1707,7 @@ class TouchOverlayView @JvmOverloads constructor(
             if (lookPointers.isEmpty()) NativeBridge.nativeLookEnd()
             return false
         }
-        val wasDeferredPass = deferredPass.remove(pointerId)
+        val wasDeferredPass = claims.isDeferred(pointerId)
         val released = claims.release(pointerId) ?: return false
         // The lift's own coordinates are the last sample of a gesture. A fast
         // flick can travel the whole way inside the UP event -- the thumb leaves

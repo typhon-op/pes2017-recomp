@@ -219,6 +219,94 @@ class TouchClaimsTest {
         assertEquals(0, claims.stickHoldCount("stick_mode"))
     }
 
+    // ---- a deferred press that becomes a hold -------------------------------
+
+    @Test
+    fun aDeferredPressHoldsNothingUntilItsWindowEnds() {
+        val claims = TouchClaims()
+        claims.press(1, control(), deferred = true, now = 1_000L)
+
+        assertTrue(claims.isDeferred(1))
+        assertFalse("the gesture is still unread, so nothing is sent", claims.isOn("a"))
+        assertEquals(0, claims.takeNewPresses())
+
+        assertFalse("the window has not ended", claims.matureDeferredHolds(1_050L, 120L))
+        assertFalse(claims.isOn("a"))
+    }
+
+    @Test
+    fun aThumbStillDownWhenTheWindowEndsPressesForReal() {
+        // This is the defending pass button: held, it is the title's pressure.
+        val claims = TouchClaims()
+        claims.press(1, control(), deferred = true, now = 1_000L)
+
+        assertTrue(claims.matureDeferredHolds(1_120L, 120L))
+        assertFalse(claims.isDeferred(1))
+        assertTrue("the pass bit is held, not just pulsed", claims.isOn("a"))
+        assertEquals(1, claims.holdCount("a"))
+        assertEquals("the press edge is pulsed as well", A, claims.takeNewPresses())
+        assertFalse("a hold matures once", claims.matureDeferredHolds(5_000L, 120L))
+        assertEquals(1, claims.holdCount("a"))
+
+        val released = claims.release(1) ?: error("the thumb had a claim")
+        assertTrue(released.lastClaim)
+        assertFalse(claims.isOn("a"))
+    }
+
+    @Test
+    fun aDeferredPressThatLiftsInsideTheWindowIsNeverAHold() {
+        val claims = TouchClaims()
+        claims.press(1, control(), deferred = true, now = 1_000L)
+
+        val released = claims.release(1) ?: error("the thumb had a claim")
+        assertTrue(released.lastClaim)
+        assertFalse("the lift ended the gesture before it could hold", claims.isOn("a"))
+        assertFalse(claims.matureDeferredHolds(1_200L, 120L))
+        assertEquals(0, claims.takeNewPresses())
+    }
+
+    @Test
+    fun aDeferredPressThatHasDraggedStaysASwipe() {
+        // The down swipe of the pass button is the player switch: a thumb that
+        // has already travelled must not start a pass beside its switch.
+        val claims = TouchClaims()
+        claims.press(1, control(), deferred = true, now = 1_000L)
+
+        assertFalse(claims.matureDeferredHolds(1_120L, 120L) { it == 1 })
+        assertFalse(claims.isOn("a"))
+        assertEquals(0, claims.takeNewPresses())
+        assertTrue("the lift still owns the gesture", claims.isDeferred(1))
+    }
+
+    @Test
+    fun twoDeferredFingersMatureIndependently() {
+        val claims = TouchClaims()
+        claims.press(1, control(), deferred = true, now = 1_000L)
+        claims.press(2, control(), deferred = true, now = 1_100L)
+
+        assertTrue(claims.matureDeferredHolds(1_120L, 120L) { it == 2 })
+        assertTrue("the first thumb is holding", claims.isOn("a"))
+        assertEquals(1, claims.holdCount("a"))
+        assertTrue("the second is still a swipe", claims.isDeferred(2))
+
+        assertTrue(claims.matureDeferredHolds(1_220L, 120L))
+        assertEquals(2, claims.holdCount("a"))
+        assertTrue(claims.release(1)!!.lastClaim.not())
+        assertTrue(claims.release(2)!!.lastClaim)
+        assertFalse(claims.isOn("a"))
+    }
+
+    @Test
+    fun clearMomentaryDropsADeferredPressToo() {
+        val claims = TouchClaims()
+        claims.press(1, control(), deferred = true, now = 1_000L)
+
+        claims.clearMomentary()
+        assertFalse(claims.isDeferred(1))
+        assertFalse(claims.matureDeferredHolds(1_200L, 120L))
+        assertFalse(claims.isOn("a"))
+    }
+
     @Test
     fun clearMomentaryDropsAPressThatWasOnItsWay() {
         val claims = TouchClaims()

@@ -127,6 +127,15 @@ Caveats:
   falling into a dead band, and there is **no time limit**: holding a button to
   charge and then dragging is one deliberate gesture. The ten spares (C1–C10)
   use exactly the same rule.
+- **The pass press that is also the switch.** On the shipped pad the pass
+  button's down swipe is the player switch (LB alone), so its press waits one
+  120 ms window (`passHoldMs`) before it holds A. A flick down inside the window
+  is read on its lift and sends the switch with no pass beside it; a thumb that
+  simply stays down matures into the ordinary A hold, which the title reads as
+  pressure while defending and as a charge while attacking. A gesture that has
+  already travelled while the window ends stays a swipe for its lift too
+  (`SwipeClassifier.peek`), so even a slow switch starts no pass.
+  `TouchClaims.matureDeferredHolds` owns the clock; the pad only wakes it.
 - **Charging with a direction.** While the thumb is down on an action button and
   a bound direction has a modifier, the modifier is held alongside the button
   (`HoldSource.SWIPE_HOLD`). A chip shot is therefore LB arriving while X is
