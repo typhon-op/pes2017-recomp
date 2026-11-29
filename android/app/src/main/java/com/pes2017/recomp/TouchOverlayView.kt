@@ -113,8 +113,10 @@ class TouchOverlayView @JvmOverloads constructor(
 
     // The pass button's double tap: the second tap of a pair inside the window
     // also sends L1 + pass, the one-two. A single tap is untouched, so an
-    // ordinary pass still plays as one.
-    private val passDoubleTap = DoubleTap()
+    // ordinary pass still plays as one. A deferred press (the shipped pad's,
+    // whose down swipe is the switch) plays the pair on the lift that confirms
+    // the tap -- see [PassOneTwo].
+    private val passOneTwo = PassOneTwo()
 
     // The swipe a thumb has just released, per control: its trail flies out and
     // fades over SWIPE_TRAIL_MS, which is the feedback that says the flick was
@@ -936,7 +938,7 @@ class TouchOverlayView @JvmOverloads constructor(
         leftSmoothing.reset()
         sprintLatch.reset()
         burstCadence.reset()
-        passDoubleTap.reset()
+        passOneTwo.reset()
         pendingSwipes = 0
         pulseBits = 0
         pulseUntil = 0L
@@ -982,7 +984,7 @@ class TouchOverlayView @JvmOverloads constructor(
         sprintLatch.reset()
         sprintHeld = false
         burstCadence.reset()
-        passDoubleTap.reset()
+        passOneTwo.reset()
         // Taps made during the lock are not owed to the game afterwards.
         pendingSwipes = 0
         pulseBits = 0
@@ -1267,7 +1269,7 @@ class TouchOverlayView @JvmOverloads constructor(
         pressAt.clear()
         liveSwipes.clear()
         clearLiveSwipe()
-        passDoubleTap.reset()
+        passOneTwo.reset()
         swipeTrails.clear()
         skillReleaseUntil.clear()
         resetTwoStage()
@@ -1643,17 +1645,19 @@ class TouchOverlayView @JvmOverloads constructor(
                     pointerId, x, y, SystemClock.uptimeMillis(), SwipeClassifier.CARDINAL_DOMINANCE,
                 )
                 // Double-tapping pass is the one-two. The single tap is still a
-                // single pass: the pair only adds L1 + pass on the second press,
-                // so a tap that misses the window is simply two passes. A pass
-                // held back for the player switch has no press to double yet,
-                // so it is not part of this pair; its up swipe still plays the
-                // one-two.
-                if (!deferPass && element.role == ControlRole.PASS &&
-                    passDoubleTap.press(SystemClock.uptimeMillis()) &&
-                    NativeBridge.isLoaded()
-                ) {
-                    emitSwipe(SwipeAction.held(SwipeModifier.LB, element.value))
-                    triggerHaptic()
+                // single pass: the pair only adds L1 + pass on the second tap,
+                // so a tap that misses the window is simply two passes. A press
+                // held back for the player switch has nothing sent yet, so the
+                // pair it completes is owed to the lift that confirms the tap.
+                if (element.role == ControlRole.PASS && NativeBridge.isLoaded()) {
+                    when (passOneTwo.press(pointerId, SystemClock.uptimeMillis(), deferPass)) {
+                        PassOneTwo.Playback.NOW -> {
+                            emitSwipe(SwipeAction.held(SwipeModifier.LB, element.value))
+                            triggerHaptic()
+                        }
+                        // The lift plays it, or this was the first tap of a pair.
+                        else -> Unit
+                    }
                 }
             }
             // A spare button holds no bit of its own: its centre tap and its four
@@ -1763,12 +1767,13 @@ class TouchOverlayView @JvmOverloads constructor(
             }
         }
         if (released.element.kind == ControlKind.BUTTON) {
-            if (released.element.role == ControlRole.PASS) {
-                passDoubleTap.release(SystemClock.uptimeMillis())
-            }
+            // The pair's window starts at this lift, and a deferred tap that
+            // completed a pair plays its compound on this same lift.
+            val oneTwo = released.element.role == ControlRole.PASS &&
+                passOneTwo.lift(pointerId, SystemClock.uptimeMillis())
             // A swipe on the button the thumb is already on: the held bit has
             // been sent all along, and a bound direction is what the lift adds.
-            finishSwipe(pointerId, released.element, released.lastClaim, wasDeferredPass)
+            finishSwipe(pointerId, released.element, released.lastClaim, wasDeferredPass, oneTwo)
         }
         if (released.element.kind == ControlKind.CUSTOM ||
             released.element.kind == ControlKind.TACTICAL
@@ -1979,6 +1984,7 @@ class TouchOverlayView @JvmOverloads constructor(
         element: ControlElement,
         lastClaim: Boolean,
         deferredPass: Boolean = false,
+        oneTwo: Boolean = false,
     ) {
         val direction = if (lastClaim) {
             swipeClassifier.end(pointerId, SystemClock.uptimeMillis())
@@ -1996,6 +2002,12 @@ class TouchOverlayView @JvmOverloads constructor(
                 if (SwipePriority.sendsSwipe(action)) emitSwipe(action)
             } else if (direction != Swipe.NONE && SwipePriority.sendsSwipe(action)) {
                 emitSwipe(action)
+            } else if (oneTwo) {
+                // The second tap of a pair: L1 then L1 + pass. The press sent
+                // nothing when the pair completed, so the compound is played
+                // here, on the lift that confirmed the tap.
+                emitSwipe(SwipeAction.held(SwipeModifier.LB, element.value))
+                triggerHaptic()
             } else {
                 pendingSwipes = pendingSwipes or element.value
                 liveSwipeHoldBits = element.value

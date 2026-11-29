@@ -161,10 +161,19 @@ PES 2017's one-two is **L1 + pass**. On the pad, two taps of Pass inside 220 ms
 (`DoubleTap`) send that combination as a short held sequence: L1 down, L1 + pass,
 then everything cleared.
 
-The single tap is untouched. The first press already sent its pass bit, and the
-second press is a press of its own, so a tap that misses the window degrades
-into two ordinary passes rather than nothing at all. A completed pair is
-consumed, so three taps are a pair and a single rather than two pairs.
+The single tap is untouched. The first tap sends its pass bit as always, and the
+second tap is a tap of its own, so one that misses the window degrades into two
+ordinary passes rather than nothing at all. A completed pair is consumed, so
+three taps are a pair and a single rather than two pairs.
+
+Where the compound plays depends on how the press is sent. A pass button whose
+press goes out at once -- the generic default, where the down swipe is a manual
+pass -- plays L1 + pass at the second press, beside the bit it is already
+holding. The shipped pad's pass button is deferred for its down swipe (the player
+switch), so nothing has been sent when the pair completes and the compound is
+played on the lift that confirms the second tap (`PassOneTwo`). A second tap
+held past the 120 ms window is not a tap at all: it matures into the pass hold,
+which is pressure while defending, and no compound follows it.
 
 ## Layouts and the custom toggles
 
