@@ -833,6 +833,21 @@ What it settled on is said once per pad, in logcat under the `PES17.Input` tag
 input: Xbox Wireless Controller (id 3) -> right stick RX/RY, LT Z / RT RZ, d-pad hat
 ```
 
+A device that is plugged in and *not* being played through says so too, again
+once, with the sources Android gives it and the reason:
+
+```
+input: skipped "Logitech USB Receiver" (id 7) sources KEYBOARD|MOUSE: no JOYSTICK or GAMEPAD source
+input: skipped "gpio-keys" (id 4) sources KEYBOARD: built into the phone, not an external pad
+input: skipped "Xbox Wireless Controller" (id 9) sources JOYSTICK|GAMEPAD: all four player slots are taken
+```
+
+`virtual device, not hardware` and `gone before its sources could be read` are
+the other two reasons. Sources are named as Android names them, and a bit no
+name exists for is printed as hex rather than dropped. Devices that were turned
+away are read again whenever the device list changes: a pad that is unplugged
+and plugged back in is explained again, one that stays in stays quiet.
+
 One line per device, on the first event it sends, so a controller that behaves
 unexpectedly can be identified before anything is changed: `no right stick`,
 `no analogue triggers`, `LT/RT split on THROTTLE` and `d-pad keys` each name a

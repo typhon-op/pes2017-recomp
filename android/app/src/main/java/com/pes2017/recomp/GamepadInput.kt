@@ -58,6 +58,10 @@ class GamepadInput {
      * than a "Z first" guess on every event.
      */
     private val mappings = HashMap<Int, PadMapping.Roles>()
+
+    /** Device ids already explained in the log, so one line each rather than one
+     *  every time the devices are read again. */
+    private val explained = HashSet<Int>()
     private val buttons = IntArray(4)
     private val axes = Array(4) { FloatArray(4) }       // lx, ly, rx, ry
     private val triggers = Array(4) { IntArray(2) }
@@ -107,12 +111,25 @@ class GamepadInput {
     fun refreshDevices() {
         val seen = HashSet<Int>()
         val candidateDevices = ArrayList<InputDevice>()
+        val present = HashSet<Int>()
         for (id in InputDevice.getDeviceIds()) {
-            val device = InputDevice.getDevice(id) ?: continue
-            if (!isPad(device)) continue
+            present.add(id)
+            val device = InputDevice.getDevice(id)
+            if (device == null) {
+                explain(id, GONE)
+                continue
+            }
+            val reason = PadVerdict.reject(device.isVirtual, device.isExternal, device.sources)
+            if (reason != null) {
+                explain(device, reason)
+                continue
+            }
             seen.add(id)
             candidateDevices.add(device)
         }
+        // A device that is unplugged and comes back is explained again if it is
+        // still not a pad; one that stays in stays quiet.
+        explained.retainAll(present)
 
         // Sort candidates so external controllers (Bluetooth and USB) are prioritized
         // and assigned to slot 0 (Player 1).
@@ -124,7 +141,11 @@ class GamepadInput {
         for (device in candidateDevices) {
             val id = device.id
             if (!slots.containsKey(id)) {
-                val slot = (firstSlot until 4).firstOrNull { free -> !slots.containsValue(free) } ?: continue
+                val slot = (firstSlot until 4).firstOrNull { free -> !slots.containsValue(free) }
+                if (slot == null) {
+                    explain(device, CROWDED)
+                    continue
+                }
                 slots[id] = slot
                 if (enabled) NativeBridge.nativePadConnected(slot, true)
             }
@@ -143,6 +164,26 @@ class GamepadInput {
         reportPads()
     }
 
+    /**
+     * Says once, in logcat, why a device that is plugged in is not being played
+     * through -- with the sources it names, which are what settles it. A pad
+     * whose driver offers it as a keyboard otherwise does nothing at all, and a
+     * cable that is working looks exactly like one that is not.
+     */
+    private fun explain(device: InputDevice, reason: String) {
+        if (!explained.add(device.id)) return
+        Log.i(
+            TAG,
+            "input: skipped \"${device.name}\" (id ${device.id}) " +
+                "sources ${PadVerdict.sources(device.sources)}: $reason",
+        )
+    }
+
+    private fun explain(deviceId: Int, reason: String) {
+        if (!explained.add(deviceId)) return
+        Log.i(TAG, "input: skipped id $deviceId: $reason")
+    }
+
     /** The number of pads the app believes in, said once whenever it changes. */
     private fun reportPads() {
         val count = slots.size
@@ -153,22 +194,29 @@ class GamepadInput {
 
     fun hasAnyPad(): Boolean = slots.isNotEmpty()
 
-    fun isPad(device: InputDevice): Boolean {
-        // Virtual devices and internal/built-in devices (sensors, accelerometers, built-in
-        // hardware controls) must never occupy controller slots.
-        if (device.isVirtual) return false
-        if (!device.isExternal) return false
-
-        val sources = device.sources
-        val joystick = sources and InputDevice.SOURCE_JOYSTICK == InputDevice.SOURCE_JOYSTICK
-        val gamepad = sources and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD
-        return joystick || gamepad
-    }
+    /**
+     * Whether a device may take a controller slot.
+     *
+     * Virtual devices and internal/built-in devices (sensors, accelerometers,
+     * built-in hardware controls) must never occupy one, and a device has to
+     * name a pad source. The reason it was turned away is [PadVerdict]'s, so
+     * the log and this answer cannot disagree.
+     */
+    fun isPad(device: InputDevice): Boolean =
+        PadVerdict.reject(device.isVirtual, device.isExternal, device.sources) == null
 
     private fun slotFor(deviceId: Int): Int {
         slots[deviceId]?.let { return it }
         val dev = InputDevice.getDevice(deviceId)
-        if (dev == null || !isPad(dev)) {
+        if (dev == null) {
+            explain(deviceId, GONE)
+            return -1
+        }
+        val reason = PadVerdict.reject(dev.isVirtual, dev.isExternal, dev.sources)
+        if (reason != null) {
+            // An event from a device that is not a pad used to vanish here. It is
+            // said once, with the same reason the enumeration gives.
+            explain(dev, reason)
             return -1
         }
         // A device that sent an event before the enumeration saw it.
@@ -305,6 +353,8 @@ class GamepadInput {
 
     private companion object {
         const val TAG = "PES17.Input"
+        const val GONE = "gone before its sources could be read"
+        const val CROWDED = "all four player slots are taken"
     }
 
     private fun bitFor(keyCode: Int): Int = when (keyCode) {

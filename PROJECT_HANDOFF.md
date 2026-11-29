@@ -1352,6 +1352,16 @@ wording is pinned by the test rather than read off a phone: a pad that reports
 no right stick, no analogue trigger, both triggers on one axis or its d-pad as
 keys says so in that line.
 
+**The devices that are turned away.** Every external device the app sees but
+does not play through says why, once, with the sources Android gives it:
+`input: skipped "Logitech USB Receiver" (id 7) sources KEYBOARD|MOUSE: no
+JOYSTICK or GAMEPAD source`. The reasons are `PadVerdict`'s (`virtual device,
+not hardware`, `built into the phone, not an external pad`, `no JOYSTICK or
+GAMEPAD source`, `all four player slots are taken`, `gone before its sources
+could be read`), so `isPad` and the log answer from one table. An event from a
+device that is not a pad is explained there too instead of vanishing in
+`slotFor`.
+
 **Checks.** `PadMappingTest` (new) pins the axis ids against `MotionEvent`'s,
 each family (Xbox, DualShock 4, DirectInput, wheel, shared trigger axis), the
 sign of both sticks, the deadzone and rescale, trigger scaling from a late
