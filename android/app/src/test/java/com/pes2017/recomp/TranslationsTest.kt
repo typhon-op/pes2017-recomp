@@ -140,6 +140,7 @@ class TranslationsTest {
             // sets this from a translated page, so it may not be English there.
             "screen_scaling", "scaling_preserve", "scaling_stretch",
             "scaling_hint", "scaling_preserve_hint", "scaling_stretch_hint",
+            "scaling_legacy_hint",
             // The first-install page's language row and the install-complete
             // card: a fresh install reads these before anything else exists.
             "install_language_hint", "install_complete_title", "install_complete_hint",

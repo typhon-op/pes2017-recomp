@@ -206,6 +206,14 @@
                     </RadioGroup>
 
                     <TextView
+                        android:id="@+id/scaling_legacy_hint"
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/scaling_legacy_hint"
+                        android:visibility="gone" />
+
+                    <TextView
                         style="@style/SettingHint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

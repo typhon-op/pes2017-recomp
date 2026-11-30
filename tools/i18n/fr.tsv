@@ -261,6 +261,7 @@ scaling_stretch	Étirer pour remplir l’écran
 scaling_hint	Comment l’image est ajustée à cet écran. Prise d’effet au prochain démarrage.
 scaling_preserve_hint	L’image garde sa forme. Un écran plus large que 16:9 est rempli en élargissant la caméra du jeu ; une tablette 4:3 ou 16:10 affiche des bandes noires au-dessus et au-dessous du terrain, et un écran dont l’ancien interrupteur Grand écran était désactivé garde ses bandes sur les côtés (PES17_ASPECT).
 scaling_stretch_hint	L’image est étirée sur tout l’écran, bandes noires comprises. La tablette remplit son panneau ; l’image est un peu plus haute ou plus large que celle dessinée par la console, ce qui est le sens d’un étirement (PES17_SCALING).
+scaling_legacy_hint	Cette installation garde l’image 16:9 avec des bandes sur les côtés que donnait l’ancien interrupteur Grand écran. Choisissez de nouveau Conserver les proportions pour remplir l’écran en élargissant la caméra du jeu.
 fsr_sharp	Netteté : %1$.1f
 fps_limit	Limite de fréquence d’images : %1$d FPS
 fps_limit_off	Limite de fréquence d’images : désactivée (60 FPS)

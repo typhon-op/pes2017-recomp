@@ -66,17 +66,35 @@ class SettingsActivity : AppCompatActivity() {
         presets()
         bar(R.id.resolution, R.id.resolution_label, 65, ((prefs.resolutionScale * 100f) - 35f).roundToInt(),
             { getString(R.string.resolution, it + 35) }) { prefs.resolutionScale = (it + 35) / 100f }
-        // Screen scaling: the picture's shape kept (Preserve aspect ratio, the
-        // default) or stretched over the whole panel (Stretch to fill screen),
-        // which is what gives a 4:3 or 16:10 tablet the whole screen with no
-        // black bars (issue #8). PES17_SCALING and PES17_ASPECT, at the next
-        // start; the pad is laid out in window space and does not move.
+        // Screen scaling: the picture's shape kept (Preserve aspect ratio) or
+        // stretched over the whole panel (Stretch to fill screen), which is what
+        // gives a 4:3 or 16:10 tablet the whole screen with no black bars
+        // (issue #8). PES17_SCALING and PES17_ASPECT, at the next start; the pad
+        // is laid out in window space and does not move.
+        //
+        // The buttons take the tap themselves instead of the group: a radio
+        // that is already checked does not call its group's listener, so a tap
+        // on Preserve could do nothing at all. That is exactly the state an
+        // install carrying the old Widescreen-off picture is in -- Preserve is
+        // what its stored value reads as, while its picture is the 16:9 one --
+        // and Preserve has to be tappable to get the widened picture back. Such
+        // an install is shown with nothing selected and a line saying what it
+        // has, because carrying the old picture is not a choice this page made
+        // (Prefs.widescreenOff).
         val scalingIds = intArrayOf(R.id.scaling_preserve, R.id.scaling_stretch)
         val scaling: android.widget.RadioGroup = findViewById(R.id.screen_scaling)
-        scaling.check(scalingIds[ScreenScaling.indexOf(prefs.screenScaling)])
-        scaling.setOnCheckedChangeListener { _, id ->
-            val index = scalingIds.indexOf(id)
-            if (index >= 0) prefs.screenScaling = ScreenScaling.VALUES[index]
+        val legacyScaling: android.widget.TextView = findViewById(R.id.scaling_legacy_hint)
+        fun chooseScaling(value: String) {
+            prefs.screenScaling = value        // also drops the old key, so this is now the choice
+            legacyScaling.visibility = android.view.View.GONE
+        }
+        legacyScaling.visibility =
+            if (prefs.widescreenOff) android.view.View.VISIBLE else android.view.View.GONE
+        if (!prefs.widescreenOff) scaling.check(scalingIds[ScreenScaling.indexOf(prefs.screenScaling)])
+        scalingIds.forEachIndexed { index, id ->
+            findViewById<android.widget.RadioButton>(id).setOnClickListener {
+                chooseScaling(ScreenScaling.VALUES[index])
+            }
         }
         bar(R.id.ball_scale, R.id.ball_scale_label, 20, (prefs.ballScalePercent - 100) / 10,
             { getString(R.string.ball_scale, 100 + it * 10) }) { prefs.ballScalePercent = 100 + it * 10 }

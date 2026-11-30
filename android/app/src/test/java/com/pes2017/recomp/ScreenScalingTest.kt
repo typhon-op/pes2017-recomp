@@ -75,6 +75,19 @@ class ScreenScalingTest {
     }
 
     @Test
+    fun theOldPictureIsNotAChoiceTheTwoValuesCanShow() {
+        // Preserve is what the legacy state reads as -- index 0, so a radio group
+        // preselecting it would show it checked while the picture is the 16:9
+        // one, and a checked radio swallows its tap. That was a dead end: no way
+        // back to the widened picture. Settings preselects nothing for those
+        // installs and takes the tap on each button itself (SettingsActivity),
+        // which this pins from the policy side.
+        assertEquals(0, ScreenScaling.indexOf(null))
+        assertTrue(ScreenScaling.widensCameras(ScreenScaling.PRESERVE))
+        assertFalse(ScreenScaling.widensCameras(ScreenScaling.PRESERVE, widescreenOff = true))
+    }
+
+    @Test
     fun theRadioGroupShowsTheStoredValue() {
         assertEquals(0, ScreenScaling.indexOf(ScreenScaling.PRESERVE))
         assertEquals(1, ScreenScaling.indexOf(ScreenScaling.STRETCH))
