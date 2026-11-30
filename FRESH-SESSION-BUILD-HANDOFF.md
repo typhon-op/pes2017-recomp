@@ -287,3 +287,13 @@ cd <repo> && git checkout freebuff/a24508401c1d22652a62c3ef && \
 `--check` says, before anything is built, whether the checkpoint still matches this
 branch. Then §4 (copy), §5 (engine), §6 (APK + the sha256/`nativeGameSignals`
 checks), §7 (phones).
+
+---
+
+## HANDOFF-COMMIT
+
+The work commit this file describes is
+`55f2e310d57aa9ed7c402e339d14df4885c32035` ("Keep every resolve a kit may need, and
+expose gameplay state to the app"), on `freebuff/a24508401c1d22652a62c3ef`, directly
+on top of `4dfc5f3`. This file's own commit is the one after it. `git log` on the
+branch is the authority if the two ever disagree.
