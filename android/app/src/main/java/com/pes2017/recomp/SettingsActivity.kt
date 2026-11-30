@@ -77,12 +77,32 @@ class SettingsActivity : AppCompatActivity() {
         // A plain group listener: every value the radio can show is a value the
         // store can hold (ScreenScaling.migrated), so the checked button always
         // names the current picture and a tap on another one is a real change.
+        //
+        // Only the selected option's paragraph is shown: three explanations at
+        // once turned a one-line choice into a wall of text, and the two that
+        // do not describe the picture on screen are the ones a player has to
+        // read past to find the one that does.
         val scalingIds = intArrayOf(R.id.scaling_preserve, R.id.scaling_fit, R.id.scaling_stretch)
+        val scalingHintIds = intArrayOf(
+            R.id.scaling_preserve_hint,
+            R.id.scaling_fit_hint,
+            R.id.scaling_stretch_hint,
+        )
         val scaling: android.widget.RadioGroup = findViewById(R.id.screen_scaling)
+        fun showScalingHint(index: Int) {
+            scalingHintIds.forEachIndexed { hint, id ->
+                findViewById<TextView>(id).visibility =
+                    if (hint == index) android.view.View.VISIBLE else android.view.View.GONE
+            }
+        }
         scaling.check(scalingIds[ScreenScaling.indexOf(prefs.screenScaling)])
+        showScalingHint(ScreenScaling.indexOf(prefs.screenScaling))
         scaling.setOnCheckedChangeListener { _, id ->
             val index = scalingIds.indexOf(id)
-            if (index >= 0) prefs.screenScaling = ScreenScaling.VALUES[index]
+            if (index >= 0) {
+                prefs.screenScaling = ScreenScaling.VALUES[index]
+                showScalingHint(index)
+            }
         }
         bar(R.id.ball_scale, R.id.ball_scale_label, 20, (prefs.ballScalePercent - 100) / 10,
             { getString(R.string.ball_scale, 100 + it * 10) }) { prefs.ballScalePercent = 100 + it * 10 }

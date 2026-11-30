@@ -217,22 +217,28 @@
                         android:text="@string/scaling_hint" />
 
                     <TextView
+                        android:id="@+id/scaling_preserve_hint"
                         style="@style/SettingHint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/scaling_preserve_hint" />
+                        android:text="@string/scaling_preserve_hint"
+                        android:visibility="gone" />
 
                     <TextView
+                        android:id="@+id/scaling_fit_hint"
                         style="@style/SettingHint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/scaling_fit_hint" />
+                        android:text="@string/scaling_fit_hint"
+                        android:visibility="gone" />
 
                     <TextView
+                        android:id="@+id/scaling_stretch_hint"
                         style="@style/SettingHint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/scaling_stretch_hint" />
+                        android:text="@string/scaling_stretch_hint"
+                        android:visibility="gone" />
 
                     <TextView
                         android:id="@+id/ball_scale_label"
