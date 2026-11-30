@@ -926,6 +926,11 @@ namespace vk::renderer::detail
     // and is cleared before any frame's render pass loads it.
     void ClearNewTarget(Target& target)
     {
+        // The set-up command buffer is one object for the whole run. Once a
+        // submission of it has missed its bound it is still the GPU's, so it is
+        // never recorded into again: a new target then keeps whatever its image
+        // holds, which is what a hung GPU leaves the frame looking like anyway.
+        if (vk::pipeline::Hung()) return;
         VkCommandBufferBeginInfo begin{ VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };
         begin.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
         VkCommandBuffer cmd = g.setup;
@@ -972,10 +977,19 @@ namespace vk::renderer::detail
         VkResult res = vkWaitForFences(g.device, 1, &g.setupFence, VK_TRUE, 2000000000ull);
         if (res == VK_TIMEOUT)
         {
-            LOGW("renderer: waiting for the set-up fence took >2 seconds; continuing wait...");
-            res = vkWaitForFences(g.device, 1, &g.setupFence, VK_TRUE, UINT64_MAX);
+            LOGW("renderer: waiting for the set-up fence took >2 seconds; waiting up to 5s...");
+            res = vkWaitForFences(g.device, 1, &g.setupFence, VK_TRUE, 5000000000ull);
         }
-        vk::pipeline::Failed(res, "the set-up fence");
+        // Bounded, the way every frame wait is (renderer_frame.cpp): a driver
+        // that stops signalling must not leave the command-stream thread -- and
+        // the guest waiting on the frame behind it -- waiting for ever. A miss is
+        // a hung GPU, not a slow clear: the set-up command buffer above can never
+        // be recorded into again, so it is reported the way a lost device is and
+        // the run ends.
+        if (res == VK_TIMEOUT)
+            vk::pipeline::TimedOut("the set-up fence");
+        else
+            vk::pipeline::Failed(res, "the set-up fence");
     }
 }
 

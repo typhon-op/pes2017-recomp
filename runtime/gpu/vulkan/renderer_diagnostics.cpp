@@ -177,6 +177,24 @@ namespace vk::renderer::detail
         return grey;
     }
 
+    // The probe's own fence, bounded: a dump is a diagnostic, and a driver that
+    // stops signalling one of its copies must not leave the command-stream
+    // thread -- and the guest behind it -- waiting for ever.
+    bool WaitSetupFence(const char* what)
+    {
+        const VkResult r = vkWaitForFences(g.device, 1, &g.setupFence, VK_TRUE, 5000000000ull);
+        if (r == VK_TIMEOUT)
+        {
+            // The set-up command buffer and the buffer this copy reads are still
+            // the GPU's, and neither can be recorded into or freed again, so a
+            // miss is a hung GPU rather than a slow dump.
+            LOGE("renderer: %s did not signal in five seconds; the dump is dropped", what);
+            vk::pipeline::TimedOut(what);
+            return false;
+        }
+        return !vk::pipeline::Failed(r, what);
+    }
+
     // Copies an image out and writes it, waiting for the copy. For the target
     // dumps, which are rare; the frame itself is copied inside its own command
     // buffer (RecordReadBack). `layout` is what the image is in and is left
@@ -187,6 +205,9 @@ namespace vk::renderer::detail
                    const char* name, VkImageAspectFlags aspect = VK_IMAGE_ASPECT_COLOR_BIT,
                    VkFormat sourceFormat = VK_FORMAT_UNDEFINED)
     {
+        // After a submission has missed its bound, the set-up command buffer is
+        // not ours to record into again.
+        if (vk::pipeline::Hung()) return;
         const uint32_t bytes = width * height * 4;
         VkBuffer buffer = VK_NULL_HANDLE;
         VkDeviceMemory memory = VK_NULL_HANDLE;
@@ -237,8 +258,10 @@ namespace vk::renderer::detail
             vkResetFences(g.device, 1, &g.setupFence);
             vkQueueSubmit(g.queue, 1, &submit, g.setupFence);
         }
-        vk::pipeline::Failed(vkWaitForFences(g.device, 1, &g.setupFence, VK_TRUE, UINT64_MAX),
-                             "the set-up fence");
+        // Not freed on a missed fence: the copy may still be reading the buffer,
+        // and freeing it would be a use-after-free on the GPU. It is leaked
+        // instead, once, because the run ends here.
+        if (!WaitSetupFence("the dump's copy")) return;
 
         void* mapped = nullptr;
         if (vkMapMemory(g.device, memory, 0, bytes, 0, &mapped) == VK_SUCCESS)
@@ -921,6 +944,7 @@ namespace vk::renderer::detail
                                          VkImageAspectFlags aspect)
     {
         std::vector<uint8_t> out;
+        if (vk::pipeline::Hung()) return out;
         const VkDeviceSize bytes = VkDeviceSize(width) * height * texelBytes;
         VkBuffer buffer = VK_NULL_HANDLE;
         VkDeviceMemory memory = VK_NULL_HANDLE;
@@ -963,7 +987,8 @@ namespace vk::renderer::detail
             vkResetFences(g.device, 1, &g.setupFence);
             vkQueueSubmit(g.queue, 1, &submit, g.setupFence);
         }
-        vk::pipeline::Failed(vkWaitForFences(g.device, 1, &g.setupFence, VK_TRUE, UINT64_MAX), "the set-up fence");
+        // Leaked, not freed, on a missed fence: see the dump's copy above.
+        if (!WaitSetupFence("the read-back's copy")) return out;
         void* mapped = nullptr;
         if (vkMapMemory(g.device, memory, 0, bytes, 0, &mapped) == VK_SUCCESS)
         {

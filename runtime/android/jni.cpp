@@ -29,6 +29,7 @@
 #include "../kernel/yield_backoff.h"
 #include "../game_phase.h"
 #include "../match_state.h"
+#include "../game_signals.h"
 
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
@@ -491,6 +492,26 @@ PES17_NATIVE(jint, nativeMatchState)(JNIEnv*, jobject)
 PES17_NATIVE(jboolean, nativeMatchPaused)(JNIEnv*, jobject)
 {
     return ::match::Paused() ? JNI_TRUE : JNI_FALSE;
+}
+
+// ---- gameplay state ---------------------------------------------------------
+// One read-only snapshot for a touch macro (runtime/game_signals.h,
+// docs/game-signals-interface.md): possession, the attacking direction, facing,
+// movement and how old the answer is. The fields are [signals::kFieldCount]
+// longs in the order the header documents; a field is only meaningful with its
+// validity bit set, and a group this build has no source for is UNKNOWN.
+//
+// Returns the interface's ABI version, so an app built against another one can
+// refuse it instead of reading the fields as something they are not.
+PES17_NATIVE(jint, nativeGameSignals)(JNIEnv* env, jobject, jlongArray out)
+{
+    ::signals::Values values;
+    const bool read = ::signals::Global().Read(values);
+    jlong fields[::signals::kFieldCount]{};
+    ::signals::Pack(values, read, ::signals::Global().Tick(), fields);
+    if (out && env->GetArrayLength(out) >= jint(::signals::kFieldCount))
+        env->SetLongArrayRegion(out, 0, jint(::signals::kFieldCount), fields);
+    return jint(::signals::kAbiVersion);
 }
 
 PES17_NATIVE(void, nativeSetPaused)(JNIEnv*, jobject, jboolean paused)

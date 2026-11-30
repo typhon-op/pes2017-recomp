@@ -113,3 +113,41 @@ that stopped drawing.
 - **The decision:** a `textures:` eviction burst before the freeze points at the memory
   pass; no evictions and a stalled `fstats:` points at the presenter or the ring
   consumer, and the `stutters:` line (Developer tools on) names which.
+
+## 6. Samsung Galaxy S21 -- identity first
+
+Two different phones carry this name, and the report does not say which one it was:
+
+| Model | SoC | GPU | Driver to record |
+| --- | --- | --- | --- |
+| SM-G991B, SM-G991B/DS (international) | Exynos 2100 (1x2.9 X1 + 3x2.8 A78 + 4x2.2 A55) | **Mali-G78 MP14** | `vulkan: device` line: name and driver version |
+| SM-G991U, SM-G991U1 (US), SM-G991W (Canada), SM-G991N (Korea), SM-G9910 (China) | Snapdragon 888 | **Adreno 660** | the same line |
+
+The shipped Android is 11 at launch with up to Android 15 (One UI 7) on the S21, so the
+OS version and the Mali/Adreno driver version both have to come from the phone, not from
+this table.
+
+- **Step zero, before anything else:** `adb shell getprop ro.product.model`,
+  `ro.board.platform`, `ro.hardware.chipname`, `ro.build.version.release`,
+  `ro.build.version.security_patch`, then the app's own `vulkan: device` line from
+  `game.log`. Put all of it in the note. A run that does not say `Mali-G78` or `Adreno 660`
+  is not a run of this profile.
+- **The report is the POCO F1's:** it gets stuck at loading. It is *not* established that
+  the two share a cause -- one is an Adreno 630 on Android 9-10 era drivers, the other is a
+  Mali-G78 or an Adreno 660 on a much newer driver -- so the two runs are read separately
+  and the shared symptoms are recorded as such, not as a shared diagnosis.
+- **What to capture:** the whole of a cold launch to the first match, as for the POCO F1:
+  `vulkan:` device/swapchain/format lines, `pinning:`, the first `fstats:` window, every
+  `pipeline`/shader line around the stall, `textures:` (including any `BC` line), and the
+  last ten lines when it stops. `resolve:` lines matter on the Mali: the write-back path is
+  where the black-kit reports came from.
+- **On the Exynos/Mali one, additionally:** whether `pinning:` says `from capacity` or falls
+  back to `from clock`, and whether `vulkan: compressed textures` says hardware BC (it will
+  not on a G78) -- the software decoder is then on the critical path of every kit.
+- **The decision:** if the log ends before the first `fstats:` window, the stall is before
+  the first presented frame and the last ten lines are the answer (device creation,
+  swapchain, the first pipeline). If `fstats:` windows appear and then stop, it is a stall
+  inside the frame and the `stutters:`/`GPU waits` lines say which thread. If it ends with
+  `the GPU has stopped answering fences`, it is a hung driver and the line names the wait.
+- **Nothing device-specific is in the source for this phone.** No Mali or Exynos workaround
+  was added on the strength of a report that cannot name its own GPU.

@@ -1313,3 +1313,92 @@ positions, stick placement) so a fresh install and Reset to default both give
 it. Not verified: any on-device claim — there is no phone or emulator here, so
 the new pad, the swipe, the hidden row and the release apk itself are untested
 on a device.
+
+## Source stabilisation, gameplay signals, second stuck-at-loading report (2026-11-30, source only)
+
+Seventh pass on the cross-device reports. **Nothing was built and nothing ran on a
+phone**; no NDK/JDK/Android SDK and no engine checkpoint were in the session, so the
+native library and the APK do not exist yet. Every claim below is a source change
+plus host tests, and the device runs that would confirm them are in
+[docs/device-validation.md](docs/device-validation.md).
+
+Entry point for the next session: [FRESH-SESSION-BUILD-HANDOFF.md](FRESH-SESSION-BUILD-HANDOFF.md).
+
+### 1. The write-back policy no longer drops an ambiguous resolve
+
+`docs/performance.md` documented one case as unsolvable: a composition whose first
+resolve is the very next frame after an effect, on the same destination at the same
+size. It was "solved" by logging it, which is the same as a black kit nobody can
+explain. The rule is now: an effect needs **30 consecutive frames** or **40 resolves
+in 60**; its resolves are **held** in the resolve copies and flushed when the run
+stops; and every reset (2 idle frames, a size change, a frame going backwards, a
+match-flow change, `files/no_writeback_cap`) only ever permits a write-back. A kit
+that interrupts an effect therefore lands one or two frames later. The hold is three
+frames deep because the renderer keeps three resolve copies per destination -- a
+burst longer than that, immediately after an effect at the same size, loses its
+earliest frames, which is the one shape the resolve stream still cannot separate and
+is now stated in the code, the docs and the handoff rather than discovered on a
+phone.
+
+`tests/writeback_policy_test.cpp`: 91 checks, including the immediate same-size
+case (one resolve and a three-resolve burst), the different-size reuse, the delayed
+composition, two resolves in a frame, a destination reused for another scene, a
+scene transition, and a frame number going backwards.
+
+### 2. Synchronisation and resource lifetime
+
+A missed fence is now a **hung GPU**, not a slow one (`pipeline::TimedOut` /
+`Hung`): the frame slot keeps `inFlight`, the set-up command buffer and the texture
+command pool are never recorded into again, a staging buffer the lost copy may read
+is quarantined instead of freed, and a lost dump/read-back buffer is leaked rather
+than freed. Before this, three of those paths logged a miss and then freed the
+buffer the pending copy was reading.
+
+Texture eviction no longer guesses from frame counts: each image records the
+submission that will name it (`CurrentSubmission() + 1` at bind) and is only a
+candidate once `CompletedSubmission()` has passed it, so a GPU that has fallen
+behind keeps its textures however long the stall lasts.
+
+`vkDeviceWaitIdle` in `RetireBeforeDestroy` stays unbounded on purpose: it waits for
+completion before an image is replaced, and a timeout would be a promise the code
+cannot keep. It is documented in `renderer_frame.cpp` and in the handoff as the one
+remaining unbounded wait on the command-stream path.
+
+### 3. Gameplay-state signals for the macros that come next
+
+A versioned, read-only native interface for the Android layer:
+`runtime/game_signals.h` (v1: possession with validity, normalised attacking
+direction, facing, movement, tick/staleness, pose), `runtime/game_signals.cpp`
+(one sample per player-1 pad poll), `NativeBridge.nativeGameSignals`, and
+`GameSignals.kt`. Reference: [docs/game-signals-interface.md](docs/game-signals-interface.md).
+The transport, derivation and freshness rules are tested (59 host checks, including
+a two-thread torn-snapshot check). Most fields answer **UNKNOWN** in this build,
+because the title's pose chain and match structures have not been traced; the
+header, the docs and the app mirror all say so, and the seam that fills them is one
+function with nothing else to change. No Double Touch macro was written.
+
+### 4. Samsung Galaxy S21 added to the reports
+
+The second stuck-at-loading report cannot be attributed yet: the international
+SM-G991B is an Exynos 2100 with a Mali-G78 MP14, the US/Canada/Korea/China models
+are a Snapdragon 888 with an Adreno 660. Device-validation section 6 starts with the
+identity capture (`ro.product.model`, `ro.board.platform`, the app's
+`vulkan: device` line) and reads the two candidates separately. **No Mali, Exynos or
+Snapdragon-888-specific workaround was added**: the POCO F1's stall is not
+reproduced by reading the code either, and the only shared change is that the three
+waits which could turn a stall into a permanent one are now bounded.
+
+### Checks actually run
+
+`writeback_policy` 91, `game_signals` 59 (also at `-O2`), `cpu_topology` 36,
+`frame_stats` 29, `match_state` 43, `game_phase` 19, `bc_decoder` 513,330 -- 0
+failures. Syntax-only compile of `renderer_resolve.cpp`, `renderer_frame.cpp`,
+`texture_cache.cpp`, `game_signals.cpp` (Vulkan headers, `PES17_ANDROID`): clean.
+Not run: any Gradle build, any native engine build, any device.
+
+### Not verified, and not to be claimed
+
+No APK, no engine sha256, no device validation, no POCO F1 or S21 diagnosis, no
+confirmation that the black-kit fix works on hardware, no compiled Kotlin, and the
+`-fsyntax-only` checks are not a link. `renderer_resolve.cpp` does not compile
+without `PES17_ANDROID` (pre-existing, untouched).

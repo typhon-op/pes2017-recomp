@@ -264,6 +264,11 @@ namespace
         bool borrowed = false;                // the view belongs to someone else
         bool pinned = false;                  // never evicted: the magenta marker
         uint64_t lastBound = 0;               // the frame, for eviction
+        // The submission that will name it: what it was bound into with the
+        // frame being recorded (renderer.h, CurrentSubmission). Eviction asks the
+        // renderer whether that submission has finished rather than assuming how
+        // many frames can be in flight -- when the GPU is behind, more are.
+        uint64_t lastBoundSerial = 0;
     };
 
     // Sixteen frames is a quarter of a second at sixty: long enough to be cheap,
@@ -456,6 +461,9 @@ namespace
     // submits and waits on its own.
     VkCommandBuffer BeginCommands()
     {
+        // A command pool whose submission has missed its bound can never be
+        // reset or recorded into again.
+        if (vk::pipeline::Hung()) return VK_NULL_HANDLE;
         // After everything the frames before it have queued, as it was when
         // they were submitted where they were recorded.
         vk::record::Drain();
@@ -479,8 +487,20 @@ namespace
                                      "a texture upload"))
                 return false;
         }
-        return !vk::pipeline::Failed(vkWaitForFences(g.device, 1, &g.fence, VK_TRUE, UINT64_MAX),
-                                     "a texture upload's fence");
+        // Bounded: a fence that never signals must not park the command-stream
+        // thread that every guest draw waits behind. The renderer's own slot wait
+        // gives up after five seconds for the same reason (renderer_frame.cpp).
+        // A miss is a hung GPU: the command pool above and the staging buffer
+        // still own this submission, so the upload is not retried, its staging
+        // buffer is not freed (StageInto) and the run ends.
+        const VkResult waited = vkWaitForFences(g.device, 1, &g.fence, VK_TRUE, 5000000000ull);
+        if (waited == VK_TIMEOUT)
+        {
+            LOGE("textures: an upload's fence did not signal in five seconds; the upload is lost");
+            vk::pipeline::TimedOut("a texture upload's fence");
+            return false;
+        }
+        return !vk::pipeline::Failed(waited, "a texture upload's fence");
     }
 
     bool MakeBuffer(VkDeviceSize size, VkBufferUsageFlags usage, VkMemoryPropertyFlags want,
@@ -770,7 +790,9 @@ namespace
             RecordCopy(cmd, image, staging.buffer, 0);
             ok = EndCommands();
         }
-        FreeStaging(staging);
+        // A staging buffer the lost submission may still be reading is not
+        // handed back to the pool: it is left allocated and unreachable.
+        if (!vk::pipeline::Hung()) FreeStaging(staging);
         g.uploadsAlone++;
         if (!ok) return Fail("upload submission failed", error);
         return true;
@@ -937,6 +959,7 @@ namespace
     uint64_t Store(Image& image)
     {
         image.lastBound = g.frame;
+        image.lastBoundSerial = vk::renderer::CurrentSubmission() + 1;
         image.boundSegment = g.segment;
         g.uploads++;
         g.uploadedBytes += image.bytes;
@@ -1681,12 +1704,20 @@ namespace
         const uint64_t target = g.budget / 4 * 3;
         uint64_t count = 0, bytes = 0;
 
+        // What the GPU has finished, not how many frames it usually has in
+        // flight: an image the submission being recorded binds is named by that
+        // submission (CurrentSubmission() + 1), and it is only a candidate once
+        // the renderer says that serial has completed. A GPU that fell behind --
+        // a long frame, a slow upload, a stall -- is exactly when a frame count
+        // says "old enough" about something a live submission still samples.
+        const uint64_t completed = vk::renderer::CompletedSubmission();
         auto evictOldest = [&](uint64_t graceFrames) {
             std::vector<std::pair<uint64_t, uint64_t>> candidates;
             for (size_t i = 0; i < g.images.size(); i++)
             {
                 const Image& img = g.images[i];
                 if (img.image && !img.borrowed && !img.pinned &&
+                    img.lastBoundSerial <= completed &&
                     g.frame - img.lastBound >= graceFrames)
                 {
                     candidates.push_back({ img.lastBound, uint64_t(i + 1) });
@@ -1720,13 +1751,15 @@ namespace
         // cache sits hundreds of megabytes over a budget the app has already
         // told Android it was meeting -- which is how a 6 GB phone is killed
         // mid-match. What is left goes oldest-first down to three quarters of the
-        // budget (Evict's target), keeping whatever the frame being recorded has
-        // bound: a texture drawn again is uploaded again, and the images are
-        // destroyed over the following frames (Release/DestroyDoomed), so a
-        // command buffer that names one still has it.
+        // budget (Evict's target), keeping every image the frames still on the
+        // GPU can still name (lastBoundSerial against CompletedSubmission): a
+        // texture drawn again is uploaded
+        // again, and what is released is destroyed over the following frames
+        // (Release/DestroyDoomed), so nothing a live submission samples is ever
+        // freed under it.
         if (g.liveBytes > target)
         {
-            evictOldest(1);
+            evictOldest(0);
         }
 
         g.evicted += count;
@@ -1937,6 +1970,7 @@ uint64_t vk::textures::Upload(const gpu::TextureFetch& fetch, const char** error
         if (Image* image = Find(found->second))
         {
             image->lastBound = g.frame;
+            image->lastBoundSerial = vk::renderer::CurrentSubmission() + 1;
             image->boundSegment = g.segment;
         }
         RefreshIfChanged(found->second & kImageBits);
@@ -1951,6 +1985,7 @@ uint64_t vk::textures::Upload(const gpu::TextureFetch& fetch, const char** error
         const uint32_t sampler = SamplerIndexFor(SamplerKey(fetch, image.minLevel));
         if (!sampler) { Fail("no sampler", error); return kNone; }
         image.lastBound = g.frame;
+        image.lastBoundSerial = vk::renderer::CurrentSubmission() + 1;
         image.boundSegment = g.segment;
         image.names.push_back(key);
         g.shared++;

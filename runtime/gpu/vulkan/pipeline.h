@@ -84,6 +84,15 @@ namespace vk::pipeline
     // will finish, and a window left waiting on it stops answering its close
     // button. `where` names what was being waited for or submitted.
     bool Failed(int vkResult, const char* where);
+    // A fence that missed its bound. A GPU that will not signal a fence in
+    // seconds is not going to signal a later one, and the command buffers,
+    // staging buffers and images that submission still names can never be
+    // reused or freed safely -- so this is treated as the same event as a lost
+    // device: reported once, and the run ends. Hung() says so to the callers
+    // that would otherwise reuse those resources, and stays true if no handler
+    // is registered to end the run for them.
+    bool TimedOut(const char* where);
+    bool Hung();
     // What ending the run means is the runtime's business, not this file's --
     // the offline tools link it too. Without a handler a lost device is only
     // reported.

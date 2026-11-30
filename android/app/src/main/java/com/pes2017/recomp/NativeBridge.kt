@@ -173,6 +173,17 @@ object NativeBridge {
 
     /** Whether the app has the title paused right now, as the engine was told. */
     external fun nativeMatchPaused(): Boolean
+
+    /**
+     * One gameplay-state snapshot for a macro ([GameSignals]): the engine fills
+     * [out] with its fields and returns the interface's ABI version, which the
+     * caller compares against [GameSignals.VERSION]. Nothing is written if [out]
+     * is shorter than [GameSignals.FIELDS].
+     *
+     * Read-only and never blocking: it copies the snapshot the guest thread last
+     * published, so it may be called from the touch thread at any time.
+     */
+    external fun nativeGameSignals(out: LongArray): Int
     external fun nativeStatus(): String
     external fun nativeLogTail(): String
 

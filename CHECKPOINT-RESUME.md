@@ -90,3 +90,41 @@ ctest --test-dir /tmp/build-tests -E '^bc$'
   hint's on-screen look). No device or emulator in this environment.
 - Toolchain comes from the kit: JDK 17, `build-tools/35.0.0`, NDK, `platforms`,
   all under `$HOME/toolchain` (`$ANDROID_HOME`, `$ANDROID_NDK`).
+
+## Branch `freebuff/a24508401c1d22652a62c3ef` (2026-11-30, source stabilisation)
+
+The branch above is `tfix6` plus the port's uncommitted work and this pass. It does
+**not** change how the checkpoint is restored or built -- §Restore and §Build
+commands above still apply -- but the checkpoint has to be given the branch's
+`runtime/` files before the engine is built:
+
+```bash
+tools/sync-engine-sources.sh _checkpoint/pes17-native-engine-checkpoint-tfix5 --check
+tools/sync-engine-sources.sh _checkpoint/pes17-native-engine-checkpoint-tfix5
+```
+
+What it copies (the complete list):
+
+    runtime/gpu/vulkan/writeback_policy.h
+    runtime/gpu/vulkan/renderer_resolve.cpp
+    runtime/gpu/vulkan/renderer.h
+    runtime/gpu/vulkan/renderer.cpp
+    runtime/gpu/vulkan/renderer_frame.cpp
+    runtime/gpu/vulkan/renderer_targets.cpp
+    runtime/gpu/vulkan/renderer_diagnostics.cpp
+    runtime/gpu/vulkan/texture_cache.cpp
+    runtime/gpu/vulkan/pipeline.h
+    runtime/gpu/vulkan/pipeline.cpp
+    runtime/kernel/input.cpp
+    runtime/android/jni.cpp
+    runtime/game_signals.h          (new)
+    runtime/game_signals.cpp        (new)
+
+`runtime/*.cpp` is globbed by the engine's `CMakeLists.txt`, so the new
+`game_signals.cpp` needs no build-file change. The app side (`android/`, including
+the new `GameSignals.kt`) is built by Gradle from this repository and is not copied.
+
+Everything else -- the exact engine and APK commands, the APK's expected sha256 and
+`nativeGameSignals` check, and the device runs -- is in
+[FRESH-SESSION-BUILD-HANDOFF.md](FRESH-SESSION-BUILD-HANDOFF.md). No engine or APK
+was built in this pass.

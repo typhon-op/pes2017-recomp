@@ -291,7 +291,21 @@ add_executable(writeback-policy-test
 target_include_directories(writeback-policy-test PRIVATE "${PES17_RUNTIME}")
 add_test(NAME writeback-policy COMMAND writeback-policy-test)
 
+# ---- the gameplay-state signals a macro reads -------------------------------
+# The rules that turn the title's pose into facing and movement in the app's
+# normalised frame, what a possession answer may be, the packed fields the JNI
+# call fills, what a stale snapshot reports, and that the store a guest thread
+# writes and an app thread reads never hands out a torn one
+# (runtime/game_signals.h). Header-only; two threads for the last check.
+add_executable(game-signals-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/game_signals_test.cpp")
+target_include_directories(game-signals-test PRIVATE "${PES17_RUNTIME}")
+find_package(Threads REQUIRED)
+target_link_libraries(game-signals-test PRIVATE Threads::Threads)
+add_test(NAME game-signals COMMAND game-signals-test)
+
 if(WIN32)
     target_link_options(cpu-topology-test PRIVATE -static)
     target_link_options(writeback-policy-test PRIVATE -static)
+    target_link_options(game-signals-test PRIVATE -static)
 endif()

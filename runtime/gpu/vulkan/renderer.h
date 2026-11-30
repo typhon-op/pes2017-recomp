@@ -93,6 +93,13 @@ namespace vk::renderer
     // reads (gpu/memory_watch.h).
     uint64_t CompletedSubmission();
 
+    // The submission being recorded: what a command recorded now belongs to.
+    // CurrentSubmission() + 1 is the submission a copy recorded next will be in,
+    // which is what the texture cache stores when it binds an image -- eviction
+    // then asks CompletedSubmission() whether that one has finished, so an image
+    // is only released once nothing can still be reading it.
+    uint64_t CurrentSubmission();
+
     // The command stream is about to write [physical, physical + size) -- the
     // image pool's copy, at its draw. A texture a draw of the submission being
     // recorded already samples must not be re-read after the write, because

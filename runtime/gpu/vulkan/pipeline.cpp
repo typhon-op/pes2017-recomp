@@ -48,6 +48,8 @@ bool vk::pipeline::CreateDevice(void*, uint32_t, const char* const*, uint32_t, v
     return false;
 }
 bool vk::pipeline::Failed(int vkResult, const char*) { return vkResult != 0; }
+bool vk::pipeline::TimedOut(const char*) { return true; }
+bool vk::pipeline::Hung() { return false; }
 void vk::pipeline::OnDeviceLost(void (*)(const char*)) {}
 #else
 
@@ -138,6 +140,9 @@ namespace
 namespace
 {
     std::atomic<void (*)(const char*)> g_deviceLost{ nullptr };
+    // Set once by TimedOut and never cleared: after a fence has missed its
+    // bound, nothing that submission named can be reused or freed.
+    std::atomic<bool> g_hung{ false };
     // VK_EXT_device_fault, where the driver has it: what the GPU was doing when the device
     // was lost (a faulting address and what kind of access, the vendor's own fault codes).
     std::atomic<PFN_vkGetDeviceFaultInfoEXT> g_faultInfo{ nullptr };
@@ -193,6 +198,22 @@ bool vk::pipeline::Failed(int vkResult, const char* where)
             ReportDeviceFault();
             if (auto handler = g_deviceLost.load()) handler("the Vulkan device was lost");
         }
+    }
+    return true;
+}
+
+bool vk::pipeline::Hung() { return g_hung.load(std::memory_order_relaxed); }
+
+bool vk::pipeline::TimedOut(const char* where)
+{
+    static std::atomic<bool> reported{ false };
+    g_hung.store(true, std::memory_order_relaxed);
+    if (!reported.exchange(true))
+    {
+        LOGE("vulkan: %s did not signal inside its bound -- the GPU has stopped answering."
+             " Nothing submitted from here on can be waited for or freed safely, and the frame"
+             " behind it would hang the guest, so the run ends here.", where);
+        if (auto handler = g_deviceLost.load()) handler("the GPU stopped answering fences");
     }
     return true;
 }

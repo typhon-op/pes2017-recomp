@@ -8,6 +8,7 @@
 #include <atomic>
 #include "../../kernel/kernel.h"
 #include "../../guest_memory.h"
+#include "../../match_state.h"
 #include <unordered_set>
 // Resolves: EDRAM copied out to a texture the title reads back, or the
 // finished frame copied out for the window.
@@ -366,6 +367,30 @@ namespace vk::renderer::detail
         g_pendingWriteBacks.clear();
     }
 
+    // A resolve the policy held because its destination looks like a screen
+    // effect. Everything a write-back needs is captured while it is still known,
+    // and the pixels stay where they are: they are copied out only if the copy
+    // they are in has not been resolved to again, which is what tells an effect's
+    // interior frame from the composition that interrupted it.
+    struct HeldWriteBack
+    {
+        Resolved* copy = nullptr;
+        VkImage image = VK_NULL_HANDLE;
+        uint64_t imageFrame = 0, frame = 0;
+        uint32_t destination = 0, va = 0, destX = 0, destY = 0, width = 0, height = 0;
+        uint32_t pitchBlocks = 0, pitch = 0, endian = 0;
+        bool swap = false;
+    };
+
+    // One destination's write-back history: the policy's counts, and the few
+    // resolves it has not decided about yet.
+    struct WriteBackUse
+    {
+        vk::resolve::WriteBackPolicy policy;
+        std::vector<HeldWriteBack> held;
+    };
+    std::unordered_map<uint32_t, WriteBackUse> g_writeBackUses;
+
     // A guest-sized copy of a scaled resolve's pixels, for a write-back.
     //
     // With PES17_SCALE at 2 or 3 every resolve image is drawn at that many times
@@ -439,6 +464,59 @@ namespace vk::renderer::detail
         g_writeBackScratch.width = into.width;
         g_writeBackScratch.height = into.height;
         return g_writeBackScratch.image;
+    }
+
+    void QueueWriteBack(Resolved& into, uint32_t destination, uint32_t va, uint32_t destX, uint32_t destY,
+                        uint32_t width, uint32_t height, uint32_t pitchBlocks, uint32_t pitch, bool swap,
+                        uint32_t endian);
+
+    // The held resolves of runs that have stopped: the destination has not been
+    // resolved for a frame or two, so whatever was held was the end of that use
+    // -- the composition that followed the effect, and as much of the effect's own
+    // tail as the copies still hold. Called every frame from Resolve, while there
+    // is a command buffer to record the copies into.
+    void FlushHeldWriteBacks(uint64_t nowFrame)
+    {
+        for (auto& [destination, use] : g_writeBackUses)
+        {
+            uint64_t due[vk::resolve::WriteBackPolicy::kMostHeld]{};
+            const uint32_t count = use.policy.DueFlushes(nowFrame, due);
+            if (!count) continue;
+            for (uint32_t i = 0; i < count; i++)
+            {
+                auto found = std::find_if(use.held.begin(), use.held.end(),
+                                          [&](const HeldWriteBack& h) { return h.frame == due[i]; });
+                if (found == use.held.end()) continue;
+                const HeldWriteBack held = *found;
+                use.held.erase(found);
+                // One frame of a long effect: its copy has been resolved to
+                // again since, so its pixels are gone and only the frames the
+                // copies still hold are written.
+                if (!held.copy || held.copy->image != held.image ||
+                    held.copy->writtenFrame != held.imageFrame)
+                    continue;
+                QueueWriteBack(*held.copy, held.destination, held.va, held.destX, held.destY, held.width,
+                               held.height, held.pitchBlocks, held.pitch, held.swap, held.endian);
+            }
+        }
+    }
+
+    // The title's match flow moved (menus, loading, play): the destinations'
+    // uses are new ones, and a verdict from the last scene is not evidence about
+    // the next. Only ever makes the policy write more, never less.
+    void ResetWriteBackUsesOnFlowChange()
+    {
+        static uint8_t last = 0xFF;
+        const ::match::State now = ::match::Current();
+        if (uint8_t(now) == last) return;
+        last = uint8_t(now);
+        for (auto& [destination, use] : g_writeBackUses)
+        {
+            use.policy.Reset();
+            use.held.clear();
+        }
+        LOGI("resolve: the match flow is %s; every destination's write-back count starts over",
+             ::match::StateName(now));
     }
 
     void QueueWriteBack(Resolved& into, uint32_t destination, uint32_t va, uint32_t destX, uint32_t destY,
@@ -948,29 +1026,53 @@ void vk::renderer::Resolve(const gpu::RegisterFile& r)
         surfaceWidth <= 2048 && surfaceHeight <= 2048 &&
         uint64_t(surfaceWidth) * surfaceHeight <= 1024u * 1024u && into.scale == 1.0f)
     {
+        ResetWriteBackUsesOnFlowChange();
         // Which destinations are screen effects, and when one stops being written
-        // back, is vk::resolve::WriteBackPolicy (writeback_policy.h): three frames in
-        // a row, or twelve resolves in thirty frames. The rule it replaced stopped
-        // after twelve resolves over the whole run, which is fewer than a load's own
-        // kit count -- docs/PORTING.md counts 25 compositions through a handful of
-        // scratch destinations -- so every player composed after the twelfth fetched
-        // zeroed memory and drew black. A composition is written back however many
-        // times it happens; an effect that repeats every frame still stops after a
-        // few, which is what keeps 697 write-backs out of the first frames of a match.
-        static std::unordered_map<uint32_t, vk::resolve::WriteBackPolicy> uses;
-        vk::resolve::WriteBackPolicy& use = uses[destination];
-        const bool writeBack = use.Note(g.frames, !g_noWriteBackCap);
-        if (use.JustBecameEffect())
-            LOGI("resolve: %08X is a screen effect after %u resolves in %u frames; its write-backs stop",
-                 destination, use.Occurrences(), vk::resolve::WriteBackPolicy::kEffectWindow);
+        // back, is vk::resolve::WriteBackPolicy (writeback_policy.h): a destination
+        // is an effect only after thirty frames in a row, or forty resolves in
+        // sixty, counted over a single use. The rule it replaced stopped after
+        // twelve resolves over the whole run -- fewer than a load's own kit count
+        // (docs/PORTING.md counts 25 compositions through a handful of scratch
+        // destinations), so every player composed after the twelfth fetched zeroed
+        // memory and drew black. An effect's frames are then *held*, not dropped:
+        // when its run stops, the last few resolves are copied out, which is what
+        // writes back a composition that began the very next frame after an effect
+        // at the same size -- the one sequence the resolve stream cannot tell from
+        // the effect, and the one that used to leave a black kit.
+        //
+        // Everything that starts a new use only ever permits a write-back: two idle
+        // frames, a change of surface size, the match flow changing, a frame number
+        // going backwards, and the debug switch (files/no_writeback_cap).
+        FlushHeldWriteBacks(g.frames);
+        WriteBackUse& use = g_writeBackUses[destination];
+        const vk::resolve::WriteBackPolicy::Verdict verdict =
+            use.policy.Note(g.frames, surfaceWidth, surfaceHeight, !g_noWriteBackCap);
+        if (use.policy.JustBecameEffect())
+            LOGI("resolve: %08X is a screen effect after %u resolves in %u frames; its write-backs are held"
+                 " until its run stops", destination, use.policy.Occurrences(),
+                 vk::resolve::WriteBackPolicy::kEffectWindow);
 
         const uint32_t va = kernel::FromPhysical(destination);
-        if (writeBack && va)
+        if (verdict == vk::resolve::WriteBackPolicy::Verdict::Write)
+        {
+            // A composition: nothing of the last use is left to decide about.
+            use.held.clear();
+            if (va)
+            {
+                const gpu::CopyDestPitch pitchInfo{ r[gpu::RB_COPY_DEST_PITCH] };
+                QueueWriteBack(into, destination, va, destX, destY, width, height,
+                               (std::max(pitchInfo.Pitch(), 1u) + 31u) & ~31u, pitchInfo.Pitch(),
+                               destInfo.Swap(), destInfo.Endian());
+            }
+        }
+        else if (va)
         {
             const gpu::CopyDestPitch pitchInfo{ r[gpu::RB_COPY_DEST_PITCH] };
-            QueueWriteBack(into, destination, va, destX, destY, width, height,
-                           (std::max(pitchInfo.Pitch(), 1u) + 31u) & ~31u, pitchInfo.Pitch(),
-                           destInfo.Swap(), destInfo.Endian());
+            if (use.held.size() >= vk::resolve::WriteBackPolicy::kMostHeld) use.held.erase(use.held.begin());
+            use.held.push_back({ &into, into.image, into.writtenFrame, g.frames, destination, va,
+                                 destX, destY, width, height,
+                                 (std::max(pitchInfo.Pitch(), 1u) + 31u) & ~31u, pitchInfo.Pitch(),
+                                 destInfo.Endian(), destInfo.Swap() });
         }
     }
     ClearAfterResolve(r, control);

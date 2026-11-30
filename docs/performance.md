@@ -386,12 +386,25 @@ a black kit, a black player. The same rule tried to recognise per-frame effects,
 is why the cap was there -- 697 write-backs in the first frames of a match cost 740 ms --
 but a lifetime count cannot tell a composition from an effect. It is now
 `gpu/vulkan/writeback_policy.h`: a destination is written back every time it is used, and
-becomes an effect (write-backs stop) only after three consecutive frames or twelve
-resolves within thirty frames. A composition on a slow phone takes seconds between uses,
-so no load can trip it; a full-screen effect trips it in the first three frames. The first
-time a destination becomes an effect is logged as `resolve: <addr> is a screen effect
-after N resolves in 30 frames`, so a black player in a future log can be told from a
-missing texture.
+becomes an effect only after thirty frames in a row, or forty resolves within sixty,
+counted over one use of the destination. Every one of those thresholds is a *permission*
+to write more, never a reason to write less: two idle frames, a change of surface size, a
+frame number going backwards, the title's match flow changing, and the debug switch all
+start the count again.
+
+And an effect's frames are **held, not dropped**. The pixels stay in the resolve copy, and
+when the destination stops being resolved for a frame or two -- which is what the end of a
+run looks like, because an effect resolves every frame -- every held frame whose copy is
+still intact is copied out. That is what closes the one sequence the earlier rule had to
+document as a limitation: a composition whose first resolve is the very next frame after
+an effect, on the same destination, at the same size. It is still held for a frame rather
+than written at once, so the effect's own frames are not all copied out, but it lands. The
+hold is three frames deep because the renderer keeps three resolve copies per destination;
+a composition that interrupts an effect with more than three consecutive resolves at the
+same size would lose the earliest of them, which is the one shape the resolve stream still
+cannot tell apart. Detecting it: `resolve: <addr> is a screen effect after N resolves in 60
+frames` names every destination that became one, and `files/no_writeback_cap` writes back
+everything for an A/B run.
 
 **Helio G: no worker split at all.** `platform.cpp` decided which cores were "big" from
 the clock alone, at 75% of the fastest. On a 2+6 part (six A55 at 1.8 GHz, two A75 at
@@ -421,8 +434,16 @@ bound in the current frame -- while the frame being recorded holds the rest. Aft
 `onTrimMemory` the budget can drop to a quarter of what the device was judged able to
 hold, so the cache could sit hundreds of megabytes over a limit the app had already
 reported to Android; LMKD then kills the process, which is what "stuck after a while"
-looks like from outside. A final pass now evicts oldest-first down to the budget, keeping
-what the recording frame has bound.
+looks like from outside. A final pass now evicts oldest-first down to the budget. That
+pass kept only what the recording frame had bound, which could free a texture a submission
+still on the GPU was sampling -- its Vulkan objects are destroyed a frame after it is
+released, and the memory behind them goes to the next upload. The fix asked the wrong
+question at first: how many frames can be in flight (the renderer's three slots plus the
+one being recorded), when the submission a frame is in is what matters, and a GPU that has
+fallen behind has more in flight than the count says. Each image now records the submission
+that will name it (`lastBoundSerial = CurrentSubmission() + 1`), and only an image whose
+serial the renderer reports as `CompletedSubmission()` is a candidate for release. A
+GPU-side stall therefore keeps its textures, however long it lasts.
 
 **Diagnostics that were charged to players.** `GameActivity` set `PES17_STUTTERS=1` on
 every run; the detector times the ring consumer's hot path and walks every guest thread,
@@ -432,17 +453,53 @@ the tree; the repository's own `patches/tfix6-frame-stats-and-present-mode.patch
 applied to restore them, so a report from now on carries p50/p90/p99, the 1% low rather
 than a mean, and which present mode was in use.
 
+**A fence that never signals.** Every wait that a command-stream frame depends on is
+bounded: 2 s then 5 s for a frame slot (`renderer_frame.cpp`, and the set-up clear in
+`renderer_targets.cpp`), 5 s for a texture upload (`texture_cache.cpp`) and for a resolve
+dump (`renderer_diagnostics.cpp`). A miss is now treated as a hung GPU rather than a slow
+one, because the command buffer, command pool, staging buffer and images that submission
+names can never be recorded into, waited on or freed again: the slot keeps `inFlight`, the
+pool refuses to begin another buffer, a staging buffer the lost copy may still be reading
+is leaked instead of returned to the pool, and `vk::pipeline::TimedOut` reports once and
+ends the run the way a lost device does. Before this, `renderer_targets.cpp`,
+`renderer_diagnostics.cpp` and `texture_cache.cpp` logged a miss and then waited with
+`UINT64_MAX`; the last two then freed the buffer the pending copy was reading. A run that
+ends with `the GPU has stopped answering fences` was hung, not slow. The presenter's own
+waits (`presenter.cpp`) stay unbounded on purpose: they are on the window thread, which
+nothing but a 250 ms `WaitUntilTaken` ever waits for, and a swapchain cannot be rebuilt
+while its images may still be in use.
+
+The one unbounded wait left on the command-stream path is `vkDeviceWaitIdle` in
+`RetireBeforeDestroy` (`renderer_frame.cpp`), which runs before an image is replaced. It
+cannot be bounded without breaking what it is for -- destroying the image is only valid
+once nothing uses it, and a timeout would be a promise the code cannot keep. If a report
+ends there, the log's last lines are the answer rather than a fix.
+
 ### By device
 
 - **POCO F1, SD845/Adreno 630.** 4+4 with 1024/512 capacity: the split is unchanged
   (`prime 0xF0`, `perf 0xF0`, `worker 0x0F`), so nothing here is expected to change on
   that phone. The reported stuck loading is *not* reproduced or explained by the code
-  read: the plausible causes left are a Vulkan device/swapchain that fails once (the
-  presenter logs and falls back), a first-use pipeline compile stall, and the Adreno BC
-  software decode path (that hardware has no BC sampling; the fallback work in
-  `bc_decoder.cpp` is what covers it). What decides between them: `vulkan:` device and
+  read. What the audit did remove are the three waits that could turn a stall into a
+  permanent one (the target set-up, the dump and the upload, above), so a stall on that
+  phone now ends the run with a line naming the wait instead of freezing the guest. The
+  plausible causes left are a Vulkan device/swapchain that fails once (the presenter logs
+  and falls back), a first-use pipeline compile stall, and the Adreno BC software decode
+  path (that hardware has no BC sampling; the fallback work in `bc_decoder.cpp` is what
+  covers it). What decides between them: `vulkan:` device and
   format lines, the first `fstats:` window, `pipeline cache`/`shader` lines around the
   stall, and `tex: ... BC ...` lines.
+- **Samsung Galaxy S21 -- two different phones under one name.** The international
+  SM-G991B/B-DS is an Exynos 2100 with a Mali-G78 MP14; the US/Canada/Korea/China
+  SM-G991U/U1/W/N/0 is a Snapdragon 888 with an Adreno 660. The report to chase is
+  "stuck at loading", like the POCO F1's, and nothing in the source says which of the two it
+  was -- so the run starts with the identity capture in
+  [device-validation.md](device-validation.md#6-samsung-galaxy-s21----identity-first), and the
+  two candidates are read differently: on the Exynos the first thing to check is whether
+  `pinning:` says `perf 0xFF` or `from clock` (a 1+3+4 with a Mali), and the BC path is the
+  software decoder; on the Adreno the POCO F1 checklist applies unchanged. No workaround
+  was added for either, because a report that does not say which phone it is cannot justify
+  one.
 - **Snapdragon 8 Gen 1, Adreno 730.** 1+3+4; `prime 0x80`, `perf 0xF0`, `worker 0x0F`,
   unchanged. The black players are the write-back cap above and are fixed by it; the BC
   decode cost is unchanged and remains software on Adreno unless `PES17_FORCE_BC_HW=1`
@@ -467,11 +524,15 @@ than a mean, and which present mode was in use.
 ### Validation
 
 `tests/cpu_topology_test.cpp` (36 checks: 845, G85, G99, 8 Gen 1, 8200, clock-only,
-uniform, fallback) and `tests/writeback_policy_test.cpp` (72 checks: a load's 25 kits,
-a per-frame effect, an every-other-frame effect, two resolves in one frame, pauses
-between uses, the `no_writeback_cap` switch) run on the host and are in
-`tests/CMakeLists.txt`. They pass; `frame_stats_test` (29 checks) and the BC decoder's
-513,330 checks pass too. The per-device runs they cannot replace are in
+uniform, fallback) and `tests/writeback_policy_test.cpp` (91 checks: a load's 25 kits, a
+kit's three-resolve burst, a per-frame effect, a composition immediately after an effect at
+the same size -- one resolve and a three-resolve burst -- a composition that pauses first,
+the same reuse at another surface size, two resolves in one frame, a destination reused for
+another scene, a scene transition through `Reset()`, a frame number going backwards, and
+the `no_writeback_cap` switch) run on the host and are in `tests/CMakeLists.txt`. They
+pass, as do `game_signals_test` (59 checks, the interface in
+[game-signals-interface.md](game-signals-interface.md)), `match_state_test` (43),
+`frame_stats_test` (29) and the BC decoder's 513,330 checks. The per-device runs they cannot replace are in
 [device-validation.md](device-validation.md).
 
 ### Building it

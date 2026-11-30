@@ -317,6 +317,9 @@ namespace vk::renderer::detail
     bool WaitForSlot(State::Slot& slot, const char* what)
     {
         if (!slot.inFlight) return true;
+        // A slot that has already missed its bound is never waited on again:
+        // its fence is the GPU's, and nothing about it has changed.
+        if (vk::pipeline::Hung()) return false;
         Stopwatch waited(g.fenceNanoseconds);
         stutters::Timed timed(stutters::kGpuWaits);
         vk::record::WaitFor(slot.queuedAt);
@@ -329,8 +332,14 @@ namespace vk::renderer::detail
         }
         if (res == VK_TIMEOUT)
         {
-            LOGE("renderer: fence wait timed out for %s; aborting wait to avoid permanent hang", what);
-            slot.inFlight = false;
+            // Not abandoned: the slot's command buffer, its fence and every
+            // buffer the submission names are still the GPU's until it answers,
+            // so the slot stays in flight and is never recorded into again
+            // (BeginFrame skips a frame it cannot get a finished slot for, and
+            // TimedOut ends the run where a handler is registered). Clearing
+            // inFlight here is what would let the next frame reuse a pending
+            // command buffer.
+            vk::pipeline::TimedOut(what);
             return false;
         }
         if (vk::pipeline::Failed(res, what))
@@ -542,6 +551,7 @@ bool vk::renderer::EndOcclusionQuery(uint32_t tag, uint64_t& samples)
 }
 
 uint64_t vk::renderer::CompletedSubmission() { return CompletedSerial(); }
+uint64_t vk::renderer::CurrentSubmission() { return g.submissionSerial; }
 
 void vk::renderer::BeforeStreamWrite(uint32_t physical, uint32_t size)
 {

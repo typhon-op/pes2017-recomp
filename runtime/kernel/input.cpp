@@ -11,6 +11,7 @@
 #include "../log.h"
 #include "../diagnostics.h"
 #include "../input_stick_arrows.h"
+#include "../game_signals.h"
 #include "../console.h"
 #include "../online/service.h"
 #include "../player.h"
@@ -387,6 +388,11 @@ PPC_FUNC(__imp__XamInputGetState)
 
     uint32_t user  = ctx.r3.u32;
     uint32_t sAddr = ctx.r5.u32;
+    // Player 1's pad poll is the guest's once-a-frame heartbeat, which is where
+    // the gameplay-state snapshot for the app is taken (runtime/game_signals.h).
+    // It reads the title's pose and publishes; it never writes the pad, the
+    // guest or anything the title reads.
+    if (user == 0) ::signals::Sample();
     auto* out = GuestPtr<XInputState>(sAddr);
     if (!out) { ctx.r3.u64 = X_ERROR_DEVICE_NOT_CONNECTED; return; }
 
