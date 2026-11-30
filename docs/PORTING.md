@@ -378,7 +378,7 @@ per-pass GPU timing (`files/gpu_timing`, 10-frame windows), `simpleperf` and a t
 1. **It is not the 30 fps cap.** That is the title's interval 2 (above), and the steady part reaches it.
 2. **GPU time.** About 23-28 ms of pass time a frame at 0.75 scale: eight scene passes at ~2 ms and the
    `x1536`/`x1024` passes. Halving the scale only took the scene passes from 2.0 to 1.5 ms each, so it is not
-   pixel-bound. The load rule of the dynamic scale decided over 90-frame windows with two of pause, i.e. after the
+   pixel-bound. The load rule of the dynamic scale decided over 1.5-second windows (90 frames at 60 fps) with two of pause, i.e. after the
    intro: `dynamic_scale.h` now has a sudden rule (8 frames over 1.5x the budget move the scale straight to the
    step that fits; after one, a single calm window puts it back). Tested in `tests/dynamic_scale_test.cpp`.
 3. **Resolve write-backs.** Each is a submit, a wait for the GPU and a read. The intro starts a dozen per-frame

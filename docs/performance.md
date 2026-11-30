@@ -72,6 +72,121 @@ match each, temperatures from `dumpsys thermalservice` (SKIN, AP) every 10 s: 60
 against plain 30 says what the made frames cost. Note: the S20 FE dropped off USB three times
 when hot and under `adb shell screenrecord`; record with the phone's own recorder instead.
 
+## The adaptive scene scale: the heat rule and the load rule (2026-11-30, source only)
+
+Settings > Graphics & performance: **Lower quality when hot** (`PES17_HEAT_SCALE`) and
+**Lower quality when the GPU falls behind** (`PES17_LOAD_SCALE`, marked Experimental;
+`PES17_DYNAMIC_SCALE` turns on both). One controller owns both --
+`dynscale::Controller`, `runtime/gpu/vulkan/dynamic_scale.h`, configured in
+`renderer.cpp` with `ConfigureFor(ceiling, 8, frame_rate::Limit())` -- so they cannot
+fight: the heat rule only produces a *ceiling*, and the load rule moves the scale under
+it. The ceiling is the player's own Match render quality (`PES17_SCENE_SCALE`) rounded to
+a sixteenth, the floor is 8/16 (640x360), and the scale is counted in sixteenths of
+1280x720 (12 = 960x540). Only full-frame surfaces -- 1152 of the title's pixels and up --
+are drawn at it; shadow maps, effect buffers and kit compositions keep their size. All of
+it needs 1x internal resolution: at 2x and 3x (`PES17_SCALE`) `dynscale::Applies` is false,
+the controller is never configured, and the app dims both rows
+(`GraphicsOptions.sceneScaleApplies`). With both rules off nothing runs at all.
+
+### The two inputs, and a third one that is weaker
+
+- **Heat** is Android's own status (`PowerManager.currentThermalStatus`, through
+  `nativeSetThermalStatus`): a listener stores it in an atomic, so there is no polling, no
+  temperature file and no threshold of this port's own. A status has to *hold* before it
+  moves the picture, and the level it has held to is reported separately from the level the
+  phone reports (`ThermalStatus()` against `PendingThermalStatus()`). The table: nothing
+  below MODERATE, a quarter of the room at MODERATE, half at SEVERE, all of it from
+  CRITICAL. It is a ceiling, not a target -- a GPU with no room still goes lower.
+- **Load** is the render passes' own GPU clock: Vulkan timestamp queries around every pass,
+  summed per frame (`renderer_frame.cpp`, `CollectPassTimings`), fed only from frames with
+  ten timed passes or more. So it is GPU work, not a frame time: a match whose CPU or
+  present is the limit does not lose resolution over it. On a device that cannot timestamp
+  (`timestampComputeAndGraphics`) the load rule is turned off at start-up, and says so in
+  the log.
+- **Total frame time** is a third, weaker signal (`NoteFull`, the interval between finished
+  frames, world frames only). It can never lower the scale; it can only hold a step up
+  back, because a bigger picture would not give a late frame back. A window counts as late
+  at 1.15x the selected target and clear again under 1.05x, and a single frame over eight
+  periods is a gap -- a load, a pause -- that restarts the window instead of becoming its
+  verdict.
+
+### The windows are seconds, not frames
+
+Every window is milliseconds turned into frames for the selected FPS limit, so a 30 fps
+match decides as fast as a 60 fps one: 90 frames was 1.5 s at 60 and 3 s at 30, and a
+status held a full second at 30 against half of one at 60. The pass budget is that limit's
+frame period times 0.78 -- what is left is the resolve, the present and the CPU's
+recording, which do not follow the scale.
+
+| Limit | Pass budget | Decision window | Thermal hold | Minimum interval |
+|---|---|---|---|---|
+| 30 | 26.00 ms | 45 f | 15 f | 30 f |
+| 35 | 22.29 ms | 53 f | 18 f | 35 f |
+| 40 | 19.50 ms | 60 f | 20 f | 40 f |
+| 45 | 17.33 ms | 68 f | 23 f | 45 f |
+| 50 | 15.60 ms | 75 f | 25 f | 50 f |
+| 55 | 14.18 ms | 83 f | 28 f | 55 f |
+| 60 | 13.00 ms | 90 f | 30 f | 60 f |
+
+So 20 ms of pass time is over a 60 fps budget and comfortably under a 30 fps one; neither
+is measured against a hardcoded 30. A run with no limit (`PES17_FPS_LIMIT=0`) is budgeted
+at 60, the panel's own rate.
+
+### How the scale moves
+
+- **Over budget for a window:** down, at least one sixteenth and at most three, to the step
+  whose cost -- the square of the scale -- fits 92% of the budget.
+- **Eight consecutive frames over 1.5x the budget** (the match intro, a cutscene): straight
+  to the fitting step at once, then nothing for 0.4 s. A frame under the threshold breaks
+  the run, so one slow frame -- a shader's first draw, an upload -- cannot move the picture.
+- **Calm windows with room to spare:** up one step, after three calm windows -- six while
+  the phone is at MODERATE or above, because a step up is heat put back. After a sudden
+  drop the way back is one calm window, to the highest step that fits, or six of them while
+  warm.
+- **After any change** two windows are ignored (the new images' first frames are not a
+  verdict), and no second change comes within one second. A hotter thermal status is
+  exempt: obeying heat late is the thing the rule exists to avoid.
+- **The heat rule advances on every presented frame.** The hold counts presented frames,
+  not frames that redrew the world, so a phone that heats up over a menu or a cutscene has
+  already been obeyed when the match resumes. What waits for a world frame is the rebuild.
+
+### What a change costs, and how it is kept rare
+
+`ApplySceneScale` runs at a frame boundary **after a frame that drew the world** -- the
+frame whose new surfaces are about to be drawn -- and asks `dynscale::NeedsRescale` which
+surfaces qualify (full-frame, image at another scale). When none do, it does not even wait
+for the device. When one does, `RetireBeforeDestroy()` submits, drains the recorder and
+waits once for the whole change, then destroys those surfaces; the next draw into each
+makes it at the new size. Resolve copies at the old scale are replaced lazily on their next
+resolve, one wait each, because a copy still in a ring may be what a later fetch reads.
+
+Preallocating the surfaces at the floor and drawing a smaller picture into them is
+deliberately not done: `Target::scale` is part of an image's identity -- resolve copies,
+fetches and the present blit normalise their coordinates over the image, so an image bigger
+than the frame reads the wrong part of it. A cache of colour and depth at two scales is
+also 15-60 MB with MSAA, which is what the low-memory presets exist to avoid.
+
+### Reading it in a log
+
+At start-up: `renderer: the scene scale moves with the phone's heat and the GPU time:
+8/16 to 12/16, passes under 13.0 ms of a 60 fps frame` -- the floor, the player's scale and
+the budget for the selected limit. On each change: `renderer: the scene scale is now 0.5 of
+1280x720 (640x360), was 0.75 (3 full-frame surfaces rebuilt, heat status 3)`. The `fstats:`
+line carries the thermal status beside the frame percentiles.
+
+### Checks, and what is not verified
+
+`tests/dynamic_scale_test.cpp` (193 checks, header-only) covers every limit from 30 to 60,
+pressure and recovery at each, the CPU-bound veto, the hold and a status that flips, both
+rules together, the minimum interval, menus and loads, the rebuild rule, and the 2x/3x
+interaction. It runs in `ctest` with the rest of the suite
+(`ctest --test-dir build-tests -E '^bc$'`).
+
+**No device has run any of this.** The policy is arithmetic that has been tested; that it
+holds a hot phone's frame time steadier is unmeasured, and the run that would answer it is
+the one "Lowest preset against Low" describes: same match, same macro, three interleaved
+pairs, `fstats:` plus `dumpsys thermalservice`.
+
 ## CPU Pinning: Automatic vs Wide (MediaTek, not yet measured)
 
 Settings > Performance > CPU Pinning (`CpuPinning.kt`) offers two of the engine's

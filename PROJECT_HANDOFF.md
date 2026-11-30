@@ -130,7 +130,7 @@ checks are standalone `main()` programs, so no CMake is needed here):
 
 | Check | Result |
 |---|---|
-| `dynamic_scale_test` | 50 checks, 0 failures |
+| `dynamic_scale_test` | 50 checks at the time; 193 after the 2026-11-30 thermal pass (see the adaptive-scene-scale section at the end) |
 | `game_phase_test` | 12 checks, 0 failed |
 | `input_merge_test` | 9 checks, 0 failed |
 | `input_pulses_test` | 9 checks, 0 failed |
@@ -882,7 +882,8 @@ moved onto a new preset by installing an update.
 | Load rule | on | on | `PES17_LOAD_SCALE=1` |
 
 **Where the two scene-size switches act.** `PES17_SCENE_SCALE` and `PES17_HEAT_SCALE`
-are read only at 1x internal resolution (`runtime/gpu/vulkan/renderer.cpp`: `g.scale == 1`);
+are read only at 1x internal resolution (`runtime/gpu/vulkan/renderer.cpp`:
+`vk::dynscale::Applies(g.scale)`);
 at 2x and 3x the multiplier sets the scene's drawn size itself, and `SceneScaleFor` keeps
 full-size surfaces. On those settings both controls used to look live while the runtime
 ignored them. Settings now dims and disables Match render quality and Lower quality when
@@ -1402,3 +1403,53 @@ No APK, no engine sha256, no device validation, no POCO F1 or S21 diagnosis, no
 confirmation that the black-kit fix works on hardware, no compiled Kotlin, and the
 `-fsyntax-only` checks are not a link. `renderer_resolve.cpp` does not compile
 without `PES17_ANDROID` (pre-existing, untouched).
+
+## Adaptive scene scale: the heat and load policy (2026-11-30)
+
+Source only: nothing below was built into an engine or an APK, and no phone ran it.
+The full policy -- the per-FPS table, the rebuild rules, the log lines and the run that
+would verify it -- is in [docs/performance.md](docs/performance.md), section "The
+adaptive scene scale".
+
+**Commits.** Branch `freebuff/2643d388bde466b723d08dd2`, on top of `51a61ab` ("Hold a
+thermal status before it moves the picture"):
+
+| Commit | What it is |
+|---|---|
+| `859576a` | Measure the heat and load rules in seconds, not 60 fps frames |
+| `c998f99` | Advance the heat rule on every presented frame |
+
+**The policy, in short.** One controller (`dynscale::Controller`,
+`runtime/gpu/vulkan/dynamic_scale.h`) owns both rules: the heat rule gives a ceiling from
+Android's thermal status, and the load rule moves the scale under it from the render
+passes' own GPU time (Vulkan timestamps around every pass), never from total frame time.
+Every window is milliseconds turned into frames for the selected `PES17_FPS_LIMIT` -- a
+1.5 s decision window, a 0.5 s status hold, a 1 s minimum interval between changes, a
+0.4 s hold after the sudden rule -- and the pass budget is 0.78 x that limit's frame:
+26 ms at 30 fps, 13 at 60, never a hardcoded 30. Total frame time is a separate, weaker
+input (`NoteFull`): it can only hold a step up back, so a CPU- or present-bound run keeps
+its picture. The scale changes only after a frame that drew the world, costs one wait for
+the whole change (or none when nothing needs rebuilding), and no two changes come within
+a second; a hotter status is obeyed at once. The heat rule itself advances on every
+presented frame, so a phone that heats up over a menu is obeyed before the match resumes.
+
+**What changed against 51a61ab.** The windows were frame counts measured at 60 fps, so a
+30 fps match decided in 3 s where a 60 fps one decided in 1.5 s, and a status held a full
+second; they are per-rate now (`ConfigureFor(ceiling, floor, frame_rate::Limit())`). The
+scale no longer moves on a menu or loading frame; a change with nothing to rebuild no
+longer waits for the device; the sudden rule needs eight *consecutive* over-budget frames;
+a warm phone takes its quality back at twice the calm windows (including the fast return
+after a cutscene); and `NeedsRescale` / `kFullFrameWidth` / `Applies` are shared with
+`SceneScaleFor`, so the rebuild rule and the drawing rule cannot drift. `c998f99` then put
+the heat rule back on every presented frame, leaving only the rebuild waiting for a world
+frame.
+
+**Checks run.** `tests/dynamic_scale_test.cpp`: 193 checks, 0 failures, also clean under
+`-fsanitize=address,undefined`; `ctest --test-dir /tmp/build-tests -E '^bc$'`: 24/24; `bc`
+built by hand against fetched Vulkan headers: 513,330 checks, 0 failures, so the whole
+native suite (25 tests) passes here. `-fsyntax-only` of the three edited renderer
+translation units with Vulkan headers, both desktop and `-DPES17_ANDROID`: 0 errors, and
+the only warnings are the engine's own `-Wmissing-field-initializers` ones.
+
+**Not verified.** No engine build, no APK, no device, no compiled Kotlin. Whether the rule
+holds a hot phone's frame time steadier is unmeasured and is not claimed.
