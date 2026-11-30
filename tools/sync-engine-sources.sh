@@ -31,6 +31,8 @@ FILES=(
     runtime/gpu/vulkan/texture_cache.cpp
     runtime/gpu/vulkan/pipeline.h
     runtime/gpu/vulkan/pipeline.cpp
+    runtime/gpu/vulkan/presenter.cpp
+    runtime/gpu/vulkan/frame_geometry.h
     runtime/kernel/input.cpp
     runtime/android/jni.cpp
     runtime/game_signals.h

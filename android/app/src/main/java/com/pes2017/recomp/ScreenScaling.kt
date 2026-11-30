@@ -51,8 +51,16 @@ object ScreenScaling {
      * (`PES17_ASPECT`, GameActivity's `screenAspect`). Only under [PRESERVE]: a
      * stretched frame is the panel's shape already, and widening it as well
      * would stretch the pitch twice.
+     *
+     * `widescreenOff` is an install that had the old "Widescreen (fill the
+     * screen)" switch turned off ([Prefs.widescreenOff]). That player's picture
+     * was 16:9 with bars at the sides, and Preserve has to keep it that way: no
+     * aspect is sent, so the presenter letterboxes instead of widening the
+     * cameras. The old picture holds until the player chooses a scaling of
+     * their own, which drops the old key.
      */
-    fun widensCameras(value: String?): Boolean = normalize(value) == PRESERVE
+    fun widensCameras(value: String?, widescreenOff: Boolean = false): Boolean =
+        normalize(value) == PRESERVE && !widescreenOff
 
     /** The index of [value] in [VALUES], for the radio group that shows it. */
     fun indexOf(value: String?): Int = VALUES.indexOf(normalize(value)).coerceAtLeast(0)

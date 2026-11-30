@@ -284,7 +284,7 @@
     <string name="scaling_preserve">Mantener la relación de aspecto</string>
     <string name="scaling_stretch">Estirar para llenar la pantalla</string>
     <string name="scaling_hint">Cómo se ajusta la imagen a esta pantalla. Se aplica en el siguiente arranque.</string>
-    <string name="scaling_preserve_hint">La imagen mantiene su forma. Una pantalla más ancha que 16:9 se llena ensanchando la cámara del juego; una tableta 4:3 o 16:10 muestra franjas negras arriba y abajo del campo (PES17_ASPECT).</string>
+    <string name="scaling_preserve_hint">La imagen mantiene su forma. Una pantalla más ancha que 16:9 se llena ensanchando la cámara del juego; una tableta 4:3 o 16:10 muestra franjas negras arriba y abajo del campo, y una cuyo antiguo interruptor Pantalla completa estaba desactivado conserva las franjas a los lados (PES17_ASPECT).</string>
     <string name="scaling_stretch_hint">La imagen se estira por toda la pantalla, franjas negras incluidas. La tableta llena su panel; la imagen queda algo más alta o más ancha de lo que dibuja la consola, que es lo que significa estirar (PES17_SCALING).</string>
     <string name="fps_limit">Límite de fotogramas: %1$d FPS</string>
     <string name="fps_limit_off">Límite de fotogramas: desactivado (60 FPS)</string>

@@ -60,6 +60,21 @@ class ScreenScalingTest {
     }
 
     @Test
+    fun anInstallThatHadWidescreenOffKeepsItsSixteenByNinePicture() {
+        // The old switch defaulted to on, so its key exists only once a player
+        // turned it off, and that player asked for 16:9 with bars at the sides
+        // rather than widened cameras. Preserve must keep that picture: no
+        // PES17_ASPECT, so the presenter letterboxes as it always did here.
+        assertFalse(ScreenScaling.widensCameras(ScreenScaling.PRESERVE, widescreenOff = true))
+        assertTrue(ScreenScaling.widensCameras(ScreenScaling.PRESERVE, widescreenOff = false))
+        assertTrue(ScreenScaling.widensCameras(null, widescreenOff = false))
+        // Stretch is unaffected by it: nothing is widened under stretch anyway,
+        // and choosing Stretch drops the old key (Prefs.screenScaling).
+        assertFalse(ScreenScaling.widensCameras(ScreenScaling.STRETCH, widescreenOff = false))
+        assertFalse(ScreenScaling.widensCameras(ScreenScaling.STRETCH, widescreenOff = true))
+    }
+
+    @Test
     fun theRadioGroupShowsTheStoredValue() {
         assertEquals(0, ScreenScaling.indexOf(ScreenScaling.PRESERVE))
         assertEquals(1, ScreenScaling.indexOf(ScreenScaling.STRETCH))

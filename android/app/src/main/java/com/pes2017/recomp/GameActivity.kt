@@ -976,12 +976,17 @@ class GameActivity : AppCompatActivity(), NativeListener {
         // leaving black bars at the sides; a screen narrower than 16:9, like a
         // 4:3 tablet, is letterboxed. Stretch covers the whole panel at whatever
         // shape it has, so no aspect is sent and the presenter fills the
-        // window. Read once as the run starts, like every other switch.
+        // window. An install that had the old Widescreen switch off keeps its
+        // 16:9 letterbox: Preserve for it sends no aspect either, so its picture
+        // is the one it has always had (Prefs.widescreenOff). Read once as the
+        // run starts, like every other switch.
         val scaling = prefs.screenScaling
         NativeBridge.nativeSetOption("PES17_SCALING", ScreenScaling.option(scaling))
         NativeBridge.nativeSetOption(
             "PES17_ASPECT",
-            if (ScreenScaling.widensCameras(scaling)) String.format(Locale.US, "%.4f", screenAspect()) else "",
+            if (ScreenScaling.widensCameras(scaling, prefs.widescreenOff))
+                String.format(Locale.US, "%.4f", screenAspect())
+            else "",
         )
         NativeBridge.nativeSetOption("PES17_NO_SHADOW", if (prefs.lowMemory) "1" else "")
         // Full synchronous precompile at boot when the player asked for it in

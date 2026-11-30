@@ -193,12 +193,32 @@ class Prefs(context: Context) {
      *
      * Replaces the old "Widescreen (fill the screen)" switch: that was the
      * Preserve path and only ever filled a screen *wider* than 16:9, so on a
-     * tablet it did nothing and the bars stayed (issue #8). An install that had
-     * it off reads Preserve, the value every install had by default.
+     * tablet it did nothing and the bars stayed (issue #8). Choosing here drops
+     * the old key, so from then on this value alone decides -- see
+     * [widescreenOff] for what an install that never touches it keeps.
      */
     var screenScaling: String
         get() = ScreenScaling.normalize(store.getString(KEY_SCREEN_SCALING, null))
-        set(value) = store.edit().putString(KEY_SCREEN_SCALING, ScreenScaling.normalize(value)).apply()
+        set(value) = store.edit()
+            .putString(KEY_SCREEN_SCALING, ScreenScaling.normalize(value))
+            // The player has chosen a scaling; the old switch stops overriding it.
+            .remove(KEY_LEGACY_WIDESCREEN)
+            .apply()
+
+    /**
+     * Whether this install had the old "Widescreen (fill the screen)" switch
+     * turned off, and has not chosen a scaling since.
+     *
+     * The old switch defaulted to on and only wrote its key when a player
+     * changed it, so a key holding `false` is someone who deliberately asked for
+     * the 16:9 picture with bars at the sides rather than widened cameras. They
+     * get Preserve aspect ratio, which is why [Prefs.screenScaling] reads that
+     * for everyone, but no `PES17_ASPECT` is sent for them: their picture is
+     * exactly the one they had. Picking either radio option in Settings removes
+     * this key, so a stale preference can never outlive an explicit choice.
+     */
+    val widescreenOff: Boolean
+        get() = store.contains(KEY_LEGACY_WIDESCREEN) && !store.getBoolean(KEY_LEGACY_WIDESCREEN, true)
 
     /**
      * Frames a second the match is limited to (PES17_FPS_LIMIT), for heat and battery: 30 to 60
@@ -834,6 +854,9 @@ class Prefs(context: Context) {
         private const val KEY_CAP30 = "cap30"
         private const val KEY_FPS_LIMIT = "fpsLimit"
         private const val KEY_SCREEN_SCALING = "screenScaling"
+
+        /** The key the pre-Screen-scaling "Widescreen" switch wrote; read only, for its off value. */
+        private const val KEY_LEGACY_WIDESCREEN = "widescreen"
         private const val KEY_LOW_MEMORY = "lowMemory"
         private const val KEY_PENDING_FOLDER = "pendingFolder"
         const val HUD_OFF = 0
