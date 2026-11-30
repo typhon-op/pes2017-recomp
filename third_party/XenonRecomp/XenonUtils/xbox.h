@@ -245,8 +245,15 @@ typedef struct _XXOVERLAPPED {
     {
         struct
         {
-            be<uint32_t> Error;
-            be<uint32_t> Length;
+            // Local build fix (this port builds XenonRecomp with GCC, upstream
+            // uses clang): a member with a constructor is not allowed in an
+            // anonymous struct by C++, and GCC enforces it; clang accepts it as
+            // an extension. Nothing reads these two through the wrapper -- the
+            // runtime writes the block by raw offset
+            // (runtime/kernel/pes_imports.cpp) -- so plain words keep the
+            // layout, the offsets and the static_assert below.
+            uint32_t Error;
+            uint32_t Length;
         };
 
         struct

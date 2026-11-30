@@ -130,7 +130,11 @@ union XDBFTitleID
 {
     struct
     {
-        be<uint16_t> u16;
+        // Local build fix, as in xbox.h: GCC refuses a member with a
+        // constructor inside an anonymous struct (clang allows it as an
+        // extension). Nothing in this port reads the title id through the
+        // wrapper, so a plain word keeps the union's size and the offsets.
+        uint16_t u16;
         char u8[0x02];
     };
 

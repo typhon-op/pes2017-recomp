@@ -305,6 +305,13 @@ arrangement_attack	Solo mando de ataque
 arrangement_defend	Solo mando defensivo
 edit_controls_where	El mando en pantalla se edita durante el partido: pausa y elige «Editar controles».
 forget_install	Olvidar la carpeta del juego
+backup_game_files	HACER COPIA DE LOS ARCHIVOS DEL JUEGO…
+backup_game_files_hint	Copia la carpeta del juego elegida, con sus subcarpetas y nombres de archivo, en una carpeta que elijas. La carpeta del juego solo se lee: no se mueve, cambia ni borra nada.
+backup_game_files_progress	%1$s de %2$s · %3$d archivos
+backup_game_files_done	Copia completada: %1$d archivos (%2$s) en %3$s.
+backup_game_files_cancelled	Copia cancelada. Los archivos ya copiados quedan en la carpeta y la carpeta del juego no cambia.
+backup_game_files_failed	La copia se detuvo: %1$s
+backup_game_files_empty	La carpeta del juego está vacía: no hay nada que copiar.
 forget_explained	Los archivos se quedan en el teléfono; la aplicación simplemente deja de usarlos y se puede elegir otra carpeta. Si los archivos siguen en un lugar que la aplicación busca, los encontrará sola.
 paths_line	Carpeta del juego:¶%1$s
 paths_none	Aún no has elegido ninguna carpeta de juego.

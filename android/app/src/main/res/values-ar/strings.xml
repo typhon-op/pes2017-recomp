@@ -335,6 +335,13 @@
     <string name="arrangement_defend">لوحة الدفاع فقط</string>
     <string name="edit_controls_where">تُحرَّر لوحة الشاشة أثناء المباراة: الإيقاف المؤقت ثم «تحرير عناصر التحكم».</string>
     <string name="forget_install">تجاهل مجلد اللعبة</string>
+    <string name="backup_game_files">نسخ ملفات اللعبة احتياطيًا…</string>
+    <string name="backup_game_files_hint">ينسخ مجلد اللعبة المختار، مع مجلداته الفرعية وأسماء ملفاته، إلى مجلد تختاره. يُقرأ مجلد اللعبة فقط: لا يُنقل شيء ولا يُغيَّر ولا يُحذف.</string>
+    <string name="backup_game_files_progress">%1$s من %2$s · %3$d ملفًا</string>
+    <string name="backup_game_files_done">اكتمل النسخ الاحتياطي: %1$d ملفًا (%2$s) في %3$s.</string>
+    <string name="backup_game_files_cancelled">أُلغي النسخ الاحتياطي. تبقى الملفات المنسوخة في المجلد، ولا يتغيّر مجلد اللعبة.</string>
+    <string name="backup_game_files_failed">توقف النسخ الاحتياطي: %1$s</string>
+    <string name="backup_game_files_empty">مجلد اللعبة فارغ: لا شيء لنسخه احتياطيًا.</string>
     <string name="forget_explained">تبقى الملفات على الهاتف؛ يتوقف التطبيق ببساطة عن استخدامها، ويمكن اختيار مجلد جديد. وإن كانت الملفات ما زالت في موضع يبحث فيه التطبيق فسيجدها بنفسه.</string>
     <string name="paths_line">مجلد اللعبة:\n%1$s</string>
     <string name="paths_none">لم يُختر مجلد اللعبة بعد.</string>

@@ -335,6 +335,13 @@
     <string name="arrangement_defend">Solo mando defensivo</string>
     <string name="edit_controls_where">El mando en pantalla se edita durante el partido: pausa y elige «Editar controles».</string>
     <string name="forget_install">Olvidar la carpeta del juego</string>
+    <string name="backup_game_files">HACER COPIA DE LOS ARCHIVOS DEL JUEGO…</string>
+    <string name="backup_game_files_hint">Copia la carpeta del juego elegida, con sus subcarpetas y nombres de archivo, en una carpeta que elijas. La carpeta del juego solo se lee: no se mueve, cambia ni borra nada.</string>
+    <string name="backup_game_files_progress">%1$s de %2$s · %3$d archivos</string>
+    <string name="backup_game_files_done">Copia completada: %1$d archivos (%2$s) en %3$s.</string>
+    <string name="backup_game_files_cancelled">Copia cancelada. Los archivos ya copiados quedan en la carpeta y la carpeta del juego no cambia.</string>
+    <string name="backup_game_files_failed">La copia se detuvo: %1$s</string>
+    <string name="backup_game_files_empty">La carpeta del juego está vacía: no hay nada que copiar.</string>
     <string name="forget_explained">Los archivos se quedan en el teléfono; la aplicación simplemente deja de usarlos y se puede elegir otra carpeta. Si los archivos siguen en un lugar que la aplicación busca, los encontrará sola.</string>
     <string name="paths_line">Carpeta del juego:\n%1$s</string>
     <string name="paths_none">Aún no has elegido ninguna carpeta de juego.</string>

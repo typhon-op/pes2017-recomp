@@ -335,6 +335,13 @@
     <string name="arrangement_defend">Pavé défensif uniquement</string>
     <string name="edit_controls_where">Le pavé à l’écran se modifie pendant un match : pause puis « Modifier les contrôles ».</string>
     <string name="forget_install">Oublier le dossier du jeu</string>
+    <string name="backup_game_files">SAUVEGARDER LES FICHIERS DU JEU…</string>
+    <string name="backup_game_files_hint">Copie le dossier du jeu choisi, avec ses sous-dossiers et les noms de ses fichiers, dans un dossier que vous choisissez. Le dossier du jeu est seulement lu : rien n’est déplacé, modifié ni supprimé.</string>
+    <string name="backup_game_files_progress">%1$s sur %2$s · %3$d fichiers</string>
+    <string name="backup_game_files_done">Sauvegarde terminée : %1$d fichiers (%2$s) dans %3$s.</string>
+    <string name="backup_game_files_cancelled">Sauvegarde annulée. Les fichiers déjà copiés restent dans le dossier et le dossier du jeu est inchangé.</string>
+    <string name="backup_game_files_failed">La sauvegarde s’est arrêtée : %1$s</string>
+    <string name="backup_game_files_empty">Le dossier du jeu est vide : il n’y a rien à sauvegarder.</string>
     <string name="forget_explained">Les fichiers restent sur le téléphone ; l’application cesse simplement de les utiliser, et un nouveau dossier peut être choisi. Si les fichiers sont encore dans un emplacement que l’application parcourt, elle les retrouvera d’elle-même.</string>
     <string name="paths_line">Dossier du jeu :\n%1$s</string>
     <string name="paths_none">Aucun dossier de jeu choisi pour l’instant.</string>

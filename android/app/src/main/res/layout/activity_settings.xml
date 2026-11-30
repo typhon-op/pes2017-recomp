@@ -1212,6 +1212,13 @@
                         android:layout_marginTop="6dp"
                         android:text="@string/forget_install" />
 
+                    <Button
+                        android:id="@+id/backup_game_files"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/backup_game_files" />
+
                     <TextView
                         style="@style/SettingHint"
                         android:layout_width="match_parent"

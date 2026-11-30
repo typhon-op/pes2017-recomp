@@ -140,6 +140,10 @@ class TranslationsTest {
             // sets this from a translated page, so it may not be English there.
             "screen_scaling", "scaling_preserve", "scaling_fit", "scaling_stretch",
             "scaling_hint", "scaling_preserve_hint", "scaling_fit_hint", "scaling_stretch_hint",
+            // Settings > Game files > BACK UP GAME FILES…
+            "backup_game_files", "backup_game_files_hint", "backup_game_files_progress",
+            "backup_game_files_done", "backup_game_files_cancelled",
+            "backup_game_files_failed", "backup_game_files_empty",
             // The first-install page's language row and the install-complete
             // card: a fresh install reads these before anything else exists.
             "install_language_hint", "install_complete_title", "install_complete_hint",

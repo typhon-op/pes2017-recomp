@@ -305,6 +305,13 @@ arrangement_attack	Só comando de ataque
 arrangement_defend	Só comando defensivo
 edit_controls_where	O comando no ecrã edita-se durante o jogo: pausa e escolhe «Editar controlos».
 forget_install	Esquecer a pasta do jogo
+backup_game_files	FAZER CÓPIA DOS FICHEIROS DO JOGO…
+backup_game_files_hint	Copia a pasta do jogo escolhida, com as suas subpastas e nomes de ficheiros, para uma pasta que escolher. A pasta do jogo é apenas lida: nada é movido, alterado ou apagado.
+backup_game_files_progress	%1$s de %2$s · %3$d ficheiros
+backup_game_files_done	Cópia concluída: %1$d ficheiros (%2$s) em %3$s.
+backup_game_files_cancelled	Cópia cancelada. Os ficheiros já copiados ficam na pasta e a pasta do jogo não muda.
+backup_game_files_failed	A cópia parou: %1$s
+backup_game_files_empty	A pasta do jogo está vazia: não há nada para copiar.
 forget_explained	Os ficheiros ficam no telemóvel; a aplicação simplesmente deixa de os usar, e pode ser escolhida outra pasta. Se os ficheiros ainda estiverem num sítio que a aplicação procura, volta a encontrá-los sozinha.
 paths_line	Pasta do jogo:¶%1$s
 paths_none	Ainda não escolheste nenhuma pasta de jogo.

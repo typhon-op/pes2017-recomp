@@ -335,6 +335,13 @@
     <string name="arrangement_defend">Только панель защиты</string>
     <string name="edit_controls_where">Экранная панель редактируется в матче: пауза и «Изменить управление».</string>
     <string name="forget_install">Забыть папку игры</string>
+    <string name="backup_game_files">СОЗДАТЬ КОПИЮ ФАЙЛОВ ИГРЫ…</string>
+    <string name="backup_game_files_hint">Копирует выбранную папку игры вместе с подпапками и именами файлов в папку, которую вы выберете. Папка игры только читается: ничего не переносится, не меняется и не удаляется.</string>
+    <string name="backup_game_files_progress">%1$s из %2$s · %3$d файлов</string>
+    <string name="backup_game_files_done">Копия готова: %1$d файлов (%2$s) в %3$s.</string>
+    <string name="backup_game_files_cancelled">Копирование отменено. Уже скопированные файлы остаются в папке, а папка игры не меняется.</string>
+    <string name="backup_game_files_failed">Копирование остановлено: %1$s</string>
+    <string name="backup_game_files_empty">Папка игры пуста: копировать нечего.</string>
     <string name="forget_explained">Файлы остаются на телефоне; приложение просто перестаёт их использовать, и можно выбрать другую папку. Если файлы всё ещё там, где приложение ищет, оно найдёт их само.</string>
     <string name="paths_line">Папка игры:\n%1$s</string>
     <string name="paths_none">Папка игры ещё не выбрана.</string>

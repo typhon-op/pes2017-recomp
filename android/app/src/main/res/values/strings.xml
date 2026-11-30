@@ -452,6 +452,13 @@
     <string name="arrangement_defend">Defending pad only</string>
     <string name="edit_controls_where">The on-screen pad is edited in the match: pause and choose \u201cEdit controls\u201d.</string>
     <string name="forget_install">Forget the game folder</string>
+    <string name="backup_game_files">BACK UP GAME FILES…</string>
+    <string name="backup_game_files_hint">Copies the chosen game folder, with its subfolders and file names, into a folder you pick. The game folder is only read: nothing is moved, changed or deleted.</string>
+    <string name="backup_game_files_progress">%1$s of %2$s · %3$d files</string>
+    <string name="backup_game_files_done">Backup complete: %1$d files (%2$s) in %3$s.</string>
+    <string name="backup_game_files_cancelled">Backup cancelled. The files already copied stay in the folder, and the game folder is unchanged.</string>
+    <string name="backup_game_files_failed">The backup stopped: %1$s</string>
+    <string name="backup_game_files_empty">The game folder is empty: there is nothing to back up.</string>
     <string name="forget_explained">The files stay on the phone; the app simply stops using them, and a new folder can be chosen. If the files are still in a place the app searches, it will find them again on its own.</string>
     <string name="paths_line">Game folder:\n%1$s</string>
     <string name="paths_none">No game folder chosen yet.</string>

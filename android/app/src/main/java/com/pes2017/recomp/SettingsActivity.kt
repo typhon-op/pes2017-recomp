@@ -41,6 +41,14 @@ class SettingsActivity : AppCompatActivity() {
         androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
     ) { uri -> if (uri != null) confirmRestore { contentResolver.openInputStream(uri) } }
 
+    /** BACK UP GAME FILES…: a destination picked with Android's own folder picker. */
+    private val backupGameFiles = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree(),
+    ) { uri -> if (uri != null) startGameBackup(uri) }
+
+    /** Set while a backup is running: the copy stops at the next buffer. */
+    private var backupCancelled = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The player's Light or Dark Mode, before any view resolves a colour.
@@ -293,6 +301,22 @@ class SettingsActivity : AppCompatActivity() {
                 }
                 .show()
         }
+        // BACK UP GAME FILES…: a copy of the game folder into a folder the
+        // player picks (GameFilesBackup). It never moves or deletes anything --
+        // the game folder is only read -- so it sits below FORGET, which is the
+        // button that does change what the app uses.
+        findViewById<Button>(R.id.backup_game_files).setOnClickListener {
+            val game = prefs.gameDirectory.ifEmpty { null }?.let { java.io.File(it) }
+            if (game == null || !game.isDirectory) {
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.game_files_no_game)
+                    .setMessage(R.string.game_files_no_game_body)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+                return@setOnClickListener
+            }
+            backupGameFiles.launch(null)
+        }
         paths.text = pathsText()
 
         // ---- save data ----
@@ -404,6 +428,72 @@ class SettingsActivity : AppCompatActivity() {
                 getString(R.string.backup_failed, t.message ?: t.javaClass.simpleName)
             }
             runOnUiThread { android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show() }
+        }.start()
+    }
+
+    /**
+     * Copies the game folder into `<picked>/PES2017_GameFiles_Backup_<date>`
+     * ([GameFilesBackup]): planned first, so an unreadable file stops the
+     * backup before anything is written; streamed, so a pack larger than the
+     * phone's memory copies like a small one; cancellable between buffers; and
+     * read-only on the game folder whatever happens, which is what the page
+     * says it does.
+     */
+    private fun startGameBackup(tree: android.net.Uri) {
+        val game = prefs.gameDirectory.ifEmpty { null }?.let { java.io.File(it) } ?: return
+        val progress = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 1000
+            this.progress = 0
+        }
+        val label = TextView(this).apply { textSize = 13f }
+        val box = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            val pad = (16 * resources.displayMetrics.density).toInt()
+            setPadding(pad, pad, pad, pad)
+            addView(label)
+            addView(progress)
+        }
+        backupCancelled = false
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.backup_game_files)
+            .setView(box)
+            .setCancelable(false)
+            .setNegativeButton(R.string.cancel) { _, _ -> backupCancelled = true }
+            .create()
+        dialog.show()
+        val name = GameFilesBackup.folderName()
+        Thread {
+            val message = try {
+                val planned = GameFilesBackup.plan(game)
+                if (planned.files == 0) throw java.io.IOException(getString(R.string.backup_game_files_empty))
+                val copied = GameFilesBackup.copy(
+                    planned,
+                    GameFilesTreeSink(contentResolver, tree, name),
+                    isCancelled = { backupCancelled || isFinishing },
+                    onProgress = { bytes, files ->
+                        val thousandths =
+                            if (planned.bytes <= 0L) 0 else (bytes * 1000 / planned.bytes).toInt()
+                        runOnUiThread {
+                            if (isFinishing) return@runOnUiThread
+                            progress.progress = thousandths.coerceIn(0, 1000)
+                            label.text = getString(
+                                R.string.backup_game_files_progress,
+                                PatchFormat.bytes(bytes), PatchFormat.bytes(planned.bytes), files,
+                            )
+                        }
+                    },
+                )
+                getString(R.string.backup_game_files_done, copied, PatchFormat.bytes(planned.bytes), name)
+            } catch (_: GameFilesBackup.Cancelled) {
+                getString(R.string.backup_game_files_cancelled)
+            } catch (t: Throwable) {
+                getString(R.string.backup_game_files_failed, t.message ?: t.javaClass.simpleName)
+            }
+            runOnUiThread {
+                if (isFinishing) return@runOnUiThread
+                dialog.dismiss()
+                android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
+            }
         }.start()
     }
 
