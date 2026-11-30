@@ -970,9 +970,18 @@ class GameActivity : AppCompatActivity(), NativeListener {
             else -> ""
         }
         NativeBridge.nativeSetOption("PES17_FPS_LIMIT", fpsOverride?.takeIf { it.isNotEmpty() } ?: fpsLimit)
+        // How the finished frame is fitted to this screen (Settings > Display >
+        // Screen scaling). Preserve keeps the picture's shape, and on a screen
+        // wider than 16:9 the title's cameras are widened to it instead of
+        // leaving black bars at the sides; a screen narrower than 16:9, like a
+        // 4:3 tablet, is letterboxed. Stretch covers the whole panel at whatever
+        // shape it has, so no aspect is sent and the presenter fills the
+        // window. Read once as the run starts, like every other switch.
+        val scaling = prefs.screenScaling
+        NativeBridge.nativeSetOption("PES17_SCALING", ScreenScaling.option(scaling))
         NativeBridge.nativeSetOption(
             "PES17_ASPECT",
-            if (prefs.widescreen) String.format(Locale.US, "%.4f", screenAspect()) else "",
+            if (ScreenScaling.widensCameras(scaling)) String.format(Locale.US, "%.4f", screenAspect()) else "",
         )
         NativeBridge.nativeSetOption("PES17_NO_SHADOW", if (prefs.lowMemory) "1" else "")
         // Full synchronous precompile at boot when the player asked for it in

@@ -295,7 +295,23 @@ the present image it is about to reuse. With four present images, the renderer
 can run three frames ahead. The window presents every frame once, in order,
 one per blank (`FIFO`). Frames the window has not taken within 250 ms are
 dropped, so a hidden window never stalls the game. The window is resizable and
-letterboxed. `F8` or `PES17_FULLSCREEN=1` switches to borderless fullscreen.
+`F8` or `PES17_FULLSCREEN=1` switches to borderless fullscreen.
+
+**How the frame is fitted to the window** is Settings > Display > Screen scaling
+(`runtime/gpu/vulkan/frame_geometry.h`, `PES17_SCALING`). Preserve, the default,
+keeps the picture's shape: as large as fits, centred, the rest black -- and a
+screen wider than 16:9 is filled instead by widening the title's cameras
+(`PES17_ASPECT`, [switches.md](switches.md)), so the frame arrives at the
+screen's shape and there is nothing left to bar. Stretch fills the window at
+whatever shape it has: a 4:3 or 16:10 tablet gets no black bars and the picture
+is stretched to the panel. Neither changes the renderer's resolution -- only the
+destination rectangle of the blit that puts the finished frame on the swapchain
+image -- and neither moves the touch pad, which is laid out in window space
+([touch-controls.md](touch-controls.md)).
+
+The frame's rectangle is computed from the window's size and the frame's, so it
+is the same arithmetic on a phone, a tablet and a desktop window; a host check
+pins it without a device (`tests/frame_geometry_test.cpp`).
 
 **The guest's blank follows the display.** On the console the blank the title
 counts is the display's own. `VK_KHR_present_wait` timestamps each present.

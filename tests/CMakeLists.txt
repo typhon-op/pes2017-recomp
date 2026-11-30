@@ -304,8 +304,21 @@ find_package(Threads REQUIRED)
 target_link_libraries(game-signals-test PRIVATE Threads::Threads)
 add_test(NAME game-signals COMMAND game-signals-test)
 
+# ---- where the finished frame lands -----------------------------------------
+# The destination rectangle of the present blit (runtime/gpu/vulkan/frame_geometry.h):
+# the letterbox of a panel that is not 16:9, the wider frame a phone's cameras
+# drew for, and Screen scaling's Stretch to fill, which is the whole window at
+# whatever shape it has (issue #8: a tablet's 4:3 panel, where the old
+# "Widescreen" could do nothing and the bars stayed). Header-only, and no
+# Vulkan: this is the arithmetic the window does, not the driver's.
+add_executable(frame-geometry-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/frame_geometry_test.cpp")
+target_include_directories(frame-geometry-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME frame-geometry COMMAND frame-geometry-test)
+
 if(WIN32)
     target_link_options(cpu-topology-test PRIVATE -static)
     target_link_options(writeback-policy-test PRIVATE -static)
     target_link_options(game-signals-test PRIVATE -static)
+    target_link_options(frame-geometry-test PRIVATE -static)
 endif()

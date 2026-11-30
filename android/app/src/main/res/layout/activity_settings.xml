@@ -175,18 +175,53 @@
                         android:layout_height="wrap_content"
                         android:text="@string/resolution_hint" />
 
-                    <androidx.appcompat.widget.SwitchCompat
-                        android:id="@+id/widescreen"
-                        style="@style/SettingSwitch"
+                    <TextView
+                        style="@style/SettingLabel"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/widescreen" />
+                        android:text="@string/screen_scaling" />
+
+                    <RadioGroup
+                        android:id="@+id/screen_scaling"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingStart="6dp">
+
+                        <RadioButton
+                            android:id="@+id/scaling_preserve"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/scaling_preserve"
+                            android:textColor="?attr/pesText" />
+
+                        <RadioButton
+                            android:id="@+id/scaling_stretch"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/scaling_stretch"
+                            android:textColor="?attr/pesText" />
+                    </RadioGroup>
 
                     <TextView
                         style="@style/SettingHint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/widescreen_hint" />
+                        android:text="@string/scaling_hint" />
+
+                    <TextView
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/scaling_preserve_hint" />
+
+                    <TextView
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/scaling_stretch_hint" />
 
                     <TextView
                         android:id="@+id/ball_scale_label"

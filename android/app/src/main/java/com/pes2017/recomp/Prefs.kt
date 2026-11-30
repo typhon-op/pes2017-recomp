@@ -184,12 +184,21 @@ class Prefs(context: Context) {
         set(value) = store.edit().putFloat(KEY_FSR_SHARP, value.coerceIn(0f, 2f)).apply()
 
     /**
-     * Fill a screen wider than 16:9 (PES17_ASPECT): the game's cameras are widened to the
-     * screen's shape and the frame is stretched to it, instead of black bars at the sides.
+     * How the finished frame is fitted to the screen ([ScreenScaling]):
+     * [ScreenScaling.PRESERVE] keeps the picture's shape -- the 16:9 frame
+     * letterboxed, or the title's cameras widened when the screen is wider than
+     * 16:9 (PES17_ASPECT) -- and [ScreenScaling.STRETCH] fills the whole panel
+     * (PES17_SCALING). Preserve by default, which is what the app did before the
+     * choice existed.
+     *
+     * Replaces the old "Widescreen (fill the screen)" switch: that was the
+     * Preserve path and only ever filled a screen *wider* than 16:9, so on a
+     * tablet it did nothing and the bars stayed (issue #8). An install that had
+     * it off reads Preserve, the value every install had by default.
      */
-    var widescreen: Boolean
-        get() = store.getBoolean(KEY_WIDESCREEN, true)
-        set(value) = store.edit().putBoolean(KEY_WIDESCREEN, value).apply()
+    var screenScaling: String
+        get() = ScreenScaling.normalize(store.getString(KEY_SCREEN_SCALING, null))
+        set(value) = store.edit().putString(KEY_SCREEN_SCALING, ScreenScaling.normalize(value)).apply()
 
     /**
      * Frames a second the match is limited to (PES17_FPS_LIMIT), for heat and battery: 30 to 60
@@ -824,7 +833,7 @@ class Prefs(context: Context) {
         private const val KEY_FSR_SHARP = "fsrSharpness"
         private const val KEY_CAP30 = "cap30"
         private const val KEY_FPS_LIMIT = "fpsLimit"
-        private const val KEY_WIDESCREEN = "widescreen"
+        private const val KEY_SCREEN_SCALING = "screenScaling"
         private const val KEY_LOW_MEMORY = "lowMemory"
         private const val KEY_PENDING_FOLDER = "pendingFolder"
         const val HUD_OFF = 0

@@ -280,8 +280,12 @@
     <string name="frame_gen">Geração de fotogramas (30 a 60)</string>
     <string name="frame_gen_hint">O jogo desenha 30 fotogramas por segundo e um fotograma criado entre cada dois preenche os intervalos, por isso o ecrã de 60 Hz mantém-se fluido por cerca de metade do trabalho e do calor. O movimento rápido pode parecer desfocado. Enquanto está ligado, fixa o limite em 30 fps.</string>
     <string name="fsr_sharp" formatted="false">Nítidez: %1$.1f</string>
-    <string name="widescreen">Ecrã largo (encher o ecrã)</string>
-    <string name="widescreen_hint">Alarga a câmara do jogo à forma do telemóvel e enche o ecrã todo em vez de mostrar barras negras nas laterais (PES17_ASPECT). Os menus e a barra do resultado são esticados na horizontal. Aplica-se no arranque seguinte.</string>
+    <string name="screen_scaling">Escala do ecrã</string>
+    <string name="scaling_preserve">Manter a proporção</string>
+    <string name="scaling_stretch">Esticar para encher o ecrã</string>
+    <string name="scaling_hint">Como a imagem é ajustada a este ecrã. Aplica-se no arranque seguinte.</string>
+    <string name="scaling_preserve_hint">A imagem mantém a forma. Um ecrã mais largo que 16:9 é enchido alargando a câmara do jogo; um tablet 4:3 ou 16:10 mostra barras negras acima e abaixo do relvado (PES17_ASPECT).</string>
+    <string name="scaling_stretch_hint">A imagem é esticada por todo o ecrã, barras negras incluídas. O tablet enche o seu painel; a imagem fica um pouco mais alta ou mais larga do que a desenhada pela consola, que é o que esticar significa (PES17_SCALING).</string>
     <string name="fps_limit">Limite de fotogramas: %1$d FPS</string>
     <string name="fps_limit_off">Limite de fotogramas: desligado (60 FPS)</string>
     <string name="match_refresh">Ajustar o ecrã ao limite de fotogramas</string>

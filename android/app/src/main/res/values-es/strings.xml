@@ -280,8 +280,12 @@
     <string name="frame_gen">Generación de fotogramas (de 30 a 60)</string>
     <string name="frame_gen_hint">El juego dibuja 30 fotogramas por segundo y un fotograma creado entre cada dos tapa los huecos, así que la pantalla de 60 Hz sigue fluida por la mitad de trabajo y calor. El movimiento rápido puede verse borroso. Mientras está activo fija el límite en 30 fps.</string>
     <string name="fsr_sharp" formatted="false">Nítidez: %1$.1f</string>
-    <string name="widescreen">Pantalla completa (llenar la pantalla)</string>
-    <string name="widescreen_hint">Ensancha la cámara del juego a la forma del móvil y llena toda la pantalla en lugar de mostrar franjas negras a los lados (PES17_ASPECT). Los menús y la barra del marcador se estiran de lado. Se aplica en el siguiente arranque.</string>
+    <string name="screen_scaling">Escalado de pantalla</string>
+    <string name="scaling_preserve">Mantener la relación de aspecto</string>
+    <string name="scaling_stretch">Estirar para llenar la pantalla</string>
+    <string name="scaling_hint">Cómo se ajusta la imagen a esta pantalla. Se aplica en el siguiente arranque.</string>
+    <string name="scaling_preserve_hint">La imagen mantiene su forma. Una pantalla más ancha que 16:9 se llena ensanchando la cámara del juego; una tableta 4:3 o 16:10 muestra franjas negras arriba y abajo del campo (PES17_ASPECT).</string>
+    <string name="scaling_stretch_hint">La imagen se estira por toda la pantalla, franjas negras incluidas. La tableta llena su panel; la imagen queda algo más alta o más ancha de lo que dibuja la consola, que es lo que significa estirar (PES17_SCALING).</string>
     <string name="fps_limit">Límite de fotogramas: %1$d FPS</string>
     <string name="fps_limit_off">Límite de fotogramas: desactivado (60 FPS)</string>
     <string name="match_refresh">Ajustar la pantalla al límite de fotogramas</string>

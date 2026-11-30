@@ -66,7 +66,18 @@ class SettingsActivity : AppCompatActivity() {
         presets()
         bar(R.id.resolution, R.id.resolution_label, 65, ((prefs.resolutionScale * 100f) - 35f).roundToInt(),
             { getString(R.string.resolution, it + 35) }) { prefs.resolutionScale = (it + 35) / 100f }
-        switch(R.id.widescreen, prefs.widescreen) { prefs.widescreen = it }
+        // Screen scaling: the picture's shape kept (Preserve aspect ratio, the
+        // default) or stretched over the whole panel (Stretch to fill screen),
+        // which is what gives a 4:3 or 16:10 tablet the whole screen with no
+        // black bars (issue #8). PES17_SCALING and PES17_ASPECT, at the next
+        // start; the pad is laid out in window space and does not move.
+        val scalingIds = intArrayOf(R.id.scaling_preserve, R.id.scaling_stretch)
+        val scaling: android.widget.RadioGroup = findViewById(R.id.screen_scaling)
+        scaling.check(scalingIds[ScreenScaling.indexOf(prefs.screenScaling)])
+        scaling.setOnCheckedChangeListener { _, id ->
+            val index = scalingIds.indexOf(id)
+            if (index >= 0) prefs.screenScaling = ScreenScaling.VALUES[index]
+        }
         bar(R.id.ball_scale, R.id.ball_scale_label, 20, (prefs.ballScalePercent - 100) / 10,
             { getString(R.string.ball_scale, 100 + it * 10) }) { prefs.ballScalePercent = 100 + it * 10 }
         bar(R.id.scene_scale, R.id.scene_scale_label, GraphicsOptions.SCENE_PERCENT.size - 1,

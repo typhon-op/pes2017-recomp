@@ -43,6 +43,7 @@ std::string vk::PresenterReport() { return "presenter: none (headless build)\n";
 #include <vector>
 
 #include "capture.h"
+#include "frame_geometry.h"
 #include "pipeline.h"
 #include "renderer.h"
 
@@ -722,25 +723,34 @@ namespace
         if (CreateSwapchain()) g.remakeSwapchain = false;
     }
 
-    // Where the frame lands in a window of another shape: as large as fits
-    // at the frame's own proportions, centred, the rest black. Nothing is
-    // squashed, and the window can be any shape at all. Under PES17_ASPECT the
-    // title's cameras were made for that shape (main.cpp's Widen), so the frame
-    // is shown at it rather than at its own 16:9.
+    // How the frame is fitted to the window, from Settings > Display > Screen
+    // scaling (PES17_SCALING). Read once, as every PES17_* switch is: a change
+    // needs the next run, which is what the setting says.
+    vk::geometry::Scaling ScalingMode()
+    {
+        static const vk::geometry::Scaling scaling = vk::geometry::FromSwitch(env::Text("PES17_SCALING"));
+        return scaling;
+    }
+
+    // Where the frame lands in a window of another shape (frame_geometry.h):
+    // as large as fits at the frame's own proportions, centred, the rest
+    // black. Nothing is squashed, and the window can be any shape at all.
+    // Under PES17_ASPECT the title's cameras were made for that shape
+    // (main.cpp's Widen), so the frame is shown at it rather than at its own
+    // 16:9. Under Screen scaling > Stretch the frame fills the window, whatever
+    // its shape: a 4:3 tablet has no black bars, at the cost of a picture
+    // stretched to the panel.
     void Letterbox(uint32_t frameWidth, uint32_t frameHeight, VkOffset3D& from, VkOffset3D& to)
     {
         static const double aspect = env::Real("PES17_ASPECT");
-        if (aspect > 16.0 / 9.0 + 0.01 && aspect <= 3.0)
-            frameWidth = std::max(uint32_t(frameHeight * aspect + 0.5), 1u);
-        const uint64_t byWidth = uint64_t(g.extent.width) * frameHeight;
-        const uint64_t byHeight = uint64_t(g.extent.height) * frameWidth;
-        uint32_t width = g.extent.width, height = g.extent.height;
-        if (byWidth > byHeight) width = uint32_t(byHeight / frameHeight);   // wider than the frame
-        else height = uint32_t(byWidth / frameWidth);                       // taller than the frame
-        width = std::max(width, 1u);
-        height = std::max(height, 1u);
-        from = { int32_t((g.extent.width - width) / 2), int32_t((g.extent.height - height) / 2), 0 };
-        to = { from.x + int32_t(width), from.y + int32_t(height), 1 };
+        // The widening is what Preserve does instead of bars on a screen wider
+        // than 16:9; a stretched frame is the window's shape already, so it is
+        // not widened as well.
+        const double cameraAspect = ScalingMode() == vk::geometry::Scaling::Preserve ? aspect : 0.0;
+        const vk::geometry::Rect rect = vk::geometry::Destination(
+            g.extent.width, g.extent.height, frameWidth, frameHeight, ScalingMode(), cameraAspect);
+        from = { rect.x, rect.y, 0 };
+        to = { rect.x + int32_t(rect.width), rect.y + int32_t(rect.height), 1 };
     }
 
     void Waiter();
@@ -1243,17 +1253,21 @@ namespace
     }
 
     // A picture of `width` x `height` in TRANSFER_SRC layout, scaled to the window at its own
-    // proportions, into swapchain image `image` (TRANSFER_DST).
+    // proportions (or over the whole of it under Screen scaling > Stretch), into swapchain image
+    // `image` (TRANSFER_DST).
     void DrawPicture(Frame& frame, VkImage image, VkImage picture, uint32_t width, uint32_t height)
     {
         // The bars are cleared first; the clear covers the whole image and the blit
-        // paints over the middle, which is cheaper than working out the bars.
+        // paints over the middle, which is cheaper than working out the bars. A stretched
+        // picture covers the image, so there are none to clear.
         VkImageBlit blit{};
         blit.srcSubresource = { VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1 };
         blit.srcOffsets[1] = { int32_t(width), int32_t(height), 1 };
         blit.dstSubresource = blit.srcSubresource;
         Letterbox(width, height, blit.dstOffsets[0], blit.dstOffsets[1]);
-        const bool bars = blit.dstOffsets[0].x || blit.dstOffsets[0].y;
+        const bool bars = blit.dstOffsets[0].x || blit.dstOffsets[0].y ||
+                          uint32_t(blit.dstOffsets[1].x - blit.dstOffsets[0].x) != g.extent.width ||
+                          uint32_t(blit.dstOffsets[1].y - blit.dstOffsets[0].y) != g.extent.height;
         if (bars)
         {
             VkClearColorValue black{};

@@ -388,8 +388,12 @@
     <string name="frame_gen">Frame generation (30 to 60)</string>
     <string name="frame_gen_hint">The game draws 30 frames a second and a frame made between each two fills the gaps, so the 60 Hz screen stays smooth for about half the work and heat. Fast movement can look soft. Sets the 30 fps limit while on.</string>
     <string name="fsr_sharp">Sharpness: %1$.1f</string>
-    <string name="widescreen">Widescreen (fill the screen)</string>
-    <string name="widescreen_hint">Widens the game\'s camera to the phone\'s shape and fills the whole screen instead of showing black bars at the sides (PES17_ASPECT). Menus and the score bar are stretched sideways. Takes effect on the next start.</string>
+    <string name="screen_scaling">Screen scaling</string>
+    <string name="scaling_preserve">Preserve aspect ratio</string>
+    <string name="scaling_stretch">Stretch to fill screen</string>
+    <string name="scaling_hint">How the picture is fitted to this screen. Takes effect on the next start.</string>
+    <string name="scaling_preserve_hint">The picture keeps its shape. A screen wider than 16:9 is filled by widening the game\'s camera; a 4:3 or 16:10 tablet shows black bars above and below the pitch (PES17_ASPECT).</string>
+    <string name="scaling_stretch_hint">The picture is stretched over the whole screen, black bars and all. A tablet fills its panel; the picture is a little taller or wider than the console drew it, which is what stretching means (PES17_SCALING).</string>
     <string name="fps_limit">Frame rate limit: %1$d FPS</string>
     <string name="fps_limit_off">Frame rate limit: off (60 FPS)</string>
     <string name="match_refresh">Match the screen to the frame limit</string>
