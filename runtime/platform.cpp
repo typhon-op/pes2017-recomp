@@ -1,10 +1,15 @@
 #include "platform.h"
 
 #include <algorithm>
+#include <atomic>
+#include <cerrno>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <vector>
+
+#include "cpu_topology.h"
+#include "log.h"
 
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -187,77 +192,42 @@ namespace
 {
     struct CpuTopology
     {
-        uint32_t primeMask = 0;
-        uint32_t perfMask = 0;
-        uint32_t workerMask = 0;
+        cpu_topology::Clusters clusters;
         bool discovered = false;
     };
 
+    uint64_t ReadSysfsNumber(const char* path)
+    {
+        FILE* file = std::fopen(path, "r");
+        if (!file) return 0;
+        unsigned long long value = 0;
+        if (std::fscanf(file, "%llu", &value) != 1) value = 0;
+        std::fclose(file);
+        return uint64_t(value);
+    }
+
+    // What the phone says about its own cores; runtime/cpu_topology.h says how
+    // the three clusters come out of that. The clock is read for every core, so
+    // a kernel without cpu_capacity keeps the split every measurement in
+    // docs/performance.md was taken under.
     CpuTopology DiscoverCpuTopology()
     {
         CpuTopology topo;
         const long cpus = sysconf(_SC_NPROCESSORS_CONF);
         if (cpus <= 1) return topo;
 
-        const int maxCpus = std::min(int(cpus), 32);
-        struct CoreFreq { int id; unsigned long freq; };
-        std::vector<CoreFreq> freqs;
-
+        const int maxCpus = int(std::min<long>(cpus, 32));
+        cpu_topology::Core cores[32];
         for (int i = 0; i < maxCpus; ++i)
         {
             char path[128];
             std::snprintf(path, sizeof(path), "/sys/devices/system/cpu/cpu%d/cpufreq/cpuinfo_max_freq", i);
-            FILE* f = std::fopen(path, "r");
-            unsigned long freq = 0;
-            if (f)
-            {
-                if (std::fscanf(f, "%lu", &freq) == 1) freqs.push_back({ i, freq });
-                std::fclose(f);
-            }
+            cores[i].maxKhz = uint32_t(ReadSysfsNumber(path));
+            std::snprintf(path, sizeof(path), "/sys/devices/system/cpu/cpu%d/cpu_capacity", i);
+            cores[i].capacity = uint32_t(ReadSysfsNumber(path));
         }
-
-        if (freqs.size() == size_t(maxCpus) && !freqs.empty())
-        {
-            std::sort(freqs.begin(), freqs.end(), [](const CoreFreq& a, const CoreFreq& b) {
-                return a.freq > b.freq;
-            });
-
-            unsigned long maxFreq = freqs[0].freq;
-            for (const auto& c : freqs)
-            {
-                if (c.freq >= maxFreq * 95 / 100)
-                    topo.primeMask |= (1u << c.id);
-                else if (c.freq >= maxFreq * 75 / 100)
-                    topo.perfMask |= (1u << c.id);
-                else
-                    topo.workerMask |= (1u << c.id);
-            }
-            if (!topo.perfMask) topo.perfMask = topo.primeMask;
-            if (!topo.workerMask) topo.workerMask = topo.perfMask;
-        }
-        else
-        {
-            if (maxCpus >= 8)
-            {
-                topo.primeMask = (1u << 7);
-                topo.perfMask = (1u << 4) | (1u << 5) | (1u << 6);
-                topo.workerMask = (1u << 0) | (1u << 1) | (1u << 2) | (1u << 3);
-            }
-            else if (maxCpus >= 4)
-            {
-                topo.primeMask = (1u << (maxCpus - 1));
-                for (int i = maxCpus / 2; i < maxCpus; ++i) topo.perfMask |= (1u << i);
-                for (int i = 0; i < maxCpus / 2; ++i) topo.workerMask |= (1u << i);
-            }
-            else
-            {
-                topo.primeMask = 1u;
-                topo.perfMask = 1u;
-                topo.workerMask = 1u;
-            }
-        }
-
-        topo.discovered = true;
+        topo.clusters = cpu_topology::Classify(cores, uint32_t(maxCpus));
+        topo.discovered = topo.clusters.Discovered();
         return topo;
     }
 }
@@ -294,28 +264,49 @@ void platform::SetThreadAffinity(ThreadAffinityRole role)
         const char* value = std::getenv("PES17_PINNING");
         return value ? value : "";
     }();
-    if (std::strcmp(s_pinning, "off") == 0 || std::strcmp(s_pinning, "0") == 0) return;
+    const bool off = std::strcmp(s_pinning, "off") == 0 || std::strcmp(s_pinning, "0") == 0;
     const bool shared = std::strcmp(s_pinning, "shared") == 0;
     const bool wide = std::strcmp(s_pinning, "split") == 0 || std::strcmp(s_pinning, "wide") == 0;
-    // "big": the guest's threads and the ring consumer/presenter share the performance
-    // cores with the prime one. On the POCO X7 Pro at a 60 limit the three performance
-    // cores ran ~80% busy and the ring consumer waited in their run queue longer than it
-    // ran, while the prime core, the main thread's, sat ~55% idle.
     const bool big = std::strcmp(s_pinning, "big") == 0;
+    const char* const taken = off ? "off" : shared ? "shared" : wide ? "wide" : big ? "big"
+                             : std::strcmp(s_pinning, "render") == 0 ? "render"
+                             : *s_pinning ? "unknown (auto)" : "auto";
 
+    // One line per process, whichever thread gets here first: what was asked
+    // for, what it was read as, and the masks the ordering was built from. A
+    // report whose `perf` holds every core is a detection that failed, not a
+    // slow phone, and this is what says so.
+    static const bool announced = [&] {
+        const cpu_topology::Clusters& c = s_topo.clusters;
+        LOGI("pinning: PES17_PINNING=\"%s\" taken as %s; clusters prime 0x%x perf 0x%x worker 0x%x"
+             " (0x%x by clock) of %u cores, from %s",
+             s_pinning, taken, c.prime, c.perf, c.worker, c.clockPerf, c.cores, c.source);
+        return true;
+    }();
+    (void)announced;
+
+    if (off) return;
+
+    const cpu_topology::Clusters& clusters = s_topo.clusters;
     uint32_t targetMask = 0;
     switch (role)
     {
     case ThreadAffinityRole::PrimeCore:
-        targetMask = s_topo.primeMask ? s_topo.primeMask : s_topo.perfMask;
+        targetMask = clusters.prime ? clusters.prime : clusters.perf;
         break;
     case ThreadAffinityRole::PerformanceCore:
-        targetMask = s_topo.perfMask ? s_topo.perfMask : s_topo.primeMask;
-        if (wide && s_topo.workerMask != s_topo.perfMask) targetMask |= s_topo.workerMask;
-        if (big) targetMask |= s_topo.primeMask;
+        targetMask = clusters.perf ? clusters.perf : clusters.prime;
+        // A fast cluster of fewer than four cores (a 2+6 Helio G, whose little
+        // cores clock within 10% of its big ones) has no room for the title's
+        // sixty-odd threads: on the measured 1+3+4 they already waited as long
+        // as they ran on three. There they keep the whole device, which is what
+        // they had before the split was corrected.
+        if (cpu_topology::Count(targetMask) < 4) targetMask |= clusters.worker;
+        if (wide && clusters.worker != clusters.perf) targetMask |= clusters.worker;
+        if (big) targetMask |= clusters.prime;
         break;
     case ThreadAffinityRole::WorkerCore:
-        targetMask = s_topo.workerMask ? s_topo.workerMask : s_topo.perfMask;
+        targetMask = clusters.worker ? clusters.worker : clusters.perf;
         break;
     case ThreadAffinityRole::RenderCore:
         // Only where measured: on the S20 FE (Adreno) pinning these to the performance
@@ -323,8 +314,12 @@ void platform::SetThreadAffinity(ThreadAffinityRole role)
         // they inherit the main thread's mask as before. PES17_PINNING=render forces it.
         if (shared) return;
         if (std::strcmp(s_pinning, "render") != 0 && !big && !IsMaliDevice()) return;
-        targetMask = s_topo.perfMask ? s_topo.perfMask : s_topo.primeMask;
-        if (big) targetMask |= s_topo.primeMask;
+        // The clock's own performance mask, not the capacity split: this is the
+        // placement the POCO X7 Pro measurement was taken with, and correcting
+        // which cores are *fastest* must not move the consumer on the phone
+        // that showed what happens when it shares the main thread's.
+        targetMask = clusters.clockPerf ? clusters.clockPerf : clusters.perf;
+        if (big) targetMask |= clusters.prime;
         break;
     default:
         return;
@@ -335,11 +330,31 @@ void platform::SetThreadAffinity(ThreadAffinityRole role)
     cpu_set_t cpuset;
     CPU_ZERO(&cpuset);
     for (int i = 0; i < 32; ++i)
+        if (targetMask & (1u << i)) CPU_SET(i, &cpuset);
+    // A device cpuset, a vendor game booster or a system restriction may not
+    // allow every core: pin to the ones it does rather than fail with EINVAL and
+    // leave the thread wherever the scheduler put it.
+    cpu_set_t allowed;
+    CPU_ZERO(&allowed);
+    if (sched_getaffinity(0, sizeof(allowed), &allowed) == 0)
     {
-        if (targetMask & (1u << i))
-            CPU_SET(i, &cpuset);
+        int kept = 0;
+        for (int i = 0; i < 32; ++i)
+        {
+            if (!CPU_ISSET(i, &allowed)) CPU_CLR(i, &cpuset);
+            if (CPU_ISSET(i, &cpuset)) kept++;
+        }
+        if (!kept)
+            for (int i = 0; i < 32; ++i)
+                if (targetMask & (1u << i)) CPU_SET(i, &cpuset);
     }
-    sched_setaffinity(0, sizeof(cpu_set_t), &cpuset);
+    if (sched_setaffinity(0, sizeof(cpu_set_t), &cpuset) != 0)
+    {
+        static std::atomic<uint32_t> told{ 0 };
+        if (told.fetch_add(1, std::memory_order_relaxed) < 4)
+            LOGW("pinning: a thread could not be restricted to 0x%x (errno %d); it keeps the"
+                 " scheduler's placement", targetMask, errno);
+    }
 }
 
 #if defined(__ANDROID__)

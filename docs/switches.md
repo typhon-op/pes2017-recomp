@@ -16,7 +16,7 @@ it opens (60 for a 60 Hz screen, which is the console's pacing). `PES17_LAUNCHER
 by hand, keeps the launcher's own menus silent.
 
 Switches marked **R** are read by every build. The rest are diagnostic: a build
-without diagnostics (`RELEASE=1 ./build.sh`, `-DPES17_DIAGNOSTICS=OFF`) treats
+without diagnostics (`./build.sh`, which is `-DPES17_DIAGNOSTICS=OFF`) treats
 them as unset whatever the environment says, and also drops the keys `F7`, `F10` and `F11`, `kill -USR2` and the end-of-run reports.
 
 ## Running

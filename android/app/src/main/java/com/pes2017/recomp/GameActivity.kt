@@ -934,7 +934,13 @@ class GameActivity : AppCompatActivity(), NativeListener {
         if (prefs.renderScale in 1..3) {
             NativeBridge.nativeSetOption("PES17_SCALE", prefs.renderScale.toString())
         }
-        NativeBridge.nativeSetOption("PES17_STUTTERS", "1")
+        // The stutter detector (runtime/stutters.cpp) times the ring consumer's
+        // hot path, walks every guest thread and raises a signal when a match
+        // stops drawing for a second. That is a support tool, not something a
+        // player's run should pay for, so only a run with Developer tools on has
+        // it. An engine built for release (RELEASE=1 ./build.sh) compiles it out
+        // anyway; the builds handed to testers are the ones this protects.
+        NativeBridge.nativeSetOption("PES17_STUTTERS", if (prefs.developerTools) "1" else "")
         NativeBridge.nativeSetOption("PES17_BLACK_GUARD", if (prefs.blackGuard) "1" else "")
         // Settings > Experiments. Unset when off, so the runtime's own default for the phone applies.
         NativeBridge.nativeSetOption("PES17_ARENA_MB", if (prefs.arenaMB > 0) prefs.arenaMB.toString() else "")

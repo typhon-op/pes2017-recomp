@@ -150,6 +150,41 @@ in a match; fps unchanged within noise).
 The encoder was checked against Apple's Metal ASTC decoder; `tests/bc1_astc_golden.inc` and
 `tests/bc23_astc_golden.inc` hold the blocks and what that decoder made of them.
 
+**Which path a device takes, and what the log says.** The three families are queried
+separately at device creation (`pipeline.cpp`): `textureCompressionBC` (and, per format, that
+its `VkFormat` can be sampled, linear-filtered and copied to), `textureCompressionASTC_LDR`
+for ASTC 4x4, and `textureCompressionETC2` for ETC2/EAC. Each is logged as
+`supported`/`NOT supported`, then one summary line follows: `vulkan: compressed textures: BC
+reported (driver sampling off), ASTC 4x4 on, ETC2 on`.
+
+`vk::bc::ChoosePath` (`bc_decoder.h`) turns those answers and the guest format into the
+upload's format: native BC where the device proved both the feature and the format, otherwise
+BC1/2/3 to RGBA8 (or ASTC 4x4 when `PES17_BC_ASTC` asks and the device samples it), BC5 to
+R8G8 and BC4 to R8 -- never a colour format, so a normal map's Y and a single-channel mask
+keep their meaning through `HostSwizzleFor`. A restage asks the same function, so an image's
+format never changes under it. The first upload of each guest format logs one line naming the
+guest format, the Vulkan format and the path (`texture: guest format 18 (DXT1) 2048x2048, 12
+levels -> R8G8B8A8 (decoded RGBA8)`); at most sixty-four lines a run, none per frame.
+
+A BC image is never created on a device that does not sample it. The decode happens before any
+Vulkan object, `MakeImage` checks the chosen format's properties again, and the upload refuses
+a BC format whose device check failed rather than letting `vkCreateImage` build one the driver
+would sample as garbage. Decode, image-creation and upload failures are logged -- rate-limited
+to 40 lines, naming the guest format, the Vulkan format and the size -- where image and upload
+failures used to be counted in the report only.
+
+ETC2/EAC is reported but is not used as a fallback: there is no tested BC -> ETC2 encoder in
+this tree, and copying one compressed format's bytes into another would decode to noise. The
+memory-efficient path that does exist is the ASTC one above, and it stays opt-in because it is
+lossy.
+
+**Offline conversion, and why not.** Converting the archives' textures ahead of time would
+remove the per-upload decode, but it needs the game's texture containers (`dt*_x36.cpk`) parsed
+and the console's tiling and mip packing reproduced exactly before a key can match what the
+runtime reads, and it means writing a second copy of the player's assets. Decoding at upload
+is the safer half: the bytes are the ones the native path would have uploaded, the installed
+files are never touched, and a decoder bug is bounded to one texture.
+
 **The store of converted textures** (`texture_store.{h,cpp}`). The conversion is the same work
 every session: the game reads the same textures out of its archives each time. So what
 `TranscodeToAstc` makes is kept on disk and read back the next time the same blocks are uploaded:

@@ -17,6 +17,7 @@
 #include "presenter.h"
 #include "texture_cache.h"
 #include "texture_formats.h"
+#include "writeback_policy.h"
 #include "../internal.h"
 #include "../texture.h"
 #include "../gpu.h"
@@ -947,32 +948,24 @@ void vk::renderer::Resolve(const gpu::RegisterFile& r)
         surfaceWidth <= 2048 && surfaceHeight <= 2048 &&
         uint64_t(surfaceWidth) * surfaceHeight <= 1024u * 1024u && into.scale == 1.0f)
     {
-        // The first 64 resolves of a destination. The kits reuse their scratch
-        // destinations player after player -- a few dozen times in a load, in
-        // bursts that any rule about how recently a destination was used took
-        // for a screen effect, leaving one player or another in black. Screen
-        // effects are resolved every frame, thousands of times a match, and stop
-        // costing a stall once their 64 are spent.
-        // And once a destination has been resolved in back-to-back frames eight
-        // times it is a per-frame effect, and is left alone sooner: each
-        // write-back stalls the CPU until the GPU is idle, and 697 of them at the
-        // start of a match took the frame rate with them.
-        struct Use { uint32_t times = 0, consecutive = 0; uint64_t frame = UINT64_MAX; };
-        // Back-to-back frames before a destination counts as a per-frame effect. The match
-        // intro opens with a dozen new ones at once (a 640x360 and 320x180 chain, the crowd's
-        // 64x1664 to 16x416 atlases); at eight frames each that was 100-odd stalls, 740 ms of
-        // them in its first eight frames, and the intro fell to 7 fps.
-        constexpr uint32_t kPerFrameAfter = 3;
-        static std::unordered_map<uint32_t, Use> uses;
-        Use& use = uses[destination];
-        if (use.frame + 1 == g.frames) use.consecutive++;
-        use.frame = g.frames;
-        uint32_t& times = use.times;
-        const bool everyFrame = !g_noWriteBackCap && (times >= 12 || use.consecutive >= kPerFrameAfter);
+        // Which destinations are screen effects, and when one stops being written
+        // back, is vk::resolve::WriteBackPolicy (writeback_policy.h): three frames in
+        // a row, or twelve resolves in thirty frames. The rule it replaced stopped
+        // after twelve resolves over the whole run, which is fewer than a load's own
+        // kit count -- docs/PORTING.md counts 25 compositions through a handful of
+        // scratch destinations -- so every player composed after the twelfth fetched
+        // zeroed memory and drew black. A composition is written back however many
+        // times it happens; an effect that repeats every frame still stops after a
+        // few, which is what keeps 697 write-backs out of the first frames of a match.
+        static std::unordered_map<uint32_t, vk::resolve::WriteBackPolicy> uses;
+        vk::resolve::WriteBackPolicy& use = uses[destination];
+        const bool writeBack = use.Note(g.frames, !g_noWriteBackCap);
+        if (use.JustBecameEffect())
+            LOGI("resolve: %08X is a screen effect after %u resolves in %u frames; its write-backs stop",
+                 destination, use.Occurrences(), vk::resolve::WriteBackPolicy::kEffectWindow);
 
-        times++;
         const uint32_t va = kernel::FromPhysical(destination);
-        if (!everyFrame && va)
+        if (writeBack && va)
         {
             const gpu::CopyDestPitch pitchInfo{ r[gpu::RB_COPY_DEST_PITCH] };
             QueueWriteBack(into, destination, va, destX, destY, width, height,

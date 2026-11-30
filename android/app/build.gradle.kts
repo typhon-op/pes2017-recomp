@@ -85,7 +85,9 @@ android {
                     "-DANDROID_STL=c++_shared",
                     // The runtime's optional parts, all off: they cost frames
                     // and the phone has none to spare.
-                    "-DPES17_DIAGNOSTICS=OFF",
+                    // OFF ships; ON is the checkpoint build that logs fstats:/stutters:
+                    // and is the only one a device-validation run may use.
+                    "-DPES17_DIAGNOSTICS=${setting("PES17_DIAGNOSTICS") ?: "OFF"}",
                     "-DPES17_USE_SDL=OFF",
                     "-DPES17_LOGGING=ON",
                     "-DCMAKE_BUILD_TYPE=Release",

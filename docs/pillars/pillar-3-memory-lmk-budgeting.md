@@ -9,14 +9,30 @@ The Android **Low Memory Killer Daemon (LMKD)** will terminate any process that 
 
 ## Technical Solutions
 
-### 1. 128 MB Active Texture Cache with Dynamic 2-Pass Eviction
-* Xbox 360 titles frequently stream textures in and out of GPU memory.
-* In `runtime/gpu/vulkan/texture_cache.cpp`:
-  - Active texture memory is tracked continuously against a strict 128 MB threshold (`kDefaultMemoryBudgetBytes = 128 * 1024 * 1024`).
-  - Allocation occurs in discrete 16 MB chunk blocks (`kBlockBytes = 16 * 1024 * 1024`).
-  - When memory exceeds 128 MB:
-    - **Pass 1**: Evict all textures that have not been bound in the last 120 frames (2 seconds).
-    - **Pass 2 (High Pressure)**: Evict textures not bound in the current frame until usage drops below 96 MB.
+### 1. Active texture cache with a memory-sized budget and three-pass eviction
+
+- The budget is set from the phone's own RAM by `runtime/android/perf.cpp`:
+  `clamp(MemTotal/6, 128, 1024)` MB, and 1536 MB on a "12 GB" phone (MemTotal >= 11 GB).
+  It is exported as `PES17_TEXTURE_BUDGET_MB` before the renderer starts, so the number
+  in `perf:` is the number the cache uses.
+- `onTrimMemory` lowers it rather than freeing everything: the budget becomes
+  `max(budget/4, 64 MB)`, and the full budget is restored when the system says there is
+  memory again. The old behaviour quartered the cache on every transient backgrounding,
+  which meant re-uploading every texture for ever on a phone that was merely pausing.
+- Eviction runs every 32 frames (64 off Android) from `TextureCache::Evict`, to three
+  quarters of the budget:
+  - **Pass 1**: textures not bound for `kUnusedFrames + kSweepFrames` (120 + 32 frames
+    on Android, 600 + 64 elsewhere), oldest first.
+  - **Pass 2 (high pressure)**: textures not bound in the last 16 frames.
+  - **Pass 3**: whatever is still over goes, oldest first, holding back only what the
+    frame being recorded has bound. Without it, both earlier passes can legitimately
+    find no candidate -- a match streams more than 16 frames' worth of textures -- and
+    the cache sat over a budget the app had already reported to the system as met,
+    which is what the low-memory killer acts on.
+- What the cache holds is bounded by the budget, not by the count of textures: a
+  texture evicted and drawn again is uploaded again (`textures: evicted` in the log is
+  the cost, and a high count with a stable `fstats:` is normal on a phone at the
+  minimum).
 
 ### 2. 16 KB Memory Page Kernel Compatibility
 Android 14 and Android 15 introduce support for 16 KB physical memory page sizes (replacing the traditional 4 KB page size).

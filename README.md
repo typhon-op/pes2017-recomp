@@ -101,6 +101,7 @@ Game files go to `Android/data/com.pes2017.recomp/files/game/` (about 6.5 GB; pl
 |---|---|
 | [docs/PORTING.md](docs/PORTING.md) | status, what is fixed, what blocks next |
 | [docs/performance.md](docs/performance.md) | in-match measurements on the phone |
+| [docs/device-validation.md](docs/device-validation.md) | what to run and record on each phone family (validation profiles) |
 | [docs/RECOMP_RESEARCH.md](docs/RECOMP_RESEARCH.md) | recompiler findings and pipeline options |
 | [docs/runtime.md](docs/runtime.md), [rendering](docs/rendering.md), [shaders](docs/shaders.md), [textures](docs/textures.md), [audio](docs/audio.md), [d3d9-seam](docs/d3d9-seam.md) | how the runtime stands in for the console |
 | [docs/switches.md](docs/switches.md) | `PES17_*` runtime switches |

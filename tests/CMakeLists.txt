@@ -65,7 +65,8 @@ add_test(NAME log COMMAND log-test)
 # texture on one phone.
 add_executable(bc-test
     "${CMAKE_CURRENT_SOURCE_DIR}/bc_decoder_test.cpp"
-    "${PES17_RUNTIME}/gpu/vulkan/bc_decoder.cpp")
+    "${PES17_RUNTIME}/gpu/vulkan/bc_decoder.cpp"
+    "${PES17_RUNTIME}/gpu/vulkan/texture_formats.cpp")
 target_include_directories(bc-test PRIVATE "${PES17_RUNTIME}")
 if(TARGET Vulkan::Vulkan)
     target_link_libraries(bc-test PRIVATE Vulkan::Vulkan)
@@ -259,3 +260,38 @@ target_include_directories(skill-mirror-test PRIVATE "${PES17_RUNTIME}")
 target_compile_definitions(skill-mirror-test PRIVATE
     "PES17_SKILL_KT=\"${CMAKE_CURRENT_SOURCE_DIR}/../android/app/src/main/java/com/pes2017/recomp/SkillMoves.kt\"")
 add_test(NAME skill-mirror COMMAND skill-mirror-test)
+
+# ---- the frame-interval statistics -----------------------------------------
+# The numbers the `fstats:` line reports (runtime/frame_stats.h), which is what
+# a phone report about unstable FPS is judged by: percentiles over a window of
+# intervals, the 1% low as the mean of the slowest hundredth, spike counts
+# against the run's own target, and a load screen's half-second gap not counted
+# as a frame.
+add_executable(frame-stats-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/frame_stats_test.cpp")
+target_include_directories(frame-stats-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME frame-stats COMMAND frame-stats-test)
+
+# ---- the CPU's clusters ------------------------------------------------------
+# Which cores are prime, performance and worker (runtime/cpu_topology.h), for the
+# shapes this port is reported on. A 2+6 Helio G's little cores clock within 10%
+# of its big ones, so a clock threshold puts every core in `perf` and the worker
+# split does nothing -- silently, which is the state the Helio G reports were in.
+add_executable(cpu-topology-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/cpu_topology_test.cpp")
+target_include_directories(cpu-topology-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME cpu-topology COMMAND cpu-topology-test)
+
+# ---- which resolves are written back -----------------------------------------
+# The rule that keeps a load's 25 kit compositions landing in guest memory while
+# a full-screen effect's write-backs stop after a few
+# (runtime/gpu/vulkan/writeback_policy.h). Header-only.
+add_executable(writeback-policy-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/writeback_policy_test.cpp")
+target_include_directories(writeback-policy-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME writeback-policy COMMAND writeback-policy-test)
+
+if(WIN32)
+    target_link_options(cpu-topology-test PRIVATE -static)
+    target_link_options(writeback-policy-test PRIVATE -static)
+endif()

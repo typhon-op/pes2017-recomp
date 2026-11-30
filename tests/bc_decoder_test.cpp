@@ -9,6 +9,7 @@
 // the same bug. It asserts rather than reporting, so ctest passes or fails;
 // nothing it includes touches the guest, the disc, the GPU or the platform.
 #include "gpu/vulkan/bc_decoder.h"
+#include "gpu/vulkan/texture_formats.h"
 #include "gpu/texture.h"
 
 #include <vulkan/vulkan.h>
@@ -227,9 +228,13 @@ namespace
         return 4;
     }
 
+    // The guest format's block size: DXT1 (18/51) and DXT5A (59, BC4) are two
+    // channel dwords, DXT2_3/DXT4_5/DXN are four. BC4 at sixteen bytes would
+    // decode from overlapping blocks and still look plausible, so it is spelled
+    // out rather than left to the default.
     uint32_t CompressedBlockBytes(uint32_t format)
     {
-        if (format == 18 || format == 51) return 8;
+        if (format == 18 || format == 51 || format == 59) return 8;
         return 16;
     }
 
@@ -800,6 +805,177 @@ void DecodingIntoTheSameObjectReusesTheBuffer()
         Check(!vk::bc::TranscodeBc1ToAstc(src, dst, format) && !dst.ok, "short data fails");
     }
 
+    // ---- the fallback decision -----------------------------------------------
+
+    // What a device without BC support gets, format by format. The decision is
+    // pure, so this pins it without a GPU: no BC format may be reported as
+    // native unless both the feature and that format's sampling check said so,
+    // and the single-channel formats keep their channel meaning.
+    void FallbackSelectionFollowsTheDevice()
+    {
+        using vk::bc::BcCapabilities;
+        using vk::bc::BcPath;
+
+        // A stock Adreno (the POCO F1's Snapdragon 845, among others) reports no
+        // textureCompressionBC at all: every BC format decodes, none is native.
+        {
+            const BcCapabilities none;
+            Check(vk::bc::ChoosePath(18, none) == BcPath::kRgba8, "BC1 without BC support decodes to RGBA8");
+            Check(vk::bc::ChoosePath(51, none) == BcPath::kRgba8, "BC1's 16_16_16_16 alias decodes to RGBA8");
+            Check(vk::bc::ChoosePath(19, none) == BcPath::kRgba8, "BC2 without BC support decodes to RGBA8");
+            Check(vk::bc::ChoosePath(20, none) == BcPath::kRgba8, "BC3 without BC support decodes to RGBA8");
+            Check(vk::bc::ChoosePath(49, none) == BcPath::kRg8, "BC5 without BC support decodes to R8G8, not RGBA8");
+            Check(vk::bc::ChoosePath(59, none) == BcPath::kR8, "BC4 without BC support decodes to R8, not RGBA8");
+            for (uint32_t format : { 0u, 6u, 17u, 48u, 60u, 61u })
+                Check(vk::bc::ChoosePath(format, none) == BcPath::kNotBlockCompressed,
+                      "guest format " + std::to_string(format) + " is not a BC format");
+        }
+
+        // The feature reported and this format sampled: the driver's own path,
+        // byte for byte, which is what a BC-capable device must keep.
+        BcCapabilities native;
+        native.bcFeature = native.bcSampled = true;
+        for (uint32_t format : kFormats)
+            Check(vk::bc::ChoosePath(format, native) == BcPath::kNative,
+                  "format " + std::to_string(format) + " keeps native BC where the device samples it");
+
+        // The feature on the device but not for this format (a driver that
+        // offers only some BC formats): decoded rather than handed to it.
+        {
+            BcCapabilities partial;
+            partial.bcFeature = true;
+            Check(vk::bc::ChoosePath(18, partial) == BcPath::kRgba8,
+                  "a BC format the device cannot sample is decoded, not native");
+        }
+
+        // The Adreno workaround turns the driver's sampling off for every format
+        // even where it is reported (pipeline.cpp): all decode.
+        {
+            BcCapabilities worked = native;
+            worked.decodeAll = true;
+            Check(vk::bc::ChoosePath(18, worked) == BcPath::kRgba8, "the Adreno workaround decodes BC1");
+            Check(vk::bc::ChoosePath(59, worked) == BcPath::kR8, "the Adreno workaround decodes BC4 to R8");
+        }
+
+        // PES17_ADRENO_BC=dxt1: the BC1 family decodes, the rest keep the driver.
+        {
+            BcCapabilities dxt1 = native;
+            dxt1.decodeDxt1 = true;
+            Check(vk::bc::ChoosePath(18, dxt1) == BcPath::kRgba8, "dxt1 mode decodes DXT1");
+            Check(vk::bc::ChoosePath(51, dxt1) == BcPath::kRgba8, "dxt1 mode decodes DXT1's alias");
+            Check(vk::bc::ChoosePath(19, dxt1) == BcPath::kNative, "dxt1 mode keeps native DXT2_3");
+            Check(vk::bc::ChoosePath(49, dxt1) == BcPath::kNative, "dxt1 mode keeps native DXN");
+        }
+
+        // ASTC where it is sampled and PES17_BC_ASTC asks -- for colour only.
+        {
+            BcCapabilities astc;
+            astc.astcSampled = astc.astcWanted = true;
+            Check(vk::bc::ChoosePath(18, astc) == BcPath::kAstc, "BC1 transcodes to ASTC where it is wanted");
+            Check(vk::bc::ChoosePath(19, astc) == BcPath::kAstc, "BC2 transcodes to ASTC where it is wanted");
+            Check(vk::bc::ChoosePath(20, astc) == BcPath::kAstc, "BC3 transcodes to ASTC where it is wanted");
+            Check(vk::bc::ChoosePath(49, astc) == BcPath::kRg8, "BC5 is never transcoded to a colour format");
+            Check(vk::bc::ChoosePath(59, astc) == BcPath::kR8, "BC4 is never transcoded to a colour format");
+
+            BcCapabilities wantedOnly;
+            wantedOnly.astcWanted = true;
+            Check(vk::bc::ChoosePath(18, wantedOnly) == BcPath::kRgba8,
+                  "ASTC wanted but not sampled falls back to RGBA8");
+        }
+    }
+
+    // BC4's fallback has to keep one channel, and the host swizzle has to read
+    // that channel into every component (texture_formats.h): a font atlas or a
+    // mask whose glyphs are in R is zero in the shader without it.
+    void Bc4FallbackKeepsItsSingleChannel()
+    {
+        std::vector<uint8_t> block(8, 0);
+        block[0] = 240;
+        block[1] = 16;                                      // a0 > a1: eight-value mode
+        for (int i = 2; i < 8; i++) block[i] = 0xFF;        // every index 7
+        std::vector<uint8_t> blocks(4 * 8);                 // 8x8: four blocks
+        for (int i = 0; i < 4; i++) std::memcpy(blocks.data() + i * 8, block.data(), 8);
+
+        gpu::TextureData decoded;
+        int format = 0;
+        Check(vk::bc::Decompress(SingleLevel(59, 8, 8, blocks), 59, decoded, format),
+              "a BC4 texture decodes");
+        Check(format == VK_FORMAT_R8_UNORM, "BC4 decodes to R8, not a colour format");
+        Check(decoded.bytesPerBlock == 1, "BC4's decoded texel is one byte");
+        Check(decoded.expanded, "a decode is expanded: one texel per block unit");
+        Check(decoded.bytes.size() == 8 * 8, "an 8x8 BC4 uploads 64 bytes");
+        Check(decoded.levels.size() == 1 && decoded.levels[0].blocksWide == 8 &&
+                  decoded.levels[0].blocksHigh == 8,
+              "a decoded level's row length is in texels, which is what the upload copies with");
+
+        const uint8_t expected = uint8_t((240 + 6 * 16) / 7);
+        bool right = true;
+        for (uint8_t value : decoded.bytes)
+            if (value != expected) right = false;
+        Check(right, "every BC4 texel holds the channel's interpolated value");
+
+        // The native format is unchanged for devices that have it, and the host
+        // swizzle answers the one channel in all four components.
+        Check(vk::formats::VulkanFormatFor(59) == VK_FORMAT_BC4_UNORM_BLOCK,
+              "the native BC4 format is kept for a device that supports it");
+        Check(vk::formats::HostSwizzleFor(59) == 0u, "BC4's host swizzle is RRRR");
+        Check(vk::formats::HostSwizzleFor(49) == 0x248u, "BC5's host swizzle is RGGG");
+        Check(vk::formats::HostSwizzleFor(18) == 0x688u, "BC1's host swizzle is the identity");
+        Check(vk::formats::ComposeSwizzle(0x688u, vk::formats::HostSwizzleFor(59)) == 0u,
+              "the identity guest swizzle reads BC4's channel in every component");
+    }
+
+    // The decoded bytes an upload copies: each level's own size, each level on a
+    // sixteen-byte boundary, one byte a texel for BC4, two for BC5, four for
+    // colour -- the sizes the staging buffer and the copy regions are built from.
+    void FallbackUploadSizesMatchTheImage()
+    {
+        struct Case { uint32_t format; uint32_t bytesPerTexel; int vulkanFormat; };
+        const Case cases[] = {
+            { 18, 4, VK_FORMAT_R8G8B8A8_UNORM },
+            { 19, 4, VK_FORMAT_R8G8B8A8_UNORM },
+            { 20, 4, VK_FORMAT_R8G8B8A8_UNORM },
+            { 49, 2, VK_FORMAT_R8G8_UNORM },
+            { 59, 1, VK_FORMAT_R8_UNORM },
+        };
+        for (const Case& item : cases)
+        {
+            const size_t blockBytes = CompressedBlockBytes(item.format);
+            std::vector<uint8_t> base(4 * blockBytes, 0x7E);   // 8x8: four blocks
+            std::vector<uint8_t> mip(1 * blockBytes, 0x2B);    // 4x4: one
+
+            gpu::TextureData source;
+            source.ok = true;
+            source.width = 8;
+            source.height = 8;
+            source.blocksWide = source.blocksHigh = 2;
+            source.bytesPerBlock = uint32_t(blockBytes);
+            source.levels = {
+                {8, 8, 1, 2, 2, 1, 0, base.size()},
+                {4, 4, 1, 1, 1, 1, base.size(), mip.size()},
+            };
+            source.bytes = base;
+            source.bytes.insert(source.bytes.end(), mip.begin(), mip.end());
+
+            gpu::TextureData decoded;
+            int format = 0;
+            const std::string name = "format " + std::to_string(item.format);
+            Check(vk::bc::Decompress(source, item.format, decoded, format), name + " decodes");
+            Check(format == item.vulkanFormat, name + " decodes to its own fallback format");
+            Check(decoded.levels.size() == 2, name + " keeps both levels");
+            if (decoded.levels.size() != 2) continue;
+            Check(decoded.levels[0].size == 8 * 8 * item.bytesPerTexel,
+                  name + " level 0 is 8x8 of its texel size");
+            Check(decoded.levels[1].size == 4 * 4 * item.bytesPerTexel,
+                  name + " level 1 is 4x4 of its texel size");
+            Check(decoded.levels[1].offset % 16 == 0, name + " level 1 starts sixteen-byte aligned");
+            Check(decoded.bytes.size() >= decoded.levels[1].offset + decoded.levels[1].size,
+                  name + " its bytes hold the last level whole");
+            Check(decoded.bytesPerBlock == item.bytesPerTexel,
+                  name + " reports one texel per block unit after the decode");
+        }
+    }
+
 int main()
 {
     RandomBlocksMatchTheReference();
@@ -817,6 +993,9 @@ int main()
     Bc1ToAstcKeepsTheLevelLayout();
     Bc23ToAstcGoldenBlocks();
     Bc23ToAstcLayoutAndConstantAlpha();
+    FallbackSelectionFollowsTheDevice();
+    Bc4FallbackKeepsItsSingleChannel();
+    FallbackUploadSizesMatchTheImage();
 
     std::printf("%d checks, %d failures\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

@@ -11,6 +11,12 @@
 #       locals (-31%) and is only for a build whose guest code has been validated.
 #   RECOMPILE_ONLY=1   stop once ppc/ is generated and checked (step 7)
 #   JOBS=<n>           parallel compile jobs;  CCACHE=1 uses ccache when installed
+#   DIAGNOSTICS=1      build the library with the diagnostics in it: frame stats
+#       (fstats:), the stutter detector, the run reports and dumps. They cost
+#       frames, so the engine that ships is built without them -- that is the
+#       default, and what tools/release_engine.sh gets. Every run in
+#       docs/device-validation.md needs this build instead, because those log
+#       lines exist in no other.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")" && pwd); cd "$ROOT"
 GAME=${GAME:-"$ROOT/../GAME"}
@@ -97,9 +103,14 @@ command -v pyenv >/dev/null && export PYENV_VERSION=${PYENV_VERSION:-3.10.14}
 NDK=${ANDROID_NDK_HOME:-$(ls -d "$HOME"/Library/Android/sdk/ndk/28.* "${ANDROID_HOME:-/nonexistent}"/ndk/28.* 2>/dev/null | tail -1)}
 LAUNCH=""
 [ "${CCACHE:-}" = 1 ] && command -v ccache >/dev/null && LAUNCH="-DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache"
+# Off unless asked for: the diagnostics time the ring consumer's hot path and
+# walk every guest thread, which is a cost the shipping engine must not pay.
+DIAG=OFF
+[ -n "${DIAGNOSTICS:-}" ] && [ "$DIAGNOSTICS" != 0 ] && DIAG=ON
+echo "    diagnostics: $DIAG"
 cmake -S . -B build-android -G Ninja -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
       -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DANDROID_STL=c++_shared \
-      -DPES17_DIAGNOSTICS=OFF -DPES17_USE_SDL=OFF -DCMAKE_BUILD_TYPE=Release \
+      -DPES17_DIAGNOSTICS=$DIAG -DPES17_USE_SDL=OFF -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG" $LAUNCH >logs-cmake.txt 2>&1 \
     || { tail -15 logs-cmake.txt; echo "cmake failed (logs-cmake.txt)"; exit 1; }
 ninja -C build-android -j"$JOBS" pes17

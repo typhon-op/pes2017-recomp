@@ -10,6 +10,7 @@ bool vk::renderer::Initialise() { return false; }
 void vk::renderer::Shutdown() {}
 bool vk::renderer::Ready() { return false; }
 void vk::renderer::SetThermalStatus(int) {}
+int vk::renderer::ThermalStatus() { return 0; }
 void vk::renderer::Draw(const gpu::RegisterFile&, const DrawCall&) {}
 void vk::renderer::Resolve(const gpu::RegisterFile&) {}
 void vk::renderer::Swap(uint32_t) {}
@@ -659,5 +660,6 @@ bool vk::renderer::Ready() { return g.ready; }
 // The phone's thermal status (PowerManager THERMAL_STATUS_*), from the Java side. Read by the
 // dynamic scene scale at the next frame.
 void vk::renderer::SetThermalStatus(int status) { g.thermalStatus.store(status, std::memory_order_relaxed); }
+int vk::renderer::ThermalStatus() { return g.thermalStatus.load(std::memory_order_relaxed); }
 
 #endif  // PES17_HAVE_VULKAN

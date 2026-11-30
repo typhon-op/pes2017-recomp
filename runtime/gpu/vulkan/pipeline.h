@@ -65,6 +65,13 @@ namespace vk::pipeline
     bool     BcFormatSampled(uint32_t xenosFormat);
     // Whether ASTC 4x4 LDR (UNORM and sRGB) can be sampled, linear-filtered and copied to.
     bool     AstcSampled();
+    // Whether ETC2 (RGBA UNORM and sRGB) can be sampled, linear-filtered and
+    // copied to. Checked and reported separately from BC and ASTC; nothing
+    // transcodes to it today, because there is no tested BC -> ETC2 encoder in
+    // this tree (the memory-efficient fallback that exists is the ASTC one).
+    bool     Etc2Sampled();
+    // Whether EAC R11 (the single-channel ETC2 sibling a BC4 would map onto) can be.
+    bool     EacR11Sampled();
 
     // The device has one queue, and the window thread and the GPU thread both
     // submit to it; Vulkan requires a queue to be externally synchronised.

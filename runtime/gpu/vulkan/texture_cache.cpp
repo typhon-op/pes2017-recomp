@@ -110,43 +110,57 @@ namespace
         scratch.ok = false;
     }
 
-    // Whether this texture has to go through the software decoder rather than
-    // the driver's own BC sampling.
+    // Whether PES17_BC_ASTC (or the older PES17_BC1_ASTC) asks for ASTC where it
+    // is available. A prototype, off by default: what it buys is a quarter of the
+    // memory and of the bytes staged (docs/textures.md), at the cost of a lossy
+    // re-encode.
+    bool AstcWanted()
+    {
+        static const bool wanted = env::Flag("PES17_BC_ASTC") || env::Flag("PES17_BC1_ASTC");
+        return wanted;
+    }
+
+    // What happens to this guest format on this device, from the format and the
+    // capabilities alone (vk::bc::ChoosePath). The upload and a restage of the
+    // same texture both ask this, so an image's format cannot change under it.
     //
     // Hardware BC is off altogether on Adreno (pipeline.cpp), so there every BC
-    // format lands here -- at eight times the bytes for BC1 and four for the
-    // rest, which is the workaround's cost. PES17_ADRENO_BC=narrow keeps the
+    // format lands on a decode -- at eight times the bytes for BC1 and four for
+    // the rest, which is the workaround's cost. PES17_ADRENO_BC=dxt1 keeps the
     // driver's sampling and software-decodes only the BC1 family, the case its
     // sampler is known to get wrong. PES17_FORCE_BC_DECOMPRESS makes a clean
     // desktop driver exercise the same decoder, which is how a decode bug is
     // told apart from a driver one.
-    bool DecodeInSoftware(uint32_t xenosFormat)
+    vk::bc::BcPath PathFor(uint32_t xenosFormat)
     {
-        if (!vk::bc::IsBCFormat(xenosFormat)) return false;
-        static const bool force = std::getenv("PES17_FORCE_BC_DECOMPRESS") != nullptr;
-        if (force) return true;
-        if (!vk::pipeline::TextureCompressionBC()) return true;
-        if (!vk::pipeline::BcFormatSampled(xenosFormat)) return true;
-        if (vk::bc::AdrenoMode() != vk::bc::AdrenoBC::kDxt1Only) return false;
-        // 18 is DXT1 and 51 its 16_16_16_16 alias: the two that carry a 1-bit
-        // alpha mode, and the sizes the driver samples wrong for a frame.
-        return xenosFormat == 18 || xenosFormat == 51;
+        static const bool forced = std::getenv("PES17_FORCE_BC_DECOMPRESS") != nullptr;
+        static const bool dxt1Only = vk::bc::AdrenoMode() == vk::bc::AdrenoBC::kDxt1Only;
+        vk::bc::BcCapabilities capabilities;
+        capabilities.bcFeature = vk::pipeline::TextureCompressionBC();
+        capabilities.bcSampled = vk::pipeline::BcFormatSampled(xenosFormat);
+        capabilities.astcSampled = vk::pipeline::AstcSampled();
+        capabilities.astcWanted = AstcWanted();
+        capabilities.decodeAll = forced;
+        capabilities.decodeDxt1 = dxt1Only;
+        return vk::bc::ChoosePath(xenosFormat, capabilities);
     }
 
-    // BC1, BC2 and BC3 sent to a GPU that samples ASTC but not BC as ASTC 4x4 rather than
-    // RGBA8: a quarter of the memory and of the bytes the staging copies. Off unless
-    // PES17_BC_ASTC (or the older PES17_BC1_ASTC) is set; a prototype.
-    bool AstcWanted()
+    // One line per guest format, the first time it reaches an image: the guest
+    // format, the Vulkan format it became and by which path. The fetch constant's
+    // format field is six bits, so at most sixty-four lines, and none per frame.
+    // It is what makes a device report answer "which formats does this title
+    // actually use, and what did they become there".
+    void AnnounceFormat(uint32_t xenosFormat, const gpu::TextureData& data, int format,
+                        vk::bc::BcPath path)
     {
-        static const bool wanted = env::Flag("PES17_BC_ASTC") || env::Flag("PES17_BC1_ASTC");
-        return wanted && vk::pipeline::AstcSampled();
-    }
-
-    bool Bc1AsAstc(uint32_t xenosFormat)
-    {
-        const bool bc123 = xenosFormat == 18 || xenosFormat == 51 || xenosFormat == 19 || xenosFormat == 52 ||
-                           xenosFormat == 20 || xenosFormat == 53;
-        return bc123 && AstcWanted();
+        if (xenosFormat >= 64) return;
+        static std::atomic<uint64_t> announced{ 0 };
+        const uint64_t bit = uint64_t(1) << xenosFormat;
+        if (announced.fetch_or(bit, std::memory_order_relaxed) & bit) return;
+        const char* guest = gpu::TextureFormatName(xenosFormat);
+        LOGI("texture: guest format %u (%s) %ux%u, %zu levels -> %s (%s)", xenosFormat,
+             guest ? guest : "unknown", data.width, data.height, data.levels.size(),
+             vk::formats::VulkanFormatName(format), vk::bc::PathName(path));
     }
 
     struct AstcStats
@@ -154,11 +168,12 @@ namespace
         std::atomic<uint64_t> textures{0}, refused{0}, bcBytes{0}, astcBytes{0}, rgbaBytes{0}, ns{0};
     } g_astc;
 
-    // Software-decode `data` for a format DecodeInSoftware picked.
-    bool DecodeBc(const gpu::TextureData& data, uint32_t xenosFormat, gpu::TextureData& out,
-                  int& format)
+    // Software-decode `data` for a format PathFor picked. `astc` is the decision
+    // ChoosePath already made; it is not re-derived here.
+    bool DecodeBc(const gpu::TextureData& data, uint32_t xenosFormat, bool astc,
+                  gpu::TextureData& out, int& format)
     {
-        if (Bc1AsAstc(xenosFormat))
+        if (astc)
         {
             // Converted in an earlier session (texture_store.h): read back, not made again.
             uint64_t hash = 0;
@@ -520,10 +535,17 @@ namespace
             only.size = size_t(out.bytes);
             out.levels.push_back(only);
         }
+        // Every property the image is created with has to be there: it is
+        // sampled (a descriptor binds it), a copy destination (every upload and
+        // restage is one), and linear-filtered where the sampler asks for it. A
+        // driver with no BC support reports none of these for a BC format, and
+        // would sample garbage rather than refuse -- so the check is the last
+        // gate before vkCreateImage, whatever the fallback decided.
         VkFormatProperties properties{};
         vkGetPhysicalDeviceFormatProperties(g.physical, out.format, &properties);
-        // A driver with no BC support would sample garbage rather than refuse.
-        if (!(properties.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT))
+        constexpr VkFormatFeatureFlags kNeeded = VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT |
+                                                 VK_FORMAT_FEATURE_TRANSFER_DST_BIT;
+        if ((properties.optimalTilingFeatures & kNeeded) != kNeeded)
             return Fail("device cannot sample this format", error);
 
         const bool cube = !out.volume && out.layers == 6;
@@ -985,18 +1007,29 @@ namespace
         int format = vk::formats::VulkanFormatFor(xenosFormat);
         if (format == VK_FORMAT_UNDEFINED)
         {
+            static std::atomic<uint32_t> told{ 0 };
+            if (told.fetch_add(1, std::memory_order_relaxed) < 8)
+                LOGE("texture: no Vulkan equivalent for guest format %u (%s)", xenosFormat,
+                     gpu::TextureFormatName(xenosFormat) ? gpu::TextureFormatName(xenosFormat)
+                                                         : "unknown");
             Fail("no Vulkan equivalent for the format", error);
             return vk::textures::kNone;
         }
 
+        // The one decision the upload and a restage share. A BC format the
+        // device cannot sample is decoded here, before any Vulkan object is
+        // made, so there is no path on which a driver without the BC feature is
+        // handed a BC image.
+        const vk::bc::BcPath path = PathFor(xenosFormat);
         gpu::TextureData& decompressed = DecodeScratch();
         const gpu::TextureData* pData = &data;
-        if (DecodeInSoftware(xenosFormat))
+        bool decoded = false;
+        if (path != vk::bc::BcPath::kNative && path != vk::bc::BcPath::kNotBlockCompressed)
         {
             int decompFormat = 0;
             Timed timed(g.timing, Timing::kDecode);
             g.timing.decodedBytes += data.bytes.size();
-            if (!DecodeBc(data, xenosFormat, decompressed, decompFormat))
+            if (!DecodeBc(data, xenosFormat, path == vk::bc::BcPath::kAstc, decompressed, decompFormat))
             {
                 Fail("software BC decompression failed", error);
                 LOGE("Texture upload: software BC decompression failed for xenosFormat %u (%ux%u, %zu levels): %s",
@@ -1006,6 +1039,20 @@ namespace
             }
             format = decompFormat;
             pData = &decompressed;
+            decoded = true;
+        }
+        // The invariant the decision above is for, checked where the image would
+        // be made: creating a BC image on a device that does not report the
+        // feature is undefined behaviour, not an error -- a driver builds it and
+        // samples garbage, which is a black or wrong texture nobody can trace.
+        if (vk::bc::IsBCFormat(xenosFormat) && !decoded &&
+            (!vk::pipeline::TextureCompressionBC() ||
+             !vk::pipeline::BcFormatSampled(xenosFormat)))
+        {
+            LOGE("texture: guest format %u is BC but this device does not sample it; not creating the image",
+                 xenosFormat);
+            Fail("BC texture without device support", error);
+            return vk::textures::kNone;
         }
 
         // The fetch constant asked for the stored value to be linearised. An
@@ -1052,11 +1099,33 @@ namespace
         image.bytes = pData->bytes.size();
         image.levels = pData->levels;
 
+        AnnounceFormat(xenosFormat, *pData, format, path);
+
         Timed staging(g.timing, Timing::kStage);
-        if (!MakeImage(image, error)) { DestroyImage(image); return vk::textures::kNone; }
+        if (!MakeImage(image, error))
+        {
+            // Read before DestroyImage zeroes the image: what was being made is
+            // the part of the line that places the failure.
+            const char* made = vk::formats::VulkanFormatName(format);
+            const uint32_t width = image.width, height = image.height;
+            const size_t levels = image.levels.size();
+            DestroyImage(image);
+            static std::atomic<uint32_t> told{ 0 };
+            if (told.fetch_add(1, std::memory_order_relaxed) < 40)
+                LOGE("texture: could not create a %s image for guest format %u (%ux%u, %zu levels): %s",
+                     made, xenosFormat, width, height, levels,
+                     error && *error ? *error : "unknown");
+            return vk::textures::kNone;
+        }
         if (!StageInto(image, pData->bytes.data(), pData->bytes.size(), error))
         {
+            const char* made = vk::formats::VulkanFormatName(format);
             DestroyImage(image);
+            static std::atomic<uint32_t> told{ 0 };
+            if (told.fetch_add(1, std::memory_order_relaxed) < 40)
+                LOGE("texture: could not upload %zu bytes to a %s image for guest format %u: %s",
+                     pData->bytes.size(), made, xenosFormat,
+                     error && *error ? *error : "unknown");
             return vk::textures::kNone;
         }
         image.sampler = SamplerFor(samplerKey);
@@ -1345,14 +1414,16 @@ namespace
     bool Restage(Image& image, const gpu::TextureData& data)
     {
         if (!data.ok) return false;
+        const vk::bc::BcPath path = PathFor(image.xenosFormat);
         gpu::TextureData& decompressed = DecodeScratch();
         const gpu::TextureData* pData = &data;
-        if (DecodeInSoftware(image.xenosFormat))
+        if (path != vk::bc::BcPath::kNative && path != vk::bc::BcPath::kNotBlockCompressed)
         {
             int decompFormat = 0;
             Timed timed(g.timing, Timing::kDecode);
             g.timing.decodedBytes += data.bytes.size();
-            if (!DecodeBc(data, image.xenosFormat, decompressed, decompFormat))
+            if (!DecodeBc(data, image.xenosFormat, path == vk::bc::BcPath::kAstc, decompressed,
+                          decompFormat))
             {
                 LOGE("Texture restage: software BC decompression failed for xenosFormat %u (%ux%u, %zu levels): %s",
                      image.xenosFormat, data.width, data.height, data.levels.size(),
@@ -1640,6 +1711,22 @@ namespace
         if (g.liveBytes > target)
         {
             evictOldest(16);
+        }
+
+        // Last pass: the budget is a promise to the system, and after
+        // onTrimMemory it can be a quarter of what the device was judged able to
+        // hold (perf.cpp). A match streams more than sixteen frames' worth of
+        // textures, so both passes above can find no candidates at all and the
+        // cache sits hundreds of megabytes over a budget the app has already
+        // told Android it was meeting -- which is how a 6 GB phone is killed
+        // mid-match. What is left goes oldest-first down to three quarters of the
+        // budget (Evict's target), keeping whatever the frame being recorded has
+        // bound: a texture drawn again is uploaded again, and the images are
+        // destroyed over the following frames (Release/DestroyDoomed), so a
+        // command buffer that names one still has it.
+        if (g.liveBytes > target)
+        {
+            evictOldest(1);
         }
 
         g.evicted += count;

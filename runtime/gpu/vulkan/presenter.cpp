@@ -64,6 +64,7 @@ std::string vk::PresenterReport() { return "presenter: none (headless build)\n";
 #include "util.h"
 #include "upscaler.h"
 #include "framegen.h"
+#include "../../frame_stats.h"
 
 namespace
 {
@@ -181,6 +182,18 @@ namespace
         std::atomic<uint64_t> guestPeriodNs{ 0 };
         std::atomic<int64_t> guestPeriodAt{ 0 };
 
+        // The `fstats:` window (frame_stats.h): the intervals the display took,
+        // for the percentiles, the 1% low and the spikes one line reports per
+        // 600 presents. Nothing reads these numbers; they are written for a
+        // phone report to quote.
+        frame_stats::Window frameWindow;
+        uint64_t fstatsDuplicated = 0;       // blanks a frame was held over this window
+        uint64_t fstatsDroppedAt = 0;        // droppedFrames when the window opened
+        uint64_t fstatsEmptyAt = 0;          // emptyPresents when it opened
+
+        // The mode the swapchain was made with. FIFO unless asked otherwise.
+        VkPresentModeKHR presentMode = VK_PRESENT_MODE_FIFO_KHR;
+
         // Pacing (tfix5, pacing.h). Display timing is optional: the measured
         // clock in display_clock.h is the FIFO fallback, and 0 here means the
         // driver was not asked. Read once as the run starts.
@@ -206,6 +219,84 @@ namespace
     };
 
     Presenter g;
+
+    // The name a present mode goes by in the log, so a report can say "mailbox"
+    // rather than 1.
+    const char* PresentModeName(VkPresentModeKHR mode)
+    {
+        switch (mode)
+        {
+        case VK_PRESENT_MODE_IMMEDIATE_KHR: return "immediate";
+        case VK_PRESENT_MODE_MAILBOX_KHR: return "mailbox";
+        case VK_PRESENT_MODE_FIFO_KHR: return "fifo";
+        case VK_PRESENT_MODE_FIFO_RELAXED_KHR: return "fifo_relaxed";
+        case VK_PRESENT_MODE_SHARED_DEMAND_REFRESH_KHR: return "shared_demand";
+        case VK_PRESENT_MODE_SHARED_CONTINUOUS_REFRESH_KHR: return "shared_continuous";
+        default: return "other";
+        }
+    }
+
+    // Which present mode to ask for, from PES17_PRESENT_MODE, checked against
+    // what this surface actually lists. Called where the swapchain is made.
+    VkPresentModeKHR ChoosePresentMode()
+    {
+        const char* wanted = env::Text("PES17_PRESENT_MODE");
+        VkPresentModeKHR mode = VK_PRESENT_MODE_FIFO_KHR;
+        if (wanted && *wanted)
+        {
+            if (std::strcmp(wanted, "mailbox") == 0) mode = VK_PRESENT_MODE_MAILBOX_KHR;
+            else if (std::strcmp(wanted, "immediate") == 0) mode = VK_PRESENT_MODE_IMMEDIATE_KHR;
+            else if (std::strcmp(wanted, "fifo") != 0)
+                LOGW("vulkan: PES17_PRESENT_MODE=%s is not fifo, mailbox or immediate; FIFO", wanted);
+            if (mode != VK_PRESENT_MODE_FIFO_KHR)
+            {
+                uint32_t count = 0;
+                if (vkGetPhysicalDeviceSurfacePresentModesKHR(g.physical, g.surface, &count, nullptr) != VK_SUCCESS)
+                    count = 0;
+                std::vector<VkPresentModeKHR> list(count);
+                if (count)
+                    vkGetPhysicalDeviceSurfacePresentModesKHR(g.physical, g.surface, &count, list.data());
+                bool lists = false;
+                std::string all;
+                for (VkPresentModeKHR m : list)
+                {
+                    if (m == mode) lists = true;
+                    all += all.empty() ? "" : " ";
+                    all += PresentModeName(m);
+                }
+                LOGI("vulkan: surface present modes: %s; asked for %s",
+                     all.empty() ? "none" : all.c_str(), PresentModeName(mode));
+                if (!lists)
+                {
+                    LOGW("vulkan: this surface does not list %s; staying on FIFO", PresentModeName(mode));
+                    mode = VK_PRESENT_MODE_FIFO_KHR;
+                }
+            }
+        }
+        else
+        {
+            // Still worth one line: it says whether the newest-frame mode was
+            // even available on this phone, which is half the FIFO question.
+            uint32_t count = 0;
+            if (vkGetPhysicalDeviceSurfacePresentModesKHR(g.physical, g.surface, &count, nullptr) == VK_SUCCESS && count)
+            {
+                std::vector<VkPresentModeKHR> list(count);
+                vkGetPhysicalDeviceSurfacePresentModesKHR(g.physical, g.surface, &count, list.data());
+                std::string all;
+                bool mailbox = false;
+                for (VkPresentModeKHR m : list)
+                {
+                    if (m == VK_PRESENT_MODE_MAILBOX_KHR) mailbox = true;
+                    all += all.empty() ? "" : " ";
+                    all += PresentModeName(m);
+                }
+                LOGI("vulkan: surface present modes: %s; FIFO%s", all.c_str(),
+                     mailbox ? " (mailbox is available: PES17_PRESENT_MODE=mailbox asks for it)" : "");
+            }
+        }
+        LOGI("vulkan: present mode %s", PresentModeName(mode));
+        return mode;
+    }
 
     bool Check(VkResult r, const char* what)
     {
@@ -529,7 +620,17 @@ namespace
             LOGW("vulkan: the surface will not take an identity transform; the picture may be"
                  " rotated");
         info.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
-        info.presentMode = VK_PRESENT_MODE_FIFO_KHR;      // always supported
+        // FIFO is the mode every surface has and the one this presenter has
+        // always used: a frame a refresh, in order, and a frame that misses its
+        // refresh waits for the next. That is the console's presentation, and
+        // it is what a title hovering around the panel's period turns into 60
+        // and 30 a second in turn -- which is the shape of the phone reports
+        // about instability. PES17_PRESENT_MODE=mailbox (or immediate) asks the
+        // driver for its newest-frame mode where the surface lists one, so that
+        // can be measured against FIFO on a phone; unset, nothing changes. A
+        // mode the surface does not list is refused, not silently substituted.
+        g.presentMode = ChoosePresentMode();
+        info.presentMode = g.presentMode;
         info.clipped = VK_TRUE;
         // The one being replaced, if any, so the driver can carry over what it
         // can; it is destroyed once the new one exists.
@@ -850,6 +951,45 @@ namespace
     // On the console the blank the title counts is the display's own; a
     // timer of ours beside it drifts, and every so often a frame is shown
     // twice or waits a frame longer.
+    // How many presents one `fstats:` window holds: 600 is about ten seconds
+    // at 60 and about twenty at 30, long enough for a percentile to mean
+    // something and short enough that a match has several.
+    constexpr size_t kFrameStatsWindow = 600;
+
+    // One line a window: what a phone report has to carry. Average FPS alone
+    // cannot separate a smooth 55 from a 60 with a hitch every second, and the
+    // difference between those is what "less stable than Winlator" means, so
+    // the line is percentiles, the 1% low and the spikes, with the resolution,
+    // the limit, the present mode and the phone's thermal status beside them.
+    void LogFrameStats()
+    {
+        // The target is the run's own: the panel's period at 60, the limit's
+        // period below it. That is what makes "over 1.5x" mean a dropped
+        // blank rather than a fixed 25 ms.
+        const double targetMs = frame_rate::Limited()
+            ? 1000.0 / double(frame_rate::Limit())
+            : (g.periodNs > 0 ? g.periodNs / 1e6 : 1000.0 / 60.0);
+        const frame_stats::Summary s = g.frameWindow.Take(targetMs);
+        if (!s.count) return;
+        const uint64_t dropped = g.droppedFrames.load(std::memory_order_relaxed);
+        const uint64_t empty = g.emptyPresents.load(std::memory_order_relaxed);
+        LOGI("fstats: %zu frames in %.1f s, %.1f fps; frame ms p50 %.2f p90 %.2f p99 %.2f worst %.2f,"
+             " 1%% low %.2f; %zu over 1.5x and %zu over 2x the %.2f ms target; %llu duplicated blanks,"
+             " %llu frames dropped, %llu empty; %ux%u at limit %u, %s, thermal %d",
+             s.count, double(s.count) * s.meanMs / 1000.0, s.fps,
+             s.p50Ms, s.p90Ms, s.p99Ms, s.worstMs, s.low1Ms,
+             s.overOneAndAHalf, s.overTwice, targetMs,
+             (unsigned long long)g.fstatsDuplicated,
+             (unsigned long long)(dropped - g.fstatsDroppedAt),
+             (unsigned long long)(empty - g.fstatsEmptyAt),
+             g.extent.width, g.extent.height, frame_rate::Limit(),
+             PresentModeName(g.presentMode), vk::renderer::ThermalStatus());
+        g.frameWindow.Reset();
+        g.fstatsDuplicated = 0;
+        g.fstatsDroppedAt = dropped;
+        g.fstatsEmptyAt = empty;
+    }
+
     void SawDisplayed(uint64_t id, int64_t at)
     {
         const uint64_t queued = g.lastQueued.load(std::memory_order_relaxed);
@@ -866,6 +1006,21 @@ namespace
                 g.periodNs += (gap - g.periodNs) / 256.0;
             if (blanks > long(frames))
                 stutters::Displayed(id, uint32_t(blanks - long(frames)), gap / 1e6);
+
+            // The `fstats:` window (frame_stats.h). A gap over half a second is a
+            // load, a menu or a pause rather than a frame: the window starts again
+            // after one instead of counting it as the worst frame of the run.
+            if (gap > 500e6)
+            {
+                g.frameWindow.Reset();
+                g.fstatsDuplicated = 0;
+            }
+            else
+            {
+                g.frameWindow.Add(gap / 1e6);
+                if (blanks > long(frames)) g.fstatsDuplicated += uint64_t(blanks - long(frames));
+                if (g.frameWindow.Count() >= kFrameStatsWindow) LogFrameStats();
+            }
         }
         g.lastShownNs = at;
         g.lastShownId = id;
@@ -1779,8 +1934,9 @@ std::string vk::PresenterReport()
         snprintf(line, sizeof(line), format, args...);
         out += line;
     };
-    add("presenter: running %d, swapchains made %llu, %zu swapchain images, %ux%u, present mode FIFO\n",
-        int(g.running.load()), (unsigned long long)g.swapchainsMade, g.images.size(), g.extent.width, g.extent.height);
+    add("presenter: running %d, swapchains made %llu, %zu swapchain images, %ux%u, present mode %s\n",
+        int(g.running.load()), (unsigned long long)g.swapchainsMade, g.images.size(), g.extent.width, g.extent.height,
+        PresentModeName(g.presentMode));
     add("presenter: %u frames in flight, present_wait %d, suboptimal expected %d, fullscreen %d\n",
         kFramesInFlight, int(g.presentWait), int(g.suboptimalIsExpected), int(g.fullscreen));
     add("pacing: mode %s, strategy %s, display timing %d, display period %.4f ms\n",

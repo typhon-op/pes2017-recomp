@@ -365,3 +365,130 @@ vendor.
 - **The ball's shadow under frame generation:** it is held at 30 while the ball moves at 60. The
   renderer could find the shadow's draw the way it finds the ball's and place it the same way.
 
+
+## Cross-device audit, 2026-11-30 (source only -- nothing below was measured)
+
+Reports from five phone families -- POCO F1 (SD845/Adreno 630), Snapdragon 8 Gen 1
+(Adreno 730), Helio G with Mali, Dimensity 8200 Ultimate, and pauses that freeze the
+game -- were investigated in the source. This section records what the code says, what
+was changed, and what still needs a phone. **No part of it is a confirmed device fix:**
+there is no phone, emulator, NDK or generated `ppc/` source in the environment this was
+written in, so the native engine could not be rebuilt and the four fixes below have run
+only as host tests.
+
+### What was wrong, by symptom
+
+**Black players after the first few kits.** `renderer_resolve.cpp` wrote a resolve
+destination back into guest memory at most twelve times over the whole run, then stopped
+for good. A load composes about 25 kits through a handful of scratch destinations
+([PORTING.md](PORTING.md)), so the thirteenth-and-later player reads zeroed guest memory:
+a black kit, a black player. The same rule tried to recognise per-frame effects, which
+is why the cap was there -- 697 write-backs in the first frames of a match cost 740 ms --
+but a lifetime count cannot tell a composition from an effect. It is now
+`gpu/vulkan/writeback_policy.h`: a destination is written back every time it is used, and
+becomes an effect (write-backs stop) only after three consecutive frames or twelve
+resolves within thirty frames. A composition on a slow phone takes seconds between uses,
+so no load can trip it; a full-screen effect trips it in the first three frames. The first
+time a destination becomes an effect is logged as `resolve: <addr> is a screen effect
+after N resolves in 30 frames`, so a black player in a future log can be told from a
+missing texture.
+
+**Helio G: no worker split at all.** `platform.cpp` decided which cores were "big" from
+the clock alone, at 75% of the fastest. On a 2+6 part (six A55 at 1.8 GHz, two A75 at
+2.0) every core passes that test: `perf` held all eight cores and `worker` was identical
+to it, so the audio thread and shader warmup were assigned a mask that moved nothing and
+the split the design describes never existed on those phones. Which cores are fast is
+what `cpu_capacity` is for; `runtime/cpu_topology.h` now splits on capacity (60% of the
+fastest core's capacity), with the old clock rule (95% prime, 75% performance) as the
+fallback for kernels that do not publish it. The masks are logged once per run:
+
+    pinning: PES17_PINNING="..." taken as auto; clusters prime 0xC0 perf 0xC0 worker 0x3F (0xFF by clock) of 8 cores, from capacity
+
+That line is the first thing to read in a Helio G report: `perf 0xFF` means detection
+still failed on that kernel.
+
+Two deliberate limits on what that change may move. The renderer's threads keep the
+*clock's* performance mask, not the capacity one, because the POCO X7 Pro measurement
+that showed pinning them costs 60 fps was taken under the clock rule and moving them
+would invalidate it. The title's own threads keep every core when the capacity split
+leaves fewer than four in `perf` (the measured 1+3+4 already spent as long queued as
+running on three), so on a 2+6 Helio G they still run on all eight -- only audio and
+warmup move, and they move off the two cores that were reporting as the fast ones.
+
+**Freezes after a while, memory growth.** `TextureCache::Evict` had two passes and both
+can come back empty -- one needs textures unused for 120 frames, the other textures not
+bound in the current frame -- while the frame being recorded holds the rest. After
+`onTrimMemory` the budget can drop to a quarter of what the device was judged able to
+hold, so the cache could sit hundreds of megabytes over a limit the app had already
+reported to Android; LMKD then kills the process, which is what "stuck after a while"
+looks like from outside. A final pass now evicts oldest-first down to the budget, keeping
+what the recording frame has bound.
+
+**Diagnostics that were charged to players.** `GameActivity` set `PES17_STUTTERS=1` on
+every run; the detector times the ring consumer's hot path and walks every guest thread,
+and only a run with Developer tools on now pays for it. `fstats:` (percentiles per 600
+presents, and the present mode) and `PES17_PRESENT_MODE` were documented but missing from
+the tree; the repository's own `patches/tfix6-frame-stats-and-present-mode.patch` was
+applied to restore them, so a report from now on carries p50/p90/p99, the 1% low rather
+than a mean, and which present mode was in use.
+
+### By device
+
+- **POCO F1, SD845/Adreno 630.** 4+4 with 1024/512 capacity: the split is unchanged
+  (`prime 0xF0`, `perf 0xF0`, `worker 0x0F`), so nothing here is expected to change on
+  that phone. The reported stuck loading is *not* reproduced or explained by the code
+  read: the plausible causes left are a Vulkan device/swapchain that fails once (the
+  presenter logs and falls back), a first-use pipeline compile stall, and the Adreno BC
+  software decode path (that hardware has no BC sampling; the fallback work in
+  `bc_decoder.cpp` is what covers it). What decides between them: `vulkan:` device and
+  format lines, the first `fstats:` window, `pipeline cache`/`shader` lines around the
+  stall, and `tex: ... BC ...` lines.
+- **Snapdragon 8 Gen 1, Adreno 730.** 1+3+4; `prime 0x80`, `perf 0xF0`, `worker 0x0F`,
+  unchanged. The black players are the write-back cap above and are fixed by it; the BC
+  decode cost is unchanged and remains software on Adreno unless `PES17_FORCE_BC_HW=1`
+  proves the driver samples BC (it does not on the Adrenos tested).
+- **Helio G (any).** The cluster split is the finding above. 2+6 parts now have a real
+  worker mask; 4+4 parts and the 1+3+4 G99s behave as before. Low FPS itself is not
+  addressed here: these parts are GPU-weak, and the settings that matter are the scene
+  scale and shadow switch `perf.cpp` already applies by memory size.
+- **Dimensity 8200 Ultimate (1+3+4, 3.1/3.0 GHz).** `prime` and `perf` are the same four
+  cores under both rules, so the engine's placement is not the difference between it and
+  a phone that reports good FPS. It is either GPU-bound (Mali-G610 MC6) or thermally
+  limited; the `fstats:` line, `PES17_GPU_TIMING=1` `gpu:` pass time, and
+  `dumpsys thermalservice` decide which. Nothing was changed for this phone on the
+  strength of a report alone.
+- **Freezes after switching apps.** Pause/resume already stops the presenter thread and
+  drops the swapchain; the audit found no lock inversion between the ring consumer, the
+  presenter and the audio thread, so the memory pass above is the one concrete leak
+  found. A hang that survives it needs the log from the run: `stutters:` (with
+  Developer tools on) names the thread that stopped drawing, and the last `fstats:`
+  window before it shows whether it was already degrading.
+
+### Validation
+
+`tests/cpu_topology_test.cpp` (36 checks: 845, G85, G99, 8 Gen 1, 8200, clock-only,
+uniform, fallback) and `tests/writeback_policy_test.cpp` (72 checks: a load's 25 kits,
+a per-frame effect, an every-other-frame effect, two resolves in one frame, pauses
+between uses, the `no_writeback_cap` switch) run on the host and are in
+`tests/CMakeLists.txt`. They pass; `frame_stats_test` (29 checks) and the BC decoder's
+513,330 checks pass too. The per-device runs they cannot replace are in
+[device-validation.md](device-validation.md).
+
+### Building it
+
+None of the above is in an engine that exists yet. Every fix is in `runtime/*.cpp` or
+`runtime/gpu/vulkan/*.cpp`, which compile into `libpes17.so`; the recompiled guest code
+(`ppc/`) is untouched, so the library must be rebuilt but the disc does not have to be
+recompiled again. A build that packages the pinned prebuilt engine
+(`-PprebuiltNative`, which is what CI does) carries the old library and none of this,
+whatever this tree says.
+
+The engine that ships stays built without diagnostics, because `fstats:`, `stutters:`
+and the reports cost frames. The device runs in
+[device-validation.md](device-validation.md) need the other build:
+
+    DIAGNOSTICS=1 ./build.sh          # the checkpoint library, with the log lines
+    ./build.sh                        # the shipping engine (what release_engine.sh calls)
+
+The one app-side change here (`PES17_STUTTERS` only with Developer tools on) needs only
+the apk rebuilt, not the library.

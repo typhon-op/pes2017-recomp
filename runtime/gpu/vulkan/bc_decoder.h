@@ -8,6 +8,46 @@ namespace vk::bc
     // Whether this Xenos texture format is a Block-Compressed format (BC1..BC5).
     bool IsBCFormat(uint32_t xenosFormat);
 
+    // Where a guest BC format's bytes end up on a given device. The decision is
+    // made from the format and the device's capabilities alone -- no Vulkan
+    // call -- so it is the same for every upload and a restage of the same
+    // texture cannot change an image's format under it, and so a unit test can
+    // pin it without a GPU.
+    enum class BcPath
+    {
+        kNotBlockCompressed,  // not a BC format: the caller keeps its own path
+        kNative,              // the driver samples this BC format itself
+        kRg8,                 // decoded to R8G8 (BC5): two channels, not colour
+        kR8,                  // decoded to R8 (BC4): one channel, not colour
+        kRgba8,               // decoded to R8G8B8A8
+        kAstc,                // transcoded to ASTC 4x4 LDR (BC1/BC2/BC3 only)
+    };
+    const char* PathName(BcPath path);
+
+    // What the device can do, as the fallback decision needs it.
+    struct BcCapabilities
+    {
+        // VkPhysicalDeviceFeatures::textureCompressionBC, reported and enabled.
+        bool bcFeature = false;
+        // This format's VkFormat is sampled, linear-filtered and a copy
+        // destination on this device (vk::pipeline::BcFormatSampled).
+        bool bcSampled = false;
+        // ASTC 4x4 LDR UNORM and sRGB can be sampled, filtered and copied to.
+        bool astcSampled = false;
+        // PES17_BC_ASTC asks for ASTC where it is available.
+        bool astcWanted = false;
+        // Never use the driver's BC sampling (the Adreno workaround, or
+        // PES17_FORCE_BC_DECOMPRESS on a driver that can be trusted).
+        bool decodeAll = false;
+        // PES17_ADRENO_BC=dxt1: the BC1 family (18/51) decodes in software, the
+        // rest of the BC formats keep the driver's sampling.
+        bool decodeDxt1 = false;
+    };
+    // The path this format takes. Never kNative unless the device reports both
+    // the BC feature and this format's sampling support; never kAstc for a
+    // single-channel (BC4) or two-channel (BC5) format.
+    BcPath ChoosePath(uint32_t xenosFormat, const BcCapabilities& capabilities);
+
     // How much of the Snapdragon workaround applies where the driver's own BC
     // sampling is left enabled (pipeline.cpp turns it off on Adreno, because
     // its compressed-sampling path renders BC1-with-1-bit-alpha surfaces black
@@ -21,6 +61,9 @@ namespace vk::bc
 
     // Decompress a BC texture into uncompressed formats (RGBA8, R8, RG8).
     // Returns true on success and updates outVulkanFormat to the uncompressed VkFormat.
+    // BC1/BC2/BC3 keep their colour and alpha, BC5 becomes R8G8 (red, green) and
+    // BC4 becomes R8 -- the one channel it stores, with its range intact; the
+    // host swizzle reads it back into all four components (texture_formats.h).
     bool Decompress(const gpu::TextureData& src, uint32_t xenosFormat,
                     gpu::TextureData& dst, int& outVulkanFormat);
 

@@ -24,6 +24,10 @@ namespace vk::renderer
     // thread; the dynamic scene scale (PES17_DYNAMIC_SCALE) reads it at the next frame.
     void SetThermalStatus(int status);
 
+    // The status last set: the `fstats:` line says what the phone was doing when
+    // its frame times were taken. Any thread; 0 until the app reports one.
+    int ThermalStatus();
+
     // The name a shader goes by here: FNV-1a over its microcode dwords, as the
     // command stream loads them.
     inline uint64_t ShaderHash(const uint32_t* code, size_t words)

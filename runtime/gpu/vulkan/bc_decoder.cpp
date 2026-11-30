@@ -27,6 +27,44 @@ namespace vk::bc
         }
     }
 
+    const char* PathName(BcPath path)
+    {
+        switch (path)
+        {
+        case BcPath::kNotBlockCompressed: return "not BC";
+        case BcPath::kNative:             return "native BC";
+        case BcPath::kRg8:                return "decoded R8G8";
+        case BcPath::kR8:                 return "decoded R8";
+        case BcPath::kRgba8:              return "decoded RGBA8";
+        case BcPath::kAstc:               return "ASTC 4x4";
+        }
+        return "unknown";
+    }
+
+    BcPath ChoosePath(uint32_t xenosFormat, const BcCapabilities& capabilities)
+    {
+        if (!IsBCFormat(xenosFormat)) return BcPath::kNotBlockCompressed;
+
+        // The driver is only handed a BC format it has proved it can sample.
+        // Everything else -- no BC feature, a format the driver cannot filter or
+        // copy to, the Adreno workaround, a forced decode -- is decoded first.
+        const bool dxt1 = xenosFormat == 18 || xenosFormat == 51;
+        const bool decode = capabilities.decodeAll || !capabilities.bcFeature ||
+                            !capabilities.bcSampled ||
+                            (capabilities.decodeDxt1 && dxt1);
+        if (!decode) return BcPath::kNative;
+
+        // ASTC only carries a colour texture: BC4 and BC5 are channel data, and
+        // reinterpreting one as RGBA would change what the shader reads.
+        const bool colour = xenosFormat == 18 || xenosFormat == 51 || xenosFormat == 19 ||
+                            xenosFormat == 52 || xenosFormat == 20 || xenosFormat == 53;
+        if (colour && capabilities.astcWanted && capabilities.astcSampled) return BcPath::kAstc;
+
+        if (xenosFormat == 49) return BcPath::kRg8;   // DXN: red and green
+        if (xenosFormat == 59) return BcPath::kR8;    // DXT5A: one channel
+        return BcPath::kRgba8;
+    }
+
     // Cached, because the environment does not change under a run.
     AdrenoBC AdrenoMode()
     {

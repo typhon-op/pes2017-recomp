@@ -31,6 +31,8 @@ bool     vk::pipeline::StaticStates() { return true; }
 bool     vk::pipeline::TextureCompressionBC() { return false; }
 bool     vk::pipeline::BcFormatSampled(uint32_t) { return false; }
 bool     vk::pipeline::AstcSampled() { return false; }
+bool     vk::pipeline::Etc2Sampled() { return false; }
+bool     vk::pipeline::EacR11Sampled() { return false; }
 std::mutex& vk::pipeline::QueueMutex() { static std::mutex m; return m; }
 void*    vk::pipeline::SetLayout(uint32_t) { return nullptr; }
 void*    vk::pipeline::Layout() { return nullptr; }
@@ -100,6 +102,11 @@ namespace
         bool bcSampled[5]{};
         // ASTC 4x4 LDR, UNORM and sRGB: what a BC1 texture is transcoded to where BC is absent.
         bool astcSampled = false;
+        // ETC2 RGBA (UNORM and sRGB) and EAC R11, checked separately from BC and ASTC and
+        // reported in the log. Nothing transcodes to them: this tree has no tested BC -> ETC2
+        // encoder, and the memory-efficient fallback that does exist is the ASTC one above.
+        bool etc2Sampled = false;
+        bool eacR11Sampled = false;
         std::string name = "none";
 
         VkDescriptorSetLayout sets[3]{};
@@ -324,6 +331,23 @@ bool vk::pipeline::CreateDevice(void* physicalDevice, uint32_t family,
                         (unorm.optimalTilingFeatures & kNeeded) == kNeeded &&
                         (srgb.optimalTilingFeatures & kNeeded) == kNeeded;
         LOGI("vulkan: ASTC 4x4 sampling %s", g.astcSampled ? "supported" : "NOT supported");
+        // ETC2/EAC is a separate feature, and a separate answer: a device may
+        // offer ETC2 without BC, ASTC, or both. Nothing here transcodes to it
+        // yet -- there is no tested BC -> ETC2 encoder -- but the log has to say
+        // what the device can sample, or a missing fallback looks like a decode
+        // that failed.
+        VkFormatProperties etc2{}, etc2Srgb{}, eacR11{};
+        vkGetPhysicalDeviceFormatProperties(physical, VK_FORMAT_ETC2_R8G8B8A8_UNORM_BLOCK, &etc2);
+        vkGetPhysicalDeviceFormatProperties(physical, VK_FORMAT_ETC2_R8G8B8A8_SRGB_BLOCK, &etc2Srgb);
+        vkGetPhysicalDeviceFormatProperties(physical, VK_FORMAT_EAC_R11_UNORM_BLOCK, &eacR11);
+        g.etc2Sampled = supported.textureCompressionETC2 &&
+                        (etc2.optimalTilingFeatures & kNeeded) == kNeeded &&
+                        (etc2Srgb.optimalTilingFeatures & kNeeded) == kNeeded;
+        g.eacR11Sampled = supported.textureCompressionETC2 &&
+                          (eacR11.optimalTilingFeatures & kNeeded) == kNeeded;
+        LOGI("vulkan: ETC2 RGBA sampling %s, EAC R11 sampling %s",
+             g.etc2Sampled ? "supported" : "NOT supported",
+             g.eacR11Sampled ? "supported" : "NOT supported");
     }
     {
         static const struct { VkFormat format; VkFormat srgb; const char* name; } kBc[5] = {
@@ -347,6 +371,14 @@ bool vk::pipeline::CreateDevice(void* physicalDevice, uint32_t family,
             g.bcSampled[i] = ok;
             LOGI("vulkan: %s sampling %s", kBc[i].name, ok ? "supported" : "NOT supported");
         }
+        // The three answers in one line, in the order the fallback weighs them:
+        // the driver's own BC, then what a decode can be uploaded as. A report
+        // that shows a black screen can be told apart from one that shows a
+        // decode that failed by these four words.
+        LOGI("vulkan: compressed textures: BC %s (driver sampling %s), ASTC 4x4 %s, ETC2 %s",
+             supported.textureCompressionBC ? "reported" : "absent",
+             g.textureCompressionBC ? "on" : "off",
+             g.astcSampled ? "on" : "off", g.etc2Sampled ? "on" : "off");
     }
     // The title's occlusion queries are a sample count it compares against a
     // threshold, and without this a query is only allowed to answer "some".
@@ -1039,6 +1071,8 @@ bool     vk::pipeline::LegacyMode() { return g.legacyMode; }
 bool     vk::pipeline::StaticStates() { return g.staticStates; }
 bool     vk::pipeline::TextureCompressionBC() { return g.textureCompressionBC; }
 bool     vk::pipeline::AstcSampled() { return g.astcSampled; }
+bool     vk::pipeline::Etc2Sampled() { return g.etc2Sampled; }
+bool     vk::pipeline::EacR11Sampled() { return g.eacR11Sampled; }
 bool     vk::pipeline::BcFormatSampled(uint32_t xenosFormat)
 {
     switch (xenosFormat)
