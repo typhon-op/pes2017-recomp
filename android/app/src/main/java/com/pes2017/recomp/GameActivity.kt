@@ -1625,6 +1625,8 @@ class GameActivity : AppCompatActivity(), NativeListener {
         goFullscreen()
         warnIfPowerSaving()
         if (!started) return
+        // The phone may have heated up or cooled down while the run was away.
+        refreshThermalStatus()
         // The surface may have survived the trip out; the hint is per-window
         // and is cleared in onPause, so it is set again here.
         applySurfaceFrameRate(matchFrameRateHint())
@@ -1919,16 +1921,31 @@ class GameActivity : AppCompatActivity(), NativeListener {
     private fun watchThermalStatus() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
         val power = getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager ?: return
+        pushThermalStatus(power)
         val listener = android.os.PowerManager.OnThermalStatusChangedListener { status ->
             try { NativeBridge.nativeSetThermalStatus(status) } catch (_: Throwable) {}
         }
         thermalListener = listener
         try {
-            NativeBridge.nativeSetThermalStatus(power.currentThermalStatus)
             power.addThermalStatusListener(listener)
         } catch (_: Throwable) {
             thermalListener = null
         }
+    }
+
+    /**
+     * The status again, for a run coming back from the background: the listener stays
+     * registered across a pause, but a process the system kept cached can miss the steps
+     * it made meanwhile, and the runtime would go on drawing for the level it had.
+     */
+    private fun refreshThermalStatus() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+        val power = getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager ?: return
+        pushThermalStatus(power)
+    }
+
+    private fun pushThermalStatus(power: android.os.PowerManager) {
+        try { NativeBridge.nativeSetThermalStatus(power.currentThermalStatus) } catch (_: Throwable) {}
     }
 
     // Android 13+: tells the system (and a vendor game booster listening to GameManager)

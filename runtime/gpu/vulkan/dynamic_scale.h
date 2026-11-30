@@ -33,6 +33,12 @@ namespace vk::dynscale
         static constexpr int kFastFrames = 8;        // frames the sudden rule averages
         static constexpr double kFastOver = 1.5;     // of the budget, to count as sudden
         static constexpr int kFastHold = 24;         // frames before it may act again
+        // A thermal status has to hold before it moves the picture. The service steps
+        // between levels, and a status seen for a few frames -- a burst of heat, the
+        // governor stepping back down -- would rebuild every full-frame surface for
+        // nothing and cost a visible redraw. Half a second at 60 fps is longer than any
+        // of those and far shorter than the minutes a hot match spends at a level.
+        static constexpr int kHeatHold = 30;         // frames a new status must hold
 
         // `ceiling` is the scale the player chose, `floor` the least it may fall to,
         // `budgetMs` the passes' share of a frame (a frame period, less what is not
@@ -48,6 +54,7 @@ namespace vk::dynscale
             cooldown_ = 0;
             recover_ = 0;
             fastSum_ = 0; fastFrames_ = 0; fastHold_ = 0; urgent_ = false;
+            thermal_ = 0; applied_ = 0; hold_ = 0;
         }
 
         // The two rules are separate choices: `heat` takes the picture down as the phone's thermal
@@ -58,8 +65,28 @@ namespace vk::dynscale
         bool Load() const { return load_; }
 
         // android.os.PowerManager.THERMAL_STATUS_*: 0 none, 1 light, 2 moderate,
-        // 3 severe, 4 critical, 5 emergency, 6 shutdown.
-        void SetThermal(int status) { thermal_ = std::clamp(status, 0, 6); }
+        // 3 severe, 4 critical, 5 emergency, 6 shutdown. This is what the phone reports;
+        // ThermalStatus() is the level the picture has been moved to, which is the same
+        // level once it has held for kHeatHold frames.
+        void SetThermal(int status)
+        {
+            const int next = std::clamp(status, 0, 6);
+            if (next == thermal_) return;
+            thermal_ = next;
+            hold_ = 0;
+        }
+
+        // The status the picture is drawn for, and the one the phone reports now.
+        int ThermalStatus() const { return applied_; }
+        int PendingThermalStatus() const { return thermal_; }
+
+        // The status has to hold before it is taken. Called once per presented frame (Frame),
+        // never per draw: a status that has not held leaves the ceiling where it was.
+        void HoldThermal()
+        {
+            if (thermal_ == applied_) { hold_ = 0; return; }
+            if (++hold_ >= kHeatHold) { applied_ = thermal_; hold_ = 0; }
+        }
 
         // The cap the phone's own heat allows, as a share of the room between the player's
         // scale and the floor: nothing below MODERATE, a quarter at MODERATE, half at SEVERE and
@@ -71,7 +98,7 @@ namespace vk::dynscale
             if (!heat_) return ceiling_;
             static constexpr int kQuarters[7] = { 0, 0, 1, 2, 4, 4, 4 };
             const int range = ceiling_ - floor_;
-            return ceiling_ - (range * kQuarters[thermal_] + 3) / 4;
+            return ceiling_ - (range * kQuarters[applied_] + 3) / 4;
         }
 
         int Current() const { return current_; }
@@ -84,6 +111,7 @@ namespace vk::dynscale
         // the status allows. Returns true when the scale changed.
         bool Frame()
         {
+            HoldThermal();
             const int hot = ThermalCeiling();
             if (current_ > hot)
             {
@@ -197,7 +225,9 @@ namespace vk::dynscale
         int recover_ = 0;
         int floor_ = 8, ceiling_ = 12, current_ = 12;
         double budget_ = 13.0;
-        int thermal_ = 0;
+        int thermal_ = 0;   // what the phone reports
+        int applied_ = 0;   // what it has held long enough to act on
+        int hold_ = 0;      // frames the reported status has differed from it
         double sum_ = 0;
         int frames_ = 0, calm_ = 0, cooldown_ = 0;
         double fastSum_ = 0;

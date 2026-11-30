@@ -115,28 +115,45 @@ namespace
         Check(c.Current() == 12, "and the scale stays");
     }
 
+    // Lets a status hold for as long as the controller asks, and reports whether any of
+    // those frames moved the picture.
+    bool Settle(Controller& c)
+    {
+        bool changed = false;
+        for (int i = 0; i < Controller::kHeatHold; i++) changed = c.Frame() || changed;
+        return changed;
+    }
+
     void Heat()
     {
+        // Heat alone, so Frame is the only thing that moves the scale.
         Controller c;
         c.Configure(12, 8, 13.0);
+        c.SetRules(true, false);
         c.SetThermal(1);
+        Settle(c);
         Check(c.ThermalCeiling() == 12, "light heat is no limit");
         c.SetThermal(2);
+        Settle(c);
         Check(c.ThermalCeiling() == 11, "moderate heat takes a quarter of the room");
         c.SetThermal(3);
-        Check(c.ThermalCeiling() == 10, "severe heat takes half of it");
+        Check(Settle(c) && c.Current() == 10, "severe heat takes half of it, and the picture moves");
         c.SetThermal(4);
-        Check(c.ThermalCeiling() == 8, "critical heat takes all of it");
+        Check(Settle(c) && c.Current() == 8, "critical heat takes all of it");
         c.SetThermal(3);
-        // Heat acts on the next frame, not after a window.
-        Check(c.Note(5.0), "a status above the scale moves it at once, with time to spare");
-        Check(c.Current() == 10, "to the heat's ceiling");
+        // Cooling is the slow way back: a step every couple of seconds, never at once.
+        int frames = 0;
+        while (c.Current() < 10 && frames < 5000) { c.Frame(); frames++; }
+        Check(c.Current() == 10, "and it comes back a step at a time as the phone cools");
+        Check(frames >= 2 * Controller::kWindow, "not before a couple of seconds at each step");
+
         // The heat's ceiling is not a target: a GPU over budget goes lower still.
-        Run(c, 30.0, 10);
-        Check(c.Current() == 8, "a GPU with no room goes below the ceiling");
-        c.SetThermal(0);
-        Run(c, 4.0, 20);
-        Check(c.Current() == 12, "and it comes back when the phone has cooled and the GPU has room");
+        Controller l;
+        l.Configure(12, 8, 13.0);
+        l.SetThermal(3);
+        Settle(l);
+        Run(l, 30.0, 10);
+        Check(l.Current() == 8, "a GPU with no room goes below the heat's ceiling");
 
         // A scale that has no room above the floor has nothing to take.
         Controller f;
@@ -147,9 +164,39 @@ namespace
         Controller w;
         w.Configure(16, 8, 13.0);
         w.SetThermal(2);
+        Settle(w);
         Check(w.ThermalCeiling() == 14, "a quarter of eight");
         w.SetThermal(3);
+        Settle(w);
         Check(w.ThermalCeiling() == 12, "half of eight");
+    }
+
+    // A status has to hold before it is acted on: one read at a higher level, or a level
+    // the phone leaves again a few frames later, must not rebuild the scene.
+    void HeatHolds()
+    {
+        Controller c;
+        c.Configure(12, 8, 13.0);
+        c.SetRules(true, false);
+        c.SetThermal(4);
+        int moved = 0;
+        for (int i = 0; i < Controller::kHeatHold - 1; i++) moved += c.Frame() ? 1 : 0;
+        Check(moved == 0, "a status that has not held moves nothing");
+        Check(c.PendingThermalStatus() == 4 && c.ThermalStatus() == 0, "it is reported, not taken");
+        Check(c.Frame() && c.Current() == 8, "the frame it has held, it moves the picture");
+        Check(c.ThermalStatus() == 4, "and it is the status the picture is drawn for");
+
+        // Flipping between levels short of the hold restarts the wait every time.
+        int changes = 0;
+        for (int round = 0; round < 20; round++)
+        {
+            c.SetThermal(0);
+            for (int i = 0; i < Controller::kHeatHold - 1; i++) changes += c.Frame() ? 1 : 0;
+            c.SetThermal(4);
+            for (int i = 0; i < Controller::kHeatHold - 1; i++) changes += c.Frame() ? 1 : 0;
+        }
+        Check(changes == 0, "a level that keeps flipping never moves the picture");
+        Check(c.Current() == 8 && c.ThermalStatus() == 4, "and the picture stays where it was");
     }
 
     void Rules()
@@ -161,7 +208,7 @@ namespace
         Run(h, 50.0, 5);
         Check(h.Current() == 12, "without the load rule a GPU over budget changes nothing");
         h.SetThermal(3);
-        Check(h.Frame() && h.Current() == 10, "heat alone still lowers the picture at once");
+        Check(Settle(h) && h.Current() == 10, "heat alone still lowers the picture once it holds");
         h.SetThermal(0);
         int frames = 0;
         while (h.Current() < 12 && frames < 5000) { h.Frame(); frames++; }
@@ -209,6 +256,7 @@ int main()
     Sudden();
     NoFlapping();
     Heat();
+    HeatHolds();
     Rules();
     Bounds();
     std::printf("%d checks, %d failures\n", g_checks, g_failures);
