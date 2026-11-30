@@ -408,18 +408,18 @@ namespace vk::renderer::detail
                 worldDrawn = true;
             target.colourDrawsThisFrame = 0;
         }
-        // The scale moves after a frame that drew the world, and only then: that is the frame the
-        // surfaces made at the new size are drawn in, and a loading screen or a menu has no world
-        // picture to move -- nor anything to rebuild for. The status itself is handed over every
-        // frame; the controller only acts on it here, where a rebuild belongs.
+        // The status is handed over, and the heat rule advanced, on every presented frame: a status
+        // has to hold for half a second of frames, not of world frames, so a phone that heats up
+        // while a menu or a cutscene is on screen has already been obeyed by the time the match
+        // resumes. What waits for a frame that drew the world is the rebuild, not the decision:
+        // that frame is where the surfaces made at the new size are drawn, and a menu has nothing
+        // to rebuild for. The frame's own length is only read on a world frame: a menu's costs a
+        // match nothing.
         if (g.dynamicScale)
         {
             g.dynScale.SetThermal(g.thermalStatus.load(std::memory_order_relaxed));
-            if (worldDrawn)
-            {
-                g.dynScale.Frame();
-                g.dynScale.NoteFull(frameMs);
-            }
+            g.dynScale.Frame();
+            if (worldDrawn) g.dynScale.NoteFull(frameMs);
         }
         if (worldDrawn) ApplySceneScale();
         pacing::Note(pacing::kFrame, worldDrawn ? 1 : 0);

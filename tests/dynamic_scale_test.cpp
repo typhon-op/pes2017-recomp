@@ -280,6 +280,26 @@ namespace
         }
     }
 
+    // The hold counts presented frames, not frames that redrew the world: a status that
+    // changes while a menu or a cutscene is on screen is obeyed by the time the match
+    // resumes. Where the rebuild goes is the renderer's decision (a world frame); the
+    // controller needs nothing but Frame().
+    void HeatOnAnyFrame()
+    {
+        Controller c;
+        c.ConfigureFor(12, 8, 60);
+        c.SetRules(true, false);
+        c.SetThermal(4);
+        int frames = 0;
+        while (c.Current() == 12 && frames < 1000) { c.Frame(); frames++; }
+        Check(c.Current() == 8, "a status moves the scale with no world frame fed");
+        Check(frames == c.HeatHold(), "after its hold of presented frames, and no later");
+        c.SetThermal(0);
+        frames = 0;
+        while (c.Current() < 12 && frames < 10000) { c.Frame(); frames++; }
+        Check(c.Current() == 12, "and it comes back with no world frame fed either");
+    }
+
     void Rules()
     {
         // Heat alone: the GPU time says nothing, the status moves the picture and brings it back.
@@ -501,6 +521,7 @@ int main()
     NoFlapping();
     Heat();
     HeatHolds();
+    HeatOnAnyFrame();
     Rules();
     CpuBound();
     HeatAndLoad();

@@ -172,8 +172,10 @@ namespace vk::dynscale
         int ThermalStatus() const { return applied_; }
         int PendingThermalStatus() const { return thermal_; }
 
-        // The status has to hold before it is taken. Called once per world frame (Frame),
-        // never per draw: a status that has not held leaves the ceiling where it was.
+        // The status has to hold before it is taken. Counted once per presented frame (Frame),
+        // never per draw and not only on frames that redrew the world: a status that has not
+        // held leaves the ceiling where it was, and a phone that heats up over a menu is heated
+        // up when the match resumes.
         void HoldThermal()
         {
             if (thermal_ == applied_) { hold_ = 0; return; }
@@ -212,9 +214,11 @@ namespace vk::dynscale
         // True when the frames are late for something that is not the passes' GPU time.
         bool PaceLate() const { return paceLate_; }
 
-        // Every world frame presented. The heat rule: down at once when the phone's status calls
-        // for it, and, when the load rule is not there to bring it back, up a step every few seconds
-        // the status allows. Returns true when the scale changed.
+        // Every presented frame, world frame or not. The heat rule: down at once when the phone's
+        // status calls for it, and, when the load rule is not there to bring it back, up a step
+        // every few seconds the status allows. Returns true when the scale changed; the caller
+        // rebuilds at its next world frame, which is what the change is for. Advances nothing
+        // that costs a frame: a compare and two counters.
         bool Frame()
         {
             ++frameTicks_;
