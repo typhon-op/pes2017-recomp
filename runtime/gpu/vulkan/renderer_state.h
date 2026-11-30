@@ -640,7 +640,9 @@ namespace vk::renderer::detail
     // effect buffers and kit compositions keep their sizes.
     inline float SceneScaleFor(uint32_t width)
     {
-        return (g.scale == 1 && width >= 1152) ? g.sceneScale : 1.0f;
+        // The one width the rebuild rule uses too (dynscale::NeedsRescale): a surface is
+        // full-frame, and drawn at the scene scale, from 1152 of the title's pixels up.
+        return (g.scale == 1 && width >= vk::dynscale::kFullFrameWidth) ? g.sceneScale : 1.0f;
     }
 
     inline uint32_t FindMemory(uint32_t allowed, VkMemoryPropertyFlags want)

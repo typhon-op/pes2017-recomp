@@ -2,6 +2,7 @@
 // and the title's occlusion queries, which live and die with the render passes.
 #include "renderer_state.h"
 #include <algorithm>
+#include <chrono>
 #include <map>
 #include <vector>
 #include "capture.h"
@@ -378,15 +379,16 @@ namespace vk::renderer::detail
         g.frames++;
         FlipCrowdEvery();
         vk::textures::NewFrame();
+        // The frame's length: how long since the last frame was finished. The system's performance
+        // hint is asked to keep it to the target (android::perf, Android only), and the dynamic
+        // scale watches it to tell a GPU with no room from a run the CPU or the present limits --
+        // total frame time, never what it lowers the picture on.
+        static auto lastFrameAt = std::chrono::steady_clock::now();
+        const auto finishedAt = std::chrono::steady_clock::now();
+        const double frameMs = std::chrono::duration<double, std::milli>(finishedAt - lastFrameAt).count();
+        lastFrameAt = finishedAt;
 #ifdef PES17_ANDROID
-        {
-            // The frame's length, for the system's performance hint (android::perf): how long
-            // since the last frame was finished, which is what it is asked to keep to the target.
-            static auto last = std::chrono::steady_clock::now();
-            const auto now = std::chrono::steady_clock::now();
-            android::perf::ReportFrameWork(std::chrono::duration_cast<std::chrono::nanoseconds>(now - last).count());
-            last = now;
-        }
+        android::perf::ReportFrameWork(int64_t(frameMs * 1e6));
 #endif
 
         // The title does not redraw the world every time it presents -- better than
@@ -406,12 +408,18 @@ namespace vk::renderer::detail
                 worldDrawn = true;
             target.colourDrawsThisFrame = 0;
         }
-        // The scale moves after a frame that drew the world, so the next one draws it again into
-        // the surfaces made at the new size rather than showing them empty.
-        if (g.heatScale)
+        // The scale moves after a frame that drew the world, and only then: that is the frame the
+        // surfaces made at the new size are drawn in, and a loading screen or a menu has no world
+        // picture to move -- nor anything to rebuild for. The status itself is handed over every
+        // frame; the controller only acts on it here, where a rebuild belongs.
+        if (g.dynamicScale)
         {
             g.dynScale.SetThermal(g.thermalStatus.load(std::memory_order_relaxed));
-            g.dynScale.Frame();
+            if (worldDrawn)
+            {
+                g.dynScale.Frame();
+                g.dynScale.NoteFull(frameMs);
+            }
         }
         if (worldDrawn) ApplySceneScale();
         pacing::Note(pacing::kFrame, worldDrawn ? 1 : 0);

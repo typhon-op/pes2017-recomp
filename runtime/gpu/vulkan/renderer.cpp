@@ -240,7 +240,7 @@ bool vk::renderer::Initialise()
         // PES17_SCENE_SCALE: the full-frame surfaces drawn smaller (renderer_state.h
         // SceneScaleFor). Rounded to a sixteenth, so 1280 lands on whole pixels.
         g.sceneScale = 1.0f;
-        if (g.scale == 1)
+        if (vk::dynscale::Applies(g.scale))
         {
             double asked = env::Real("PES17_SCENE_SCALE", 1.0);
 #ifdef PES17_ANDROID
@@ -268,15 +268,18 @@ bool vk::renderer::Initialise()
             g.dynamicScale = g.heatScale || g.loadScale;
             if (g.dynamicScale)
             {
+                // The budget is the selected rate's frame with the passes' share of it, and
+                // the windows are that rate's frames: a 30 fps run and a 60 fps run decide
+                // over the same second, and neither is measured against 30.
                 const uint32_t limit = frame_rate::Limit();
-                const double period = 1000.0 / double(limit ? std::min(limit, 240u) : 60u);
-                g.dynScale.Configure(int(std::lround(g.sceneScale * 16.0f)), 8, period * 0.78);
+                g.dynScale.ConfigureFor(int(std::lround(g.sceneScale * 16.0f)), 8, limit);
                 g.dynScale.SetRules(g.heatScale, g.loadScale);
                 g.dynScale.SetThermal(g.thermalStatus.load());
-                LOGI("renderer: the scene scale moves with %s%s%s: %u/16 to %u/16, passes under %.1f ms",
+                LOGI("renderer: the scene scale moves with %s%s%s: %u/16 to %u/16, passes under %.1f ms of a %u fps frame",
                      g.heatScale ? "the phone's heat" : "", g.heatScale && g.loadScale ? " and " : "",
                      g.loadScale ? "the GPU time" : "", unsigned(g.dynScale.Floor()),
-                     unsigned(g.dynScale.Ceiling()), g.dynScale.Budget());
+                     unsigned(g.dynScale.Ceiling()), g.dynScale.Budget(),
+                     unsigned(limit ? limit : vk::dynscale::Controller::kReferenceFps));
             }
         }
     }

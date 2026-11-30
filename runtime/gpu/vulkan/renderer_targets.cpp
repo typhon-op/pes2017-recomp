@@ -541,20 +541,38 @@ namespace vk::renderer::detail
 
         // The full-frame surfaces carry their scale (Target::scale) and the resolves out of
         // them carry it too (renderer_resolve.cpp makes a copy over when its scale differs),
-        // so only these are rebuilt: the next draw into one makes it at the new size.
-        RetireBeforeDestroy();
-        for (auto found = g.targets.begin(); found != g.targets.end();)
+        // so only these are rebuilt: the next draw into one makes it at the new size. What
+        // needs it is asked first, because retiring the frame is the stall -- and a change
+        // with nothing to rebuild has no reason to pay for one at all.
+        //
+        // Preallocating the surfaces at the floor and drawing a smaller picture into them is
+        // not done, deliberately: a resolve copy, a fetch and the present blit all normalise
+        // their coordinates over the image, so an image bigger than the frame reads the wrong
+        // part of it. The scale is part of an image's identity, which is why the change is
+        // one rebuild rather than a resize, and why the controller spaces changes out.
+        uint32_t rebuilt = 0;
+        for (const auto& entry : g.targets)
+            if (vk::dynscale::NeedsRescale(entry.second.width, entry.second.scale, wanted)) rebuilt++;
+        if (rebuilt)
         {
-            if (found->second.width >= 1152 && found->second.scale != wanted)
+            // Once for the whole change: nothing already submitted or being recorded names
+            // these afterwards, so every destroy below is only a destroy.
+            RetireBeforeDestroy();
+            for (auto found = g.targets.begin(); found != g.targets.end();)
             {
+                if (!vk::dynscale::NeedsRescale(found->second.width, found->second.scale, wanted))
+                {
+                    ++found;
+                    continue;
+                }
                 DestroyTarget(found->second);
                 found = g.targets.erase(found);
             }
-            else ++found;
         }
         g.sceneScale = wanted;
-        LOGI("renderer: the scene scale is now %.4g of 1280x720 (%ux%u), was %.4g (heat status %d)", wanted,
-             HostOf(1280, wanted), HostOf(720, wanted), was, g.thermalStatus.load(std::memory_order_relaxed));
+        LOGI("renderer: the scene scale is now %.4g of 1280x720 (%ux%u), was %.4g (%u full-frame surfaces rebuilt, heat status %d)",
+             wanted, HostOf(1280, wanted), HostOf(720, wanted), was, rebuilt,
+             g.thermalStatus.load(std::memory_order_relaxed));
     }
 
     VkRenderPass GetRenderPass(VkFormat colourFormat, VkFormat depthFormat, VkSampleCountFlagBits samples)
