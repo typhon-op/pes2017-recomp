@@ -257,11 +257,12 @@ frame_gen	Geração de fotogramas (30 a 60)
 frame_gen_hint	O jogo desenha 30 fotogramas por segundo e um fotograma criado entre cada dois preenche os intervalos, por isso o ecrã de 60 Hz mantém-se fluido por cerca de metade do trabalho e do calor. O movimento rápido pode parecer desfocado. Enquanto está ligado, fixa o limite em 30 fps.
 screen_scaling	Escala do ecrã
 scaling_preserve	Manter a proporção
+scaling_fit	Manter 16:9
 scaling_stretch	Esticar para encher o ecrã
 scaling_hint	Como a imagem é ajustada a este ecrã. Aplica-se no arranque seguinte.
-scaling_preserve_hint	A imagem mantém a forma. Um ecrã mais largo que 16:9 é enchido alargando a câmara do jogo; um tablet 4:3 ou 16:10 mostra barras negras acima e abaixo do relvado, e um ecrã cujo antigo interruptor Ecrã largo estava desligado mantém as barras nas laterais (PES17_ASPECT).
+scaling_preserve_hint	A imagem mantém a forma. Um ecrã mais largo que 16:9 é enchido alargando a câmara do jogo; um tablet 4:3 ou 16:10 mostra barras negras acima e abaixo do relvado (PES17_ASPECT).
+scaling_fit_hint	A imagem 16:9 da consola, o maior possível. Barras nas laterais de um ecrã alto de telemóvel e acima e abaixo num tablet 4:3. É a imagem que uma instalação tinha quando o antigo interruptor Ecrã largo estava desligado (PES17_SCALING).
 scaling_stretch_hint	A imagem é esticada por todo o ecrã, barras negras incluídas. O tablet enche o seu painel; a imagem fica um pouco mais alta ou mais larga do que a desenhada pela consola, que é o que esticar significa (PES17_SCALING).
-scaling_legacy_hint	Esta instalação mantém a imagem 16:9 com barras nas laterais que o antigo interruptor Ecrã largo dava. Escolha outra vez Manter a proporção para encher o ecrã alargando a câmara do jogo.
 fsr_sharp	Nítidez: %1$.1f
 fps_limit	Limite de fotogramas: %1$d FPS
 fps_limit_off	Limite de fotogramas: desligado (60 FPS)

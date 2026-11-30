@@ -15,8 +15,9 @@ resolved by hit-testing that layout (`TouchOverlayView.geometryFor`), never by
 mapping a finger onto game pixels: what the pad sends is a controller state, so
 there is no screen-to-game coordinate conversion anywhere to keep in step. Screen
 scaling (Settings > Display > Screen scaling) therefore moves nothing -- under
-Preserve aspect ratio and Stretch to fill screen alike, every control stays under
-the same thumb in the same place, and the stick arithmetic below is unchanged.
+Preserve aspect ratio, Keep 16:9 and Stretch to fill screen alike, every control
+stays under the same thumb in the same place, and the stick arithmetic below is
+unchanged.
 
 Sources for the game's own scheme: the official PES 2017 manual's control pages
 (cancel pass/shot is listed as **B / X / Y then A**; sprint dribble is

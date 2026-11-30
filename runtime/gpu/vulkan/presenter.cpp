@@ -737,16 +737,15 @@ namespace
     // black. Nothing is squashed, and the window can be any shape at all.
     // Under PES17_ASPECT the title's cameras were made for that shape
     // (main.cpp's Widen), so the frame is shown at it rather than at its own
-    // 16:9. Under Screen scaling > Stretch the frame fills the window, whatever
-    // its shape: a 4:3 tablet has no black bars, at the cost of a picture
-    // stretched to the panel.
+    // 16:9 -- and only under Preserve does that aspect apply, which the header
+    // enforces so a policy cannot be widened twice. Keep 16:9 asks for the
+    // console's own picture and ignores the aspect; Stretch fills the window,
+    // whatever its shape: a 4:3 tablet has no black bars, at the cost of a
+    // picture stretched to the panel.
     void Letterbox(uint32_t frameWidth, uint32_t frameHeight, VkOffset3D& from, VkOffset3D& to)
     {
         static const double aspect = env::Real("PES17_ASPECT");
-        // The widening is what Preserve does instead of bars on a screen wider
-        // than 16:9; a stretched frame is the window's shape already, so it is
-        // not widened as well.
-        const double cameraAspect = ScalingMode() == vk::geometry::Scaling::Preserve ? aspect : 0.0;
+        const double cameraAspect = aspect;
         const vk::geometry::Rect rect = vk::geometry::Destination(
             g.extent.width, g.extent.height, frameWidth, frameHeight, ScalingMode(), cameraAspect);
         from = { rect.x, rect.y, 0 };

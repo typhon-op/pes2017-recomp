@@ -971,20 +971,18 @@ class GameActivity : AppCompatActivity(), NativeListener {
         }
         NativeBridge.nativeSetOption("PES17_FPS_LIMIT", fpsOverride?.takeIf { it.isNotEmpty() } ?: fpsLimit)
         // How the finished frame is fitted to this screen (Settings > Display >
-        // Screen scaling). Preserve keeps the picture's shape, and on a screen
-        // wider than 16:9 the title's cameras are widened to it instead of
-        // leaving black bars at the sides; a screen narrower than 16:9, like a
-        // 4:3 tablet, is letterboxed. Stretch covers the whole panel at whatever
-        // shape it has, so no aspect is sent and the presenter fills the
-        // window. An install that had the old Widescreen switch off keeps its
-        // 16:9 letterbox: Preserve for it sends no aspect either, so its picture
-        // is the one it has always had (Prefs.widescreenOff). Read once as the
-        // run starts, like every other switch.
+        // Screen scaling, ScreenScaling). Preserve keeps the picture's shape and
+        // widens the title's cameras on a screen wider than 16:9 instead of
+        // leaving bars at the sides; a screen narrower than 16:9, like a 4:3
+        // tablet, is letterboxed. Keep 16:9 is the console's own picture, bars
+        // at the sides and no aspect sent; Stretch covers the whole panel at
+        // whatever shape it has. Read once as the run starts, like every other
+        // switch.
         val scaling = prefs.screenScaling
         NativeBridge.nativeSetOption("PES17_SCALING", ScreenScaling.option(scaling))
         NativeBridge.nativeSetOption(
             "PES17_ASPECT",
-            if (ScreenScaling.widensCameras(scaling, prefs.widescreenOff))
+            if (ScreenScaling.widensCameras(scaling))
                 String.format(Locale.US, "%.4f", screenAspect())
             else "",
         )

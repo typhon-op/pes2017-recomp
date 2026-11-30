@@ -7,7 +7,7 @@
 // whole of the window, or the largest rectangle of the frame's shape that fits
 // in it, centred.
 //
-// Two policies, from Settings > Display > Screen scaling (PES17_SCALING):
+// Three policies, from Settings > Display > Screen scaling (PES17_SCALING):
 //
 //  - Preserve (the default, and what the presenter has always done): the frame
 //    keeps its proportions. It is as large as fits in the window, centred, and
@@ -16,6 +16,10 @@
 //    filled instead by widening the title's cameras (PES17_ASPECT, main.cpp's
 //    Widen), so the frame that arrives is already the screen's shape and there
 //    is nothing left to bar; that is why the wider frame is computed here too.
+//  - Fit: the same letterbox with no camera widening at all -- the console's own
+//    16:9 picture, bars at the sides of a tall screen. That is the picture an
+//    install had when the old "Widescreen (fill the screen)" switch was off,
+//    and it is a policy of its own so the choice survives in the app.
 //  - Stretch: the whole window, whatever its shape. A tablet's 4:3 or 16:10
 //    panel has no black bars and the picture is stretched to it.
 //
@@ -35,6 +39,7 @@ namespace vk::geometry
     enum class Scaling
     {
         Preserve,
+        Fit,
         Stretch,
     };
 
@@ -69,7 +74,11 @@ namespace vk::geometry
         // shape by definition.
         if (scaling == Scaling::Stretch) return rect;
 
-        frameWidth = WidenedWidth(frameWidth, frameHeight, cameraAspect);
+        // Only Preserve widens: Fit asks for the 16:9 picture however wide the
+        // screen is, and a caller that hands it an aspect must not be able to
+        // stretch it twice.
+        if (scaling == Scaling::Preserve)
+            frameWidth = WidenedWidth(frameWidth, frameHeight, cameraAspect);
         // A frame with no area (nothing has been drawn yet) has no proportions
         // to keep: the window is as good an answer as any, and it cannot divide
         // by zero.
@@ -96,10 +105,15 @@ namespace vk::geometry
                uint64_t(rect.y) + rect.height >= uint64_t(surfaceHeight);
     }
 
-    // PES17_SCALING: "stretch" fills the screen; unset, empty, "preserve" or
-    // anything this build does not know keeps the frame's shape.
+    // PES17_SCALING: "stretch" fills the screen, "fit" keeps the console's
+    // 16:9 picture; unset, empty, "preserve" or anything this build does not
+    // know is Preserve, which widens the cameras instead of barring a wide
+    // screen.
     inline Scaling FromSwitch(const char* value)
     {
-        return (value && std::strcmp(value, "stretch") == 0) ? Scaling::Stretch : Scaling::Preserve;
+        if (!value) return Scaling::Preserve;
+        if (std::strcmp(value, "stretch") == 0) return Scaling::Stretch;
+        if (std::strcmp(value, "fit") == 0) return Scaling::Fit;
+        return Scaling::Preserve;
     }
 }

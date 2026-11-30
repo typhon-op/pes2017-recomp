@@ -302,11 +302,15 @@ dropped, so a hidden window never stalls the game. The window is resizable and
 keeps the picture's shape: as large as fits, centred, the rest black -- and a
 screen wider than 16:9 is filled instead by widening the title's cameras
 (`PES17_ASPECT`, [switches.md](switches.md)), so the frame arrives at the
-screen's shape and there is nothing left to bar. Stretch fills the window at
-whatever shape it has: a 4:3 or 16:10 tablet gets no black bars and the picture
-is stretched to the panel. Neither changes the renderer's resolution -- only the
-destination rectangle of the blit that puts the finished frame on the swapchain
-image -- and neither moves the touch pad, which is laid out in window space
+screen's shape and there is nothing left to bar. Keep 16:9 is the console's own
+picture letterboxed -- bars at the sides of a tall phone, above and below on a
+4:3 tablet -- and it sends no aspect at all: the picture an install kept when the
+old Widescreen switch was off, now one of the three options rather than a state
+the settings page could not show. Stretch fills the window at whatever shape it
+has: a 4:3 or 16:10 tablet gets no black bars and the picture is stretched to the
+panel. None of them changes the renderer's resolution -- only the destination
+rectangle of the blit that puts the finished frame on the swapchain image -- and
+none moves the touch pad, which is laid out in window space
 ([touch-controls.md](touch-controls.md)).
 
 The frame's rectangle is computed from the window's size and the frame's, so it

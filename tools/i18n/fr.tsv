@@ -257,11 +257,12 @@ frame_gen	Génération d’images (30 à 60)
 frame_gen_hint	Le jeu dessine 30 images par seconde et une image créée entre deux comble les trous : l’écran 60 Hz reste fluide pour environ la moitié du travail et de la chaleur. Les mouvements rapides peuvent paraître flous. Impose la limite à 30 fps quand c’est actif.
 screen_scaling	Mise à l’échelle de l’écran
 scaling_preserve	Conserver les proportions
+scaling_fit	Conserver le 16:9
 scaling_stretch	Étirer pour remplir l’écran
 scaling_hint	Comment l’image est ajustée à cet écran. Prise d’effet au prochain démarrage.
-scaling_preserve_hint	L’image garde sa forme. Un écran plus large que 16:9 est rempli en élargissant la caméra du jeu ; une tablette 4:3 ou 16:10 affiche des bandes noires au-dessus et au-dessous du terrain, et un écran dont l’ancien interrupteur Grand écran était désactivé garde ses bandes sur les côtés (PES17_ASPECT).
+scaling_preserve_hint	L’image garde sa forme. Un écran plus large que 16:9 est rempli en élargissant la caméra du jeu ; une tablette 4:3 ou 16:10 affiche des bandes noires au-dessus et au-dessous du terrain (PES17_ASPECT).
+scaling_fit_hint	L’image 16:9 de la console, aussi grande que possible. Bandes sur les côtés d’un écran de téléphone haut, au-dessus et au-dessous sur une tablette 4:3. C’est l’image que gardait une installation dont l’ancien interrupteur Grand écran était désactivé (PES17_SCALING).
 scaling_stretch_hint	L’image est étirée sur tout l’écran, bandes noires comprises. La tablette remplit son panneau ; l’image est un peu plus haute ou plus large que celle dessinée par la console, ce qui est le sens d’un étirement (PES17_SCALING).
-scaling_legacy_hint	Cette installation garde l’image 16:9 avec des bandes sur les côtés que donnait l’ancien interrupteur Grand écran. Choisissez de nouveau Conserver les proportions pour remplir l’écran en élargissant la caméra du jeu.
 fsr_sharp	Netteté : %1$.1f
 fps_limit	Limite de fréquence d’images : %1$d FPS
 fps_limit_off	Limite de fréquence d’images : désactivée (60 FPS)

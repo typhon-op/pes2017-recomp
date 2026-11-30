@@ -71,8 +71,9 @@ Game files go to `Android/data/com.pes2017.recomp/files/game/` (about 6.5 GB; pl
 - **Picture settings:** display resolution, internal render multiplier (1x to 3x), match render quality, FSR
   sharpening upscale, multisampling for clean pitch lines, and a larger match ball that is easier to follow on a
   small screen.
-- **Screen scaling:** keep the picture's shape (a phone is filled by widening the game's camera), or stretch
-  it to fill the screen -- the option that gives a tablet the whole panel with no black bars.
+- **Screen scaling:** keep the picture's shape (a phone is filled by widening the game's camera), keep the
+  console's own 16:9 picture with bars at the sides, or stretch it to fill the screen -- the option that gives a
+  tablet the whole panel with no black bars.
 - **Performance presets:** High, Medium and Low, chosen from what your phone looks like. Medium and Low lower
   the picture quality when the phone gets hot or the GPU falls behind, to keep the frame rate steadier.
 - **FPS limit:** matches your screen's refresh rate by default.

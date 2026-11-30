@@ -1,0 +1,156 @@
+name: Checks
+
+# The two kinds of check this repository can run without a disc and without a
+# phone. Neither builds the engine: the recompiled title needs the guest code
+# made from the disc's own executables, which is in no repository.
+#
+#   cpp      -- the header-only and single-file checks in tests/ (frame geometry,
+#               pacing, the stick curves, the block-compressed decoder, ...),
+#               built from tests/CMakeLists.txt. That is a project of its own
+#               precisely so it configures on a tree the root build refuses.
+#   android  -- the app's JVM unit tests, `./gradlew :app:testDebugUnitTest`:
+#               Screen scaling's policy (ScreenScalingTest) and the translation
+#               checks among them. These compile the app's Kotlin, which is what
+#               a settings change has to pass before it can reach a device.
+#
+# Why the android job fetches an engine it never builds: app/build.gradle.kts
+# points externalNativeBuild at the root CMakeLists unless -PprebuiltNative is
+# given, and the root configure needs the guest code. With -PprebuiltNative the
+# app takes an existing libpes17.so instead and Gradle runs no CMake at all --
+# the same way build-debug-apk.yml builds. tools/fetch_engine.sh fetches the
+# engine pinned in tools/engine_pin.sh and checks both of its hashes.
+#
+# Triggers mirror build-debug-apk.yml, plus pull requests, so a change is
+# checked before it is merged and every work branch gets a run.
+on:
+  push:
+    branches:
+      - main
+      - 'freebuff/**'
+      - 'fix1'
+      - 'tfix5'
+      - 'typhonstickfix*'
+      - 'typhonfix*'
+  pull_request:
+  workflow_dispatch:
+
+# One run per branch: a push while an older run is still going replaces it, so
+# the newest commit is the one with a result.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  cpp:
+    name: C++ checks (ctest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # bc_decoder.cpp answers Vulkan format constants and includes the header
+      # for them. The package also makes CMake find Vulkan, which turns the
+      # decoder's PES17_HAVE_VULKAN path on -- the one a phone takes.
+      - name: Vulkan headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libvulkan-dev
+
+      - name: Configure
+        run: cmake -S tests -B build-tests -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build-tests
+
+      # A check that fails prints what it expected and what it got; the exit
+      # status is ctest's, so a red job is a red check and not a pipeline.
+      - name: Run
+        run: ctest --test-dir build-tests --output-on-failure
+
+  android:
+    name: Android unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+          # Hashes the wrapper properties and every build script, so the Gradle
+          # cache is only reused when the build itself has not changed.
+          cache: 'gradle'
+
+      # The same SDK setup as build-debug-apk.yml, done with Google's own tools
+      # rather than a third-party action so a failure is a line of shell.
+      - name: Set up Android SDK environment
+        run: |
+          echo "ANDROID_HOME=$HOME/android-sdk" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$HOME/android-sdk" >> "$GITHUB_ENV"
+          mkdir -p "$HOME/android-sdk"
+
+      - name: Cache the Android SDK
+        uses: actions/cache@v4
+        with:
+          path: ~/android-sdk
+          key: android-sdk-35.0.0-${{ runner.os }}-v1
+
+      - name: Install SDK components via sdkmanager
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="$HOME/android-sdk"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools"
+
+          CMDLINE_TOOLS_URL="https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip"
+          curl -sSL --retry 3 "$CMDLINE_TOOLS_URL" -o /tmp/cmdline-tools.zip
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          unzip -q /tmp/cmdline-tools.zip -d "$ANDROID_HOME/cmdline-tools"
+          rm -rf "$ANDROID_HOME/cmdline-tools/latest"
+          mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          rm /tmp/cmdline-tools.zip
+
+          # Not piped through `yes`: under pipefail a `yes` closed early fails
+          # the pipeline even when the install succeeded.
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+          sdkmanager --list_installed
+
+      # See the top of the file: no CMake runs in this job, the apk's engine is
+      # an input. The script prints the tag, commit and hashes it accepted.
+      - name: Fetch the pinned engine
+        run: |
+          chmod +x tools/fetch_engine.sh
+          ./tools/fetch_engine.sh "$GITHUB_WORKSPACE/libpes17_prebuilt"
+
+      - name: Unit tests
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :app:testDebugUnitTest \
+            -PprebuiltNative="$GITHUB_WORKSPACE/libpes17_prebuilt" --stacktrace
+
+      # A failing test is read from its report, and the report only exists on
+      # the runner.
+      - name: Upload test reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pes17-unit-test-reports
+          path: |
+            android/app/build/reports/tests/
+            android/app/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

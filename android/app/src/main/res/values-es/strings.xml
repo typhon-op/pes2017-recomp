@@ -282,11 +282,12 @@
     <string name="fsr_sharp" formatted="false">Nítidez: %1$.1f</string>
     <string name="screen_scaling">Escalado de pantalla</string>
     <string name="scaling_preserve">Mantener la relación de aspecto</string>
+    <string name="scaling_fit">Mantener 16:9</string>
     <string name="scaling_stretch">Estirar para llenar la pantalla</string>
     <string name="scaling_hint">Cómo se ajusta la imagen a esta pantalla. Se aplica en el siguiente arranque.</string>
-    <string name="scaling_preserve_hint">La imagen mantiene su forma. Una pantalla más ancha que 16:9 se llena ensanchando la cámara del juego; una tableta 4:3 o 16:10 muestra franjas negras arriba y abajo del campo, y una cuyo antiguo interruptor Pantalla completa estaba desactivado conserva las franjas a los lados (PES17_ASPECT).</string>
+    <string name="scaling_preserve_hint">La imagen mantiene su forma. Una pantalla más ancha que 16:9 se llena ensanchando la cámara del juego; una tableta 4:3 o 16:10 muestra franjas negras arriba y abajo del campo (PES17_ASPECT).</string>
+    <string name="scaling_fit_hint">La imagen 16:9 de la consola, tan grande como quepa. Franjas a los lados de una pantalla alta de teléfono, y arriba y abajo en una tableta 4:3. Es la imagen que tenía una instalación con el antiguo interruptor Pantalla completa desactivado (PES17_SCALING).</string>
     <string name="scaling_stretch_hint">La imagen se estira por toda la pantalla, franjas negras incluidas. La tableta llena su panel; la imagen queda algo más alta o más ancha de lo que dibuja la consola, que es lo que significa estirar (PES17_SCALING).</string>
-    <string name="scaling_legacy_hint">Esta instalación conserva la imagen 16:9 con franjas a los lados que daba el antiguo interruptor Pantalla completa. Vuelve a elegir Mantener la relación de aspecto para llenar la pantalla ensanchando la cámara del juego.</string>
     <string name="fps_limit">Límite de fotogramas: %1$d FPS</string>
     <string name="fps_limit_off">Límite de fotogramas: desactivado (60 FPS)</string>
     <string name="match_refresh">Ajustar la pantalla al límite de fotogramas</string>

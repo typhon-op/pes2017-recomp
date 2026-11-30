@@ -115,6 +115,24 @@ static void Stretch()
            "stretch: the camera aspect does not change the destination");
 }
 
+// ---- fit: the console's 16:9 picture, letterboxed --------------------------
+static void Fit()
+{
+    // Keep 16:9 is the picture an install had with the old Widescreen switch
+    // off: the frame keeps its own proportions and nothing widens the cameras.
+    // A phone therefore gets bars at the sides rather than a wider view.
+    Expect(Destination(1920, 1080, 1280, 720, Scaling::Fit), 0, 0, 1920, 1080,
+           "fit: a 16:9 window is filled exactly");
+    Expect(Destination(2400, 1080, 1280, 720, Scaling::Fit), 240, 0, 1920, 1080,
+           "fit: a 20:9 phone is pillarboxed");
+    Expect(Destination(1024, 768, 1280, 720, Scaling::Fit), 0, 96, 1024, 576,
+           "fit: a 4:3 tablet is letterboxed above and below");
+    // A caller that hands it an aspect (the app sends none for Fit) must not be
+    // able to widen the picture and leave it stretched as well as barred.
+    Expect(Destination(2400, 1080, 1280, 720, Scaling::Fit, 2400.0 / 1080.0), 240, 0, 1920, 1080,
+           "fit: an aspect handed in does not widen the picture");
+}
+
 // ---- the widened frame -----------------------------------------------------
 static void Widening()
 {
@@ -145,7 +163,7 @@ static void Cases()
     {
         for (const auto& frame : frames)
         {
-            for (Scaling scaling : { Scaling::Preserve, Scaling::Stretch })
+            for (Scaling scaling : { Scaling::Preserve, Scaling::Fit, Scaling::Stretch })
             {
                 for (double aspect : { 0.0, 4.0 / 3.0, 16.0 / 9.0, 2.2222, 3.0 })
                 {
@@ -166,6 +184,15 @@ static void Cases()
                     if (scaling == Scaling::Stretch)
                         Check(Covers(r, surface[0], surface[1]),
                               "cases: stretch covers the window");
+                    // Fit is Preserve's letterbox exactly, whatever aspect the
+                    // caller passed: the picture it asks for is the console's.
+                    if (scaling == Scaling::Fit)
+                    {
+                        const Rect p = Destination(surface[0], surface[1], frame[0], frame[1],
+                                                   Scaling::Preserve);
+                        Check(r.x == p.x && r.y == p.y && r.width == p.width && r.height == p.height,
+                              "cases: fit letterboxes as preserve does without an aspect");
+                    }
                 }
             }
         }
@@ -184,6 +211,7 @@ static void Cases()
 
     // The switch, as the app writes it (PES17_SCALING).
     Check(FromSwitch("stretch") == Scaling::Stretch, "switch: stretch is stretch");
+    Check(FromSwitch("fit") == Scaling::Fit, "switch: fit is fit");
     Check(FromSwitch("preserve") == Scaling::Preserve, "switch: preserve is preserve");
     Check(FromSwitch(nullptr) == Scaling::Preserve, "switch: unset is preserve, the default");
     Check(FromSwitch("") == Scaling::Preserve, "switch: empty is preserve");
@@ -194,6 +222,7 @@ static void Cases()
 int main()
 {
     Preserve();
+    Fit();
     Stretch();
     Widening();
     Cases();

@@ -185,40 +185,28 @@ class Prefs(context: Context) {
 
     /**
      * How the finished frame is fitted to the screen ([ScreenScaling]):
-     * [ScreenScaling.PRESERVE] keeps the picture's shape -- the 16:9 frame
-     * letterboxed, or the title's cameras widened when the screen is wider than
-     * 16:9 (PES17_ASPECT) -- and [ScreenScaling.STRETCH] fills the whole panel
-     * (PES17_SCALING). Preserve by default, which is what the app did before the
-     * choice existed.
+     * [ScreenScaling.PRESERVE] (the default), [ScreenScaling.FIT] or
+     * [ScreenScaling.STRETCH]. Sent as `PES17_SCALING`, and as `PES17_ASPECT`
+     * only under Preserve.
      *
-     * Replaces the old "Widescreen (fill the screen)" switch: that was the
+     * Replaces the old "Widescreen (fill the screen)" switch, which was the
      * Preserve path and only ever filled a screen *wider* than 16:9, so on a
-     * tablet it did nothing and the bars stayed (issue #8). Choosing here drops
-     * the old key, so from then on this value alone decides -- see
-     * [widescreenOff] for what an install that never touches it keeps.
+     * tablet it did nothing and the bars stayed (issue #8). An install that had
+     * that switch turned off reads as [ScreenScaling.FIT] until it chooses
+     * something here -- the picture it already had, now one of the options
+     * shown ([ScreenScaling.migrated]). Writing a value drops the old key, so
+     * the migration ends at the player's first choice.
      */
     var screenScaling: String
-        get() = ScreenScaling.normalize(store.getString(KEY_SCREEN_SCALING, null))
+        get() = ScreenScaling.migrated(
+            store.getString(KEY_SCREEN_SCALING, null),
+            store.contains(KEY_LEGACY_WIDESCREEN) && !store.getBoolean(KEY_LEGACY_WIDESCREEN, true),
+        )
         set(value) = store.edit()
             .putString(KEY_SCREEN_SCALING, ScreenScaling.normalize(value))
-            // The player has chosen a scaling; the old switch stops overriding it.
+            // The player has chosen a scaling; the old switch stops applying.
             .remove(KEY_LEGACY_WIDESCREEN)
             .apply()
-
-    /**
-     * Whether this install had the old "Widescreen (fill the screen)" switch
-     * turned off, and has not chosen a scaling since.
-     *
-     * The old switch defaulted to on and only wrote its key when a player
-     * changed it, so a key holding `false` is someone who deliberately asked for
-     * the 16:9 picture with bars at the sides rather than widened cameras. They
-     * get Preserve aspect ratio, which is why [Prefs.screenScaling] reads that
-     * for everyone, but no `PES17_ASPECT` is sent for them: their picture is
-     * exactly the one they had. Picking either radio option in Settings removes
-     * this key, so a stale preference can never outlive an explicit choice.
-     */
-    val widescreenOff: Boolean
-        get() = store.contains(KEY_LEGACY_WIDESCREEN) && !store.getBoolean(KEY_LEGACY_WIDESCREEN, true)
 
     /**
      * Frames a second the match is limited to (PES17_FPS_LIMIT), for heat and battery: 30 to 60
@@ -855,7 +843,7 @@ class Prefs(context: Context) {
         private const val KEY_FPS_LIMIT = "fpsLimit"
         private const val KEY_SCREEN_SCALING = "screenScaling"
 
-        /** The key the pre-Screen-scaling "Widescreen" switch wrote; read only, for its off value. */
+        /** The key the pre-Screen-scaling "Widescreen" switch wrote; read only, to migrate its off value. */
         private const val KEY_LEGACY_WIDESCREEN = "widescreen"
         private const val KEY_LOW_MEMORY = "lowMemory"
         private const val KEY_PENDING_FOLDER = "pendingFolder"

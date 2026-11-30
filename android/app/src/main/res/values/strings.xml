@@ -390,11 +390,12 @@
     <string name="fsr_sharp">Sharpness: %1$.1f</string>
     <string name="screen_scaling">Screen scaling</string>
     <string name="scaling_preserve">Preserve aspect ratio</string>
+    <string name="scaling_fit">Keep 16:9</string>
     <string name="scaling_stretch">Stretch to fill screen</string>
     <string name="scaling_hint">How the picture is fitted to this screen. Takes effect on the next start.</string>
-    <string name="scaling_preserve_hint">The picture keeps its shape. A screen wider than 16:9 is filled by widening the game\'s camera; a 4:3 or 16:10 tablet shows black bars above and below the pitch, and one whose old Widescreen switch was off keeps its bars at the sides (PES17_ASPECT).</string>
+    <string name="scaling_preserve_hint">The picture keeps its shape. A screen wider than 16:9 is filled by widening the game\'s camera; a 4:3 or 16:10 tablet shows black bars above and below the pitch (PES17_ASPECT).</string>
+    <string name="scaling_fit_hint">The console\'s own 16:9 picture, as large as fits. Bars at the sides of a tall phone screen, above and below on a 4:3 tablet. This is the picture an install had when the old Widescreen switch was off (PES17_SCALING).</string>
     <string name="scaling_stretch_hint">The picture is stretched over the whole screen, black bars and all. A tablet fills its panel; the picture is a little taller or wider than the console drew it, which is what stretching means (PES17_SCALING).</string>
-    <string name="scaling_legacy_hint">This install keeps the 16:9 picture with bars at the sides that the old Widescreen switch gave it. Choose Preserve aspect ratio again to fill the screen by widening the game\'s camera instead.</string>
     <string name="fps_limit">Frame rate limit: %1$d FPS</string>
     <string name="fps_limit_off">Frame rate limit: off (60 FPS)</string>
     <string name="match_refresh">Match the screen to the frame limit</string>

@@ -282,11 +282,12 @@
     <string name="fsr_sharp" formatted="false">Netteté : %1$.1f</string>
     <string name="screen_scaling">Mise à l’échelle de l’écran</string>
     <string name="scaling_preserve">Conserver les proportions</string>
+    <string name="scaling_fit">Conserver le 16:9</string>
     <string name="scaling_stretch">Étirer pour remplir l’écran</string>
     <string name="scaling_hint">Comment l’image est ajustée à cet écran. Prise d’effet au prochain démarrage.</string>
-    <string name="scaling_preserve_hint">L’image garde sa forme. Un écran plus large que 16:9 est rempli en élargissant la caméra du jeu ; une tablette 4:3 ou 16:10 affiche des bandes noires au-dessus et au-dessous du terrain, et un écran dont l’ancien interrupteur Grand écran était désactivé garde ses bandes sur les côtés (PES17_ASPECT).</string>
+    <string name="scaling_preserve_hint">L’image garde sa forme. Un écran plus large que 16:9 est rempli en élargissant la caméra du jeu ; une tablette 4:3 ou 16:10 affiche des bandes noires au-dessus et au-dessous du terrain (PES17_ASPECT).</string>
+    <string name="scaling_fit_hint">L’image 16:9 de la console, aussi grande que possible. Bandes sur les côtés d’un écran de téléphone haut, au-dessus et au-dessous sur une tablette 4:3. C’est l’image que gardait une installation dont l’ancien interrupteur Grand écran était désactivé (PES17_SCALING).</string>
     <string name="scaling_stretch_hint">L’image est étirée sur tout l’écran, bandes noires comprises. La tablette remplit son panneau ; l’image est un peu plus haute ou plus large que celle dessinée par la console, ce qui est le sens d’un étirement (PES17_SCALING).</string>
-    <string name="scaling_legacy_hint">Cette installation garde l’image 16:9 avec des bandes sur les côtés que donnait l’ancien interrupteur Grand écran. Choisissez de nouveau Conserver les proportions pour remplir l’écran en élargissant la caméra du jeu.</string>
     <string name="fps_limit">Limite de fréquence d’images : %1$d FPS</string>
     <string name="fps_limit_off">Limite de fréquence d’images : désactivée (60 FPS)</string>
     <string name="match_refresh">Accorder l’écran à la limite d’images</string>
