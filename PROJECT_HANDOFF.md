@@ -1551,3 +1551,13 @@ Both are versionCode 62 / `V0.2.5-native`, both carry `libpes17.so` `cf336cf9...
 (checked by unzipping them), and both pass `zipalign -c -P 16 4`. The release
 build ran R8; it is unsigned on purpose because the production keystore is not
 on this machine, exactly as the V0.2.4 release was.
+
+**Delivery for versionCode 62 (`V0.2.5-native`).** Debug apk, 58,206,816 B,
+SHA-256 `c7c55d8d...`: <https://gofile.io/d/D5vP1OEO>. Unsigned release apk,
+50,282,634 B, SHA-256 `18596985...`: <https://gofile.io/d/oFE0kDe8>. Checkpoint
+`pes17-tfix8-checkpoint-2026-12-01-vc62.tar.zst`, 236,018,361 B, SHA-256
+`20bd280fee2367bbb19da31ea9f553f26365f82c184c5f52521cbd65baa7c85b`, cut from
+`149f452` (bundle, tree, `ppc/`, both engines, logs, hashes for both apks):
+<https://gofile.io/d/Pkr8NnPw>. The earlier debug apk pair stays up only as
+history; the release apk is unsigned because the production keystore is not on
+this machine. Nothing is on GitHub except the commits.

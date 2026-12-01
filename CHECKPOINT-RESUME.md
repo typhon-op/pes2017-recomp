@@ -4,9 +4,12 @@ Everything needed to resume without rebuilding anything.
 
 ## tfix8 (current, 2026-12-01)
 
-Archive: **`pes17-tfix8-checkpoint-2026-12-01-native.tar.zst`** (the engine
-rebuilt from the XEX). The earlier `pes17-tfix8-checkpoint-2026-12-01.tar.zst`
-is the same code without the native build. Branch `tfix8`, on top of `264cc44`.
+Archive: **`pes17-tfix8-checkpoint-2026-12-01-vc62.tar.zst`** -- the engine
+rebuilt from the XEX, the versionCode 62 / `V0.2.5-native` pin, and the
+`ENGINE_SOURCE=tree` fallback that keeps a build working while the pin has no
+release asset. Two older archives are the same code before the version bump
+(`...-native`) and before the engine was built (`...2026-12-01`). Branch
+`tfix8`, on top of `264cc44`.
 
 | Path in the archive | What it is |
 |---|---|
@@ -18,7 +21,7 @@ is the same code without the native build. Branch `tfix8`, on top of `264cc44`.
 | `engine/reference/libc++_shared.so` | Its C++ runtime, 1,253,544 B, `cd617628...` (byte-identical to the NDK r28c one used here). |
 | `ppc/` | The 1,420 generated C++ files (478 MB) and `PROFILE`, produced from `default.xex`. Regenerable by `build.sh`, but shipping it saves the recompile. |
 | `logs/` | `pes-recomp.log`, `pes-native-build.log`, `gradle-test.log`, `gradle-apk*.log`, `ctest.log`, `ninja.log` from this session. |
-| `HASHES.txt` | SHA-256 of the apk, both engines, the xex and the archive itself. |
+| `HASHES.txt` | SHA-256 of both apks (debug and unsigned release, versionCode 62), both engines, the xex and the archive itself. |
 | `GIT-HEAD.txt`, `ENVIRONMENT.txt` | The commit this was cut from, and the cores / RAM / disk / tool versions actually available. |
 | `CHECKPOINT-RESUME.md`, `PROJECT_HANDOFF.md` | These documents. |
 
