@@ -23,6 +23,7 @@ checks that say whether they contain the new code.
 | Source commit | `5b499667d66edf25b52727990f011fc4d6bb94ed` |
 | Engine | `libpes17.so`, 156,360,464 B, sha256 `bfda68114b8d9c8f6f65054d190bc211c3aea24195c4fd914313a9c935ee2742` |
 | APK inside | `pes17-V0.2.5-native-unsigned.apk`, 55,529,476 B, sha256 `8d524bb10ca9dc108ea4d1545dca946742669cf47b971e9c9e5f3d38d8c264f0`, versionCode 62, versionName V0.2.5, unsigned |
+| Debug APK (not inside) | `pes17-V0.2.5-debug.apk`, 63,756,734 B, sha256 `5b94b61ca995cfa15c3bbb6974196060110f8606e3e22789d63e04120cc041d2`, versionCode 62, versionName V0.2.5-debug, Android debug key: <https://gofile.io/d/Y3Rnw9JL>. Built after the archive was frozen, so it is the one to install; the run that checks it is in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md#v025-apks-the-unsigned-release-and-the-debug-build-2026-12-01) |
 
 The archive carries the tracked tree at that commit, the **1,420 generated `ppc/`
 units** (so no disc is needed to relink), the exact `config/` inputs they were made

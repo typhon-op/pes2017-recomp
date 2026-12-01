@@ -1,6 +1,7 @@
 # PES 2017 Android — Project Handoff
 
-Last updated: 2026-12-01 (native engine built and checkpointed)
+Last updated: 2026-12-01 (native engine built and checkpointed; release and debug APKs
+recorded with their device test plan)
 
 Engine state on 2026-12-01: built from `5b499667d66edf25b52727990f011fc4d6bb94ed`
 (`tfix6` + 15 commits, 23 of the changed files in `runtime/`). Engine
@@ -8,8 +9,13 @@ Engine state on 2026-12-01: built from `5b499667d66edf25b52727990f011fc4d6bb94ed
 `bfda68114b8d9c8f6f65054d190bc211c3aea24195c4fd914313a9c935ee2742`; unsigned APK
 `pes17-V0.2.5-native-unsigned.apk` 55,529,476 B, sha256
 `8d524bb10ca9dc108ea4d1545dca946742669cf47b971e9c9e5f3d38d8c264f0` (versionCode 62,
-versionName V0.2.5). Host checks: `ctest` 25/25, `bc-test` 513,330 checks / 0 failures.
-**No device has run it.** The resumable checkpoint (source + generated `ppc/` + engine
+versionName V0.2.5). A debug build of the same engine, signed and ready to install, is
+`pes17-V0.2.5-debug.apk` 63,756,734 B, sha256
+`5b94b61ca995cfa15c3bbb6974196060110f8606e3e22789d63e04120cc041d2`
+(<https://gofile.io/d/Y3Rnw9JL>); both apks, their checks and the run that would test them
+on a phone are in [the V0.2.5 section](#v025-apks-the-unsigned-release-and-the-debug-build-2026-12-01).
+Host checks: `ctest` 25/25, `bc-test` 513,330 checks / 0 failures. **No device has run
+either apk.** The resumable checkpoint (source + generated `ppc/` + engine
 + APK + logs, archive `pes17-engine-checkpoint-2026-12-01-r2.tar.zst`, sha256
 `121b293a95779dd64437d2ff78f818955181495ff4b4489bfefc86e7c2114fd3`) is linked in
 [FRESH-SESSION-BUILD-HANDOFF.md](FRESH-SESSION-BUILD-HANDOFF.md#checkpoint-archive-2026-12-01).
@@ -1473,3 +1479,119 @@ the only warnings are the engine's own `-Wmissing-field-initializers` ones.
 
 **Not verified.** No engine build, no APK, no device, no compiled Kotlin. Whether the rule
 holds a hot phone's frame time steadier is unmeasured and is not claimed.
+
+## V0.2.5 APKs: the unsigned release and the debug build (2026-12-01)
+
+Both carry the engine built from this branch at `5b49966` -- `libpes17.so` 156,360,464 B,
+sha256 `bfda68114b8d9c8f6f65054d190bc211c3aea24195c4fd914313a9c935ee2742` -- packaged with
+`-PprebuiltNative` from the same `arm64-v8a/` directory (`libpes17.so`, `libc++_shared.so`
+and the hook libraries built by `android/fetch_deps.sh`), so neither recompiled any of the
+runtime. They differ in signing and in what the packager kept.
+
+| | Release | Debug |
+| --- | --- | --- |
+| File | `pes17-V0.2.5-native-unsigned.apk` | `pes17-V0.2.5-debug.apk` |
+| Size | 55,529,476 B | 63,756,734 B |
+| SHA-256 | `8d524bb10ca9dc108ea4d1545dca946742669cf47b971e9c9e5f3d38d8c264f0` | `5b94b61ca995cfa15c3bbb6974196060110f8606e3e22789d63e04120cc041d2` |
+| MD5 | -- | `61104dca5176216b8abc1617f02910ca` |
+| versionCode / versionName | 62 / `V0.2.5` | 62 / `V0.2.5-debug` |
+| Signing | **unsigned on purpose**: `apksigner verify` -> `DOES NOT VERIFY -- Missing META-INF/MANIFEST.MF` | Android debug key; `apksigner verify` passes |
+| Embedded engine | `bfda6811...`, checked inside the apk | `bfda6811...`, checked inside the apk |
+| GoFile | <https://gofile.io/d/NOWREkYz> | <https://gofile.io/d/Y3Rnw9JL> |
+
+Both were built with `JAVA_HOME`/`ANDROID_HOME` from the session's own JDK 17.0.13 and
+SDK 35 (`:app:assembleRelease -PprebuiltNative=...` with `-x lint -x lintVitalRelease`, and
+`:app:assembleDebug -PprebuiltNative=...`). Each was checked with
+`aapt2 dump badging` (version, `arm64-v8a`), `apksigner verify`, and
+`unzip -p ... lib/arm64-v8a/libpes17.so | sha256sum` against `bfda6811...`. The release
+apk is the same one inside the checkpoint archive; the debug apk is not, because the
+archive was frozen before it was built.
+
+**Neither apk has run on a phone.** Everything below is the run that would say what the
+build does, not a result.
+
+### Device test plan for these two apks
+
+**Install.** The debug build is the one to start with -- it is signed and needs no key:
+
+```bash
+adb install -r pes17-V0.2.5-debug.apk
+adb shell dumpsys package com.pes2017.recomp | grep -E 'versionName|versionCode'   # V0.2.5-debug, 62
+```
+
+`INSTALL_FAILED_UPDATE_INCOMPATIBLE` means the debug build already there was signed with a
+different debug key: `adb uninstall com.pes2017.recomp` first, which also clears the saved
+layout and settings. The release apk is unsigned by request: sign it with your own key
+(`apksigner sign --ks ...`) before installing it, and `adb uninstall` the debug build
+first -- both are versionCode 62, so one does not update the other.
+
+**Set up before the run.** Copy your own `default.xex` as usual, then in
+Settings -> Graphics & performance: **Internal resolution 1x** (both adaptive rows are
+disabled at 2x and 3x), **Match render quality 75%**, and turn on **Lower quality when
+hot** and **Lower quality when the GPU falls behind**. Both default to off -- with them off
+neither rule runs and the start-up line below never appears. Then:
+
+```bash
+F=/sdcard/Android/data/com.pes2017.recomp/files
+adb shell "rm -f $F/game.log"; adb logcat -c
+# launch, play into a match (tools/to_ml.sh or the MACRO broadcast), let it run ~3 minutes
+adb pull $F/game.log run1.log
+adb logcat -d -b crash > crash1.log
+```
+
+**1. The BC fallback.** Two kinds of line, neither printed per frame.
+
+- Once at start-up, the device's three answers:
+  `vulkan: compressed textures: BC absent (driver sampling off), ASTC 4x4 on, ETC2 on` --
+  `BC absent` is the case the fallback exists for; `reported`/`on` means the driver samples
+  BC itself.
+- Once per guest format used, at most 64 a run:
+  `texture: guest format 18 (DXT1) 2048x2048, 12 levels -> R8G8B8A8_UNORM (decoded RGBA8)`.
+  The two lines that prove the `4dfc5f3` work specifically are format **59 ->**
+  `(decoded R8)` and format **49 ->** `(decoded R8G8)`; before that commit both became
+  RGBA8. On a device that samples BC they read `(native BC)` instead, which says nothing
+  about the fallback -- force it with `echo PES17_ADRENO_BC=dxt1 > $F/env_override`
+  (restart the app) or use a Mali/Adreno without BC to see the decoded ones.
+- It failed if a block-compressed texture produced
+  `texture: guest format N is BC but this device does not sample it; not creating the
+  image` / `BC texture without device support`, or if logos, adboards or kits are black
+  with no `texture:` line for their format.
+
+**2. The thermal scene scale.**
+
+- At start-up, with both rows on:
+  `renderer: the scene scale moves with the phone's heat and the GPU time: 8/16 to 12/16,
+  passes under 13.0 ms of a 60 fps frame`. `8/16` is the floor, `12/16` is your Match
+  render quality, and `13.0 ms` is 0.78 of the selected limit's frame (`26.0 ms` at 30 fps)
+  -- those numbers moving with the settings is itself the check.
+- On each change: `renderer: the scene scale is now 0.5 of 1280x720 (640x360), was 0.75
+  (3 full-frame surfaces rebuilt, heat status 3)`. One such line per step, never inside a
+  menu or loading screen, never closer than a second apart unless the status got hotter.
+- Every 600 presents the `fstats:` window carries the phone's own status:
+  `... at limit 60, fifo, thermal 2`. `dumpsys thermalservice` beside the log says whether
+  the two agree.
+- A phone that cannot timestamp render passes replaces the start-up line with
+  `renderer: the device cannot timestamp render passes, so the scene scale cannot follow
+  the GPU time` -- then only the heat rule runs, and that is correct, not a failure.
+- To move the heat rule without cooking the phone, start the run warm or use
+  `dumpsys thermalservice` to see the status the listener is given; only a hotter status is
+  obeyed immediately, every other step waits for a world frame.
+
+**3. The write-back hold.**
+
+- `resolve: 07XXXXXX is a screen effect after 30 resolves in 30 frames; its write-backs
+  are held until its run stops` -- the policy has recognised the effect instead of guessing.
+- The flush a frame or two later, not during the effect:
+  `resolve: wrote 1024x1024 back to 07XXXXXX..07XXXXXX (pitch 1024, endian 0, swap 0),
+  frame N, ... ms after it was queued`. A run that never writes a `resolve: wrote` line for
+  a destination that had one before is the regression this rule was rewritten to stop.
+- A match-flow change resets the counts: `resolve: the match flow is Match/MatchIdle;
+  every destination's write-back count starts over`.
+- What the eyes check, on the same run: kits and shirt numbers are coloured in the first
+  composition after a replay, a celebration or a cutscene -- not black -- and they stay
+  coloured deeper into the half than twelve resolves.
+
+Record what `docs/device-validation.md` asks for (build, GPU, settings, `fstats:` fields,
+where it broke) and keep `run1.log`, `crash1.log` and a screenshot of the black-kit moment
+if there is one. A run of this build without those three groups of lines is not evidence
+about any of them.
