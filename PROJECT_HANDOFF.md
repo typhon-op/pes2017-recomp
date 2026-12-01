@@ -1,6 +1,20 @@
 # PES 2017 Android — Project Handoff
 
-Last updated: 2026-11-15 (touch-controls overhaul)
+Last updated: 2026-12-01 (native engine built and checkpointed)
+
+Engine state on 2026-12-01: built from `5b499667d66edf25b52727990f011fc4d6bb94ed`
+(`tfix6` + 15 commits, 23 of the changed files in `runtime/`). Engine
+`libpes17.so` 156,360,464 B, sha256
+`bfda68114b8d9c8f6f65054d190bc211c3aea24195c4fd914313a9c935ee2742`; unsigned APK
+`pes17-V0.2.5-native-unsigned.apk` 55,529,476 B, sha256
+`8d524bb10ca9dc108ea4d1545dca946742669cf47b971e9c9e5f3d38d8c264f0` (versionCode 62,
+versionName V0.2.5). Host checks: `ctest` 25/25, `bc-test` 513,330 checks / 0 failures.
+**No device has run it.** The resumable checkpoint (source + generated `ppc/` + engine
++ APK + logs, archive sha256
+`09017413c315684c765cbb3995495593a11e7ab2f77b06cd24f067fdf6405044`) is linked in
+[FRESH-SESSION-BUILD-HANDOFF.md](FRESH-SESSION-BUILD-HANDOFF.md#checkpoint-archive-2026-12-01).
+
+The touch-controls notes below predate it; nothing in them was changed.
 
 ## Repository and branch
 

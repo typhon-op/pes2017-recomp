@@ -3,10 +3,49 @@
 This is the entry point for a session that has this branch but not the conversation
 that produced it. Read it top to bottom once; then follow §5 and §6 to build.
 
-Nothing here has been built or run on a phone yet. No NDK, JDK or Android SDK was in
-the session that wrote it, and the engine checkpoint was not in the tree, so **the
-native library and the APK do not exist**. Everything below is the shortest path to
-making them exist, plus the checks that say whether they contain the new code.
+The session that wrote this had no NDK, JDK or Android SDK and no checkpoint in the
+tree, so it left **no native library and no APK**. Both exist as of 2026-12-01 — they
+were built from this branch at `5b49966` and frozen in the checkpoint archive below.
+Everything after that section is still the shortest path to rebuilding them, plus the
+checks that say whether they contain the new code.
+
+---
+
+## Checkpoint archive (2026-12-01)
+
+| | |
+| --- | --- |
+| Archive | `pes17-engine-checkpoint-2026-12-01.tar.zst` (142,454,291 B, zstd; 758,097,920 B unpacked) |
+| Download (direct) | https://x0.at/97mH.zst |
+| Mirror (page) | https://gofile.io/d/FwccFdol |
+| SHA-256 | `09017413c315684c765cbb3995495593a11e7ab2f77b06cd24f067fdf6405044` |
+| Source commit | `5b499667d66edf25b52727990f011fc4d6bb94ed` |
+| Engine | `libpes17.so`, 156,360,464 B, sha256 `bfda68114b8d9c8f6f65054d190bc211c3aea24195c4fd914313a9c935ee2742` |
+| APK inside | `pes17-V0.2.5-native-unsigned.apk`, 55,529,476 B, sha256 `8d524bb10ca9dc108ea4d1545dca946742669cf47b971e9c9e5f3d38d8c264f0`, versionCode 62, versionName V0.2.5, unsigned |
+
+The archive carries the tracked tree at that commit, the **1,420 generated `ppc/`
+units** (so no disc is needed to relink), the exact `config/` inputs they were made
+with, `third_party/libadrenotools` at `8fae8ce`, the built engine, the unsigned APK,
+the build logs, `scripts/` and `ENGINE_CHECKPOINT_README.md`. The game image is
+**not** in it (it is the player's own file); the disc hash is passed on the CMake
+command line instead, as CI does.
+
+Resume:
+
+```bash
+tar -I zstd -xf pes17-engine-checkpoint-2026-12-01.tar.zst
+cd pes17-engine-checkpoint-2026-12-01
+export ANDROID_NDK=$HOME/android-ndk-r28c        # 28.2.13676358
+scripts/resume.sh                                # ~25 min at -j4; prints the engine sha256
+tar -I zstd -tf pes17-engine-checkpoint-2026-12-01.tar.zst | wc -l   # 3,635 entries; sha256sum -c CHECKSUMS.sha256 after extraction
+```
+
+Verified in the session that made it: the archive extracts clean, all 3,427 inner
+checksums verify, the CMake configure step and two real compilation units (one
+`ppc/` unit, one `runtime/` unit) run from the extracted copy, and the download link
+returns a file with the same sha256. A **full 1,664-edge rebuild from the archive was
+not re-run**; the identical command completed once in that session and produced the
+engine hash above. No device has run either the engine or the APK.
 
 ---
 
