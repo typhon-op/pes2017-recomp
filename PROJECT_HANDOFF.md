@@ -16,8 +16,9 @@ versionName V0.2.5). A debug build of the same engine, signed and ready to insta
 on a phone are in [the V0.2.5 section](#v025-apks-the-unsigned-release-and-the-debug-build-2026-12-01).
 Host checks: `ctest` 25/25, `bc-test` 513,330 checks / 0 failures. **No device has run
 either apk.** The resumable checkpoint (source + generated `ppc/` + engine
-+ APK + logs, archive `pes17-engine-checkpoint-2026-12-01-r2.tar.zst`, sha256
-`121b293a95779dd64437d2ff78f818955181495ff4b4489bfefc86e7c2114fd3`) is linked in
++ APK + logs, archive `pes17-engine-checkpoint-2026-12-01-r3.tar.zst`, sha256
+`68922d34667a433f61c82cfdf0269acc1343bab16d22bc5fe1735f90063852c0`, <https://gofile.io/d/cmCLLsB8>,
+direct <https://x0.at/Ehce.zst>) is linked in
 [FRESH-SESSION-BUILD-HANDOFF.md](FRESH-SESSION-BUILD-HANDOFF.md#checkpoint-archive-2026-12-01).
 
 The BC fallback work was verified in the built engine, not assumed: the pre-`tfix6`

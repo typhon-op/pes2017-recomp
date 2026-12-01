@@ -15,12 +15,13 @@ checks that say whether they contain the new code.
 
 | | |
 | --- | --- |
-| Archive | `pes17-engine-checkpoint-2026-12-01-r2.tar.zst` (142,455,641 B, zstd; 758,108,160 B unpacked) |
-| Download (direct) | https://x0.at/t8BH.zst |
-| Mirror (page) | https://gofile.io/d/ABm4yiAZ |
-| SHA-256 | `121b293a95779dd64437d2ff78f818955181495ff4b4489bfefc86e7c2114fd3` |
-| Supersedes | `pes17-engine-checkpoint-2026-12-01.tar.zst` (sha256 `09017413c3…`, added 2026-12-01): same trees, engine and APK; r2 only adds the BC fallback verification to `ENGINE_CHECKPOINT_README.md` §8 and `BUILD-INFO.txt` |
-| Source commit | `5b499667d66edf25b52727990f011fc4d6bb94ed` |
+| Archive | `pes17-engine-checkpoint-2026-12-01-r3.tar.zst` (159,506,497 B, zstd; 758,405,120 B unpacked, 3,416 files checksummed) |
+| Download (page) | <https://gofile.io/d/cmCLLsB8> |
+| Download (direct, verified) | <https://x0.at/Ehce.zst> |
+| SHA-256 | `68922d34667a433f61c82cfdf0269acc1343bab16d22bc5fe1735f90063852c0` |
+| MD5 | `e163f4b175b335f1f556fc6bf18825bb` |
+| Supersedes | r2 (`121b293a…`, <https://x0.at/t8BH.zst>, <https://gofile.io/d/ABm4yiAZ>): the **engine, the generated tree and the release APK are byte-identical**; r3 replaces `tree/` with the branch head `8b413a8`, adds `apk/APK-DEBUG.txt` (the debug build's hash and link) and `SIGNALS-STATUS.md` (the ball-carrier / possession / facing work abandoned with no code change, and where to restart it) |
+| Source commit | tree `8b413a8`; engine compiled from `5b49966` -- nothing under `runtime/` changed after it |
 | Engine | `libpes17.so`, 156,360,464 B, sha256 `bfda68114b8d9c8f6f65054d190bc211c3aea24195c4fd914313a9c935ee2742` |
 | APK inside | `pes17-V0.2.5-native-unsigned.apk`, 55,529,476 B, sha256 `8d524bb10ca9dc108ea4d1545dca946742669cf47b971e9c9e5f3d38d8c264f0`, versionCode 62, versionName V0.2.5, unsigned |
 | Debug APK (not inside) | `pes17-V0.2.5-debug.apk`, 63,756,734 B, sha256 `5b94b61ca995cfa15c3bbb6974196060110f8606e3e22789d63e04120cc041d2`, versionCode 62, versionName V0.2.5-debug, Android debug key: <https://gofile.io/d/Y3Rnw9JL>. Built after the archive was frozen, so it is the one to install; the run that checks it is in [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md#v025-apks-the-unsigned-release-and-the-debug-build-2026-12-01) |
@@ -35,11 +36,11 @@ command line instead, as CI does.
 Resume:
 
 ```bash
-tar -I zstd -xf pes17-engine-checkpoint-2026-12-01.tar.zst
-cd pes17-engine-checkpoint-2026-12-01
+tar -I zstd -xf pes17-engine-checkpoint-2026-12-01-r3.tar.zst
+cd pes17-engine-checkpoint-2026-12-01-r3
+sha256sum -c CHECKSUMS.sha256 | tail -3    # 3,416 files
 export ANDROID_NDK=$HOME/android-ndk-r28c        # 28.2.13676358
 scripts/resume.sh                                # ~25 min at -j4; prints the engine sha256
-tar -I zstd -tf pes17-engine-checkpoint-2026-12-01.tar.zst | wc -l   # 3,635 entries; sha256sum -c CHECKSUMS.sha256 after extraction
 ```
 
 Verified in the session that made it: the archive extracts clean, all 3,427 inner
