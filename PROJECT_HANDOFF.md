@@ -1407,3 +1407,10 @@ debug-signed, **58,221,056 B**, SHA-256
 `lib/arm64-v8a/libpes17.so` is the reference engine (`0f23d706...`). Not tested
 on a device: there is no phone or emulator here, so the hold's feel, the
 removed buttons on screen and the option's picture are unverified.
+
+**Delivery for this round.** Debug APK (unsigned build variant, versionCode 61,
+V0.2.4, SHA-256 `afced934...`): <https://gofile.io/d/Oy8rtHgC>. Checkpoint
+archive `pes17-tfix8-checkpoint-2026-12-01.tar.zst`, 55,988,978 B, SHA-256
+`c61fe99ed2c1dd47a60de0d1e7115b26020863cbe9eb6e834e3e41c638fb4495`:
+<https://gofile.io/d/QYP9CgE5>. Neither file is on GitHub. The XEX is not
+distributed at all.
