@@ -1462,13 +1462,28 @@ within 0.015%, 18 fewer functions in the dynamic table, identical alignment,
 SONAME and `NEEDED` list. That is the comparison asked for: a rebuild of the
 same sources, not a copy of the reference.
 
-**APK (this engine).** `app-debug.apk`, versionCode 61, versionName `V0.2.4`,
-debug-signed (certificate SHA-256 `820e606e3638f2b67ff177024923ccd44ace92ad7e5525d3d0bcb18b5a8baded`),
-**58,206,776 B**, SHA-256
-`7e9c68dfc4e571353171832fca1d32924ca50855e858d13df6c5c77f0c9a3f21`. Packaged
+**APK (this engine).** `app-debug.apk`, versionCode **62**, versionName
+**`V0.2.5-native`**, debug-signed (certificate SHA-256
+`820e606e3638f2b67ff177024923ccd44ace92ad7e5525d3d0bcb18b5a8baded`),
+**58,206,816 B**, SHA-256
+`c7c55d8d6bb9e2c08588bace01aaf00504079c23a222ee5107e8af8a0d69bbcf`. Packaged
 `lib/arm64-v8a/libpes17.so` is `cf336cf9...` (verified by unzipping the APK) and
 `libc++_shared.so` is `cd617628...`, the same runtime the reference shipped.
-JVM tests: 518, 0 failures.
+JVM tests: 518, 0 failures. The version was bumped from 61 / `V0.2.4` for
+exactly this reason: an apk carrying a different engine must not claim to be
+the release whose engine it does not have, and Android needs the higher code to
+install it as an update.
+
+**The pin moved with it.** `tools/engine_pin.sh` now names
+`V0.2.5-native` / commit `d7177f8`, `ENGINE_APK_SHA256` = `c7c55d8d...` (this
+apk) and `ENGINE_SO_SHA256` = `cf336cf9...` (the rebuilt library). Both were
+re-derived from the artifacts after the version bump, and `bash -c '. tools/engine_pin.sh'`
+prints values that match `sha256sum` on the apk and on
+`engine/built/libpes17.so`. `V0.2.5-native` has **no GitHub release asset yet**
+(the apk was delivered through GoFile), so `tools/fetch_engine.sh` will 404 -- by
+design -- until that apk is uploaded as the tag's `pes17native.apk`. CI builds
+that fetch the engine will therefore fail loudly rather than package the old
+one; a local build uses `-PprebuiltNative` and is unaffected.
 
 **One trap worth remembering.** Rebuilding the APK in place left a 108 MB file:
 ~50 MB of zero padding sat before `assets/shader_cache.bin`, so `ls` and
@@ -1484,8 +1499,8 @@ this APK, watch `game.log`, and compare against the reference-engine APK if it
 misbehaves (that engine is in the checkpoint archive under `engine/reference/`).
 
 **Delivery for the native rebuild (supersedes the packaging build above).**
-APK with the engine built here, 58,206,776 B, SHA-256 `7e9c68df...`:
-<https://gofile.io/d/3NcEOBVc>. Checkpoint
+APK `pes17-V0.2.5-native-vc62-debug.apk`, 58,206,816 B, SHA-256 `c7c55d8d...`:
+<https://gofile.io/d/r8E4WjoB>. Checkpoint
 `pes17-tfix8-checkpoint-2026-12-01-native.tar.zst`, 236,033,665 B, SHA-256
 `24228e7374264a873a2c695bc089bee99da199a29eccba2e5b746d2dcd65d9f9`
 (ppc/, both engines, logs, hashes): <https://gofile.io/d/5sdwIQ8K>. The earlier

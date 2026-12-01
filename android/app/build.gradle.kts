@@ -65,10 +65,13 @@ android {
         // engine: the version belongs with the engine the apk carries.
         // 61: over the 0.3.10 debug build (60), so this release installs as an
         // update on a phone that has one, as Android requires.
-        versionCode = setting("PES17_VERSION_CODE")?.toIntOrNull() ?: 61
-        // Which build this is, carried inside the apk and shown in the launcher:
-        // exactly "V0.2.4".
-        versionName = setting("PES17_VERSION_NAME") ?: "V0.2.4"
+        // 62: the tfix8 round, carrying the engine rebuilt from the XEX here
+        // rather than the pinned reference, so the two can be told apart by
+        // version alone.
+        versionCode = setting("PES17_VERSION_CODE")?.toIntOrNull() ?: 62
+        // Which build this is, carried inside the apk and shown in the launcher.
+        // "-native" marks the engine compiled from default.xex in this tree.
+        versionName = setting("PES17_VERSION_NAME") ?: "V0.2.5-native"
         buildConfigField("String", "PES_XEX_SHA256", "\"$pesXexSha256\"")
         buildConfigField("String", "BUILD_SHA", "\"${setting("PES17_BUILD_SHA") ?: "local"}\"")
         buildConfigField("String", "BUILD_STAMP", "\"${setting("PES17_BUILD_STAMP") ?: "unstamped"}\"")

@@ -24,30 +24,35 @@
 # Sourced, not executed: no shell options, no output.
 
 ENGINE_REPO=typhon-op/pes2017-recomp
-ENGINE_TAG=V0.2.4
-# Binary only: the engine below was cut from the 0.3.10-tfix6 debug build the
-# player supplied, and nothing from that build's sources is in this tree -- the
-# recompiled tree needs their own default.xex and is not built here. So there is
-# no commit to name, and none is invented.
-ENGINE_COMMIT=binary-only
+ENGINE_TAG=V0.2.5-native
+# Built here, from the tree: d7177f8 is the commit that recorded the rebuild,
+# and the sources that produced the library are that commit's (the later
+# documentation commits change no code). The library was recompiled from the
+# player's own default.xex -- XenonRecomp regenerated ppc/, the NDK r28c
+# compiled it -- so this pin now names a build of this repository rather than a
+# binary-only container somebody supplied.
+ENGINE_COMMIT=d7177f8
 ENGINE_ASSET=pes17native.apk
 # The whole apk, not a bare library: tools/fetch_engine.sh unpacks
 # lib/arm64-v8a out of whichever asset the pin names, hooks and all, which is
 # why every engine release here has been a whole apk. The container whose
-# lib/arm64-v8a this release packages is the 0.3.10-tfix6 debug build
-# (versionCode 60, versionName 0.3.10-tfix6-debug), whose engine is newer than
-# the 0.2.4-auto2 hand-cut build the previous pin named. The asset is a
-# container, not a build input: builds take lib/arm64-v8a from it and the app's
-# own classes from this tree, so the apk published here and an apk built from
-# these sources share an engine.
+# lib/arm64-v8a this release packages is this round's debug apk (versionCode 62,
+# versionName V0.2.5-native), the first one carrying the engine rebuilt from the
+# XEX. The asset is a container, not a build input: builds take lib/arm64-v8a
+# from it and the app's own classes from this tree, so the apk published here and
+# an apk built from these sources share an engine.
 #
-# The outer hash below is the supplied container. Once the signed V0.2.4 apk is
-# uploaded as this tag's pes17native.apk, re-cut ENGINE_APK_SHA256 from that
-# file (signing changes it); ENGINE_SO_SHA256 does not change with signing and
-# is the one that proves the apk carries this engine.
+# NOTE: that tag has no release asset yet. V0.2.5-native is the container
+# delivered for this round through GoFile, not a GitHub release; until the same
+# apk is uploaded as this tag's pes17native.apk, tools/fetch_engine.sh fails with
+# a 404 rather than package a different engine -- which is what the pin is for.
+# The outer hash below is the container as built here; ENGINE_SO_SHA256 does not
+# change with signing and is the one that proves an apk carries this engine.
 ENGINE_URL="https://github.com/$ENGINE_REPO/releases/download/$ENGINE_TAG/$ENGINE_ASSET"
 
-# The container this engine was taken from.
-ENGINE_APK_SHA256=585ccf7bd8b0802895258eb3d204b0dd4bd36c3fd25e5f0e6f35323eba56b705
+# The container this engine was taken from: the V0.2.5-native debug apk,
+# 58,206,816 B.
+ENGINE_APK_SHA256=c7c55d8d6bb9e2c08588bace01aaf00504079c23a222ee5107e8af8a0d69bbcf
 # lib/arm64-v8a/libpes17.so inside that container: what lands in the apk.
-ENGINE_SO_SHA256=0f23d706edc36ecbd0173fd410a9489079482edd31cb56957817b5a185635e68
+# Built here on 2026-12-01 from the player's default.xex; 139,422,208 B stripped.
+ENGINE_SO_SHA256=cf336cf90bcd9d32382ad1c128a269c655f6810b1fbecf76628d569e16700987
