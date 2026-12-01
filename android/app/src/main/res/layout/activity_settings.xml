@@ -352,6 +352,54 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />
 
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/mali_compat" />
+
+                    <RadioGroup
+                        android:id="@+id/mali_compat"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingStart="6dp">
+
+                        <RadioButton
+                            android:id="@+id/mali_compat_auto"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/mali_compat_auto"
+                            android:textColor="?attr/pesText" />
+
+                        <RadioButton
+                            android:id="@+id/mali_compat_off"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/mali_compat_off"
+                            android:textColor="?attr/pesText" />
+
+                        <RadioButton
+                            android:id="@+id/mali_compat_on"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/mali_compat_on"
+                            android:textColor="?attr/pesText" />
+
+                    </RadioGroup>
+
+                    <TextView
+                        android:id="@+id/mali_compat_status"
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+
+                    <TextView
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/mali_compat_hint" />
+
                 </LinearLayout>
 
             </LinearLayout>

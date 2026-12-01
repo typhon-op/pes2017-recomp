@@ -751,4 +751,14 @@
     <string name="cpu_pinning_hint">إلى أي أنوية تُثبَّت خيوط اللعبة نفسها. «تلقائي» هو الترتيب الذي أُجريت به كل القياسات وهو الأسرع بينها. «واسع» يتيح لها استخدام الأنوية الصغيرة أيضًا، للهواتف التي تتراكم فيها على أنوية الأداء. يُطبَّق في المرة القادمة التي تبدأ فيها اللعبة.</string>
     <string name="preset_lowest">الأدنى</string>
     <string name="preset_lowest_hint">«الأدنى» موجّه لهواتف فئة Helio G85 بسرعة 30 إطارًا في الثانية، ولم يُتحقّق منه على جهاز بعد.</string>
+    <string name="mali_compat">توافق Mali</string>
+    <string name="mali_compat_auto">تلقائي</string>
+    <string name="mali_compat_off">إيقاف</string>
+    <string name="mali_compat_on">تشغيل</string>
+    <string name="mali_compat_hint">لوحدات رسوميات ARM Mali التي لا تستطيع قراءة قوام BC المضغوطة. يفحص الوضع التلقائي دعم الصيغ في وحدة الرسوميات عند بدء اللعبة، وفقط عندما تكون BC غير متاحة وASTC متاحة يحوّل تلك القوام إلى ASTC بدلاً من RGBA غير المضغوط. الإيقاف يبقي المسار الأصلي. التشغيل يفرضه حيث تدعمه الوحدة. أجهزة Snapdragon/Adreno لا تتغير في التلقائي والإيقاف. يُطبَّق عند بدء المباراة التالية.</string>
+    <string name="mali_compat_status_unknown">غير معروف بعد: يعرض هذا السطر ما فعلته وحدة الرسوميات عند آخر بدء للعبة. ابدأ مباراة واحدة لملئه.</string>
+    <string name="mali_compat_status_active">آخر بدء: مُفعَّل — %1$s</string>
+    <string name="mali_compat_status_inactive">آخر بدء: غير مُفعَّل — %1$s</string>
+    <string name="mali_compat_status_pending">الخيار المحفوظ هو %1$s ويُطبَّق عند البدء التالي.</string>
+
 </resources>

@@ -961,6 +961,14 @@ class GameActivity : AppCompatActivity(), NativeListener {
         NativeBridge.nativeSetOption("PES17_HINT", if (prefs.perfHint) "" else "0")
         NativeBridge.nativeSetOption("PES17_NO_CROWD", if (prefs.crowd) "" else "1")
         NativeBridge.nativeSetOption("PES17_UPSCALER", if (prefs.fsr) "fsr" else "")
+        // Mali compatibility (runtime/gpu/vulkan/mali_compat.h): the runtime reads
+        // the device's BC and ASTC support once and decides; Off and Auto-on-Adreno
+        // leave the original upload path untouched.
+        NativeBridge.nativeSetOption("PES17_MALI_COMPAT", prefs.maliCompat)
+        // Where the runtime records what it actually did with that word, and why
+        // (vk::mali::Configure writes it, MaliCompat.lastRun reads it): Settings >
+        // Graphics shows the outcome, so an On this GPU cannot use reads as inert.
+        NativeBridge.nativeSetOption("PES17_MALI_STATUS", "${filesDir.absolutePath}/${MaliCompat.STATUS_FILE}")
         NativeBridge.nativeSetOption("PES17_FSR_SHARPNESS", String.format(Locale.US, "%.1f", prefs.fsrSharpness))
         // For trying other caps without a rebuild: a number in files/fps_limit
         // (adb shell "echo 40 > /sdcard/Android/data/com.pes2017.recomp/files/fps_limit") wins over the switch.

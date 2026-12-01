@@ -751,4 +751,14 @@
     <string name="cpu_pinning_hint">К каким ядрам привязаны потоки самой игры. «Авто» — это раскладка, на которой снимались все измерения, и самая быстрая из измеренных. «Широко» разрешает им также малые ядра — для телефонов, где они скапливаются на производительных. Применяется при следующем запуске игры.</string>
     <string name="preset_lowest">Минимум</string>
     <string name="preset_lowest_hint">«Минимум» рассчитан на телефоны класса Helio G85 при 30 кадрах/с. На устройстве ещё не проверялся.</string>
+    <string name="mali_compat">Совместимость Mali</string>
+    <string name="mali_compat_auto">Авто</string>
+    <string name="mali_compat_off">Выкл.</string>
+    <string name="mali_compat_on">Вкл.</string>
+    <string name="mali_compat_hint">Для графических процессоров ARM Mali, которые не поддерживают выборку сжатых текстур BC. Режим «Авто» проверяет поддержку форматов при запуске игры и, только если BC недоступен, а ASTC доступен, преобразует такие текстуры в ASTC вместо несжатого RGBA. «Выкл.» сохраняет исходный путь. «Вкл.» включает его везде, где это поддерживает GPU. Устройства Snapdragon/Adreno в режимах «Авто» и «Выкл.» не меняются. Применяется при старте следующего матча.</string>
+    <string name="mali_compat_status_unknown">Пока неизвестно: эта строка показывает, что GPU сделал при последнем запуске игры. Начните матч, чтобы её заполнить.</string>
+    <string name="mali_compat_status_active">Последний запуск: активно — %1$s</string>
+    <string name="mali_compat_status_inactive">Последний запуск: неактивно — %1$s</string>
+    <string name="mali_compat_status_pending">Сохранённый вариант — %1$s, он применится при следующем запуске.</string>
+
 </resources>

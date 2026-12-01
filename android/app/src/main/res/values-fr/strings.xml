@@ -751,4 +751,14 @@
     <string name="cpu_pinning_hint">À quels cœurs les threads du jeu sont épinglés. Automatique est la disposition avec laquelle toutes les mesures ont été faites, et la plus rapide mesurée. Large leur permet aussi d’utiliser les petits cœurs, pour les téléphones où ils s’accumulent sur les cœurs de performance. S’applique au prochain démarrage du jeu.</string>
     <string name="preset_lowest">Minimal</string>
     <string name="preset_lowest_hint">Minimal vise les téléphones de la classe Helio G85 à 30 i/s. Pas encore vérifié sur un appareil.</string>
+    <string name="mali_compat">Compatibilité Mali</string>
+    <string name="mali_compat_auto">Auto</string>
+    <string name="mali_compat_off">Désactivé</string>
+    <string name="mali_compat_on">Activé</string>
+    <string name="mali_compat_hint">Pour les GPU ARM Mali incapables d\'échantillonner les textures BC compressées. Auto interroge le support de formats du GPU au lancement et, uniquement si BC est absent et ASTC présent, convertit ces textures en ASTC au lieu de RGBA non compressé. Désactivé conserve le chemin d\'origine. Activé le force partout où le GPU le permet. Les appareils Snapdragon/Adreno ne changent pas avec Auto ni Désactivé. S\'applique au début du match suivant.</string>
+    <string name="mali_compat_status_unknown">Pas encore connu : cette ligne indique ce que le GPU a fait au dernier lancement du jeu. Lancez un match pour la remplir.</string>
+    <string name="mali_compat_status_active">Dernier lancement : actif — %1$s</string>
+    <string name="mali_compat_status_inactive">Dernier lancement : inactif — %1$s</string>
+    <string name="mali_compat_status_pending">L\'option enregistrée est %1$s ; elle s\'appliquera au prochain lancement.</string>
+
 </resources>

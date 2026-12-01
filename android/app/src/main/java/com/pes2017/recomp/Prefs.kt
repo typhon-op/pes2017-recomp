@@ -178,6 +178,16 @@ class Prefs(context: Context) {
         get() = store.getBoolean(KEY_FRAMEGEN, false)
         set(value) = store.edit().putBoolean(KEY_FRAMEGEN, value).apply()
 
+    /**
+     * Mali compatibility (PES17_MALI_COMPAT), for ARM Mali / MediaTek Helio GPUs that cannot sample
+     * BC textures: Auto lets the runtime decide from the device's own Vulkan format support, Off
+     * keeps the original path, On applies the workaround wherever it is technically possible. Auto
+     * by default, and an unreadable saved value falls back to Auto rather than to a workaround.
+     */
+    var maliCompat: String
+        get() = MaliCompat.normalize(store.getString(KEY_MALI_COMPAT, MaliCompat.DEFAULT))
+        set(value) = store.edit().putString(KEY_MALI_COMPAT, MaliCompat.normalize(value)).apply()
+
     /** RCAS sharpness in stops (PES17_FSR_SHARPNESS): 0 is sharpest, 2 is softest. */
     var fsrSharpness: Float
         get() = store.getFloat(KEY_FSR_SHARP, 0.2f).coerceIn(0f, 2f)
@@ -850,6 +860,7 @@ class Prefs(context: Context) {
         private const val KEY_PERF_HINT = "perfHint"
         private const val KEY_CROWD = "crowd"
         private const val KEY_FSR_SHARP = "fsrSharpness"
+        private const val KEY_MALI_COMPAT = "mali_compat_mode"
         private const val KEY_CAP30 = "cap30"
         private const val KEY_FPS_LIMIT = "fpsLimit"
         private const val KEY_WIDESCREEN = "widescreen"

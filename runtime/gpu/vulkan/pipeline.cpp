@@ -1,6 +1,7 @@
 #include "pipeline.h"
 #include "bindings.h"
 #include "bc_decoder.h"
+#include "mali_compat.h"
 #include "../../env.h"
 #include "../../log.h"
 #include "../../report.h"
@@ -348,6 +349,11 @@ bool vk::pipeline::CreateDevice(void* physicalDevice, uint32_t family,
             LOGI("vulkan: %s sampling %s", kBc[i].name, ok ? "supported" : "NOT supported");
         }
     }
+    // Mali / Helio compatibility, decided here from the answers above and never
+    // re-read: the device's own textureCompressionBC (not the Adreno workaround's
+    // flag) and whether ASTC 4x4 is sampled. Off, and Auto on anything that is not
+    // a Mali GPU, leave g.bcSampled and the upload path exactly as they were.
+    vk::mali::Configure(physicalProperties.vendorID, supported.textureCompressionBC, g.astcSampled);
     // The title's occlusion queries are a sample count it compares against a
     // threshold, and without this a query is only allowed to answer "some".
     enabled.occlusionQueryPrecise = supported.occlusionQueryPrecise;

@@ -73,6 +73,27 @@ if(TARGET Vulkan::Vulkan)
 endif()
 add_test(NAME bc COMMAND bc-test)
 
+# ---- the Mali compatibility decision ---------------------------------------
+# Which devices the BC-to-ASTC workaround applies to (runtime/gpu/vulkan/mali_compat.h).
+# The decision is a pure function of the mode and the device's own BC/ASTC
+# answers, so it is checked here without a GPU: Off never, Auto only on ARM Mali
+# that cannot sample BC and can sample ASTC, and never on another vendor.
+add_executable(mali-compat-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/mali_compat_test.cpp")
+target_include_directories(mali-compat-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME mali-compat COMMAND mali-compat-test)
+
+# ---- the layout a converted texture must have ---------------------------------
+# Which converted buffers can be uploaded as ASTC 4x4 (gpu::IsAstc4x4Layout,
+# runtime/gpu/texture.h), the rule texture_cache.cpp applies to a record the
+# converted-texture store hands back: the transcoder's own packing passes, and
+# RGBA8, BC1, truncated, padded or overlapping buffers do not. BC2/BC3 are ASTC's
+# size exactly, which is why the format label is checked beside the layout.
+add_executable(astc-layout-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/astc_layout_test.cpp")
+target_include_directories(astc-layout-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME astc-layout COMMAND astc-layout-test)
+
 # ---- volume textures -------------------------------------------------------
 # Where every level of a 3D texture lives in guest memory (runtime/gpu/texture.cpp),
 # checked against Xenia's GetGuestTextureLayout transcribed for the comparison:

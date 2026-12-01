@@ -33,6 +33,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var grantStorage: Button
     private lateinit var savesSummary: TextView
     private lateinit var gameBackupSummary: TextView
+    private lateinit var maliStatus: TextView
 
     /** Which action opened the folder picker: a backup, or a restore from a new folder. */
     private var pendingBackupAction = true
@@ -129,6 +130,19 @@ class SettingsActivity : AppCompatActivity() {
         switch(R.id.exp_dynamic_depth, prefs.expDynamicDepth) { prefs.expDynamicDepth = it }
         bar(R.id.fsr_sharp, R.id.fsr_sharp_label, 20, (prefs.fsrSharpness * 10f).roundToInt(),
             { getString(R.string.fsr_sharp, it / 10f) }) { prefs.fsrSharpness = it / 10f }
+        // Mali compatibility: three saved words, sent as PES17_MALI_COMPAT before
+        // the game starts. The runtime decides what Auto means from the GPU's own
+        // capabilities, so this page never guesses at the device.
+        val maliIds = intArrayOf(R.id.mali_compat_auto, R.id.mali_compat_off, R.id.mali_compat_on)
+        val mali: android.widget.RadioGroup = findViewById(R.id.mali_compat)
+        mali.check(maliIds[MaliCompat.VALUES.indexOf(prefs.maliCompat).coerceAtLeast(0)])
+        mali.setOnCheckedChangeListener { _, id ->
+            val index = maliIds.indexOf(id)
+            if (index >= 0) prefs.maliCompat = MaliCompat.VALUES[index]
+            showMaliStatus()
+        }
+        maliStatus = findViewById(R.id.mali_compat_status)
+        showMaliStatus()
 
         // ---- performance: frame rate, heat and battery ----
         bar(R.id.fps_limit, R.id.fps_limit_label, GraphicsOptions.FPS_LIMIT.size - 1,
@@ -356,10 +370,46 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // The Mali record is written by the game process at start-up, so the note
+        // under the menu can change while this page is not in front.
+        if (::maliStatus.isInitialized) showMaliStatus()
         // Back from the permission screen.
         val granted = GameFolder.hasAccess(this)
         storageAccess.setText(if (granted) R.string.storage_granted else R.string.storage_not_granted)
         grantStorage.visibility = if (granted) android.view.View.GONE else android.view.View.VISIBLE
+    }
+
+    /**
+     * What the runtime actually did at the last start, under the menu -- the
+     * saved word alone cannot answer the question this setting raises, because On
+     * changes nothing on a GPU that samples BC or cannot sample ASTC 4x4. The
+     * record is MaliCompat.STATUS_FILE, written by vk::mali::Configure with the
+     * same reason the game logs; the two agree because they are one string.
+     */
+    private fun showMaliStatus() {
+        val seen = MaliCompat.lastRun(this)
+        val saved = prefs.maliCompat
+        val label = getString(
+            when (saved) {
+                "off" -> R.string.mali_compat_off
+                "on" -> R.string.mali_compat_on
+                else -> R.string.mali_compat_auto
+            },
+        )
+        maliStatus.text = when (seen) {
+            null -> getString(R.string.mali_compat_status_unknown)
+            else -> buildString {
+                append(
+                    getString(
+                        if (seen.active) R.string.mali_compat_status_active
+                        else R.string.mali_compat_status_inactive,
+                        seen.reason,
+                    ),
+                )
+                if (seen.mode != saved)
+                    append(' ').append(getString(R.string.mali_compat_status_pending, label))
+            }
+        }
     }
 
     /**

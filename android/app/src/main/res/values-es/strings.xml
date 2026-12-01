@@ -751,4 +751,14 @@
     <string name="cpu_pinning_hint">A qué núcleos se anclan los hilos del propio juego. Automático es la disposición con la que se hicieron todas las mediciones y la más rápida medida. Amplio les permite usar también los núcleos pequeños, para teléfonos donde se acumulan en los núcleos de rendimiento. Se aplica la próxima vez que se inicie el juego.</string>
     <string name="preset_lowest">Mínimo</string>
     <string name="preset_lowest_hint">Mínimo apunta a teléfonos de la clase Helio G85 a 30 FPS. Aún sin verificar en un dispositivo.</string>
+    <string name="mali_compat">Compatibilidad Mali</string>
+    <string name="mali_compat_auto">Automático</string>
+    <string name="mali_compat_off">Desactivado</string>
+    <string name="mali_compat_on">Activado</string>
+    <string name="mali_compat_hint">Para GPU ARM Mali que no pueden muestrear texturas BC comprimidas. Automático consulta el soporte de formatos de la GPU al iniciar el juego y, solo cuando BC no está disponible y ASTC sí, convierte esas texturas a ASTC en lugar de RGBA sin comprimir. Desactivado mantiene la ruta original. Activado lo fuerza donde la GPU lo admite. Los dispositivos Snapdragon/Adreno no cambian con Automático ni Desactivado. Se aplica al comenzar el siguiente partido.</string>
+    <string name="mali_compat_status_unknown">Aún no se sabe: esta línea indica lo que hizo la GPU en el último inicio del juego. Inicia un partido para rellenarla.</string>
+    <string name="mali_compat_status_active">Último inicio: activo — %1$s</string>
+    <string name="mali_compat_status_inactive">Último inicio: inactivo — %1$s</string>
+    <string name="mali_compat_status_pending">La opción guardada es %1$s y se aplicará en el próximo inicio.</string>
+
 </resources>

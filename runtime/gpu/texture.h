@@ -204,6 +204,35 @@ namespace gpu
         uint32_t minLevel = 0;
         std::vector<uint8_t> bytes;
     };
+
+    // Whether a converted texture is laid out as ASTC 4x4 blocks: sixteen bytes a
+    // block, every level exactly blocksWide * blocksHigh * slices of them, packed
+    // one after another with each level inside `bytes` and the last ending at its
+    // end. That is the shape an upload reads, so anything failing it cannot be
+    // uploaded as ASTC.
+    //
+    // It does not say the bytes came from the ASTC encoder. BC2 and BC3 are
+    // sixteen bytes a block too, over the same block counts -- a BC3 buffer and
+    // the ASTC it transcodes to are byte for byte the same size -- so which one a
+    // buffer holds is carried by the format label beside it, never by its size.
+    inline bool IsAstc4x4Layout(const TextureData& data)
+    {
+        if (data.bytesPerBlock != 16 || data.levels.empty()) return false;
+        size_t at = 0;
+        for (const TextureData::Level& level : data.levels)
+        {
+            if (!level.blocksWide || !level.blocksHigh) return false;
+            const uint32_t slices = data.volume ? (level.depth ? level.depth : 1)
+                                                : (level.layers ? level.layers : 1);
+            const uint64_t blocks = uint64_t(slices) * level.blocksHigh * level.blocksWide;
+            if (level.offset != at) return false;
+            if (level.size != blocks * 16) return false;
+            if (level.offset > data.bytes.size() || level.size > data.bytes.size() - level.offset)
+                return false;
+            at = level.offset + level.size;
+        }
+        return at == data.bytes.size();
+    }
     // `base` and `mips` are the host addresses of the two ranges ExtentsOf
     // names; the fetch constant holds *physical* addresses, which are not
     // addresses in the runtime's flat space, so resolving them is the caller's

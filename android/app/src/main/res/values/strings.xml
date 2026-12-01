@@ -924,4 +924,14 @@
     <string name="cpu_pinning_hint">Which cores the game’s own threads are pinned to. Automatic is the arrangement every measurement was taken with, and the fastest one measured. Wide lets them use the little cores as well, for phones where they queue up on the performance cores. Applies the next time the game starts.</string>
     <string name="preset_lowest">Lowest</string>
     <string name="preset_lowest_hint">Lowest targets Helio G85-class phones at 30 FPS. Not yet verified on a device.</string>
+    <string name="mali_compat">Mali compatibility</string>
+    <string name="mali_compat_auto">Auto</string>
+    <string name="mali_compat_off">Off</string>
+    <string name="mali_compat_on">On</string>
+    <string name="mali_compat_hint">For ARM Mali GPUs that cannot sample compressed BC textures. Auto checks the GPU\'s own format support when the game starts and, only when BC is unavailable and ASTC is available, converts those textures to ASTC instead of uncompressed RGBA. Off keeps the original path. On forces it wherever the GPU supports it. Snapdragon/Adreno devices are unchanged by Auto and Off. Applies when the next match starts.</string>
+    <string name="mali_compat_status_unknown">Not known yet: this line reports what the GPU did at the last game start. Start one match to fill it in.</string>
+    <string name="mali_compat_status_active">Last start: active — %1$s</string>
+    <string name="mali_compat_status_inactive">Last start: not active — %1$s</string>
+    <string name="mali_compat_status_pending">Saved choice is %1$s and applies from the next start.</string>
+
 </resources>

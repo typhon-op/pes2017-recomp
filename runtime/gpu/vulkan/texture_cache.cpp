@@ -8,6 +8,7 @@
 #include "recorder.h"
 #include "texture_formats.h"
 #include "bc_decoder.h"
+#include "mali_compat.h"
 #include "texture_store.h"
 #include "../texture.h"
 #include "../memory_watch.h"
@@ -114,8 +115,10 @@ namespace
     // the driver's own BC sampling.
     //
     // Hardware BC is off altogether on Adreno (pipeline.cpp), so there every BC
-    // format lands here -- at eight times the bytes for BC1 and four for the
-    // rest, which is the workaround's cost. PES17_ADRENO_BC=narrow keeps the
+    // format lands here -- at eight times the guest's bytes for BC1, four for
+    // BC2/BC3 (which decode to RGBA8), and twice for BC4 and BC5, which decode to
+    // R8 and RG8 instead (bc_decoder.cpp). That expansion is the workaround's
+    // cost. PES17_ADRENO_BC=narrow keeps the
     // driver's sampling and software-decodes only the BC1 family, the case its
     // sampler is known to get wrong. PES17_FORCE_BC_DECOMPRESS makes a clean
     // desktop driver exercise the same decoder, which is how a decode bug is
@@ -133,16 +136,28 @@ namespace
         return xenosFormat == 18 || xenosFormat == 51;
     }
 
-    // BC1, BC2 and BC3 sent to a GPU that samples ASTC but not BC as ASTC 4x4 rather than
-    // RGBA8: a quarter of the memory and of the bytes the staging copies. Off unless
-    // PES17_BC_ASTC (or the older PES17_BC1_ASTC) is set; a prototype.
+    // BC1, BC2 and BC3 sent to a GPU that samples ASTC but not BC as ASTC 4x4 rather
+    // than RGBA8. Compared with the RGBA8 fallback below, which is what a BC texture
+    // becomes without this, ASTC 4x4 is a quarter of the bytes (16 a block against
+    // 64) and so a quarter of the bytes the staging copies. Compared with the guest's
+    // own BC it is not smaller: BC1 is 8 bytes a block, so ASTC is twice its memory,
+    // and BC2/BC3 are 16, which ASTC matches exactly. Off unless PES17_BC_ASTC (or
+    // the older PES17_BC1_ASTC) is set, or the Mali compatibility decision chose it.
     bool AstcWanted()
     {
-        static const bool wanted = env::Flag("PES17_BC_ASTC") || env::Flag("PES17_BC1_ASTC");
+        // The experiment switches are unchanged. Mali compatibility mode adds
+        // one term: on a device the decision module selected (BC unsampled but
+        // ASTC 4x4 available), BC textures transcode to ASTC instead of being
+        // expanded to RGBA8. With the mode Off -- or Auto on a non-Mali GPU --
+        // vk::mali::Active() is false and this is the original expression.
+        static const bool wanted = env::Flag("PES17_BC_ASTC") || env::Flag("PES17_BC1_ASTC") ||
+                                   vk::mali::Active();
         return wanted && vk::pipeline::AstcSampled();
     }
 
-    bool Bc1AsAstc(uint32_t xenosFormat)
+    // The formats TranscodeToAstc covers: BC1, BC2 and BC3. BC4 and BC5 (DXT5A,
+    // DXN) have no ASTC form here and stay on the RGBA8 decode.
+    bool BcAsAstc(uint32_t xenosFormat)
     {
         const bool bc123 = xenosFormat == 18 || xenosFormat == 51 || xenosFormat == 19 || xenosFormat == 52 ||
                            xenosFormat == 20 || xenosFormat == 53;
@@ -158,11 +173,19 @@ namespace
     bool DecodeBc(const gpu::TextureData& data, uint32_t xenosFormat, gpu::TextureData& out,
                   int& format)
     {
-        if (Bc1AsAstc(xenosFormat))
+        if (BcAsAstc(xenosFormat))
         {
-            // Converted in an earlier session (texture_store.h): read back, not made again.
+            // Converted in an earlier session (texture_store.h): read back, not made
+            // again -- but only a record that names and is laid out as ASTC 4x4. The
+            // store hands back whatever format its record carries, and a BC2/BC3
+            // buffer is the same size as the ASTC it transcodes to, so the label is
+            // what separates the two. A record that names anything else -- an older
+            // build's, a hand-edited file's -- is a miss, and the transcode below
+            // saves the right form over it.
             uint64_t hash = 0;
-            if (vk::texstore::Load(data, xenosFormat, out, format, hash)) return true;
+            if (vk::texstore::Load(data, xenosFormat, out, format, hash) &&
+                format == VK_FORMAT_ASTC_4x4_UNORM_BLOCK && gpu::IsAstc4x4Layout(out))
+                return true;
             const auto t0 = std::chrono::steady_clock::now();
             const bool ok = vk::bc::TranscodeToAstc(data, xenosFormat, out, format);
             g_astc.ns += uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
