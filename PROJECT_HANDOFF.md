@@ -1482,3 +1482,13 @@ phone or emulator here, so nothing is known yet about whether it boots, renders
 or plays. That is the first thing the next session with a device must do: install
 this APK, watch `game.log`, and compare against the reference-engine APK if it
 misbehaves (that engine is in the checkpoint archive under `engine/reference/`).
+
+**Delivery for the native rebuild (supersedes the packaging build above).**
+APK with the engine built here, 58,206,776 B, SHA-256 `7e9c68df...`:
+<https://gofile.io/d/3NcEOBVc>. Checkpoint
+`pes17-tfix8-checkpoint-2026-12-01-native.tar.zst`, 236,033,665 B, SHA-256
+`24228e7374264a873a2c695bc089bee99da199a29eccba2e5b746d2dcd65d9f9`
+(ppc/, both engines, logs, hashes): <https://gofile.io/d/5sdwIQ8K>. The earlier
+reference-engine APK (`afced934...`, <https://gofile.io/d/Oy8rtHgC>) and the
+lighter checkpoint (`c61fe99e...`, <https://gofile.io/d/QYP9CgE5>) stay up only
+as the fallback pair. Nothing is on GitHub except the commits.
