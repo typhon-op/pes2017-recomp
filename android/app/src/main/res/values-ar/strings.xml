@@ -282,6 +282,8 @@
     <string name="fsr_sharp" formatted="false">الحدة: %1$.1f</string>
     <string name="widescreen">شاشة عريضة (ملء الشاشة)</string>
     <string name="widescreen_hint">يوسّع كاميرا اللعبة على شكل الهاتف ويملأ الشاشة كلها بدلًا من إظهار أشرطة سوداء على الجانبين (PES17_ASPECT). تُمطّ القوائم وشريط النتيجة أفقيًا. يسري عند البدء التالي.</string>
+    <string name="stretch_to_screen">تمديد إلى الشاشة</string>
+    <string name="stretch_to_screen_hint">يملأ الشاشة كلها على الأجهزة اللوحية والهواتف التي لا يكون شكلها 16:9 بتمديد الصورة النهائية. تحافظ اللعبة على رسمها بنسبة 16:9 وكاميراتها وطريقة لعبها؛ لا يتغير سوى طريقة عرض الإطار الأخير، وتبقى أدوات اللمس في مكانها تمامًا. عند الإيقاف تبقى الأشرطة السوداء التي تحافظ على شكل الصورة.</string>
     <string name="fps_limit">حد معدل الإطارات: %1$d FPS</string>
     <string name="fps_limit_off">حد معدل الإطارات: معطّل (60 FPS)</string>
     <string name="match_refresh">مطابقة الشاشة لحد الإطارات</string>
@@ -332,6 +334,27 @@
     <string name="forget_explained">تبقى الملفات على الهاتف؛ يتوقف التطبيق ببساطة عن استخدامها، ويمكن اختيار مجلد جديد. وإن كانت الملفات ما زالت في موضع يبحث فيه التطبيق فسيجدها بنفسه.</string>
     <string name="paths_line">مجلد اللعبة:\n%1$s</string>
     <string name="paths_none">لم يُختر مجلد اللعبة بعد.</string>
+    <string name="backup_game_files">نسخ ملفات اللعبة احتياطيًا…</string>
+    <string name="restore_game_files">استعادة ملفات اللعبة…</string>
+    <string name="game_backup_folder_none">مجلد النسخ الاحتياطي: لم يُختر بعد. اختر واحدًا عند إنشاء أول نسخة.</string>
+    <string name="game_backup_folder">مجلد النسخ الاحتياطي: %1$s</string>
+    <string name="game_backup_choose_folder">اختيار مجلد النسخ الاحتياطي…</string>
+    <string name="game_backup_no_game">لا يوجد مجلد لعبة مثبّت لنسخه أو استعادته.</string>
+    <string name="game_backup_running">أغلق اللعبة قبل نسخ ملفاتها أو استعادتها.</string>
+    <string name="game_backup_no_access">لا يستطيع التطبيق قراءة مجلد اللعبة. اسمح بالوصول إلى التخزين أعلاه ثم حاول مجددًا.</string>
+    <string name="game_backup_no_folder">تعذّر فتح مجلد النسخ الاحتياطي</string>
+    <string name="game_backup_checking">جارٍ فحص ملفات اللعبة…</string>
+    <string name="game_backup_confirm_title">نسخ %1$d من ملفات اللعبة احتياطيًا؟</string>
+    <string name="game_backup_confirm_body">سيُنسخ %1$s إلى مجلد النسخ الاحتياطي %2$s. يُكتب ملف التحقق أخيرًا، لذا لا يمكن استعادة نسخة انقطعت. تُقرأ ملفات الهاتف فقط.</string>
+    <string name="game_backup_start">نسخ احتياطي</string>
+    <string name="game_backup_progress">%1$d من %2$d ملفات</string>
+    <string name="game_backup_done">تم نسخ %1$d ملفات (%2$s) احتياطيًا.</string>
+    <string name="game_backup_failed">فشل النسخ الاحتياطي: %1$s</string>
+    <string name="game_backup_missing">لا توجد نسخة كاملة في ذلك المجلد. أنشئ نسخة أولًا.</string>
+    <string name="game_restore_confirm_title">استعادة %1$d من ملفات اللعبة؟</string>
+    <string name="game_restore_confirm_body">يستبدل هذا ملفات اللعبة في:\n%1$s\nبالنسخة المأخوذة في %2$s. يُفحص كل ملف مقابل النسخة قبل كتابة أي شيء، ويُترك أي ملف غير موجود في النسخة كما هو.</string>
+    <string name="game_restore_done">تمت استعادة %1$d ملفات (%2$s).</string>
+    <string name="game_restore_failed">فشلت الاستعادة: %1$s</string>
     <string name="macro_record">تسجيل ماكرو الذراع</string>
     <string name="macro_stop_record">إيقاف التسجيل</string>
     <string name="macro_play">تشغيل الماكرو</string>

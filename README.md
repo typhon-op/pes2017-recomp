@@ -72,6 +72,12 @@ Game files go to `Android/data/com.pes2017.recomp/files/game/` (about 6.5 GB; pl
   sharpening upscale, multisampling for clean pitch lines, and a larger match ball that is easier to follow on a
   small screen.
 - **Widescreen:** fills the whole phone screen instead of showing black bars.
+- **Stretch to Screen:** fills a tablet's or an unusual phone's whole screen by
+  stretching the finished 16:9 picture, without changing the game's rendering,
+  cameras or gameplay (Settings > Display).
+- **Game files backup and restore:** copy the installed game files to a folder
+  you choose, with a checked manifest, and restore them after a bad patch
+  (Settings > Game files, directly below Forget the game folder).
 - **Performance presets:** High, Medium and Low, chosen from what your phone looks like. Medium and Low lower
   the picture quality when the phone gets hot or the GPU falls behind, to keep the frame rate steadier.
 - **FPS limit:** matches your screen's refresh rate by default.

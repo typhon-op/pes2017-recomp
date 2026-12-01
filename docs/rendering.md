@@ -297,6 +297,23 @@ one per blank (`FIFO`). Frames the window has not taken within 250 ms are
 dropped, so a hidden window never stalls the game. The window is resizable and
 letterboxed. `F8` or `PES17_FULLSCREEN=1` switches to borderless fullscreen.
 
+### Stretch to Screen (the app's window)
+
+The presenter always fits the 1280x720 frame into the window at its own
+proportions (`presenter.cpp`, `Letterbox`). On Android the window is a
+`SurfaceView`, and `SurfaceHolder.setFixedSize` chooses the buffer the
+renderer draws into; the compositor scales that buffer to the view. Settings >
+Display > **Stretch to Screen** uses that: when it is on, the buffer is the
+largest 16:9 rectangle that fits the view (`SurfaceSizing`), so the presenter
+has no bars to draw and the compositor stretches the finished picture over the
+whole 4:3 tablet or 20:9 phone. The title's cameras, its 1280x720 frame,
+`PES17_SCALE` and every gameplay calculation are unchanged; this is one more
+resolution the surface has always been allowed to have, not a second render
+pass. With Widescreen on, a screen wider than 16:9 already gets the screen's
+aspect in both places, so nothing is stretched; a tablet, where `Widen` does
+nothing, still is. Off keeps the existing bars. The touch overlay is a
+sibling view at the window's size, so its controls and hit tests do not move.
+
 **The guest's blank follows the display.** On the console the blank the title
 counts is the display's own. `VK_KHR_present_wait` timestamps each present.
 The display period comes from the mode's exact rate, or from a slow average of

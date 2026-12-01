@@ -390,6 +390,8 @@
     <string name="fsr_sharp">Sharpness: %1$.1f</string>
     <string name="widescreen">Widescreen (fill the screen)</string>
     <string name="widescreen_hint">Widens the game\'s camera to the phone\'s shape and fills the whole screen instead of showing black bars at the sides (PES17_ASPECT). Menus and the score bar are stretched sideways. Takes effect on the next start.</string>
+    <string name="stretch_to_screen">Stretch to Screen</string>
+    <string name="stretch_to_screen_hint">Fills the whole screen on tablets and phones whose shape is not 16:9 by stretching the finished picture. The game keeps its 16:9 rendering, its cameras and its gameplay; only the way the last frame is shown changes, and the touch controls stay exactly where they are. Off keeps the black bars that preserve the picture\'s shape.</string>
     <string name="fps_limit">Frame rate limit: %1$d FPS</string>
     <string name="fps_limit_off">Frame rate limit: off (60 FPS)</string>
     <string name="match_refresh">Match the screen to the frame limit</string>
@@ -449,6 +451,27 @@
     <string name="forget_explained">The files stay on the phone; the app simply stops using them, and a new folder can be chosen. If the files are still in a place the app searches, it will find them again on its own.</string>
     <string name="paths_line">Game folder:\n%1$s</string>
     <string name="paths_none">No game folder chosen yet.</string>
+    <string name="backup_game_files">Back Up Game Files…</string>
+    <string name="restore_game_files">Restore Game Files…</string>
+    <string name="game_backup_folder_none">Backup folder: none chosen yet. Pick one when you make the first backup.</string>
+    <string name="game_backup_folder">Backup folder: %1$s</string>
+    <string name="game_backup_choose_folder">Choose backup folder…</string>
+    <string name="game_backup_no_game">No installed game folder to back up or restore.</string>
+    <string name="game_backup_running">Close the game before backing up or restoring its files.</string>
+    <string name="game_backup_no_access">The app cannot read the game folder. Allow storage access above, then try again.</string>
+    <string name="game_backup_no_folder">the backup folder cannot be opened</string>
+    <string name="game_backup_checking">Checking the game files…</string>
+    <string name="game_backup_confirm_title">Back up %1$d game files?</string>
+    <string name="game_backup_confirm_body">%1$s will be copied to the backup folder %2$s. A check file is written last, so an interrupted backup cannot be restored. The game files on the phone are only read.</string>
+    <string name="game_backup_start">BACK UP</string>
+    <string name="game_backup_progress">%1$d of %2$d files</string>
+    <string name="game_backup_done">Backed up %1$d files (%2$s).</string>
+    <string name="game_backup_failed">The backup failed: %1$s</string>
+    <string name="game_backup_missing">No complete backup in that folder. Make a backup first.</string>
+    <string name="game_restore_confirm_title">Restore %1$d game files?</string>
+    <string name="game_restore_confirm_body">This replaces the game files in:\n%1$s\nwith the backup made %2$s. Every file is checked against the backup before anything is written, and a file the backup does not contain is left alone.</string>
+    <string name="game_restore_done">Restored %1$d files (%2$s).</string>
+    <string name="game_restore_failed">The restore failed: %1$s</string>
 
     <!-- controller macros -->
     <string name="macro_record">Record controller macro</string>

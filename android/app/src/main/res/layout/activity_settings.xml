@@ -188,6 +188,19 @@
                         android:layout_height="wrap_content"
                         android:text="@string/widescreen_hint" />
 
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/stretch_to_screen"
+                        style="@style/SettingSwitch"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/stretch_to_screen" />
+
+                    <TextView
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/stretch_to_screen_hint" />
+
                     <TextView
                         android:id="@+id/ball_scale_label"
                         style="@style/SettingLabel"
@@ -507,6 +520,12 @@
                     </RadioGroup>
 
                     <TextView
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/frame_pacing_hint" />
+
+                    <TextView
                         style="@style/SettingLabel"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -540,12 +559,6 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/cpu_pinning_hint" />
-
-                    <TextView
-                        style="@style/SettingHint"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/frame_pacing_hint" />
 
                     <TextView
                         style="@style/SettingLabel"
@@ -1159,6 +1172,35 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="6dp"
                         android:text="@string/forget_install" />
+
+                    <Button
+                        android:id="@+id/backup_game_files"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/backup_game_files" />
+
+                    <Button
+                        android:id="@+id/restore_game_files"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/restore_game_files" />
+
+                    <TextView
+                        android:id="@+id/game_backup_summary"
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="?attr/pesText"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/choose_game_backup_folder"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/game_backup_choose_folder" />
 
                     <TextView
                         style="@style/SettingHint"

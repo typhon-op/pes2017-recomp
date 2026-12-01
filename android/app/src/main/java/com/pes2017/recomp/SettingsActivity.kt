@@ -32,6 +32,39 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var storageAccess: TextView
     private lateinit var grantStorage: Button
     private lateinit var savesSummary: TextView
+    private lateinit var gameBackupSummary: TextView
+
+    /** Which action opened the folder picker: a backup, or a restore from a new folder. */
+    private var pendingBackupAction = true
+
+    /** The picker was opened by "choose folder" alone, so it should not start anything. */
+    private var pendingFolderOnly = false
+
+    /** The custom folder for game-file backups (Settings > Game files). */
+    private val chooseGameBackupFolder = registerForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree(),
+    ) { uri ->
+        val folderOnly = pendingFolderOnly
+        pendingFolderOnly = false
+        if (uri == null) return@registerForActivityResult
+        try {
+            contentResolver.takePersistableUriPermission(
+                uri,
+                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                    android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            )
+        } catch (_: Throwable) {
+        }
+        prefs.gameBackupTree = uri.toString()
+        prefs.gameBackupName = try {
+            androidx.documentfile.provider.DocumentFile.fromTreeUri(this, uri)?.name
+        } catch (_: Throwable) {
+            null
+        } ?: uri.lastPathSegment ?: ""
+        refreshGameBackup()
+        if (folderOnly) return@registerForActivityResult
+        if (pendingBackupAction) startGameBackup() else startGameRestore()
+    }
 
     // Save backups (SaveBackup): written where the player picks, read from a file they pick.
     private val createBackup = registerForActivityResult(
@@ -67,6 +100,7 @@ class SettingsActivity : AppCompatActivity() {
         bar(R.id.resolution, R.id.resolution_label, 65, ((prefs.resolutionScale * 100f) - 35f).roundToInt(),
             { getString(R.string.resolution, it + 35) }) { prefs.resolutionScale = (it + 35) / 100f }
         switch(R.id.widescreen, prefs.widescreen) { prefs.widescreen = it }
+        switch(R.id.stretch_to_screen, prefs.stretchToScreen) { prefs.stretchToScreen = it }
         bar(R.id.ball_scale, R.id.ball_scale_label, 20, (prefs.ballScalePercent - 100) / 10,
             { getString(R.string.ball_scale, 100 + it * 10) }) { prefs.ballScalePercent = 100 + it * 10 }
         bar(R.id.scene_scale, R.id.scene_scale_label, GraphicsOptions.SCENE_PERCENT.size - 1,
@@ -258,6 +292,37 @@ class SettingsActivity : AppCompatActivity() {
         }
         paths.text = pathsText()
 
+        // Game files: a copy the player keeps in a folder of their own, and a
+        // restore from it. The folder is a SAF tree, so no all-files access is
+        // needed for the backup itself; the installed game files are read by
+        // path, which is the folder the installer already uses.
+        gameBackupSummary = findViewById(R.id.game_backup_summary)
+        refreshGameBackup()
+        findViewById<Button>(R.id.backup_game_files).setOnClickListener {
+            if (prefs.gameDirectory.isEmpty()) {
+                Toast.makeText(this, R.string.game_backup_no_game, Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+            if (backupTree() == null) {
+                pendingBackupAction = true
+                chooseGameBackupFolder.launch(null)
+            } else {
+                startGameBackup()
+            }
+        }
+        findViewById<Button>(R.id.restore_game_files).setOnClickListener {
+            if (backupTree() == null) {
+                pendingBackupAction = false
+                chooseGameBackupFolder.launch(null)
+            } else {
+                startGameRestore()
+            }
+        }
+        findViewById<Button>(R.id.choose_game_backup_folder).setOnClickListener {
+            pendingFolderOnly = true
+            chooseGameBackupFolder.launch(null)
+        }
+
         // ---- save data ----
         savesSummary = findViewById(R.id.saves_summary)
         refreshSaves()
@@ -354,6 +419,249 @@ class SettingsActivity : AppCompatActivity() {
         savesSummary.text =
             if (packages.isEmpty()) getString(R.string.saves_none, saves.absolutePath)
             else getString(R.string.saves_summary, packages.size, saves.absolutePath, packages.joinToString(", "))
+    }
+
+    // ---- game-file backup and restore --------------------------------------
+
+    /** The chosen tree, only while the app may still write it. */
+    private fun backupTree(): androidx.documentfile.provider.DocumentFile? {
+        val raw = prefs.gameBackupTree
+        if (raw.isEmpty()) return null
+        return try {
+            val tree = androidx.documentfile.provider.DocumentFile.fromTreeUri(this, android.net.Uri.parse(raw))
+            if (tree != null && tree.exists() && tree.canWrite()) tree else null
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    /** The backup folder inside the player's tree, created on first use. */
+    private fun backupStore(): GameFilesBackup.Store? {
+        val tree = backupTree() ?: return null
+        val folder = try {
+            tree.findFile(GameFilesBackup.FOLDER) ?: tree.createDirectory(GameFilesBackup.FOLDER)
+        } catch (_: Throwable) {
+            null
+        } ?: return null
+        return DocumentBackupStore(folder, contentResolver)
+    }
+
+    private fun refreshGameBackup() {
+        gameBackupSummary.text = if (prefs.gameBackupTree.isEmpty()) {
+            getString(R.string.game_backup_folder_none)
+        } else {
+            getString(R.string.game_backup_folder, prefs.gameBackupName.ifEmpty { "—" })
+        }
+    }
+
+    private fun startGameBackup() {
+        val game = java.io.File(prefs.gameDirectory)
+        if (!GameFilesBackup.isInstall(game)) {
+            Toast.makeText(this, R.string.game_backup_no_game, Toast.LENGTH_LONG).show()
+            return
+        }
+        if (SaveBackup.gameRunning(this)) {
+            Toast.makeText(this, R.string.game_backup_running, Toast.LENGTH_LONG).show()
+            return
+        }
+        if (!game.canRead()) {
+            Toast.makeText(this, R.string.game_backup_no_access, Toast.LENGTH_LONG).show()
+            return
+        }
+        val store = backupStore()
+        if (store == null) {
+            Toast.makeText(this, getString(R.string.game_backup_failed, getString(R.string.game_backup_no_folder)), Toast.LENGTH_LONG).show()
+            return
+        }
+        val busy = busyDialog(getString(R.string.backup_game_files), getString(R.string.game_backup_checking))
+        Thread {
+            try {
+                val items = GameFilesBackup.collect(game)
+                val bytes = items.sumOf { it.size }
+                runOnUiThread {
+                    busy.close()
+                    AlertDialog.Builder(this)
+                        .setTitle(getString(R.string.game_backup_confirm_title, items.size))
+                        .setMessage(getString(R.string.game_backup_confirm_body, formatSize(bytes), prefs.gameBackupName))
+                        .setNegativeButton(R.string.cancel, null)
+                        .setPositiveButton(R.string.game_backup_start) { _, _ -> runGameBackup(game, store) }
+                        .show()
+                }
+            } catch (t: Throwable) {
+                runOnUiThread {
+                    busy.close()
+                    Toast.makeText(this, getString(R.string.game_backup_failed, detail(t)), Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun runGameBackup(game: java.io.File, store: GameFilesBackup.Store) {
+        val busy = busyDialog(getString(R.string.backup_game_files), getString(R.string.game_backup_progress, 0, 0))
+        Thread {
+            try {
+                val manifest = GameFilesBackup.backup(game, store) { p ->
+                    runOnUiThread {
+                        busy.update(getString(R.string.game_backup_progress, p.done, p.total), p.done, p.total)
+                    }
+                }
+                runOnUiThread {
+                    busy.close()
+                    Toast.makeText(
+                        this,
+                        getString(R.string.game_backup_done, manifest.files.size, formatSize(manifest.totalBytes)),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }
+            } catch (t: Throwable) {
+                runOnUiThread {
+                    busy.close()
+                    Toast.makeText(this, getString(R.string.game_backup_failed, detail(t)), Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun startGameRestore() {
+        val game = java.io.File(prefs.gameDirectory)
+        if (!GameFilesBackup.isInstall(game)) {
+            Toast.makeText(this, R.string.game_backup_no_game, Toast.LENGTH_LONG).show()
+            return
+        }
+        if (SaveBackup.gameRunning(this)) {
+            Toast.makeText(this, R.string.game_backup_running, Toast.LENGTH_LONG).show()
+            return
+        }
+        val store = backupStore()
+        if (store == null) {
+            Toast.makeText(this, getString(R.string.game_restore_failed, getString(R.string.game_backup_no_folder)), Toast.LENGTH_LONG).show()
+            return
+        }
+        val busy = busyDialog(getString(R.string.restore_game_files), getString(R.string.game_backup_checking))
+        Thread {
+            try {
+                val manifest = GameFilesBackup.readManifest(store)
+                if (manifest == null) {
+                    runOnUiThread {
+                        busy.close()
+                        Toast.makeText(this, R.string.game_backup_missing, Toast.LENGTH_LONG).show()
+                    }
+                    return@Thread
+                }
+                GameFilesBackup.validate(store, manifest) { p ->
+                    runOnUiThread {
+                        busy.update(getString(R.string.game_backup_progress, p.done, p.total), p.done, p.total)
+                    }
+                }
+                runOnUiThread {
+                    busy.close()
+                    confirmGameRestore(game, store, manifest)
+                }
+            } catch (t: Throwable) {
+                runOnUiThread {
+                    busy.close()
+                    Toast.makeText(this, getString(R.string.game_restore_failed, detail(t)), Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun confirmGameRestore(
+        game: java.io.File,
+        store: GameFilesBackup.Store,
+        manifest: GameFilesBackup.Manifest,
+    ) {
+        val date = try {
+            java.text.DateFormat.getDateTimeInstance().format(java.util.Date(manifest.createdAt))
+        } catch (_: Throwable) {
+            manifest.createdAt.toString()
+        }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.game_restore_confirm_title, manifest.files.size))
+            .setMessage(getString(R.string.game_restore_confirm_body, game.absolutePath, date))
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.restore) { _, _ -> runGameRestore(game, store, manifest) }
+            .show()
+    }
+
+    private fun runGameRestore(
+        game: java.io.File,
+        store: GameFilesBackup.Store,
+        manifest: GameFilesBackup.Manifest,
+    ) {
+        val busy = busyDialog(getString(R.string.restore_game_files), getString(R.string.game_backup_checking))
+        Thread {
+            try {
+                GameFilesBackup.restore(game, store, manifest, validated = true) { p ->
+                    runOnUiThread {
+                        busy.update(getString(R.string.game_backup_progress, p.done, p.total), p.done, p.total)
+                    }
+                }
+                runOnUiThread {
+                    busy.close()
+                    Toast.makeText(
+                        this,
+                        getString(R.string.game_restore_done, manifest.files.size, formatSize(manifest.totalBytes)),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                }
+            } catch (t: Throwable) {
+                runOnUiThread {
+                    busy.close()
+                    Toast.makeText(this, getString(R.string.game_restore_failed, detail(t)), Toast.LENGTH_LONG).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun detail(t: Throwable): String = t.message ?: t.javaClass.simpleName
+
+    /** A modal progress card: the title says what is happening, the line and bar how far. */
+    private class Busy(
+        val dialog: AlertDialog,
+        val text: TextView,
+        val bar: android.widget.ProgressBar,
+    ) {
+        fun update(message: String, done: Int, total: Int) {
+            text.text = message
+            if (total > 0) {
+                bar.isIndeterminate = false
+                bar.max = total
+                bar.progress = done.coerceIn(0, total)
+            }
+        }
+
+        fun close() {
+            if (dialog.isShowing) dialog.dismiss()
+        }
+    }
+
+    private fun busyDialog(title: String, message: String): Busy {
+        val d = resources.displayMetrics.density
+        val layout = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding((20 * d).toInt(), (16 * d).toInt(), (20 * d).toInt(), (8 * d).toInt())
+        }
+        val text = TextView(this).apply { this.text = message }
+        val bar = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            isIndeterminate = true
+            max = 1
+        }
+        layout.addView(text)
+        layout.addView(
+            bar,
+            android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = (10 * d).toInt() },
+        )
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(title)
+            .setView(layout)
+            .setCancelable(false)
+            .create()
+        dialog.show()
+        return Busy(dialog, text, bar)
     }
 
     private fun backupTo(uri: android.net.Uri) {

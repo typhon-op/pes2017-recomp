@@ -371,6 +371,49 @@ axis can carry. Everything that belongs to the movement stick's gesture keys off
 push can never start, end or inherit the first stick's sprint. It ships hidden
 (`visible = false`) and is added from the editor's add palette, like the spares.
 
+## The left stick in MATCH mode: the complete mapping
+
+There is **no defensive-lane mapping in this build**, and no rule that changes
+the movement stick when the opponent has possession. The app is never told who
+has the ball ([game-state-signals.md](game-state-signals.md)), and nothing in
+the touch path reads a team, a half, a camera or the attacking direction. The
+stick is the same analogue axes for both teams and both ends, and the title's
+own match code decides what they mean from possession. The manual **defending
+pad** (Settings > Controls) only changes which controls are drawn; it does not
+move or reinterpret the stick.
+
+The path is `TouchOverlayView.pushState` -> `StickVector.of` (the thumb from
+the socket, screen-Y flipped to the guest's +Y) -> `LeftStickFeel.shape` (the
+player's deadzone, curve and smoothing) -> `NativeBridge.nativeTouchState` ->
+the guest pad. `LeftStickMapping` prints the same table in one logcat block at
+start-up (`adb logcat -s PES17Stick`), and `LeftStickMappingTest` pins it.
+
+| Direction | Sent as (lx, ly) | MATCH stage | MENU stage |
+|---|---|---|---|
+| UP | 0, +1 | analogue up; RB at the rim | analogue up; no RB; in menus, d-pad UP |
+| UP_RIGHT | +0.7071, +0.7071 | analogue; RB at the rim | analogue; no RB; UP+RIGHT bits in menus |
+| RIGHT | +1, 0 | analogue; RB at the rim | analogue; no RB; d-pad RIGHT in menus |
+| DOWN_RIGHT | +0.7071, -0.7071 | analogue; RB at the rim | analogue; no RB; DOWN+RIGHT bits in menus |
+| DOWN | 0, -1 | analogue; RB at the rim | analogue; no RB; d-pad DOWN in menus |
+| DOWN_LEFT | -0.7071, -0.7071 | analogue; RB at the rim | analogue; no RB; DOWN+LEFT bits in menus |
+| LEFT | -1, 0 | analogue; RB at the rim | analogue; no RB; d-pad LEFT in menus |
+| UP_LEFT | -0.7071, +0.7071 | analogue; RB at the rim | analogue; no RB; UP+LEFT bits in menus |
+
+The analogue stick is continuous: the eight rows are the named points, and any
+angle between them is sent as its own (lx, ly). The sprint rim belongs to the
+first stage only, on the `stick` control only, at the shipped 92% press / 82%
+release of the raw throw; the MENU half and the two-stage stick send no RB.
+When the on-screen d-pad is absent and the packaged engine has no d-pad
+synthesis, the same throw in the title's menus is also sent as the matching
+d-pad bit(s), from the raw throw. During a match the d-pad path is cleared, so
+the stick cannot fire a tactic.
+
+**When the opponent loses possession** nothing changes in the app: the four
+buttons and the stick already send the same values, and the title re-reads them.
+**Switching to MENU** resets the two-stage dwell and the sprint latch, releases
+RB, and -- in the title's menus -- makes the stick a d-pad as well. Switching
+back to MATCH does the same in reverse. The switch itself is unchanged.
+
 ## The switch on auto
 
 The pause menu's **Stick switch** row picks who moves the MATCH/MENU pill:
@@ -521,6 +564,15 @@ on) and **lift**: the move bound to that sector plays. A quick tap does
   (`ButtonSeq`), not a stick deflection: R3, release, R3, release, played in
   whole frames and merged into whatever the pad is already holding. A mirror of
   the right stick is therefore not involved.
+- **Sector names.** Each of the four sectors of **both** skill buttons draws
+  the same name the skill picker lists (`SkillCatalog.label` through
+  `SkillCatalog.wheelName`), wrapped into the wedge by `WheelLabel` -- "Double
+  Touch Up", not "DBL-U". The two buttons keep their own four binds, so
+  changing a sector on one never changes the other, and the ring reads the
+  binding afresh on every draw, so a new pick appears the next time it opens.
+  The names are the catalogue's English words: the app has no translation of
+  skill names, and the picker has always shown these. `WheelLabelTest` pins
+  every catalogue name and both default wheels.
 - **Persistence and safety.** The sectors are saved as an additive `trick`
   array in `controls.json`; a layout from before the wheel keeps its defaults.
   Nothing is held while the wheel is open, so lift, `ACTION_CANCEL`, pause,

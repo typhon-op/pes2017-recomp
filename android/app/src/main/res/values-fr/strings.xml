@@ -282,6 +282,8 @@
     <string name="fsr_sharp" formatted="false">Netteté : %1$.1f</string>
     <string name="widescreen">Grand écran (remplir l’écran)</string>
     <string name="widescreen_hint">Élargit la caméra du jeu à la forme du téléphone et remplit tout l’écran au lieu d’afficher des bandes noires sur les côtés (PES17_ASPECT). Les menus et la barre de score sont étirés horizontalement. Prise d’effet au prochain démarrage.</string>
+    <string name="stretch_to_screen">Étirer à l’écran</string>
+    <string name="stretch_to_screen_hint">Remplit tout l’écran sur les tablettes et les téléphones dont la forme n’est pas 16:9 en étirant l’image finale. Le jeu conserve son rendu 16:9, ses caméras et son gameplay ; seule la façon dont la dernière image est affichée change, et les commandes tactiles restent exactement à leur place. Désactivé, les bandes noires qui préservent la forme de l’image restent.</string>
     <string name="fps_limit">Limite de fréquence d’images : %1$d FPS</string>
     <string name="fps_limit_off">Limite de fréquence d’images : désactivée (60 FPS)</string>
     <string name="match_refresh">Accorder l’écran à la limite d’images</string>
@@ -332,6 +334,27 @@
     <string name="forget_explained">Les fichiers restent sur le téléphone ; l’application cesse simplement de les utiliser, et un nouveau dossier peut être choisi. Si les fichiers sont encore dans un emplacement que l’application parcourt, elle les retrouvera d’elle-même.</string>
     <string name="paths_line">Dossier du jeu :\n%1$s</string>
     <string name="paths_none">Aucun dossier de jeu choisi pour l’instant.</string>
+    <string name="backup_game_files">Sauvegarder les fichiers du jeu…</string>
+    <string name="restore_game_files">Restaurer les fichiers du jeu…</string>
+    <string name="game_backup_folder_none">Dossier de sauvegarde : aucun choisi. Choisissez-en un lors de la première sauvegarde.</string>
+    <string name="game_backup_folder">Dossier de sauvegarde : %1$s</string>
+    <string name="game_backup_choose_folder">Choisir le dossier de sauvegarde…</string>
+    <string name="game_backup_no_game">Aucun dossier de jeu installé à sauvegarder ou restaurer.</string>
+    <string name="game_backup_running">Fermez le jeu avant de sauvegarder ou restaurer ses fichiers.</string>
+    <string name="game_backup_no_access">L’application ne peut pas lire le dossier du jeu. Autorisez l’accès au stockage ci-dessus, puis réessayez.</string>
+    <string name="game_backup_no_folder">le dossier de sauvegarde ne peut pas être ouvert</string>
+    <string name="game_backup_checking">Vérification des fichiers du jeu…</string>
+    <string name="game_backup_confirm_title">Sauvegarder %1$d fichiers du jeu ?</string>
+    <string name="game_backup_confirm_body">%1$s seront copiés dans le dossier de sauvegarde %2$s. Le fichier de contrôle est écrit en dernier : une sauvegarde interrompue ne peut pas être restaurée. Les fichiers du téléphone sont seulement lus.</string>
+    <string name="game_backup_start">SAUVEGARDER</string>
+    <string name="game_backup_progress">%1$d sur %2$d fichiers</string>
+    <string name="game_backup_done">%1$d fichiers sauvegardés (%2$s).</string>
+    <string name="game_backup_failed">La sauvegarde a échoué : %1$s</string>
+    <string name="game_backup_missing">Aucune sauvegarde complète dans ce dossier. Faites d’abord une sauvegarde.</string>
+    <string name="game_restore_confirm_title">Restaurer %1$d fichiers du jeu ?</string>
+    <string name="game_restore_confirm_body">Ceci remplace les fichiers du jeu dans :\n%1$s\npar la sauvegarde faite le %2$s. Chaque fichier est vérifié par rapport à la sauvegarde avant toute écriture, et un fichier absent de la sauvegarde reste intact.</string>
+    <string name="game_restore_done">%1$d fichiers restaurés (%2$s).</string>
+    <string name="game_restore_failed">La restauration a échoué : %1$s</string>
     <string name="macro_record">Enregistrer une macro de manette</string>
     <string name="macro_stop_record">Arrêter l’enregistrement</string>
     <string name="macro_play">Lire la macro</string>

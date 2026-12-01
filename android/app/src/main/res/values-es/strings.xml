@@ -282,6 +282,8 @@
     <string name="fsr_sharp" formatted="false">Nítidez: %1$.1f</string>
     <string name="widescreen">Pantalla completa (llenar la pantalla)</string>
     <string name="widescreen_hint">Ensancha la cámara del juego a la forma del móvil y llena toda la pantalla en lugar de mostrar franjas negras a los lados (PES17_ASPECT). Los menús y la barra del marcador se estiran de lado. Se aplica en el siguiente arranque.</string>
+    <string name="stretch_to_screen">Estirar a la pantalla</string>
+    <string name="stretch_to_screen_hint">Llena toda la pantalla en tabletas y móviles cuya forma no es 16:9 estirando la imagen final. El juego conserva su renderizado 16:9, sus cámaras y su jugabilidad; solo cambia cómo se muestra el último fotograma, y los controles táctiles se quedan donde están. Desactivado mantiene las franjas negras que conservan la forma de la imagen.</string>
     <string name="fps_limit">Límite de fotogramas: %1$d FPS</string>
     <string name="fps_limit_off">Límite de fotogramas: desactivado (60 FPS)</string>
     <string name="match_refresh">Ajustar la pantalla al límite de fotogramas</string>
@@ -332,6 +334,27 @@
     <string name="forget_explained">Los archivos se quedan en el teléfono; la aplicación simplemente deja de usarlos y se puede elegir otra carpeta. Si los archivos siguen en un lugar que la aplicación busca, los encontrará sola.</string>
     <string name="paths_line">Carpeta del juego:\n%1$s</string>
     <string name="paths_none">Aún no has elegido ninguna carpeta de juego.</string>
+    <string name="backup_game_files">Copia de seguridad de los archivos del juego…</string>
+    <string name="restore_game_files">Restaurar los archivos del juego…</string>
+    <string name="game_backup_folder_none">Carpeta de copias: ninguna elegida todavía. Elígela al hacer la primera copia.</string>
+    <string name="game_backup_folder">Carpeta de copias: %1$s</string>
+    <string name="game_backup_choose_folder">Elegir carpeta de copia…</string>
+    <string name="game_backup_no_game">No hay una carpeta del juego instalada para copiar o restaurar.</string>
+    <string name="game_backup_running">Cierra el juego antes de copiar o restaurar sus archivos.</string>
+    <string name="game_backup_no_access">La app no puede leer la carpeta del juego. Permite el acceso al almacenamiento arriba e inténtalo de nuevo.</string>
+    <string name="game_backup_no_folder">no se puede abrir la carpeta de copias</string>
+    <string name="game_backup_checking">Comprobando los archivos del juego…</string>
+    <string name="game_backup_confirm_title">¿Copiar %1$d archivos del juego?</string>
+    <string name="game_backup_confirm_body">Se copiarán %1$s a la carpeta de copias %2$s. El archivo de comprobación se escribe al final, así que una copia interrumpida no se puede restaurar. Los archivos del teléfono solo se leen.</string>
+    <string name="game_backup_start">COPIAR</string>
+    <string name="game_backup_progress">%1$d de %2$d archivos</string>
+    <string name="game_backup_done">Se copiaron %1$d archivos (%2$s).</string>
+    <string name="game_backup_failed">La copia falló: %1$s</string>
+    <string name="game_backup_missing">No hay una copia completa en esa carpeta. Haz primero una copia.</string>
+    <string name="game_restore_confirm_title">¿Restaurar %1$d archivos del juego?</string>
+    <string name="game_restore_confirm_body">Esto sustituye los archivos del juego en:\n%1$s\npor la copia hecha el %2$s. Cada archivo se comprueba contra la copia antes de escribir nada, y un archivo que la copia no contiene se deja intacto.</string>
+    <string name="game_restore_done">Se restauraron %1$d archivos (%2$s).</string>
+    <string name="game_restore_failed">La restauración falló: %1$s</string>
     <string name="macro_record">Grabar una macro del mando</string>
     <string name="macro_stop_record">Detener la grabación</string>
     <string name="macro_play">Reproducir la macro</string>

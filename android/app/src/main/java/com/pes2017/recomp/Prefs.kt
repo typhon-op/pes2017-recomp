@@ -192,6 +192,20 @@ class Prefs(context: Context) {
         set(value) = store.edit().putBoolean(KEY_WIDESCREEN, value).apply()
 
     /**
+     * Stretch to Screen: fills a tablet's or an unusual phone's screen with the
+     * finished picture instead of keeping its 16:9 shape and showing bars.
+     *
+     * This is presentation only. The buffer the SurfaceView is given is a 16:9
+     * rectangle (SurfaceSizing) and the compositor scales it to the view, so
+     * PES17_SCALE, the title's cameras and every gameplay calculation are the
+     * ones they always were. Off is the layout's own black bars, which is what
+     * every build before this one did.
+     */
+    var stretchToScreen: Boolean
+        get() = store.getBoolean(KEY_STRETCH_TO_SCREEN, false)
+        set(value) = store.edit().putBoolean(KEY_STRETCH_TO_SCREEN, value).apply()
+
+    /**
      * Frames a second the match is limited to (PES17_FPS_LIMIT), for heat and battery: 30 to 60
      * in steps of 5 (GraphicsOptions.FPS_LIMIT), where 60 is the console's own pacing and no
      * limit. Before this was a setting of its own, the old 30 FPS switch (cap30) stood for 30.
@@ -717,6 +731,20 @@ class Prefs(context: Context) {
         get() = store.getString(KEY_LAST_SOURCE, "") ?: ""
         set(value) = store.edit().putString(KEY_LAST_SOURCE, value).apply()
 
+    /**
+     * The Storage Access Framework tree the player chose for game-file
+     * backups, as a persisted URI string. It survives a restart and an update;
+     * empty means no folder has been picked yet.
+     */
+    var gameBackupTree: String
+        get() = store.getString(KEY_GAME_BACKUP_TREE, "") ?: ""
+        set(value) = store.edit().putString(KEY_GAME_BACKUP_TREE, value).apply()
+
+    /** The chosen folder's display name, for the settings summary. */
+    var gameBackupName: String
+        get() = store.getString(KEY_GAME_BACKUP_NAME, "") ?: ""
+        set(value) = store.edit().putString(KEY_GAME_BACKUP_NAME, value).apply()
+
     /** Set once the first-run driver download has been tried, hit or miss. */
     var driverAutoTried: Boolean
         get() = store.getBoolean(KEY_DRIVER_AUTO, false)
@@ -825,6 +853,7 @@ class Prefs(context: Context) {
         private const val KEY_CAP30 = "cap30"
         private const val KEY_FPS_LIMIT = "fpsLimit"
         private const val KEY_WIDESCREEN = "widescreen"
+        private const val KEY_STRETCH_TO_SCREEN = "stretchToScreen"
         private const val KEY_LOW_MEMORY = "lowMemory"
         private const val KEY_PENDING_FOLDER = "pendingFolder"
         const val HUD_OFF = 0
@@ -920,6 +949,8 @@ class Prefs(context: Context) {
         private const val KEY_GAME_DIR = "gameDirectory"
         private const val KEY_LAST_BROWSED = "lastBrowsed"
         private const val KEY_LAST_SOURCE = "lastSource"
+        private const val KEY_GAME_BACKUP_TREE = "gameBackupTree"
+        private const val KEY_GAME_BACKUP_NAME = "gameBackupName"
         private const val KEY_WELCOME = "seenWelcome"
         private const val KEY_AUTO_LAUNCH = "autoLaunch"
         /** The run-to-launcher "a match was just quit" latch ([markMatchQuit]). */

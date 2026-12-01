@@ -540,11 +540,21 @@ class GameActivity : AppCompatActivity(), NativeListener {
                 // display scales it up for free -- the single biggest thing
                 // a weak phone can be given. setFixedSize comes back here
                 // with the new size, which is when the runtime is told.
-                val scale = prefs.resolutionScale
-                val wantedWidth = max(320, (surfaceView.width * scale).roundToInt())
-                val wantedHeight = max(240, (surfaceView.height * scale).roundToInt())
-                if (width != wantedWidth || height != wantedHeight) {
-                    holder.setFixedSize(wantedWidth, wantedHeight)
+                //
+                // Stretch to Screen gives that buffer the picture's own 16:9
+                // shape instead of the window's. The presenter then has no
+                // bars to draw, and the compositor scales the whole buffer to
+                // the view -- a tablet's 4:3 or a 20:9 phone's park of the
+                // pitch included. Nothing about the run changes: this is the
+                // window SurfaceView shows, not PES17_SCALE (SurfaceSizing).
+                val viewWidth = if (surfaceView.width > 0) surfaceView.width else width
+                val viewHeight = if (surfaceView.height > 0) surfaceView.height else height
+                val wanted = SurfaceSizing.presentationSize(
+                    viewWidth, viewHeight, prefs.resolutionScale, prefs.stretchToScreen,
+                    SurfaceSizing.contentAspect(prefs.widescreen, screenAspect()),
+                )
+                if (width != wanted[0] || height != wanted[1]) {
+                    holder.setFixedSize(wanted[0], wanted[1])
                     return
                 }
                 NativeBridge.nativeSurfaceChanged(holder.surface, width, height, refreshHz())

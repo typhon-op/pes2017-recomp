@@ -511,6 +511,13 @@ object SkillCatalog {
         return LABELS[skill.id] ?: skill.name
     }
 
+    /**
+     * The name a wheel sector shows: the same one the skill picker lists, so a
+     * thumb on the ring can read the move before it lifts. The sector wraps it
+     * with [WheelLabel]; nothing here abbreviates it to a code or a number.
+     */
+    fun wheelName(index: Int): String = label(index)
+
     fun hint(index: Int): String = at(index)?.note ?: ""
 
     fun ability(index: Int): String = at(index)?.ability ?: ""

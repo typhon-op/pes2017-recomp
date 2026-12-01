@@ -282,6 +282,8 @@
     <string name="fsr_sharp" formatted="false">Резкость: %1$.1f</string>
     <string name="widescreen">Широкий экран (заполнить экран)</string>
     <string name="widescreen_hint">Расширяет камеру игры под форму телефона и заполняет весь экран вместо чёрных полос по бокам (PES17_ASPECT). Меню и строка счёта растягиваются по горизонтали. Действует при следующем запуске.</string>
+    <string name="stretch_to_screen">Растянуть на экран</string>
+    <string name="stretch_to_screen_hint">Заполняет весь экран на планшетах и телефонах с формой, отличной от 16:9, растягивая готовое изображение. Игра сохраняет рендеринг 16:9, камеры и геймплей; меняется только показ последнего кадра, а сенсорные элементы управления остаются на своих местах. Выключено — остаются чёрные полосы, сохраняющие форму изображения.</string>
     <string name="fps_limit">Ограничение частоты кадров: %1$d FPS</string>
     <string name="fps_limit_off">Ограничение частоты кадров: выключено (60 FPS)</string>
     <string name="match_refresh">Подстроить экран под лимит кадров</string>
@@ -332,6 +334,27 @@
     <string name="forget_explained">Файлы остаются на телефоне; приложение просто перестаёт их использовать, и можно выбрать другую папку. Если файлы всё ещё там, где приложение ищет, оно найдёт их само.</string>
     <string name="paths_line">Папка игры:\n%1$s</string>
     <string name="paths_none">Папка игры ещё не выбрана.</string>
+    <string name="backup_game_files">Резервная копия файлов игры…</string>
+    <string name="restore_game_files">Восстановить файлы игры…</string>
+    <string name="game_backup_folder_none">Папка резервных копий: ещё не выбрана. Выберите её при создании первой копии.</string>
+    <string name="game_backup_folder">Папка резервных копий: %1$s</string>
+    <string name="game_backup_choose_folder">Выбрать папку резервных копий…</string>
+    <string name="game_backup_no_game">Нет установленной папки игры для копирования или восстановления.</string>
+    <string name="game_backup_running">Закройте игру перед копированием или восстановлением её файлов.</string>
+    <string name="game_backup_no_access">Приложение не может прочитать папку игры. Разрешите доступ к хранилищу выше и повторите попытку.</string>
+    <string name="game_backup_no_folder">не удаётся открыть папку резервных копий</string>
+    <string name="game_backup_checking">Проверка файлов игры…</string>
+    <string name="game_backup_confirm_title">Создать резервную копию %1$d файлов игры?</string>
+    <string name="game_backup_confirm_body">Файлы %1$s будут скопированы в папку резервных копий %2$s. Проверочный файл записывается последним, поэтому прерванную копию нельзя восстановить. Файлы на телефоне только читаются.</string>
+    <string name="game_backup_start">КОПИРОВАТЬ</string>
+    <string name="game_backup_progress">%1$d из %2$d файлов</string>
+    <string name="game_backup_done">Скопировано %1$d файлов (%2$s).</string>
+    <string name="game_backup_failed">Не удалось создать копию: %1$s</string>
+    <string name="game_backup_missing">В этой папке нет полной резервной копии. Сначала создайте копию.</string>
+    <string name="game_restore_confirm_title">Восстановить %1$d файлов игры?</string>
+    <string name="game_restore_confirm_body">Это заменит файлы игры в:\n%1$s\nкопией, созданной %2$s. Каждый файл проверяется по копии до записи, а файл, которого нет в копии, остаётся нетронутым.</string>
+    <string name="game_restore_done">Восстановлено %1$d файлов (%2$s).</string>
+    <string name="game_restore_failed">Не удалось восстановить: %1$s</string>
     <string name="macro_record">Записать макрос геймпада</string>
     <string name="macro_stop_record">Остановить запись</string>
     <string name="macro_play">Проиграть макрос</string>

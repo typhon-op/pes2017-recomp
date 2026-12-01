@@ -282,6 +282,8 @@
     <string name="fsr_sharp" formatted="false">Nítidez: %1$.1f</string>
     <string name="widescreen">Ecrã largo (encher o ecrã)</string>
     <string name="widescreen_hint">Alarga a câmara do jogo à forma do telemóvel e enche o ecrã todo em vez de mostrar barras negras nas laterais (PES17_ASPECT). Os menus e a barra do resultado são esticados na horizontal. Aplica-se no arranque seguinte.</string>
+    <string name="stretch_to_screen">Esticar para o ecrã</string>
+    <string name="stretch_to_screen_hint">Enche o ecrã todo em tablets e telemóveis cuja forma não é 16:9, esticando a imagem final. O jogo mantém a renderização 16:9, as câmaras e a jogabilidade; só muda a forma como o último fotograma é mostrado, e os controlos táteis ficam exatamente onde estão. Desligado, mantém as barras negras que preservam a forma da imagem.</string>
     <string name="fps_limit">Limite de fotogramas: %1$d FPS</string>
     <string name="fps_limit_off">Limite de fotogramas: desligado (60 FPS)</string>
     <string name="match_refresh">Ajustar o ecrã ao limite de fotogramas</string>
@@ -332,6 +334,27 @@
     <string name="forget_explained">Os ficheiros ficam no telemóvel; a aplicação simplesmente deixa de os usar, e pode ser escolhida outra pasta. Se os ficheiros ainda estiverem num sítio que a aplicação procura, volta a encontrá-los sozinha.</string>
     <string name="paths_line">Pasta do jogo:\n%1$s</string>
     <string name="paths_none">Ainda não escolheste nenhuma pasta de jogo.</string>
+    <string name="backup_game_files">Guardar cópia dos ficheiros do jogo…</string>
+    <string name="restore_game_files">Restaurar ficheiros do jogo…</string>
+    <string name="game_backup_folder_none">Pasta de cópias: nenhuma escolhida ainda. Escolha uma ao criar a primeira cópia.</string>
+    <string name="game_backup_folder">Pasta de cópias: %1$s</string>
+    <string name="game_backup_choose_folder">Escolher pasta de cópia…</string>
+    <string name="game_backup_no_game">Não há uma pasta do jogo instalada para copiar ou restaurar.</string>
+    <string name="game_backup_running">Feche o jogo antes de copiar ou restaurar os ficheiros.</string>
+    <string name="game_backup_no_access">A aplicação não consegue ler a pasta do jogo. Permita o acesso ao armazenamento acima e tente novamente.</string>
+    <string name="game_backup_no_folder">não é possível abrir a pasta de cópias</string>
+    <string name="game_backup_checking">A verificar os ficheiros do jogo…</string>
+    <string name="game_backup_confirm_title">Guardar cópia de %1$d ficheiros do jogo?</string>
+    <string name="game_backup_confirm_body">%1$s será copiado para a pasta de cópias %2$s. O ficheiro de verificação é escrito por último, por isso uma cópia interrompida não pode ser restaurada. Os ficheiros do telemóvel são apenas lidos.</string>
+    <string name="game_backup_start">GUARDAR CÓPIA</string>
+    <string name="game_backup_progress">%1$d de %2$d ficheiros</string>
+    <string name="game_backup_done">Cópia de %1$d ficheiros guardada (%2$s).</string>
+    <string name="game_backup_failed">A cópia falhou: %1$s</string>
+    <string name="game_backup_missing">Não há uma cópia completa nessa pasta. Crie primeiro uma cópia.</string>
+    <string name="game_restore_confirm_title">Restaurar %1$d ficheiros do jogo?</string>
+    <string name="game_restore_confirm_body">Isto substitui os ficheiros do jogo em:\n%1$s\npela cópia feita em %2$s. Cada ficheiro é verificado contra a cópia antes de escrever algo, e um ficheiro que a cópia não contém fica intacto.</string>
+    <string name="game_restore_done">%1$d ficheiros restaurados (%2$s).</string>
+    <string name="game_restore_failed">A restauração falhou: %1$s</string>
     <string name="macro_record">Gravar uma macro do comando</string>
     <string name="macro_stop_record">Parar a gravação</string>
     <string name="macro_play">Reproduzir a macro</string>

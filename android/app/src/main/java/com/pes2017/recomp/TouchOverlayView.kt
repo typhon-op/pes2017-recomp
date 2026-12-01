@@ -656,6 +656,13 @@ class TouchOverlayView @JvmOverloads constructor(
         isFocusable = false
         isClickable = false
         setWillNotDraw(false)
+        // The complete MATCH/MENU mapping in one logcat block, for a device
+        // without a debugger (adb logcat -s PES17Stick). Once per process: the
+        // table does not change while the app runs.
+        if (!mappingReported) {
+            mappingReported = true
+            Log.i(TAG, LeftStickMapping.report())
+        }
     }
 
     // ---- geometry ----------------------------------------------------------
@@ -2706,7 +2713,10 @@ class TouchOverlayView @JvmOverloads constructor(
         val previousAlign = text.textAlign
         val previousSize = text.textSize
         text.textAlign = Paint.Align.CENTER
-        text.textSize = max(8f, r * 0.30f)
+        // A little smaller than the old short codes: a sector now carries the
+        // skill's real name, wrapped over two lines (WheelLabel) instead of the
+        // eight-character code only the debug list understood.
+        text.textSize = max(8f, r * 0.26f)
         for (sector in 0 until TrickWheel.SECTORS) {
             // Canvas angles run clockwise from the right and the wheel's
             // sectors run the other way, so this is squarely on the wedge.
@@ -2732,7 +2742,13 @@ class TouchOverlayView @JvmOverloads constructor(
             val lx = cx + (Math.cos(radians) * labelRadius).toFloat()
             val ly = cy + (Math.sin(radians) * labelRadius).toFloat()
             text.color = if (chosen) Color.WHITE else Color.argb(225, 226, 232, 240)
-            canvas.drawText(SkillCatalog.short(move), lx, ly - (text.descent() + text.ascent()) * 0.5f, text)
+            val lines = WheelLabel.lines(SkillCatalog.wheelName(move))
+            val lineHeight = text.textSize * 1.02f
+            val first = ly - (lines.size - 1) * lineHeight / 2f -
+                (text.descent() + text.ascent()) * 0.5f
+            lines.forEachIndexed { index, line ->
+                canvas.drawText(line, lx, first + index * lineHeight, text)
+            }
         }
         // The deadzone is drawn too: a thumb inside it has chosen nothing.
         fill.color = Color.argb((alpha * 200f).toInt().coerceIn(0, 255), 9, 12, 18)
@@ -2752,6 +2768,9 @@ class TouchOverlayView @JvmOverloads constructor(
     companion object {
         /** Logcat tag for the automatic switch: `adb logcat -s PES17Stick`. */
         private const val TAG = "PES17Stick"
+
+        /** Whether the one-off Left Stick mapping block has been logged. */
+        private var mappingReported = false
 
         /** How much of the screen's width, from the left, the floating stick owns. */
         private const val FLOAT_ZONE = 0.5f

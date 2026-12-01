@@ -155,6 +155,34 @@ existing signal.
   share a mesh) and this is scene space, not the title's player heading. It was
   deliberately not used.
 
+## The ball carrier: the classification exists, the source does not
+
+The app now has a complete, tested classification layer for the ball carrier
+(`PlayerPitchSignals.kt`), but **the packaged v0.2.4 engine cannot feed it**.
+The layer takes a `Snapshot` with the player id, team, possession, position,
+yaw, movement/velocity, ball position, attacking direction and nearest
+opponent, and answers every signal the request names: the eight pitch
+directions, facing vs movement, toward/away from the goal and the nearest
+opponent, moving toward the goal while facing it or elsewhere, ball distance,
+speed, and possession changes (`Tracker`). When a source exists, no caller
+changes; when it does not, the source is `Unavailable`, which answers null and
+says why. Nothing reads the joystick, an animation name or a camera matrix and
+calls it possession.
+
+What a source would have to add, in the engine:
+
+1. Derive the title's client-state chain (`runtime/title.h`'s five addresses,
+   all 0), or an equivalent holder for the local player.
+2. Derive the match's ball carrier and team side. Possession is not in the
+   flow name (`runtime/match_state.h` says so) and no other reader exists.
+3. Add a JNI reader beside `nativeMatchState` that fills the same fields for
+   the carrier and the ball, then link it into `libpes17.so`.
+
+That is an engine rebuild. The released v0.2.4 `libpes17.so` has no such
+symbol (its JNI exports are listed by `strings`), and this worktree has no
+`ppc/` generated guest tree and no `pes/default.xex`, so the runtime cannot be
+relinked here. The Kotlin side is ready; the native reader is the missing half.
+
 ## Checks
 
 `tests/match_state_test.cpp` (ctest `match-state`) pins the classification, the
