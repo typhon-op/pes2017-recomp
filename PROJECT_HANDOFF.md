@@ -1341,14 +1341,11 @@ SHA-256 `cd61762848882a16c8244c964a6f396c0caa0b440588a210ce9cc4ab0e6d9f0c`.
 The reference engine is kept in the checkpoint archive under
 `engine/reference/`, apart from anything built here.
 
-**The native engine was not rebuilt, and the APK says so.** A full recompile
-from the XEX needs the NDK (about 4.5 GB), the generated `ppc/` tree (about
-478 MB / 1,420 files) and roughly 1.5 GB of objects for a 459 MB `.so`. That
-`ppc/` tree and the 2.3 GB resume kit the previous full build used are **not in
-this checkout**, and 4 cores / 8 GB cannot hold the build. The APK is therefore
-built with `-PprebuiltNative=/tmp/prebuilt-engine`, i.e. the V0.2.4 reference
-engine, byte-identical (`0f23d706...`). Item 12 of the round is **not done**;
-this is a packaging build, not a new native build.
+**The native engine was not rebuilt in the first pass of this round, then was
+rebuilt later the same session** -- see "The engine, rebuilt from the XEX"
+below, which supersedes this paragraph. The first APK of the round was a
+packaging build with the V0.2.4 reference engine (`0f23d706...`) and has been
+replaced by one carrying the fresh build (`cf336cf9...`).
 
 **What changed in the Kotlin and JNI code.**
 
@@ -1414,3 +1411,74 @@ archive `pes17-tfix8-checkpoint-2026-12-01.tar.zst`, 55,988,978 B, SHA-256
 `c61fe99ed2c1dd47a60de0d1e7115b26020863cbe9eb6e834e3e41c638fb4495`:
 <https://gofile.io/d/QYP9CgE5>. Neither file is on GitHub. The XEX is not
 distributed at all.
+## The engine, rebuilt from the XEX (same session, after the packaging build)
+
+Item 12 is now done, on this machine, from `default.xex`. The APK that ships with
+this entry carries the engine built here, and the V0.2.4 reference engine is kept
+beside it, unchanged.
+
+**Toolchain actually used.** Android NDK **r28c (28.2.13676358)**, installed to
+`~/toolchain/android-ndk-r28c` (688 MB download, ~4.4 GB extracted). The host
+recompiler (`third_party/XenonRecomp`) was built with the portable zig clang,
+because GCC 13 rejects the vendored `XenonUtils/xbox.h` (anonymous union members
+with constructors) and zig's libc++ needs `-include cstdlib` for the bundled fmt.
+No vendored source was edited.
+
+**The four stages, each one resumable.**
+
+1. **Decrypt + analyse.** `RECOMPILE_ONLY=1 GAME=~/dl/xex ./build.sh` decrypts
+   the XEX to `pes/default.pe`, runs `XenonAnalyse`, trims the switch tables
+   (1,327 read, 3 trimmed), finds 2 missed `bctr` dispatches, writes 1,329
+   tables and the helper map. Re-running it is cheap and idempotent.
+2. **Recompile.** The same run generated `ppc/` in **one pass** (bounds
+   converged, no `fixbounds` change), 0 jump-table errors, 44 undecodable words,
+   723,212 definitions vs 361,887 references, 281 kernel imports (212
+   implemented, 69 stubbed). Result: **1,420 files, 478 MB**. Kept in the
+   checkpoint archive; `ppc/` is gitignored because it is machine output.
+3. **Cross-compile.** Configured against the NDK toolchain
+   (`android-26`, `arm64-v8a`, `c++_shared`, `PES17_DIAGNOSTICS=OFF`,
+   `PES17_USE_SDL=OFF`, Release `-O2 -DNDEBUG`) and built with `ninja -j3`:
+   **1,663 targets, 0 errors, one benign warning, about 50 minutes**, peak RSS
+   about 1.3 GB. Ninja is incremental, so an interrupted run resumes where it
+   stopped; the object tree stays in `build-android/`.
+4. **Verify + package.** `tools/verify_android_libs.sh` reports LOAD segments at
+   `0x4000` (16 KB) like the reference; `llvm-strip --strip-unneeded` cuts the
+   library for packaging; Gradle packs it with `-PprebuiltNative`.
+   `zipalign -c -P 16 4` passes on the APK.
+
+**The build, in numbers.**
+
+| | New engine | V0.2.4 reference |
+|---|---|---|
+| Unstripped | 463,181,936 B, SHA-256 `e53b8fa93d16c98cd0a2355d80b00631d34befd4e3a2854741351e5beef6c590` | -- |
+| Packaged (stripped) | 139,422,208 B, SHA-256 `cf336cf90bcd9d32382ad1c128a269c655f6810b1fbecf76628d569e16700987` | 139,437,904 B, `0f23d706...` |
+| `.text` | 0x4709ec4 | 0x470caf8 (11,316 B larger, 0.015%) |
+| `.rodata` | 0x0dddfc | 0x0de2ec (1,264 B larger) |
+| `FUNC` dynsyms | 725,395 | 725,413 |
+
+The two are not the same file -- a different compiler version and flags cannot
+reproduce a binary bit for bit -- but they are the same build in shape: text
+within 0.015%, 18 fewer functions in the dynamic table, identical alignment,
+SONAME and `NEEDED` list. That is the comparison asked for: a rebuild of the
+same sources, not a copy of the reference.
+
+**APK (this engine).** `app-debug.apk`, versionCode 61, versionName `V0.2.4`,
+debug-signed (certificate SHA-256 `820e606e3638f2b67ff177024923ccd44ace92ad7e5525d3d0bcb18b5a8baded`),
+**58,206,776 B**, SHA-256
+`7e9c68dfc4e571353171832fca1d32924ca50855e858d13df6c5c77f0c9a3f21`. Packaged
+`lib/arm64-v8a/libpes17.so` is `cf336cf9...` (verified by unzipping the APK) and
+`libc++_shared.so` is `cd617628...`, the same runtime the reference shipped.
+JVM tests: 518, 0 failures.
+
+**One trap worth remembering.** Rebuilding the APK in place left a 108 MB file:
+~50 MB of zero padding sat before `assets/shader_cache.bin`, so `ls` and
+`sha256sum` disagreed with the zip's own 58 MB inventory. Deleting
+`app-debug.apk` and re-running `assembleDebug` produced the clean 58 MB file
+above. Check the APK size against `unzip -v` totals before publishing.
+
+**Still not verified: the engine has never run.** It links, its LOAD segments
+are 16 KB-aligned, its imports resolve, and it is packaged -- but there is no
+phone or emulator here, so nothing is known yet about whether it boots, renders
+or plays. That is the first thing the next session with a device must do: install
+this APK, watch `game.log`, and compare against the reference-engine APK if it
+misbehaves (that engine is in the checkpoint archive under `engine/reference/`).
