@@ -205,7 +205,17 @@ class TouchOverlayView @JvmOverloads constructor(
      * as the ordinary shot the player did not ask for.
      */
     private var liveSwipeHoldBits = 0
-
+    /**
+     * Whether the gesture currently on the glass is a real hold of a modifier
+     * (SwipeAction.holdThrough) rather than a modifier beside a held button.
+     *
+     * While it is set the button the thumb landed on stops sending its own bit
+     * (holdThroughOwns), so the title sees R2 alone for as long as the thumb is
+     * down -- one held command, not the combination the button would make with
+     * it. The lift, a cancellation, the pause and the pad being hidden all
+     * clear it through clearLiveSwipe, which is the single path that lets go.
+     */
+    private var holdThroughHeld = false
     /**
      * Which hold the live modifier belongs to. A tail posted by one gesture
      * must not clear the modifier a newer gesture has already armed, so every
@@ -1035,7 +1045,7 @@ class TouchOverlayView @JvmOverloads constructor(
             // so a latched button is not also counted as a thumb on the glass.
             val on = claims.isHeld(element.id)
             when (element.kind) {
-                ControlKind.BUTTON -> if (on) buttons = buttons or element.value
+                ControlKind.BUTTON -> if (on && !holdThroughOwns(element)) buttons = buttons or element.value
                 ControlKind.DPAD -> buttons = buttons or dpadMaskFor(element)
                 ControlKind.TRIGGER -> {
                     val grace = triggerReleaseAt[element.id]
@@ -1893,6 +1903,10 @@ class TouchOverlayView @JvmOverloads constructor(
      */
     private fun emitSwipe(action: SwipeAction) {
         if (!action.bound) return
+        // A hold-through binding has no steps to schedule: the modifier went
+        // down as soon as the direction was recognised, and the lift releases
+        // it. Emitting a sequence here would be the repeated tap it is not.
+        if (action.holdThrough) return
         // A plain tap-sized bit rides the press pulse. Anything with a shape to
         // it -- a held modifier, a double tap, a stick throw, or a dwell the
         // binding asked for -- is a sequence of held states.
@@ -2024,6 +2038,19 @@ class TouchOverlayView @JvmOverloads constructor(
             noteSwipeTrail(element, direction)
             return
         }
+        // A hold-through gesture is a real hold, owned by the finger: the
+        // modifier has been down since the direction was recognised, and the
+        // lift is what releases it. Nothing is replayed, so a swipe can never
+        // become a tap of its own, and the button's own bit comes back with the
+        // next push.
+        if (action.holdThrough) {
+            Log.i(TouchTraceGate.TAG, TouchTraceGate.swipe(element.id, direction, action))
+            noteSwipeTrail(element, direction)
+            clearLiveSwipe(pointerId)
+            if (NativeBridge.isLoaded()) pushState()
+            invalidate()
+            return
+        }
         // If the modifier was already held alongside the charging button, the
         // title has the combination and the lift releases it; replaying the
         // sequence would send the same command twice.
@@ -2136,6 +2163,7 @@ class TouchOverlayView @JvmOverloads constructor(
         liveSwipeButtonBits = buttons
         liveSwipeLeft = left
         liveSwipeRight = right
+        holdThroughHeld = !disarmed && action.holdThrough
         if (push && NativeBridge.isLoaded()) pushState()
     }
 
@@ -2169,6 +2197,23 @@ class TouchOverlayView @JvmOverloads constructor(
     private fun hasLiveModifier(): Boolean =
         liveSwipeButtonBits != 0 || liveSwipeLeft || liveSwipeRight
 
+    /**
+     * Whether [element]'s own bit has to stay off because the gesture on it is
+     * a hold-through binding.
+     *
+     * A real R2 hold is not "R2 + this button": the hold is the whole command,
+     * and the button's own bit beside it is what the title reads as a different,
+     * unwanted combination (the super-cancel family) -- or, on a shot, as the
+     * shot the player did not take. The bit is suppressed only while the gesture
+     * is actually holding, so an ordinary tap on the same button is untouched.
+     */
+    private fun holdThroughOwns(element: ControlElement): Boolean {
+        if (!holdThroughHeld) return false
+        val pointer = liveSwipePointer
+        if (pointer < 0) return false
+        return claims.elementFor(pointer)?.id == element.id
+    }
+
     /** Whether [action]'s modifier has been held long enough for the title to see it. */
     private fun liveSwipeHeldFor(action: SwipeAction): Boolean {
         if (!action.bound || action.doubleTap || action.modifier == SwipeModifier.NONE) return false
@@ -2192,6 +2237,7 @@ class TouchOverlayView @JvmOverloads constructor(
         liveSwipeLeft = false
         liveSwipeRight = false
         liveSwipeHoldBits = 0
+        holdThroughHeld = false
         liveSwipeArmedAt = 0L
         liveSwipeArmedButtons = 0
         liveSwipeArmedLeft = false

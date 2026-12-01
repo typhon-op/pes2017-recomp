@@ -141,6 +141,21 @@ object NativeBridge {
 
     /** Whether the app has the title paused right now, as the engine was told. */
     external fun nativeMatchPaused(): Boolean
+
+    /**
+     * One sample of the title's own ball/possession state, read in the engine.
+     *
+     * Fixed shape, so the app never guesses one:
+     * `[available, possession, carrier, carrierTeam, x, y, z, yaw,`
+     * `ballX, ballY, ballZ, fields]`. `available` is 0 when the engine has no
+     * live sample -- and on this build it is always 0, because the title's
+     * carrier and possession addresses are not derived (runtime/ball_state.h):
+     * [PlayerPitchSignals] turns that into an explicit UNKNOWN, never a guess.
+     */
+    external fun nativePitchSignals(): FloatArray?
+
+    /** Possession as the engine read it: [PlayerPitchSignals]'s ordinal, 0 = UNKNOWN. */
+    external fun nativePossession(): Int
     external fun nativeStatus(): String
     external fun nativeLogTail(): String
 

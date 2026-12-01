@@ -30,6 +30,9 @@ object SwipeLabels {
         // button is involved and the role table would call it by a command the
         // gesture does not send.
         if (action.switchPlayer) return translate("Switch Player")
+        // A hold-through binding is not "RT + X": nothing of the button's own is
+        // sent, and the modifier is held for as long as the thumb is down.
+        if (action.holdThrough) return modifierName(action.modifier) + " " + translate("Hold")
         // A stick throw is its own vocabulary: "LS Up", "LB + RS Left". It has
         // no button to name and no PES command to resolve to, so it is read the
         // same way on every control.

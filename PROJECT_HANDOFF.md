@@ -1313,3 +1313,97 @@ positions, stick placement) so a fresh install and Reset to default both give
 it. Not verified: any on-device claim — there is no phone or emulator here, so
 the new pad, the swipe, the hidden row and the release apk itself are untested
 on a device.
+## tfix8: the sixteen-point round (Stretch kept, palette removed, X left swipe is a real R2 hold)
+
+Branch `tfix8`, on top of `264cc44` ("Add Stretch to Screen, game-file backups,
+stick mapping and real wheel names"). Built 2026-12-01.
+
+**Environment.** This session had **4 cores, 8 GB RAM, 20 GB `/workspace`,
+10 GB `/`, no root** -- twice the previous session (2/4/8) but still well under
+the 8 cores / 16 GB the round asked for. The portable toolchain lives in
+`~/toolchain`: Adoptium JDK 17, Android cmdline-tools with platform-35 and
+build-tools 35.0.0, and pip `cmake 4.5.1` / `ninja 1.13.2` / `ziglang 0.17.1`
+(clang 22.1.8) behind the `~/toolchain/zigcc` and `~/toolchain/zigcxx`
+wrappers. No NDK is installed.
+
+**The supplied XEX.** `default.xex`, 32,493,568 B, SHA-256
+`b914ec9a1abb3a9b42a64255b6aa8ff27312da126f7c18f8c880106b832779e6`, which is
+the `PES17_XEX_SHA256_SP` value `build.sh` already expects. It was not
+committed and is not in the checkpoint archive.
+
+**The latest release, inspected rather than assumed.** The newest GitHub
+release is tag **V0.2.4** on `tfix6`, asset `pes17-V0.2.4.apk` 50,337,823 B.
+Its `lib/arm64-v8a/libpes17.so` is **139,437,904 B, SHA-256
+`0f23d706edc36ecbd0173fd410a9489079482edd31cb56957817b5a185635e68`** --
+the same engine 0.3.8 through V0.2.4 shipped, and *not* the `cb1ba563...`
+engine an earlier handoff entry mentions. `libc++_shared.so` is 1,253,544 B,
+SHA-256 `cd61762848882a16c8244c964a6f396c0caa0b440588a210ce9cc4ab0e6d9f0c`.
+The reference engine is kept in the checkpoint archive under
+`engine/reference/`, apart from anything built here.
+
+**The native engine was not rebuilt, and the APK says so.** A full recompile
+from the XEX needs the NDK (about 4.5 GB), the generated `ppc/` tree (about
+478 MB / 1,420 files) and roughly 1.5 GB of objects for a 459 MB `.so`. That
+`ppc/` tree and the 2.3 GB resume kit the previous full build used are **not in
+this checkout**, and 4 cores / 8 GB cannot hold the build. The APK is therefore
+built with `-PprebuiltNative=/tmp/prebuilt-engine`, i.e. the V0.2.4 reference
+engine, byte-identical (`0f23d706...`). Item 12 of the round is **not done**;
+this is a packaging build, not a new native build.
+
+**What changed in the Kotlin and JNI code.**
+
+* **Stretch to Screen** (already on `264cc44`, verified here): the option sits
+  directly below 16:9 in `activity_settings.xml`, is its own `Prefs` key
+  defaulting to `false`, and is applied by `SurfaceSizing` / `GameActivity`.
+  16:9 and every other display option keep their order and meaning.
+* **Backups** (already on `264cc44`, kept): `GameFilesBackup.kt` still owns the
+  SAF document tree, manifests, hashes and path validation. No defect was
+  found in it this round, so nothing in it was changed.
+* **Removed for good**: Roulette, D.touch, Rainbow, Drag BK and BODY FNT are
+  gone from `BuiltinLayout.JSON` and from `ControlLayout.defaults()`. A saved
+  pad cannot bring them back, because a layout only accepts ids its defaults
+  still know. `SkillWheelTest` now pins the removal instead of the old palette.
+* **X's left swipe is a true R2 hold**: `SwipeAction.hold(modifier)` (a
+  `holdThrough` action) sends no button of its own, schedules no steps, and is
+  never read as the player switch. `applyDefaultSwipes` binds it to X / LEFT
+  (it was LT + shoot); `BuiltinLayout.JSON` matches. `TouchOverlayView` presses
+  the modifier when the gesture is recognised, owns the bit so the button's own
+  press is suppressed, and releases on lift / cancel / focus loss via
+  `finishSwipe` and `clearLiveSwipe` -- one release path, so it cannot stick.
+  An ordinary X tap is untouched, and the other three directions keep their
+  tapped pairs. The hold is saved as `"h": true` in `swipeActions`, and a file
+  without that field loads as a plain tap (the `swipes` reader also clears the
+  hold flags, so an old pad cannot inherit it).
+* **Possession / pitch signals**: `runtime/ball_state.h` defines the contract
+  (`Possession`, `Field` bits, `Snapshot`, `UnavailableReason()`), `ball::Read`
+  in `runtime/player.cpp` fills player position and yaw only when the address
+  chain is derived, and `nativePitchSignals()` (12 floats) plus
+  `nativePossession()` in `runtime/android/jni.cpp` expose it to
+  `NativeBridge` / `PlayerPitchSignals`. **Possession reports UNKNOWN, not a
+  guess**: `runtime/title.h` still has the client-state table at `0`, so no
+  real ball-carrier id can be read. No offset or id was invented.
+* **Defensive lanes**: `LeftStickMapping` documents that the title exposes one
+  stick mapping, not a separate defensive lane table. The behaviour is
+  preserved as-is rather than faked with a second mapping.
+* **Skill names, favourites and the Auto Pick hint** (already on `264cc44`,
+  verified): both wheels read `SkillCatalog` through `WheelLabel`, favourites
+  and config load unchanged, and the Auto Pick the Best hint is the row
+  directly after Frame Pacing in all six locales.
+* `translations`: `swipe_group_holds` added to `values`, `-ar`, `-es`, `-fr`,
+  `-pt-rPT`, `-ru`.
+
+**Checks actually run.** `:app:testDebugUnitTest` with
+`-PprebuiltNative=/tmp/prebuilt-engine`: **518 tests, 0 failures** (including
+the new `HoldThroughTest` and the 11 native-contract checks in
+`tests/ball_state_test.cpp`). Native suite:
+`ctest --test-dir /tmp/build-tests -E '^bc$'` -> **20/20 passed**. `bc-test`
+is excluded because it needs Vulkan headers that are not installed; that
+exclusion is the project's own documented command, not a skip of a failing
+test.
+
+**APK.** `app-debug.apk`, versionCode **61**, versionName **V0.2.4**,
+debug-signed, **58,221,056 B**, SHA-256
+`afced93435054c589b929c84b6d72972b72162305913936ac29961ab121f77e0`. Packaged
+`lib/arm64-v8a/libpes17.so` is the reference engine (`0f23d706...`). Not tested
+on a device: there is no phone or emulator here, so the hold's feel, the
+removed buttons on screen and the option's picture are unverified.

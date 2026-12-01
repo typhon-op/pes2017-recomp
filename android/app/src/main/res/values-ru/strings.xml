@@ -409,6 +409,7 @@
     <string name="swipe_group_buttons">Кнопки</string>
     <string name="swipe_group_doubles">Двойные нажатия</string>
     <string name="swipe_group_modifiers">Модификатор + кнопка</string>
+    <string name="swipe_group_holds">Удержание триггера (нажат, пока палец на экране)</string>
     <string name="swipe_group_sticks">Рывки стика</string>
     <string name="swipe_group_modifier_sticks">Модификатор + стик</string>
     <string name="swipe_up">Вверх</string>

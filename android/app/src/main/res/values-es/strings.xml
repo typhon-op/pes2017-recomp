@@ -409,6 +409,7 @@
     <string name="swipe_group_buttons">Botones</string>
     <string name="swipe_group_doubles">Doble pulsación</string>
     <string name="swipe_group_modifiers">Modificador + botón</string>
+    <string name="swipe_group_holds">Mantener gatillo (pulsado mientras el pulgar sigue abajo)</string>
     <string name="swipe_group_sticks">Golpes de stick</string>
     <string name="swipe_group_modifier_sticks">Modificador + stick</string>
     <string name="swipe_up">Arriba</string>

@@ -409,6 +409,7 @@
     <string name="swipe_group_buttons">Boutons</string>
     <string name="swipe_group_doubles">Doubles appuis</string>
     <string name="swipe_group_modifiers">Modificateur + bouton</string>
+    <string name="swipe_group_holds">Maintien de gâchette (enfoncée tant que le pouce reste posé)</string>
     <string name="swipe_group_sticks">Coups de stick</string>
     <string name="swipe_group_modifier_sticks">Modificateur + stick</string>
     <string name="swipe_up">Haut</string>

@@ -29,6 +29,7 @@
 #include "../kernel/yield_backoff.h"
 #include "../game_phase.h"
 #include "../match_state.h"
+#include "../ball_state.h"
 
 #include <android/native_window.h>
 #include <android/native_window_jni.h>
@@ -491,6 +492,53 @@ PES17_NATIVE(jint, nativeMatchState)(JNIEnv*, jobject)
 PES17_NATIVE(jboolean, nativeMatchPaused)(JNIEnv*, jobject)
 {
     return ::match::Paused() ? JNI_TRUE : JNI_FALSE;
+}
+
+// ---- the ball and possession ------------------------------------------------
+//
+// One sample of the title's own pitch state, read where the title is running.
+// The array is fixed-length so the app never has to guess a shape:
+//
+//   [0]  available     1 when the reader got a live sample, 0 when it did not
+//   [1]  possession    ball::Possession (0 unknown, 1 home, 2 away, 3 loose)
+//   [2]  carrier       the carrier's id, or -1
+//   [3]  carrierTeam   0 unknown, 1 home, 2 away
+//   [4..6] x, y, z     the carrier on the ground plane, and height
+//   [7]  yaw           the carrier's body heading, degrees from +x
+//   [8..10] ballX/Y/Z  the ball itself
+//   [11] fields        ball::Field bits for what was actually read
+//
+// [0] is 0 and possession is Unknown whenever the title's addresses are not
+// derived -- which is the case for this build (runtime/ball_state.h). Nothing
+// is invented to fill the rest: the app gets UNKNOWN.
+PES17_NATIVE(jfloatArray, nativePitchSignals)(JNIEnv* env, jobject)
+{
+    constexpr jsize kFields = 12;
+    jfloat values[kFields] = {};
+    ball::Snapshot sample;
+    const bool available = ball::Read(sample);
+    values[0] = available ? 1.0f : 0.0f;
+    values[1] = float(std::uint8_t(sample.possession));
+    values[2] = float(sample.carrier);
+    values[3] = float(sample.carrierTeam);
+    values[4] = sample.x;
+    values[5] = sample.y;
+    values[6] = sample.z;
+    values[7] = sample.yaw;
+    values[8] = sample.ballX;
+    values[9] = sample.ballY;
+    values[10] = sample.ballZ;
+    values[11] = float(sample.fields);
+    jfloatArray array = env->NewFloatArray(kFields);
+    if (!array) return nullptr;
+    env->SetFloatArrayRegion(array, 0, kFields, values);
+    return array;
+}
+
+PES17_NATIVE(jint, nativePossession)(JNIEnv*, jobject)
+{
+    ball::Snapshot sample;
+    return ball::Read(sample) ? jint(std::uint8_t(sample.possession)) : jint(0);
 }
 
 PES17_NATIVE(void, nativeSetPaused)(JNIEnv*, jobject, jboolean paused)

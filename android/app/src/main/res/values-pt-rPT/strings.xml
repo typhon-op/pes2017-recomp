@@ -409,6 +409,7 @@
     <string name="swipe_group_buttons">Botões</string>
     <string name="swipe_group_doubles">Toques duplos</string>
     <string name="swipe_group_modifiers">Modificador + botão</string>
+    <string name="swipe_group_holds">Segurar gatilho (premido enquanto o dedo continua em baixo)</string>
     <string name="swipe_group_sticks">Golpes de stick</string>
     <string name="swipe_group_modifier_sticks">Modificador + stick</string>
     <string name="swipe_up">Cima</string>

@@ -3,6 +3,7 @@ package com.pes2017.recomp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.json.JSONObject
@@ -293,13 +294,20 @@ class SkillWheelTest {
     }
 
     @Test
-    fun thePaletteIsStillThereAndStillHidden() {
-        // The buttons are the default; the five one-tap buttons are not removed,
-        // only off the pad until a player turns them on.
+    fun theOneTapPaletteIsGoneFromTheShippedPad() {
+        // Roulette, D.touch, Rainbow, Drag BK and BODY FNT were the five one-tap
+        // palette buttons. They are removed outright now, so the shipped pad
+        // carries no SKILL control at all: nothing draws them, nothing
+        // hit-tests them, and there is no entry left to switch back on.
         val layout = ControlLayout.defaults(800f, 360f)
-        val palette = layout.elements.filter { it.kind == ControlKind.SKILL }
-        assertEquals(5, palette.size)
-        assertTrue(palette.none { it.visible })
+        assertEquals(0, layout.elements.count { it.kind == ControlKind.SKILL })
+        for (id in listOf(
+            "skill_roulette", "skill_double_touch", "skill_rainbow",
+            "skill_drag_back", "skill_body_feint",
+        )) {
+            assertNull("$id is not on the shipped pad", layout.find(id))
+        }
+        // The two skill wheels are not the palette: both stay, both visible.
         assertEquals(2, layout.elements.count { it.kind == ControlKind.TRICK })
         assertTrue(layout.find("trick")!!.visible)
     }

@@ -244,6 +244,133 @@ object PlayerPitchSignals {
         fun status(): String = "player signals unavailable: $REASON"
     }
 
+    // ---- the live reader -------------------------------------------------
+
+    /**
+     * What the engine's reader answered, decoded with no Android types.
+     *
+     * [available] is the engine's own word for "this is a live sample". Every
+     * other field is only to be read when its bit is in [fields]: the native
+     * side marks what it actually read (see runtime/ball_state.h), so a field
+     * it could not obtain is absent rather than zero-and-mistaken-for-real.
+     */
+    data class Reading(
+        val available: Boolean,
+        val possession: Possession,
+        val carrier: Int,
+        val carrierTeam: TeamIdentity?,
+        val position: Vec2?,
+        val facingYawDegrees: Float?,
+        val ball: Vec2?,
+        val fields: Int,
+    ) {
+        /** Whether the engine supplied everything [Snapshot] and [classify] need. */
+        val complete: Boolean
+            get() = available && position != null && facingYawDegrees != null && ball != null &&
+                possession != Possession.UNKNOWN
+    }
+
+    /** The bits [Reading.fields] carries, mirroring ball::Field. */
+    object Fields {
+        const val POSSESSION = 1
+        const val CARRIER = 2
+        const val PLAYER_POSITION = 4
+        const val PLAYER_FACING = 8
+        const val BALL_POSITION = 16
+    }
+
+    /**
+     * Decodes the engine's fixed-shape answer. Pure, so [PlayerPitchSignalsTest]
+     * covers every case -- including a missing sample -- on the host.
+     *
+     * A null array (an older engine without `nativePitchSignals`, a JNI failure)
+     * is not an exception: it is UNKNOWN, which is the truthful answer.
+     */
+    fun decode(values: FloatArray?): Reading {
+        if (values == null || values.size < LENGTH) {
+            return Reading(false, Possession.UNKNOWN, -1, null, null, null, null, 0)
+        }
+        val available = values[0] >= 1f
+        val fields = values[11].toInt()
+        val possession = when (values[1].toInt()) {
+            1 -> Possession.HOME
+            2 -> Possession.AWAY
+            3 -> Possession.LOOSE
+            else -> Possession.UNKNOWN
+        }
+        val team = when (values[3].toInt()) {
+            1 -> TeamIdentity.HOME
+            2 -> TeamIdentity.AWAY
+            else -> null
+        }
+        val carrier = if (fields and Fields.CARRIER != 0) values[2].toInt() else -1
+        val position = if (fields and Fields.PLAYER_POSITION != 0) {
+            Vec2(values[4], values[5])
+        } else {
+            null
+        }
+        val yaw = if (fields and Fields.PLAYER_FACING != 0) values[7] else null
+        val ball = if (fields and Fields.BALL_POSITION != 0) Vec2(values[8], values[9]) else null
+        return Reading(available, possession, carrier, team, position, yaw, ball, fields)
+    }
+
+    /** How many floats `nativePitchSignals` returns. */
+    const val LENGTH = 12
+
+    /**
+     * The engine as the app actually reaches it, through JNI.
+     *
+     * It asks the real bridge every time: there is no cached value and nothing
+     * is simulated, so what a caller sees is what the running title reported
+     * this sample. On this build the engine answers `available = 0` -- its
+     * carrier and possession addresses are not derived -- and this object then
+     * reads UNKNOWN, which is the state the request allows for a value that
+     * cannot be reliably obtained.
+     */
+    object LiveSource : Source {
+        /** The engaged engine is the reference: no simulation, no invented ids. */
+        override fun current(): Snapshot? {
+            val reading = read()
+            return snapshotOf(reading)
+        }
+
+        /** The engine's possession word, UNKNOWN whenever it has none. */
+        fun possession(): Possession = read().possession
+
+        /** The whole decoded answer, for a diagnostics line. */
+        fun read(): Reading = decode(
+            runCatching { NativeBridge.nativePitchSignals() }.getOrNull(),
+        )
+
+        override fun toString(): String =
+            "LiveSource(${read().let { "available=${it.available} possession=${it.possession.label}" }})"
+    }
+
+    /**
+     * A [Snapshot] from a [Reading], or null when the engine did not supply
+     * everything a snapshot needs. An incomplete sample is not padded with
+     * zeros: a carrier at (0, 0) facing zero is a real place on the pitch.
+     */
+    fun snapshotOf(
+        reading: Reading,
+        attacking: AttackingDirection = AttackingDirection.LEFT_TO_RIGHT,
+    ): Snapshot? {
+        if (!reading.complete) return null
+        val position = reading.position ?: return null
+        val yaw = reading.facingYawDegrees ?: return null
+        val ball = reading.ball ?: return null
+        val team = reading.carrierTeam ?: return null
+        return Snapshot(
+            playerId = reading.carrier,
+            team = team,
+            possession = reading.possession,
+            position = position,
+            facingYawDegrees = yaw,
+            ball = ball,
+            attacking = attacking,
+        )
+    }
+
     /**
      * The transition between two samples, for diagnostics: a new carrier, a
      * possession change on the same player, or the ball becoming loose.

@@ -53,6 +53,19 @@ object SwipeCatalogue {
         FACE_BUTTONS.map { SwipeAction.held(modifier, it) }
     }
 
+    /**
+     * Real holds: one trigger or bumper, down for as long as the gesture lasts.
+     *
+     * Not a modifier tap and not a double tap -- the title reads a trigger held
+     * across several of its polls as its own state (the controlled shot, the
+     * super-cancel window), which a 50 ms pulse cannot produce. R2 leads the
+     * list because that is the button the shipped X-button left swipe uses.
+     */
+    val holds: List<SwipeAction> = listOf(
+        SwipeAction.hold(SwipeModifier.RT),
+        SwipeAction.hold(SwipeModifier.LT),
+    )
+
     /** A full throw of either stick, on its own. */
     val flicks: List<SwipeAction> = STICK_FLICKS.map { SwipeAction.flick(it) }
 
@@ -70,6 +83,7 @@ object SwipeCatalogue {
         Group(R.string.swipe_group_buttons, buttons),
         Group(R.string.swipe_group_doubles, doubles),
         Group(R.string.swipe_group_modifiers, modifiers),
+        Group(R.string.swipe_group_holds, holds),
         Group(R.string.swipe_group_sticks, flicks),
         Group(R.string.swipe_group_modifier_sticks, modifierFlicks),
     )

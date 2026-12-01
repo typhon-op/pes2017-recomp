@@ -75,7 +75,18 @@ enum class SwipeFlick(val x: Float, val y: Float) {
  *
  * [holdMs] is how long the action is held before it is let go: the default is
  * the poll-safe beat the sequences have always used, and a binding may ask for
- * a longer one where the title needs the input to stay down.
+ * a longer one where the title needs the input to stay down -- but never longer
+ * than [SwipeSequence.MAX_HOLD_MS], because a scheduled hold outlives the
+ * gesture that asked for it.
+ *
+ * [holdThrough] is a different thing from a long [holdMs]: it is a real hold,
+ * owned by the finger. The modifier goes down as soon as the direction is
+ * recognised mid-drag, stays down for as long as the thumb is on the button,
+ * and is released by the lift -- or by any cancellation -- with no scheduled
+ * steps at all. That is what a title that reads a trigger as a held state
+ * (R2 for a controlled shot, the super-cancel window) needs, and it is why a
+ * hold-through binding sends nothing on a tap: an ordinary press of the button
+ * is still an ordinary press.
  */
 data class SwipeAction(
     val bit: Int = 0,
@@ -83,6 +94,8 @@ data class SwipeAction(
     val doubleTap: Boolean = false,
     val flick: SwipeFlick = SwipeFlick.NONE,
     val holdMs: Long = SwipeSequence.HOLD_MS,
+    /** A real trigger/bumper hold for the life of the gesture, not a pulse. */
+    val holdThrough: Boolean = false,
 ) {
     /**
      * Whether the direction sends anything. A modifier on its own counts: the
@@ -100,7 +113,7 @@ data class SwipeAction(
      */
     val switchPlayer: Boolean
         get() = bit == 0 && modifier == SwipeModifier.LB && !doubleTap &&
-            flick == SwipeFlick.NONE
+            flick == SwipeFlick.NONE && !holdThrough
 
     companion object {
         val NONE = SwipeAction()
@@ -114,6 +127,14 @@ data class SwipeAction(
             SwipeAction(bit = bit, modifier = modifier)
 
         fun double(bit: Int): SwipeAction = SwipeAction(bit = bit, doubleTap = true)
+
+        /**
+         * A genuine hold of [modifier] for the life of the gesture: R2 down on
+         * recognition, up on the lift. It holds no button of its own, so it is
+         * never a modifier tap and never a double tap.
+         */
+        fun hold(modifier: SwipeModifier): SwipeAction =
+            SwipeAction(modifier = modifier, holdThrough = true)
 
         /** A full throw of one stick. */
         fun flick(target: SwipeFlick): SwipeAction = SwipeAction(flick = target)
@@ -168,6 +189,10 @@ object SwipeSequence {
 
     fun steps(action: SwipeAction): List<SwipeStep> {
         if (!action.bound) return emptyList()
+        // A hold-through binding is not a sequence: the finger owns the hold
+        // (TouchOverlayView.applyLiveSwipe) and the lift is what ends it.
+        // Scheduling steps for it would be exactly the repeated tap it is not.
+        if (action.holdThrough) return emptyList()
 
         val hold = action.holdMs.coerceIn(MIN_HOLD_MS, MAX_HOLD_MS)
 

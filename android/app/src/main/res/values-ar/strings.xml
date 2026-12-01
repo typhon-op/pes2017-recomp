@@ -409,6 +409,7 @@
     <string name="swipe_group_buttons">الأزرار</string>
     <string name="swipe_group_doubles">النقر المزدوج</string>
     <string name="swipe_group_modifiers">معدِّل + زر</string>
+    <string name="swipe_group_holds">تثبيت الزناد (يبقى مضغوطًا ما دام الإبهام أسفل)</string>
     <string name="swipe_group_sticks">نكزات العصا</string>
     <string name="swipe_group_modifier_sticks">معدِّل + عصا</string>
     <string name="swipe_up">أعلى</string>

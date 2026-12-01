@@ -307,6 +307,16 @@ data class ControlElement(
     var swipeLeftFlick: SwipeFlick = SwipeFlick.NONE,
     var swipeRightFlick: SwipeFlick = SwipeFlick.NONE,
     /**
+     * A direction whose modifier is a real hold for the life of the gesture
+     * rather than a scheduled pulse (SwipeAction.holdThrough). Kept beside the
+     * modifier it applies to, and written as `"h": true` so a saved pad keeps
+     * the binding: without it a restart would turn the hold back into a tap.
+     */
+    var swipeUpHoldThrough: Boolean = false,
+    var swipeDownHoldThrough: Boolean = false,
+    var swipeLeftHoldThrough: Boolean = false,
+    var swipeRightHoldThrough: Boolean = false,
+    /**
      * What a skill button plays in each sector, as an index into [SkillCatalog],
      * or -1 for a sector with no move. The order is the wheel's: 0 right, then
      * anticlockwise (up, left, down). Every skill button has its own array, so
@@ -460,10 +470,14 @@ data class ControlElement(
 
     /** Everything one swipe direction sends: its bit, its modifier, its tap count. */
     internal fun swipeAction(direction: Swipe): SwipeAction = when (direction) {
-        Swipe.UP -> SwipeAction(swipeUp, swipeUpMod, swipeUpDouble, swipeUpFlick)
-        Swipe.DOWN -> SwipeAction(swipeDown, swipeDownMod, swipeDownDouble, swipeDownFlick)
-        Swipe.LEFT -> SwipeAction(swipeLeft, swipeLeftMod, swipeLeftDouble, swipeLeftFlick)
-        Swipe.RIGHT -> SwipeAction(swipeRight, swipeRightMod, swipeRightDouble, swipeRightFlick)
+        Swipe.UP -> SwipeAction(swipeUp, swipeUpMod, swipeUpDouble, swipeUpFlick,
+            holdThrough = swipeUpHoldThrough)
+        Swipe.DOWN -> SwipeAction(swipeDown, swipeDownMod, swipeDownDouble, swipeDownFlick,
+            holdThrough = swipeDownHoldThrough)
+        Swipe.LEFT -> SwipeAction(swipeLeft, swipeLeftMod, swipeLeftDouble, swipeLeftFlick,
+            holdThrough = swipeLeftHoldThrough)
+        Swipe.RIGHT -> SwipeAction(swipeRight, swipeRightMod, swipeRightDouble, swipeRightFlick,
+            holdThrough = swipeRightHoldThrough)
         Swipe.NONE -> SwipeAction(swipeTap)
     }
 
@@ -473,18 +487,22 @@ data class ControlElement(
             Swipe.UP -> {
                 swipeUp = action.bit; swipeUpMod = action.modifier
                 swipeUpDouble = action.doubleTap; swipeUpFlick = action.flick
+                swipeUpHoldThrough = action.holdThrough
             }
             Swipe.DOWN -> {
                 swipeDown = action.bit; swipeDownMod = action.modifier
                 swipeDownDouble = action.doubleTap; swipeDownFlick = action.flick
+                swipeDownHoldThrough = action.holdThrough
             }
             Swipe.LEFT -> {
                 swipeLeft = action.bit; swipeLeftMod = action.modifier
                 swipeLeftDouble = action.doubleTap; swipeLeftFlick = action.flick
+                swipeLeftHoldThrough = action.holdThrough
             }
             Swipe.RIGHT -> {
                 swipeRight = action.bit; swipeRightMod = action.modifier
                 swipeRightDouble = action.doubleTap; swipeRightFlick = action.flick
+                swipeRightHoldThrough = action.holdThrough
             }
             Swipe.NONE -> swipeTap = action.bit
         }
@@ -626,7 +644,9 @@ class ControlLayout private constructor(
                 element.swipeUpDouble || element.swipeDownDouble ||
                 element.swipeLeftDouble || element.swipeRightDouble ||
                 element.swipeUpFlick != SwipeFlick.NONE || element.swipeDownFlick != SwipeFlick.NONE ||
-                element.swipeLeftFlick != SwipeFlick.NONE || element.swipeRightFlick != SwipeFlick.NONE
+                element.swipeLeftFlick != SwipeFlick.NONE || element.swipeRightFlick != SwipeFlick.NONE ||
+                element.swipeUpHoldThrough || element.swipeDownHoldThrough ||
+                element.swipeLeftHoldThrough || element.swipeRightHoldThrough
             ) {
                 val actions = JSONArray()
                 for (direction in DIRECTIONS) {
@@ -636,6 +656,7 @@ class ControlLayout private constructor(
                     if (action.modifier != SwipeModifier.NONE) entry.put("m", action.modifier.name)
                     if (action.doubleTap) entry.put("d", true)
                     if (action.flick != SwipeFlick.NONE) entry.put("s", action.flick.name)
+                    if (action.holdThrough) entry.put("h", true)
                     actions.put(entry)
                 }
                 item.put("swipeActions", actions)
@@ -869,6 +890,13 @@ class ControlLayout private constructor(
                     element.swipeDownFlick = SwipeFlick.NONE
                     element.swipeLeftFlick = SwipeFlick.NONE
                     element.swipeRightFlick = SwipeFlick.NONE
+                    // A hold is compound too: a file with plain bits only gets
+                    // no hold, so a pad saved before the feature does not
+                    // silently keep R2 down for a whole gesture.
+                    element.swipeUpHoldThrough = false
+                    element.swipeDownHoldThrough = false
+                    element.swipeLeftHoldThrough = false
+                    element.swipeRightHoldThrough = false
                 }
                 // Optional and additive: a player's saved layout keeps its
                 // plain bits, and the compound half is read over the top when
@@ -939,7 +967,8 @@ class ControlLayout private constructor(
                         element.setSwipeAction(
                             DIRECTIONS[index],
                             SwipeAction(entry.optInt("b", element.swipeBit(DIRECTIONS[index])),
-                                modifier, entry.optBoolean("d", false), flick),
+                                modifier, entry.optBoolean("d", false), flick,
+                                holdThrough = entry.optBoolean("h", false)),
                         )
                     }
                 }
@@ -1028,6 +1057,12 @@ class ControlLayout private constructor(
                     element.swipeDownFlick = SwipeFlick.NONE
                     element.swipeLeftFlick = SwipeFlick.NONE
                     element.swipeRightFlick = SwipeFlick.NONE
+                    // A dropped direction drops its hold with it: a shoulder
+                    // whose swipes were removed must not keep holding R2.
+                    element.swipeUpHoldThrough = false
+                    element.swipeDownHoldThrough = false
+                    element.swipeLeftHoldThrough = false
+                    element.swipeRightHoldThrough = false
                 }
             }
         }
@@ -1245,12 +1280,6 @@ class ControlLayout private constructor(
                     // anything closer is a thumb that means one and gets the
                     // other. The column stops 40 dp above the bottom edge, clear
                     // of the gesture bar.
-                    place("skill_double_touch", ControlKind.SKILL, SkillCatalog.indexOfId("double-touch-up"), "D.TOUCH", -330f, -280f, 48f, 0.40f, visible = false, shownWhen = PhaseMask.MATCH),
-                    place("skill_roulette", ControlKind.SKILL, SkillCatalog.indexOfId("roulette-up"), "ROULETTE", -330f, -220f, 48f, 0.40f, visible = false, shownWhen = PhaseMask.MATCH),
-                    place("skill_rainbow", ControlKind.SKILL, SkillCatalog.indexOfId("rainbow-flick"), "RAINBOW", -330f, -160f, 48f, 0.40f, visible = false, shownWhen = PhaseMask.MATCH),
-                    place("skill_drag_back", ControlKind.SKILL, SkillCatalog.indexOfId("drag-back-up"), "DRAG BK", -330f, -100f, 48f, 0.40f, visible = false, shownWhen = PhaseMask.MATCH),
-                    place("skill_body_feint", ControlKind.SKILL, SkillCatalog.indexOfId("body-feint-up"), "BODY FNT", -330f, -40f, 48f, 0.40f, visible = false, shownWhen = PhaseMask.MATCH),
-
                     // The two skill buttons: hold one and a ring of four moves
                     // opens under the thumb; slide and lift to play the whole
                     // macro. Nothing happens on a quick tap. They are
@@ -1459,12 +1488,19 @@ class ControlLayout private constructor(
                 SwipeAction.held(SwipeModifier.LT, NativeBridge.B),
                 SwipeAction.held(SwipeModifier.RT, NativeBridge.B),
             )
-            // Shoot: chip, finesse, manual, driven.
+            // Shoot: chip, finesse, R2 held for the whole gesture, driven.
+            //
+            // The left swipe is a real hold, not a tapped pair: pressing left
+            // holds R2 from the moment the gesture is recognised until the
+            // finger lifts, and sends no button of its own (the thumb is
+            // already on shoot, and a quick X tap still shoots). It used to be
+            // LT + shoot, which is the manual shot any direction can reach; the
+            // hold is what the request asked for in its place.
             bind(
                 "x",
                 SwipeAction.held(SwipeModifier.LB, NativeBridge.X),
                 SwipeAction.held(SwipeModifier.RT, NativeBridge.X),
-                SwipeAction.held(SwipeModifier.LT, NativeBridge.X),
+                SwipeAction.hold(SwipeModifier.RT),
                 SwipeAction.held(SwipeModifier.RB, NativeBridge.X),
             )
         }

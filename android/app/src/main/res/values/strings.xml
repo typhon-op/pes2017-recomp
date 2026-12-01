@@ -533,6 +533,7 @@
     <string name="swipe_group_buttons">Buttons</string>
     <string name="swipe_group_doubles">Double taps</string>
     <string name="swipe_group_modifiers">Modifier + button</string>
+    <string name="swipe_group_holds">Trigger hold (held while the thumb stays down)</string>
     <string name="swipe_group_sticks">Stick flicks</string>
     <string name="swipe_group_modifier_sticks">Modifier + stick</string>
     <string name="swipe_up">Up</string>

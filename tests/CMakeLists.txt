@@ -259,3 +259,14 @@ target_include_directories(skill-mirror-test PRIVATE "${PES17_RUNTIME}")
 target_compile_definitions(skill-mirror-test PRIVATE
     "PES17_SKILL_KT=\"${CMAKE_CURRENT_SOURCE_DIR}/../android/app/src/main/java/com/pes2017/recomp/SkillMoves.kt\"")
 add_test(NAME skill-mirror COMMAND skill-mirror-test)
+
+# ---- the ball and possession contract --------------------------------------
+# What the engine will and will not report (runtime/ball_state.h): the four
+# states and their names, the bits saying which fields were actually read, and
+# that a snapshot with nothing read claims nothing. Header-only, so it runs
+# where there is no game image -- which is where the honest UNKNOWN has to be
+# checked, since it is the answer this build gives everywhere.
+add_executable(ball-state-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/ball_state_test.cpp")
+target_include_directories(ball-state-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME ball-state COMMAND ball-state-test)

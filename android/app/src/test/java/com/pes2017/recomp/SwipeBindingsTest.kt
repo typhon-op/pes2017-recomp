@@ -86,10 +86,12 @@ class SwipeBindingsTest {
         assertEquals(SwipeAction.held(SwipeModifier.LT, NativeBridge.B), action("b", Swipe.LEFT))
         assertEquals(SwipeAction.held(SwipeModifier.RT, NativeBridge.B), action("b", Swipe.RIGHT))
 
-        // Shoot: chip, finesse, manual, driven.
+        // Shoot: chip, finesse, the R2 hold, driven. The left swipe is the one
+        // direction that is a real hold rather than a tapped pair: R2 stays
+        // down for the whole gesture and no shoot bit rides along with it.
         assertEquals(SwipeAction.held(SwipeModifier.LB, NativeBridge.X), action("x", Swipe.UP))
         assertEquals(SwipeAction.held(SwipeModifier.RT, NativeBridge.X), action("x", Swipe.DOWN))
-        assertEquals(SwipeAction.held(SwipeModifier.LT, NativeBridge.X), action("x", Swipe.LEFT))
+        assertEquals(SwipeAction.hold(SwipeModifier.RT), action("x", Swipe.LEFT))
         assertEquals(SwipeAction.held(SwipeModifier.RB, NativeBridge.X), action("x", Swipe.RIGHT))
     }
 

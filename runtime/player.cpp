@@ -12,6 +12,7 @@
 #include "game_phase.h"
 #include "log.h"
 #include "player.h"
+#include "ball_state.h"
 #include "console.h"
 
 #if PES17_DIAGNOSTICS
@@ -885,5 +886,67 @@ player::Presence player::NowRunning()
     // so there is nothing to read. Saying "unknown" keeps the app's own layout
     // rules rather than calling every screen a menu.
     return Presence::Unknown;
+#endif
+}
+
+// ---- the ball and possession -------------------------------------------------
+//
+// The one player address this build has a name for is the client-state chain in
+// title.h, and it is still 0 for this title: the chain was never confirmed
+// against a live match (docs/PORTING.md). Nothing here invents an address to
+// make the read succeed. When the chain is derived, the reads below fill the
+// carrier's position and heading -- a real measurement, sampled by the app's own
+// poll -- and possession stays Unknown until the title's match state has an
+// address too, because a position is not possession and a guess would be worse
+// than the explicit state.
+//
+// Outside the diagnostics gate on purpose: the app asks for this in a release
+// build, through runtime/android/jni.cpp.
+
+namespace
+{
+    // Guest word -> float, without <bit> (this file's headers are included
+    // inside the diagnostics gate, and this part is not).
+    float GuestFloat(std::uint32_t address)
+    {
+        union { std::uint32_t word; float value; } bits{};
+        bits.word = std::uint32_t(*GuestPtr<be32>(address));
+        return bits.value;
+    }
+
+    bool Plausible(float value) { return value > -1e6f && value < 1e6f; }
+}
+
+bool ball::Read(ball::Snapshot& out)
+{
+    out = ball::Snapshot{};
+    out.possession = ball::Possession::Unknown;
+    out.carrier = -1;
+    out.carrierTeam = 0;
+#if T_DATA_ClientStates != 0 && T_CLIENT_VALID != 0 && T_CLIENT_ORIGIN != 0 && T_CLIENT_ANGLES != 0
+    const std::uint32_t client = std::uint32_t(*GuestPtr<be32>(T_DATA_ClientStates));
+    if (!client) return false;
+    // The word the title's own viewpos checks before it prints anything: zero
+    // until there is a player.
+    if (!std::uint32_t(*GuestPtr<be32>(client + T_CLIENT_VALID))) return false;
+
+    const float x = GuestFloat(client + T_CLIENT_ORIGIN);
+    const float y = GuestFloat(client + T_CLIENT_ORIGIN + 4);
+    const float z = GuestFloat(client + T_CLIENT_ORIGIN + 8);
+    const float pitch = GuestFloat(client + T_CLIENT_ANGLES);      // read for validity only
+    const float yaw = GuestFloat(client + T_CLIENT_ANGLES + 4);
+    if (!Plausible(x) || !Plausible(y) || !Plausible(yaw) || !Plausible(pitch)) return false;
+
+    out.x = x;
+    out.y = y;
+    out.z = z;
+    out.yaw = yaw;
+    out.fields |= std::uint8_t(ball::Field::PlayerPosition);
+    out.fields |= std::uint8_t(ball::Field::PlayerFacing);
+    // Possession, the carrier and the ball need addresses this build does not
+    // have. They are left at their "not known" values and not put in `fields`.
+    return true;
+#else
+    return false;
 #endif
 }
