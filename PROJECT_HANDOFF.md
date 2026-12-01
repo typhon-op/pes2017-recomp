@@ -10,9 +10,15 @@ Engine state on 2026-12-01: built from `5b499667d66edf25b52727990f011fc4d6bb94ed
 `8d524bb10ca9dc108ea4d1545dca946742669cf47b971e9c9e5f3d38d8c264f0` (versionCode 62,
 versionName V0.2.5). Host checks: `ctest` 25/25, `bc-test` 513,330 checks / 0 failures.
 **No device has run it.** The resumable checkpoint (source + generated `ppc/` + engine
-+ APK + logs, archive sha256
-`09017413c315684c765cbb3995495593a11e7ab2f77b06cd24f067fdf6405044`) is linked in
++ APK + logs, archive `pes17-engine-checkpoint-2026-12-01-r2.tar.zst`, sha256
+`121b293a95779dd64437d2ff78f818955181495ff4b4489bfefc86e7c2114fd3`) is linked in
 [FRESH-SESSION-BUILD-HANDOFF.md](FRESH-SESSION-BUILD-HANDOFF.md#checkpoint-archive-2026-12-01).
+
+The BC fallback work was verified in the built engine, not assumed: the pre-`tfix6`
+ASTC transcoder (`58ba347`) and the later `4dfc5f3` rework (BC4→R8, BC5→R8G8,
+`ChoosePath`, `PES17_ADRENO_BC=dxt1`, upload diagnostics) are both present in
+`libpes17.so`, the second set proved by strings that exist only in the new binary;
+none of it is missing or restored.
 
 The touch-controls notes below predate it; nothing in them was changed.
 

@@ -15,10 +15,11 @@ checks that say whether they contain the new code.
 
 | | |
 | --- | --- |
-| Archive | `pes17-engine-checkpoint-2026-12-01.tar.zst` (142,454,291 B, zstd; 758,097,920 B unpacked) |
-| Download (direct) | https://x0.at/97mH.zst |
-| Mirror (page) | https://gofile.io/d/FwccFdol |
-| SHA-256 | `09017413c315684c765cbb3995495593a11e7ab2f77b06cd24f067fdf6405044` |
+| Archive | `pes17-engine-checkpoint-2026-12-01-r2.tar.zst` (142,455,641 B, zstd; 758,108,160 B unpacked) |
+| Download (direct) | https://x0.at/t8BH.zst |
+| Mirror (page) | https://gofile.io/d/ABm4yiAZ |
+| SHA-256 | `121b293a95779dd64437d2ff78f818955181495ff4b4489bfefc86e7c2114fd3` |
+| Supersedes | `pes17-engine-checkpoint-2026-12-01.tar.zst` (sha256 `09017413c3…`, added 2026-12-01): same trees, engine and APK; r2 only adds the BC fallback verification to `ENGINE_CHECKPOINT_README.md` §8 and `BUILD-INFO.txt` |
 | Source commit | `5b499667d66edf25b52727990f011fc4d6bb94ed` |
 | Engine | `libpes17.so`, 156,360,464 B, sha256 `bfda68114b8d9c8f6f65054d190bc211c3aea24195c4fd914313a9c935ee2742` |
 | APK inside | `pes17-V0.2.5-native-unsigned.apk`, 55,529,476 B, sha256 `8d524bb10ca9dc108ea4d1545dca946742669cf47b971e9c9e5f3d38d8c264f0`, versionCode 62, versionName V0.2.5, unsigned |
@@ -44,8 +45,22 @@ Verified in the session that made it: the archive extracts clean, all 3,427 inne
 checksums verify, the CMake configure step and two real compilation units (one
 `ppc/` unit, one `runtime/` unit) run from the extracted copy, and the download link
 returns a file with the same sha256. A **full 1,664-edge rebuild from the archive was
-not re-run**; the identical command completed once in that session and produced the
+not re-run to completion**: it was started from the published link (it resumed from
+the preserved objects at 115/1,379 edges with 0 errors and was then stopped by
+request), while the identical command completed once in that session and produced the
 engine hash above. No device has run either the engine or the APK.
+
+### BC fallback verification (2026-12-01)
+
+The BC (block-compression) fallback improvements were checked against the built
+binaries, not assumed from the sources: `ENGINE_CHECKPOINT_README.md` §8 has the full
+table. Both pieces of BC work are in the new engine — `58ba347`'s BC1/BC2/BC3 → ASTC
+4x4 transcoder, RGBA8 decode, host swizzle and timing counters (also in the v0.2.4
+engine, `0f23d706…`), and `4dfc5f3`'s BC4 → R8, BC5 → R8G8, `BcPath`/`ChoosePath`,
+`PES17_ADRENO_BC=dxt1` and the upload diagnostics (absent from v0.2.4, present here —
+proved by distinctive strings that occur only in the new `libpes17.so`). `bc_decoder_test`
+passes 513,330 checks / 0 failures on this commit. Nothing was missing and nothing had
+to be restored.
 
 ---
 
