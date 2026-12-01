@@ -17,7 +17,33 @@ on:
 # built on a laptop carry the same engine.
 
 jobs:
+  # See build-debug-apk.yml: a pin can name an engine whose release asset is not
+  # published yet, and a fresh checkout has no built engine to fall back on. The
+  # release build is then skipped with a notice instead of dying on a 404 -- and
+  # instead of signing an apk that claims an engine it does not carry.
+  engine:
+    runs-on: ubuntu-latest
+    outputs:
+      available: ${{ steps.check.outputs.available }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Is the pinned engine obtainable?
+        id: check
+        run: |
+          chmod +x tools/fetch_engine.sh
+          . tools/engine_pin.sh
+          if ./tools/fetch_engine.sh --check; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=No engine to package::This commit pins $ENGINE_TAG ($ENGINE_COMMIT), whose release asset $ENGINE_ASSET is not published, and the checkout has no build-android/libpes17.so to fall back on. The release build is skipped rather than signing an apk with a different engine."
+          fi
+
   build:
+    needs: engine
+    if: needs.engine.outputs.available == 'true'
     runs-on: ubuntu-latest
 
     steps:

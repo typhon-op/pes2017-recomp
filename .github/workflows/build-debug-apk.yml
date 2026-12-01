@@ -58,7 +58,35 @@ permissions:
   contents: read
 
 jobs:
+  # Whether there is an engine to package at all. A pin can name an engine whose
+  # release asset is not published yet (V0.2.5-native is one: the apk was
+  # delivered through GoFile), and in that case there is nothing in a fresh
+  # checkout to build against -- no build-android/ either. Skipping the build
+  # with a notice is better than a red 404, and much better than packaging a
+  # different engine under the pinned name.
+  engine:
+    runs-on: ubuntu-latest
+    outputs:
+      available: ${{ steps.check.outputs.available }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Is the pinned engine obtainable?
+        id: check
+        run: |
+          chmod +x tools/fetch_engine.sh
+          . tools/engine_pin.sh
+          if ./tools/fetch_engine.sh --check; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=No engine to package::This commit pins $ENGINE_TAG ($ENGINE_COMMIT), whose release asset $ENGINE_ASSET is not published, and the checkout has no build-android/libpes17.so to fall back on. The apk build is skipped rather than shipping a different engine. Publish the asset, or build the engine in-tree, and this job runs again."
+          fi
+
   debug:
+    needs: engine
+    if: needs.engine.outputs.available == 'true'
     runs-on: ubuntu-latest
     # A hung Gradle worker or a stalled download would otherwise hold the
     # runner (and the branch's concurrency slot) until GitHub's six-hour limit.

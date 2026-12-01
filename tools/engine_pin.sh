@@ -48,6 +48,14 @@ ENGINE_ASSET=pes17native.apk
 # a 404 rather than package a different engine -- which is what the pin is for.
 # The outer hash below is the container as built here; ENGINE_SO_SHA256 does not
 # change with signing and is the one that proves an apk carries this engine.
+# Where a build takes the engine from when the release has no asset. `tree` says
+# this pin names a library built in this checkout, so tools/fetch_engine.sh may
+# stage build-android/libpes17.so -- stripped and hash-checked -- instead of
+# downloading. `release` (the default) refuses anything but the published asset.
+# The release is still preferred whenever it exists: it is the published copy of
+# exactly this engine.
+ENGINE_SOURCE=tree
+
 ENGINE_URL="https://github.com/$ENGINE_REPO/releases/download/$ENGINE_TAG/$ENGINE_ASSET"
 
 # The container this engine was taken from: the V0.2.5-native debug apk,

@@ -1507,3 +1507,47 @@ APK `pes17-V0.2.5-native-vc62-debug.apk`, 58,206,816 B, SHA-256 `c7c55d8d...`:
 reference-engine APK (`afced934...`, <https://gofile.io/d/Oy8rtHgC>) and the
 lighter checkpoint (`c61fe99e...`, <https://gofile.io/d/QYP9CgE5>) stay up only
 as the fallback pair. Nothing is on GitHub except the commits.
+## An unpublished pin is a normal state, not a 404 (same round)
+
+The engine pin names `V0.2.5-native`, which has no GitHub release asset -- the
+apk went out through GoFile. That used to make `tools/fetch_engine.sh` die on a
+404 and both workflows go red. It is now handled where it belongs:
+
+* **`tools/engine_pin.sh`** gained `ENGINE_SOURCE`, set to `tree` for this pin.
+  It says the engine was built in this checkout, so the built library is an
+  acceptable source while the release is unpublished. The release is still
+  preferred whenever it exists: it is the published copy of exactly this engine.
+* **`tools/fetch_engine.sh`** resolves the engine from three places, in order:
+  `--from=PATH` (checked against `ENGINE_SO_SHA256`), the pinned release asset
+  (both hashes checked), then -- only with `ENGINE_SOURCE=tree` --
+  `build-android/libpes17.so`, stripped with the NDK's `llvm-strip` and checked
+  against `ENGINE_SO_SHA256`. Stripping is reproducible: re-stripping the library
+  built here yields `cf336cf9...` byte for byte, so the fallback cannot silently
+  stage a different engine. It also stages the matching `libc++_shared.so` from
+  the NDK sysroot, stripped, which is `cd617628...` -- the same runtime the apk
+  carries.
+* **`--check`** answers "would a build get the pinned engine?" and writes nothing:
+  exit 0 (yes, with the source named), exit 1 (no, with the reason). A failed
+  fetch exits 3 with three concrete ways to fix it.
+* **Both workflows** gained an `engine` job that runs `--check`, and the build
+  job now has `needs: engine` plus `if: needs.engine.outputs.available == 'true'`.
+  On a fresh checkout with no published asset the run is green with a
+  `::notice::` naming the tag, the commit and what to publish -- instead of a red
+  job that says `curl: (22) 404`. Verified locally against a copy of the tree
+  without `build-android/`: `--check` exits 1 with exactly that reason, so the
+  gate takes the skip path.
+
+**Both apk variants of this version:**
+
+| | Debug | Release (unsigned) |
+|---|---|---|
+| File | `pes17-V0.2.5-native-vc62-debug.apk` | `pes17-V0.2.5-native-vc62-release-unsigned.apk` |
+| Size | 58,206,816 B | 50,282,634 B |
+| SHA-256 | `c7c55d8d6bb9e2c08588bace01aaf00504079c23a222ee5107e8af8a0d69bbcf` | `18596985e14fc45ef14a434725c15979a70e30e0441bd1a058945c5997566ea6` |
+| Signature | debug key `820e606e...` | none: `apksigner` says `DOES NOT VERIFY -- Missing META-INF/MANIFEST.MF` |
+| Link | <https://gofile.io/d/D5vP1OEO> | <https://gofile.io/d/oFE0kDe8> |
+
+Both are versionCode 62 / `V0.2.5-native`, both carry `libpes17.so` `cf336cf9...`
+(checked by unzipping them), and both pass `zipalign -c -P 16 4`. The release
+build ran R8; it is unsigned on purpose because the production keystore is not
+on this machine, exactly as the V0.2.4 release was.
