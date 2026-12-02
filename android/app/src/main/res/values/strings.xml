@@ -995,7 +995,7 @@
     <string name="save_editor_squad_group_generic">Generic players (262,144+)</string>
     <string name="save_editor_squad_group_created">Created player (1,048,576+)</string>
     <string name="save_editor_squad_group_acl">AFC Champions League (1,073,741,824+)</string>
-    <string name="save_editor_squad_note">IDs from 262,144 up are separate player-ID blocks, not flags on a smaller ID. The 262,144 block holds generic copies: PES stores a player it may not name as 262,144 plus the real player\'s ID, and unlicensed squads use them (262,886 in this save is Northern Ireland\'s R. Carroll). Created players start at 1,048,576; the AFC Champions League squads sit in the 1,073,741,824 block. The save carries no names, so this screen shows the stored ID. Nothing here is changed.</string>
+    <string name="save_editor_squad_note">IDs from 262,144 up are separate player-ID blocks, not flags on a smaller ID. The 262,144 block holds generic players: where PES will not name a real player, it stores a copy as 262,144 plus that player\'s ID, and unlicensed squads use them (262,886 is Northern Ireland\'s R. Carroll). The community PES 2017 fake-players list names many of these IDs; a named one shows the name beside it, and an ID the list does not name shows alone. That list names 245 of the 596 IDs in the saves checked here. Created players start at 1,048,576; the AFC Champions League squads sit in the 1,073,741,824 block. Nothing here is changed.</string>
     <string name="save_editor_value_hint">Value (decimal or 0x hex)</string>
     <string name="save_editor_find">Find</string>
     <string name="save_editor_bad_value">Enter a number.</string>

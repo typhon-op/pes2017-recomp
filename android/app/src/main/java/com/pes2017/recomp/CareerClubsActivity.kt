@@ -32,8 +32,9 @@ class CareerClubsActivity : AppCompatActivity() {
 
     private data class Club(val slot: Int, val id: Int, val name: String, val short: String)
 
-    // The stored player ID and the block it belongs to.
-    private data class Player(val id: Long, val set: String)
+    // The stored player ID, the block it belongs to, and -- where the
+    // community fake-players list names a generic copy -- the real name.
+    private data class Player(val id: Long, val set: String, val name: String)
 
     private var token = 0L
     private val clubs = mutableListOf<Club>()
@@ -130,7 +131,11 @@ class CareerClubsActivity : AppCompatActivity() {
             if (array != null) {
                 for (i in 0 until array.length()) {
                     val player = array.optJSONObject(i) ?: continue
-                    players += Player(player.optLong("id"), player.optString("set").ifEmpty { "base" })
+                    players += Player(
+                        player.optLong("id"),
+                        player.optString("set").ifEmpty { "base" },
+                        player.optString("name"),
+                    )
                 }
             }
         } catch (_: Throwable) {
@@ -149,11 +154,21 @@ class CareerClubsActivity : AppCompatActivity() {
             )
             buildString {
                 for ((key, title) in groups) {
-                    val ids = players.filter { it.set == key }.map { it.id }
-                    if (ids.isEmpty()) continue
+                    val group = players.filter { it.set == key }
+                    if (group.isEmpty()) continue
                     if (isNotEmpty()) append("\n\n")
                     append(getString(title)).append('\n')
-                    append(ids.chunked(2).joinToString("\n") { row -> row.joinToString("      ") })
+                    if (key == "generic") {
+                        // A named copy goes on its own line: "262886 R. CARROLL".
+                        // One the community list does not name keeps its ID alone.
+                        append(group.joinToString("\n") { player ->
+                            if (player.name.isEmpty()) player.id.toString()
+                            else "${player.id} ${player.name}"
+                        })
+                    } else {
+                        append(group.map { it.id }.chunked(2)
+                            .joinToString("\n") { row -> row.joinToString("      ") })
+                    }
                 }
                 append("\n\n").append(getString(R.string.save_editor_squad_note))
             }

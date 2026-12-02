@@ -71,10 +71,10 @@ namespace save
     /**
      * A career squad word is a whole player ID, and PES 2017 gives players that
      * are not in the base range their own ID blocks instead of renumbering the
-     * database: 262,144 (0x40000) for the generic copies the game uses where it
-     * may not name a player — the ID is 262,144 plus the real player's ID, as the
-     * community's PES 2017 "fake players" list has it — 1,048,576 (0x100000) for
-     * created players, and 1,073,741,824 (0x40000000) for the AFC Champions
+     * database: 262,144 (0x40000) for generic players, where a copy of a real
+     * player is stored as 262,144 plus that player's ID (the community's PES 2017
+     * "fake players" list; only some IDs are named there), 1,048,576 (0x100000)
+     * for created players, and 1,073,741,824 (0x40000000) for the AFC Champions
      * League squads. The block is part of the ID, not a flag beside a smaller
      * one, so the screen shows the ID whole and names its block.
      */
@@ -213,6 +213,15 @@ namespace save
         if (id >= kCareerPlayerGeneric) return CareerPlayerSet::Generic;
         return CareerPlayerSet::Base;
     }
+
+    /**
+     * The real name the community's PES 2017 fake-players list gives for a
+     * generic (262,144+) player ID, or nullptr when the list has no row for it.
+     * The table is the list's ID column only: ID = 262,144 + real ID, so the
+     * stored word is the lookup key. The list is community-maintained and not
+     * exhaustive; a caller shows the ID alone when this returns nullptr.
+     */
+    const char* FakePlayerName(uint32_t id);
 
     /** The block sizes a decrypted PES 2017 file header declares. */
     bool HeaderSizes(const uint8_t header[kFileHeader], uint32_t& dataSize, uint32_t& logoSize,

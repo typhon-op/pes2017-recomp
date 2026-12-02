@@ -755,12 +755,18 @@ PES17_NATIVE(jstring, nativeSaveCareerSquad)(JNIEnv* env, jobject, jlong token, 
     std::string out = "{\"slot\":" + std::to_string(slot) + ",\"id\":" + std::to_string(club.id) +
                       ",\"name\":\"" + Escape(club.name) + "\",\"short\":\"" +
                       Escape(club.shortName) + "\",\"players\":[";
-    // The whole stored ID, with the block it belongs to.
+    // The whole stored ID, the block it belongs to, and -- for a generic copy
+    // the community list names -- the real player's name. An unnamed generic
+    // ID sends no name, and the app shows the ID alone.
     for (size_t i = 0; i < club.squad.size(); i++)
     {
         if (i) out += ",";
+        const char* name = club.squad[i].set == save::CareerPlayerSet::Generic
+                               ? save::FakePlayerName(club.squad[i].id)
+                               : nullptr;
         out += "{\"id\":" + std::to_string(club.squad[i].id) + ",\"set\":\"" +
-               CareerSetName(club.squad[i].set) + "\"}";
+               CareerSetName(club.squad[i].set) + "\",\"name\":\"" +
+               (name ? Escape(name) : std::string()) + "\"}";
     }
     out += "]}";
     return FromString(env, out);

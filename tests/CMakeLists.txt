@@ -81,7 +81,8 @@ add_test(NAME bc COMMAND bc-test)
 # PES17_REAL_SAVE to check a real save, which is never committed.
 add_executable(save-test
     "${CMAKE_CURRENT_SOURCE_DIR}/save_edit_test.cpp"
-    "${PES17_RUNTIME}/save/pes_save.cpp")
+    "${PES17_RUNTIME}/save/pes_save.cpp"
+    "${PES17_RUNTIME}/save/pes2017_fake_players.cpp")
 target_include_directories(save-test PRIVATE "${PES17_RUNTIME}")
 add_test(NAME save-editor COMMAND save-test)
 

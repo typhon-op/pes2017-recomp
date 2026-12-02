@@ -213,7 +213,10 @@ players" list has it — 1,048,576 (0x100000) for created players, and 1,073,741
 national-team entry for one of their players carries it too). In the tested saves the 262,144
 block is the Brazilian league's generic players and the generic players of unlicensed national
 teams: 262,886 there is R. Carroll in Northern Ireland's squad. The screen shows the ID whole,
-grouped by block. The Save
+grouped by block, and for the generic block adds the real name where the community "PES 2017
+fake players" list has one (`runtime/save/pes2017_fake_players.cpp`, keyed by the stored ID);
+that list names 245 of the 596 generic IDs the tested ML and BAL saves contain, so the rest
+show the ID alone. The Save
 Editor shows that table read-only in the ML and BAL tabs (clubs, short names, ids and squad
 player ids); the value search and offset patch remain the only writes.
 

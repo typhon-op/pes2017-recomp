@@ -27,6 +27,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -450,6 +451,10 @@ int main()
         Expect("first squad player is base range", club.squad.front().set == save::CareerPlayerSet::Base);
         ExpectInt("generic block id", (long)club.squad[29].id, 262344);
         Expect("generic block set", club.squad[29].set == save::CareerPlayerSet::Generic);
+        Expect("an unlisted generic ID has no name", save::FakePlayerName(262344) == nullptr);
+        Expect("the fake-players list names 262886",
+               std::string(save::FakePlayerName(262886) ? save::FakePlayerName(262886) : "") ==
+                   "R. CARROLL");
         ExpectInt("created block id", (long)club.squad[30].id, 1048762);
         Expect("created block set", club.squad[30].set == save::CareerPlayerSet::Created);
         ExpectInt("acl block id", (long)club.squad.back().id, 1073743058);
@@ -506,6 +511,7 @@ int main()
                 Expect("club 64 is Dijon", dijon.name == "DIJON FCO");
                 int base = 0, generic = 0, created = 0, acl = 0;
                 int clubs = 0;
+                std::set<uint32_t> genericIds;
                 for (int i = 0; i < file.CareerTeamCount(); i++)
                 {
                     save::CareerTeam counted;
@@ -515,7 +521,7 @@ int main()
                     {
                         switch (player.set)
                         {
-                        case save::CareerPlayerSet::Generic: generic++; break;
+                        case save::CareerPlayerSet::Generic: generic++; genericIds.insert(player.id); break;
                         case save::CareerPlayerSet::Created: created++; break;
                         case save::CareerPlayerSet::Acl: acl++; break;
                         case save::CareerPlayerSet::Base: base++; break;
@@ -525,6 +531,13 @@ int main()
                 Expect("the save's clubs are all there", clubs >= 490);
                 Expect("most of the squads are in the base range", base > 10000);
                 Expect("the generic block is there", generic > 500);
+                int namedIds = 0;
+                for (uint32_t id : genericIds)
+                    if (save::FakePlayerName(id)) namedIds++;
+                // The community list is partial for these squads: it names a few
+                // hundred of the generic IDs, and the rest must keep the ID alone.
+                Expect("the fake-players list names some generic players", namedIds > 200);
+                Expect("the list does not name all of them", namedIds < int(genericIds.size()));
                 Expect("the AFC block is there", acl > 900);
                 Expect("created players only in the Become a Legend save",
                        (file.GetKind() == save::Kind::Legend) == (created == 1));
@@ -537,6 +550,8 @@ int main()
                             "generic %d, created %d, acl %d\n",
                             clubs, first.name.c_str(), unsigned(first.id), first.squad.size(),
                             dijon.name.c_str(), base, generic, created, acl);
+                std::printf("  generic IDs %zu unique; the fake-players list names %d\n",
+                            genericIds.size(), namedIds);
             }
             else
             {
