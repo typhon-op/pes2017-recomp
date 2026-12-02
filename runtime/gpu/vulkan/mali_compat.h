@@ -18,9 +18,15 @@
 // This module is the decision about whether that transcode is used:
 //
 //   Off   -- never; the original untouched path.
-//   Auto  -- only on an ARM Mali GPU that cannot sample BC and can sample ASTC
-//            4x4, both read from the device's own capability queries.
+//   Auto  -- only on an ARM Mali GPU that cannot sample all of BC and can sample
+//            ASTC 4x4, both read from the device's own capability queries.
 //   On    -- wherever it is technically applicable, whatever the vendor.
+//
+// A custom Mali driver (PanVK) is a second case worth naming: it may report BC
+// sampling for some formats and not others. Those missing formats take the same
+// ASTC route, while the ones the loaded driver really does sample keep the
+// driver's own path -- so a package is never credited with BC support it does
+// not have, and a texture is converted at most once.
 //
 // Nothing else is changed by any mode: depth-format selection, render passes,
 // device features, the pipeline cache and the spin/backoff code are the same
@@ -58,40 +64,64 @@ namespace vk::mali
 
     struct Decision
     {
+        /** No BC sampling at all: every BC1-BC3 texture takes the ASTC route. */
         bool active = false;
+        /** Some BC formats sample, some do not: only the missing ones take ASTC. */
+        bool perFormat = false;
         const char* reason = "";
     };
 
     /**
-     * The whole decision, as a pure function of the mode and the two capability
-     * bits the device already answered. `bcSampled` is the device's own
+     * The whole decision, as a pure function of the mode and the capability bits
+     * the device already answered. `bcSampled` is the device's own
      * textureCompressionBC answer, not the renderer's possibly-disabled flag: a
      * GPU that supports BC has nothing to work around even when the Adreno
-     * workaround turns its sampling off.
+     * workaround turns its sampling off. `bcAllSampled` says whether every BC
+     * format the title uses passed that per-format check as well -- a custom
+     * PanVK build can report the feature and still miss a format.
      */
-    inline Decision Decide(Mode mode, uint32_t vendorID, bool bcSampled, bool astcSampled)
+    inline Decision Decide(Mode mode, uint32_t vendorID, bool bcSampled, bool bcAllSampled,
+                           bool astcSampled)
     {
-        const bool applicable = !bcSampled && astcSampled;
+        const bool none = !bcSampled && astcSampled;
+        const bool partial = bcSampled && !bcAllSampled && astcSampled;
         switch (mode)
         {
         case Mode::kOff:
-            return { false, "Off: the original upload path" };
+            return { false, false, "Off: the original upload path" };
         case Mode::kOn:
-            return applicable
-                ? Decision{ true, "On: BC textures transcode to ASTC 4x4" }
-                : Decision{ false, "On, but this device samples BC or cannot sample ASTC 4x4; nothing applies" };
+            if (none) return { true, false, "On: BC textures transcode to ASTC 4x4" };
+            if (partial) return { false, true, "On: the formats this driver cannot sample transcode to ASTC 4x4" };
+            return { false, false, "On, but this device samples every BC format or cannot sample ASTC 4x4;"
+                                   " nothing applies" };
         case Mode::kAuto:
         default:
             if (vendorID != kArmMaliVendorID)
-                return { false, "Auto: not an ARM Mali GPU" };
-            return applicable
-                ? Decision{ true, "Auto: Mali without BC sampling, ASTC 4x4 available" }
-                : Decision{ false, "Auto: Mali, but BC sampling or no ASTC 4x4 leaves nothing to work around" };
+                return { false, false, "Auto: not an ARM Mali GPU" };
+            if (none) return { true, false, "Auto: Mali without BC sampling, ASTC 4x4 available" };
+            if (partial) return { false, true, "Auto: this Mali driver samples only some BC formats;"
+                                                " the rest transcode to ASTC 4x4" };
+            return { false, false, "Auto: Mali, but BC sampling or no ASTC 4x4 leaves nothing to work around" };
         }
     }
 
+    /**
+     * Whether one texture is transcoded to ASTC rather than uploaded in the
+     * driver's own format. `formatSampled` is that format's own query, so a
+     * driver's real BC support always wins; `astcAvailable` is the ASTC 4x4
+     * answer. This is the single place the choice is made, which is what keeps a
+     * texture from being converted twice: the caller either uploads the guest
+     * bytes, the driver path, or one ASTC conversion.
+     */
+    inline bool UseAstcFor(bool explicitAstc, bool maliAll, bool maliPerFormat,
+                           bool formatSampled, bool astcAvailable)
+    {
+        if (formatSampled || !astcAvailable) return false;
+        return explicitAstc || maliAll || maliPerFormat;
+    }
+
     /** Called once, after the device queries and before the first texture upload. */
-    void Configure(uint32_t vendorID, bool bcSampled, bool astcSampled);
+    void Configure(uint32_t vendorID, bool bcSampled, bool bcAllSampled, bool astcSampled);
 
     /**
      * The record Configure() leaves in PES17_MALI_STATUS, one key=value per line:
@@ -115,6 +145,8 @@ namespace vk::mali
     }
 
     bool Active();
+    /** Some BC formats are unsampled and take the ASTC route individually. */
+    bool PerFormat();
     Mode Current();
     const char* Reason();
 }

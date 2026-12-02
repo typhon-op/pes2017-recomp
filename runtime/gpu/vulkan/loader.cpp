@@ -102,6 +102,30 @@ bool vk::loader::Open(std::string& error)
     return true;
 }
 
+bool vk::loader::ReopenSystem(std::string& error)
+{
+#ifdef PES17_ANDROID
+    // The old instance (if any) belongs to the driver that is being dropped and
+    // must already be destroyed by the caller. Forget it and bind afresh, so no
+    // entry point can still point into that driver.
+    {
+        std::lock_guard lock(g_lock);
+        g_opened = false;
+        g_instance = VK_NULL_HANDLE;
+    }
+    std::string why;
+    if (!android::driver::FallBackToSystem(why))
+    {
+        error = why.empty() ? "the system's libvulkan.so could not be opened" : why;
+        return false;
+    }
+    return Open(error);
+#else
+    error = "no system fallback outside Android";
+    return false;
+#endif
+}
+
 void vk::loader::LoadInstance(VkInstance instance)
 {
     std::lock_guard lock(g_lock);

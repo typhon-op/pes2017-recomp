@@ -2,6 +2,7 @@
 #include "bindings.h"
 #include "bc_decoder.h"
 #include "mali_compat.h"
+#include "cache_key.h"
 #include "../../env.h"
 #include "../../log.h"
 #include "../../report.h"
@@ -349,11 +350,19 @@ bool vk::pipeline::CreateDevice(void* physicalDevice, uint32_t family,
             LOGI("vulkan: %s sampling %s", kBc[i].name, ok ? "supported" : "NOT supported");
         }
     }
+    // Whether every format the title uses passed its own query, not only the
+    // feature bit. A custom PanVK build can report textureCompressionBC and
+    // still expose BC1 but not BC3; those formats keep the ASTC route rather
+    // than being uploaded in a format the driver does not sample.
+    bool bcAllSampled = true;
+    for (bool sampled : g.bcSampled) bcAllSampled = bcAllSampled && sampled;
     // Mali / Helio compatibility, decided here from the answers above and never
     // re-read: the device's own textureCompressionBC (not the Adreno workaround's
-    // flag) and whether ASTC 4x4 is sampled. Off, and Auto on anything that is not
-    // a Mali GPU, leave g.bcSampled and the upload path exactly as they were.
-    vk::mali::Configure(physicalProperties.vendorID, supported.textureCompressionBC, g.astcSampled);
+    // flag), whether every BC format really samples, and whether ASTC 4x4 is
+    // sampled. Off, and Auto on anything that is not a Mali GPU, leave
+    // g.bcSampled and the upload path exactly as they were.
+    vk::mali::Configure(physicalProperties.vendorID, supported.textureCompressionBC, bcAllSampled,
+                        g.astcSampled);
     // The title's occlusion queries are a sample count it compares against a
     // threshold, and without this a query is only allowed to answer "some".
     enabled.occlusionQueryPrecise = supported.occlusionQueryPrecise;
@@ -769,15 +778,51 @@ namespace
         static std::string pathStr;
         if (!pathStr.empty()) return pathStr.c_str();
         if (env::Flag("PES17_NO_PIPELINE_CACHE")) return nullptr;
-        if (const char* path = env::Text("PES17_PIPELINE_CACHE"))
+        const char* configured = env::Text("PES17_PIPELINE_CACHE");
+#ifdef PES17_ANDROID
+        std::string base;
+        if (configured) base = configured;
+        else if (!android::GetPaths().cache.empty()) base = android::GetPaths().cache + "/pipeline.vkcache";
+        if (!base.empty())
         {
-            pathStr = path;
+            // A blob is only valid for the GPU/driver that wrote it. The header
+            // already checks that; the directory keeps a switched driver from
+            // even opening the other one's file (gpu/vulkan/cache_key.h).
+            // driverID is a VK_KHR_driver_properties field, not part of the
+            // 1.0 properties struct; asking for it keeps two Mesa builds of the
+            // same version (Turnip vs PanVK, say) apart even before the folder
+            // name is considered.
+            uint32_t driverID = 0;
+            if (vkGetPhysicalDeviceProperties2 && g.physical)
+            {
+                VkPhysicalDeviceDriverProperties driver{
+                    VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES };
+                VkPhysicalDeviceProperties2 more{ VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2 };
+                more.pNext = &driver;
+                vkGetPhysicalDeviceProperties2(g.physical, &more);
+                driverID = uint32_t(driver.driverID);
+            }
+            const vk::cache::Identity identity{
+                g.deviceProperties.vendorID, g.deviceProperties.deviceID, driverID,
+                g.deviceProperties.driverVersion, android::driver::SelectedIdentity().c_str() };
+            std::string isolated;
+            if (vk::cache::IsolatedPath(base.c_str(), vk::cache::Key(identity), isolated))
+            {
+                vk::cache::MakeParents(isolated);
+                // A cache written before the split is used once rather than
+                // thrown away; its header still has the final say on whether
+                // this driver may use it.
+                vk::cache::AdoptNewer(base, isolated);
+                pathStr = isolated;
+                return pathStr.c_str();
+            }
+            pathStr = base;
             return pathStr.c_str();
         }
-#ifdef PES17_ANDROID
-        if (!android::GetPaths().cache.empty())
+#else
+        if (configured)
         {
-            pathStr = android::GetPaths().cache + "/pipeline.vkcache";
+            pathStr = configured;
             return pathStr.c_str();
         }
 #endif

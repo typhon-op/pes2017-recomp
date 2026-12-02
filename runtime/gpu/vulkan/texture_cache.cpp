@@ -143,25 +143,39 @@ namespace
     // own BC it is not smaller: BC1 is 8 bytes a block, so ASTC is twice its memory,
     // and BC2/BC3 are 16, which ASTC matches exactly. Off unless PES17_BC_ASTC (or
     // the older PES17_BC1_ASTC) is set, or the Mali compatibility decision chose it.
+    // The experiment switches are unchanged.
+    bool ExplicitAstc()
+    {
+        static const bool wanted = env::Flag("PES17_BC_ASTC") || env::Flag("PES17_BC1_ASTC");
+        return wanted;
+    }
+
+    // Whether the ASTC path is in play at all. Mali compatibility mode adds two
+    // terms: a Mali GPU that samples no BC at all (Active), or a custom Mali
+    // driver that samples only some formats (PerFormat). With the mode Off -- or
+    // Auto on a non-Mali GPU -- both are false and this is the old expression.
     bool AstcWanted()
     {
-        // The experiment switches are unchanged. Mali compatibility mode adds
-        // one term: on a device the decision module selected (BC unsampled but
-        // ASTC 4x4 available), BC textures transcode to ASTC instead of being
-        // expanded to RGBA8. With the mode Off -- or Auto on a non-Mali GPU --
-        // vk::mali::Active() is false and this is the original expression.
-        static const bool wanted = env::Flag("PES17_BC_ASTC") || env::Flag("PES17_BC1_ASTC") ||
-                                   vk::mali::Active();
-        return wanted && vk::pipeline::AstcSampled();
+        return (ExplicitAstc() || vk::mali::Active() || vk::mali::PerFormat()) &&
+               vk::pipeline::AstcSampled();
     }
 
     // The formats TranscodeToAstc covers: BC1, BC2 and BC3. BC4 and BC5 (DXT5A,
     // DXN) have no ASTC form here and stay on the RGBA8 decode.
+    //
+    // Whether one is transcoded is decided per format, by the loaded driver's
+    // own answer for that format: a package that samples BC3 but not BC1 keeps
+    // the driver's path for BC3 and only converts the missing one. The choice is
+    // made in one place (vk::mali::UseAstcFor), which is what guarantees a
+    // texture is either uploaded as it came, or converted exactly once.
     bool BcAsAstc(uint32_t xenosFormat)
     {
         const bool bc123 = xenosFormat == 18 || xenosFormat == 51 || xenosFormat == 19 || xenosFormat == 52 ||
                            xenosFormat == 20 || xenosFormat == 53;
-        return bc123 && AstcWanted();
+        if (!bc123) return false;
+        return vk::mali::UseAstcFor(ExplicitAstc(), vk::mali::Active(), vk::mali::PerFormat(),
+                                    vk::pipeline::BcFormatSampled(xenosFormat),
+                                    vk::pipeline::AstcSampled());
     }
 
     struct AstcStats

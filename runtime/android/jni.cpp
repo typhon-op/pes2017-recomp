@@ -369,6 +369,26 @@ PES17_NATIVE(jstring, nativeDriverDescription)(JNIEnv* env, jobject)
     return FromString(env, text);
 }
 
+// The GPU vendor, from Android's own Vulkan rather than the device's name. The
+// Drivers page asks this before it enables either section; a failed probe is
+// reported as such (ok=0) and the page says the vendor is unknown instead of
+// treating an Adreno phone as a Mali one.
+PES17_NATIVE(jstring, nativeProbeGpu)(JNIEnv* env, jobject)
+{
+    const android::gpu::Probe probe = android::gpu::ProbeSystem();
+    char text[512];
+    if (!probe.ok)
+    {
+        std::snprintf(text, sizeof text, "ok=0\n");
+        return FromString(env, text);
+    }
+    std::snprintf(text, sizeof text,
+                  "ok=1\nvendor=%04X\ndevice=%04X\ndriver=%u\nversion=%u\napi=%u\nname=%s\n",
+                  probe.vendorID, probe.deviceID, probe.driverID, probe.driverVersion,
+                  probe.apiVersion, probe.deviceName.c_str());
+    return FromString(env, text);
+}
+
 PES17_NATIVE(jboolean, nativeStart)(JNIEnv* env, jobject, jstring gameDirectory)
 {
     if (g_started.exchange(true, std::memory_order_acq_rel))

@@ -14,51 +14,147 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/graphics_driver"
-        android:textColor="?attr/pesText"
-        android:textSize="20sp"
-        android:textStyle="bold" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/graphics_driver"
+            android:textColor="?attr/pesText"
+            android:textSize="20sp"
+            android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/driver_current"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:background="?attr/pesPanel"
-        android:padding="12dp"
-        android:textColor="?attr/pesText"
-        android:textSize="13sp" />
+        <TextView
+            android:id="@+id/driver_current"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="?attr/pesPanel"
+            android:padding="12dp"
+            android:textColor="?attr/pesText"
+            android:textSize="13sp" />
 
-    <TextView
-        style="@style/SettingHint"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/driver_hint" />
+        <TextView
+            android:id="@+id/driver_status"
+            style="@style/SettingHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
 
-    <Button
-        android:id="@+id/download_driver"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:text="@string/download_driver" />
+        <TextView
+            style="@style/SettingHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/driver_hint" />
 
-    <Button
-        android:id="@+id/import_driver"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="@string/import_driver" />
+        <!-- Adreno: the existing Turnip options. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="10dp"
+            android:background="?attr/pesPanel"
+            android:orientation="vertical"
+            android:padding="12dp">
 
-    <ListView
-        android:id="@+id/driver_list"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="12dp"
-        android:divider="?attr/pesCardBorder"
-        android:dividerHeight="1dp" />
+            <TextView
+                android:id="@+id/adreno_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/driver_section_adreno"
+                android:textColor="?attr/pesText"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/adreno_state"
+                style="@style/SettingHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/adreno_download"
+                    style="?android:attr/buttonStyleSmall"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/driver_download_short" />
+
+                <Button
+                    android:id="@+id/adreno_import"
+                    style="?android:attr/buttonStyleSmall"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/driver_import_short" />
+            </LinearLayout>
+
+            <ListView
+                android:id="@+id/adreno_list"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:divider="?attr/pesCardBorder"
+                android:dividerHeight="1dp" />
+        </LinearLayout>
+
+        <!-- Mali: PanVK packages, and the phone's stock driver as the safe default. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="10dp"
+            android:background="?attr/pesPanel"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView
+                android:id="@+id/mali_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/driver_section_mali"
+                android:textColor="?attr/pesText"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/mali_state"
+                style="@style/SettingHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/mali_download"
+                    style="?android:attr/buttonStyleSmall"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/driver_download_short" />
+
+                <Button
+                    android:id="@+id/mali_import"
+                    style="?android:attr/buttonStyleSmall"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/driver_import_short" />
+            </LinearLayout>
+
+            <ListView
+                android:id="@+id/mali_list"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:divider="?attr/pesCardBorder"
+                android:dividerHeight="1dp" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

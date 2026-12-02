@@ -29,6 +29,8 @@
 
 #include <dlfcn.h>
 #include <cerrno>
+#include <cstdio>
+#include <cstdlib>
 #include <sys/stat.h>
 #include <sys/types.h>
 
@@ -45,6 +47,7 @@ namespace
     std::mutex g_lock;
     std::string g_directory;      // where the zip was unpacked, or empty
     std::string g_libraryName;    // "libvulkan_freedreno.so", from meta.json
+    std::string g_identity = "system";   // the imported driver's folder name, for cache keys
     std::string g_description = "not opened yet";
     bool g_customFailed = false;
     void* g_handle = nullptr;
@@ -174,6 +177,64 @@ namespace
         struct stat info{};
         return ::stat(path.c_str(), &info) == 0;
     }
+
+    // A folder name, for the cache key and the driver line.
+    std::string Basename(const std::string& path)
+    {
+        std::string trimmed = path;
+        while (trimmed.size() > 1 && trimmed.back() == '/') trimmed.pop_back();
+        const size_t slash = trimmed.find_last_of('/');
+        return slash == std::string::npos ? trimmed : trimmed.substr(slash + 1);
+    }
+
+    /**
+     * What happened to the driver on this run, beside the status record the and
+     * Mali compatibility mode writes: the Drivers page reads it back to say that
+     * an imported driver failed rather than leaving a silent fallback (or a
+     * crash) as the only evidence. Best effort: a run never depends on it.
+     */
+    void WriteStatus(const char* state, const std::string& reason)
+    {
+        const char* path = ::getenv("PES17_DRIVER_STATUS");
+        if (!path || !path[0]) return;
+        const std::string final(path);
+        const std::string temporary = final + ".tmp";
+        std::FILE* file = std::fopen(temporary.c_str(), "w");
+        if (!file) return;
+        std::fprintf(file, "state=%s\ndriver=%s\nreason=%s\n", state, g_identity.c_str(),
+                     reason.c_str());
+        const bool written = std::fclose(file) == 0;
+        if (!written || std::rename(temporary.c_str(), final.c_str()) != 0)
+        {
+            std::remove(temporary.c_str());
+        }
+    }
+
+    // Android's own loader in front of the vendor driver. Kept apart so the
+    // fallback below opens exactly what a build with no imported driver opens.
+    void* OpenSystem(std::string& error)
+    {
+        std::string how;
+        for (const char* name : { "libvulkan.so", "libvulkan.so.1" })
+        {
+            g_handle = dlopen(name, RTLD_NOW | RTLD_LOCAL);
+            if (!g_handle) continue;
+            g_getInstanceProcAddr = EntryPoint(g_handle, how);
+            if (g_getInstanceProcAddr)
+            {
+                g_description = std::string("the system's ") + name;
+                LOGI("driver: %s", g_description.c_str());
+                return g_getInstanceProcAddr;
+            }
+            dlclose(g_handle);
+            g_handle = nullptr;
+        }
+        const char* why = dlerror();
+        error = std::string("no Vulkan on this device (") + (why ? why : "libvulkan.so is missing") + ")";
+        g_description = "none";
+        LOGE("driver: %s", error.c_str());
+        return nullptr;
+    }
 }
 
 void android::driver::Select(const char* directory, const char* libraryName)
@@ -181,6 +242,7 @@ void android::driver::Select(const char* directory, const char* libraryName)
     std::lock_guard lock(g_lock);
     g_directory = directory ? directory : "";
     g_libraryName = libraryName ? libraryName : "";
+    g_identity = (g_directory.empty() || g_libraryName.empty()) ? "system" : Basename(g_directory);
     if (g_directory.empty() || g_libraryName.empty())
         LOGI("driver: the system's Vulkan");
     else
@@ -188,7 +250,9 @@ void android::driver::Select(const char* directory, const char* libraryName)
 }
 
 const std::string& android::driver::Description() { return g_description; }
+const std::string& android::driver::SelectedIdentity() { return g_identity; }
 bool android::driver::CustomDriverFailed() { return g_customFailed; }
+bool android::driver::UsingCustom() { return !g_directory.empty() && !g_libraryName.empty(); }
 
 void* android::driver::Open(std::string& error)
 {
@@ -239,6 +303,7 @@ void* android::driver::Open(std::string& error)
             {
                 g_description = g_libraryName + " (adrenotools, " + how + ")";
                 LOGI("driver: %s", g_description.c_str());
+                WriteStatus("custom", g_description);
                 return g_getInstanceProcAddr;
             }
             dlclose(g_handle);
@@ -265,6 +330,7 @@ void* android::driver::Open(std::string& error)
             {
                 g_description = g_libraryName + " (" + how + ")";
                 LOGI("driver: %s, loaded directly", g_description.c_str());
+                WriteStatus("custom", g_description);
                 return g_getInstanceProcAddr;
             }
             LOGW("driver: %s has no Vulkan entry point", path.c_str());
@@ -288,29 +354,39 @@ void* android::driver::Open(std::string& error)
 #endif
         }
         g_customFailed = true;
+        WriteStatus("failed", "the imported driver could not be opened; using the system's");
     }
 
     // The system's loader.
-    for (const char* name : { "libvulkan.so", "libvulkan.so.1" })
+    if (void* entry = OpenSystem(error))
     {
-        g_handle = dlopen(name, RTLD_NOW | RTLD_LOCAL);
-        if (!g_handle) continue;
-        g_getInstanceProcAddr = EntryPoint(g_handle, how);
-        if (g_getInstanceProcAddr)
-        {
-            g_description = std::string("the system's ") + name;
-            LOGI("driver: %s", g_description.c_str());
-            return g_getInstanceProcAddr;
-        }
-        dlclose(g_handle);
-        g_handle = nullptr;
+        WriteStatus(UsingCustom() ? "fallback" : "system", g_description);
+        return entry;
     }
-
-    const char* why = dlerror();
-    error = std::string("no Vulkan on this device (") + (why ? why : "libvulkan.so is missing") + ")";
-    g_description = "none";
-    LOGE("driver: %s", error.c_str());
+    WriteStatus("none", error);
     return nullptr;
+}
+
+bool android::driver::FallBackToSystem(std::string& error)
+{
+    std::lock_guard lock(g_lock);
+    // The imported driver is dropped on purpose. Its instance failed to come up
+    // (or no device appeared), so nothing is left half-selected: the selection
+    // the player made stays in the app's settings, and the next run tries it
+    // again, but this run is the phone's own Vulkan from here on.
+    g_customFailed = true;
+    g_directory.clear();
+    g_libraryName.clear();
+    g_identity = "system";
+    g_handle = nullptr;
+    g_getInstanceProcAddr = nullptr;
+    if (void* entry = OpenSystem(error))
+    {
+        WriteStatus("fallback", "the imported driver failed after loading; the system's is in use");
+        return true;
+    }
+    WriteStatus("none", error);
+    return false;
 }
 
 #endif  // PES17_ANDROID

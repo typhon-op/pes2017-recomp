@@ -1,18 +1,18 @@
 // The Mali compatibility decision, without a GPU or a driver.
 //
 // runtime/gpu/vulkan/mali_compat.h keeps the whole decision in one pure
-// function of the mode and the two capability answers the renderer already has
-// (textureCompressionBC, and whether ASTC 4x4 is sampled). This checks the
-// matrix that matters:
+// function of the mode and the capability answers the renderer already has
+// (textureCompressionBC, whether every BC format passed its own query, and
+// whether ASTC 4x4 is sampled). This checks the matrix that matters:
 //
 //  * Off is never active, whatever the device -- the original path;
 //  * Auto is active only on an ARM Mali GPU that cannot sample BC and can
 //    sample ASTC, which is the one confirmed gap the workaround exists for;
 //  * Auto is never active on another vendor, so a Snapdragon/Adreno build is
 //    untouched whichever mode ships as the default;
-//  * On is active wherever it is technically applicable, and nowhere else --
-//    a device that samples BC has nothing to work around, and one without ASTC
-//    has nowhere cheaper to put the texture.
+//  * a Mali driver that samples only some BC formats activates the ASTC route
+//    per format, leaving the sampled ones on the driver's own path;
+//  * On is active wherever it is technically applicable, and nowhere else.
 #include "gpu/vulkan/mali_compat.h"
 
 #include <cstdio>
@@ -26,9 +26,14 @@ namespace
     void Check(const char* what, bool got, bool want)
     {
         if (got == want) return;
-        std::printf("FAIL %s: got %s, want %s\n", what, got ? "active" : "inactive",
-                    want ? "active" : "inactive");
+        std::printf("FAIL %s: got %s, want %s\n", what, got ? "yes" : "no", want ? "yes" : "no");
         ++g_failures;
+    }
+
+    void CheckActive(const char* what, vk::mali::Decision got, bool active, bool perFormat)
+    {
+        Check(what, got.active, active);
+        Check(what, got.perFormat, perFormat);
     }
 
     void CheckText(const char* what, const char* got, const char* want)
@@ -57,25 +62,49 @@ int main()
     // ---- Off ---------------------------------------------------------------
     // Off is the original path on every device, including the one the
     // workaround exists for.
-    Check("off on Mali without BC", Decide(Mode::kOff, kArmMaliVendorID, false, true).active, false);
-    Check("off on Mali with BC", Decide(Mode::kOff, kArmMaliVendorID, true, true).active, false);
-    Check("off on Adreno", Decide(Mode::kOff, 0x5143, false, true).active, false);
+    CheckActive("off on Mali without BC", Decide(Mode::kOff, kArmMaliVendorID, false, false, true), false, false);
+    CheckActive("off on Mali with partial BC", Decide(Mode::kOff, kArmMaliVendorID, true, false, true), false, false);
+    CheckActive("off on Adreno", Decide(Mode::kOff, 0x5143, false, false, true), false, false);
 
     // ---- Auto --------------------------------------------------------------
-    Check("auto on Mali: no BC, ASTC", Decide(Mode::kAuto, kArmMaliVendorID, false, true).active, true);
-    Check("auto on Mali with BC", Decide(Mode::kAuto, kArmMaliVendorID, true, true).active, false);
-    Check("auto on Mali without ASTC", Decide(Mode::kAuto, kArmMaliVendorID, false, false).active, false);
-    // The Snapdragon zero-impact rule: Auto is inactive for every other vendor.
-    Check("auto on Adreno: no BC, ASTC", Decide(Mode::kAuto, 0x5143, false, true).active, false);
-    Check("auto on Adreno with BC", Decide(Mode::kAuto, 0x5143, true, true).active, false);
-    Check("auto on Intel", Decide(Mode::kAuto, 0x8086, false, true).active, false);
+    CheckActive("auto on Mali: no BC, ASTC", Decide(Mode::kAuto, kArmMaliVendorID, false, false, true), true, false);
+    CheckActive("auto on Mali: every BC format", Decide(Mode::kAuto, kArmMaliVendorID, true, true, true), false, false);
+    CheckActive("auto on Mali: some BC formats", Decide(Mode::kAuto, kArmMaliVendorID, true, false, true), false, true);
+    CheckActive("auto on Mali without ASTC", Decide(Mode::kAuto, kArmMaliVendorID, false, false, false), false, false);
+    // The Snapdragon zero-impact rule: Auto is inactive for every other vendor,
+    // including a driver that reports only some BC formats.
+    CheckActive("auto on Adreno: no BC, ASTC", Decide(Mode::kAuto, 0x5143, false, false, true), false, false);
+    CheckActive("auto on Adreno: partial BC", Decide(Mode::kAuto, 0x5143, true, false, true), false, false);
+    CheckActive("auto on Intel", Decide(Mode::kAuto, 0x8086, false, false, true), false, false);
 
     // ---- On ----------------------------------------------------------------
-    // Forced, but only where the workaround is technically applicable: BC
-    // missing and ASTC present.
-    Check("on overrides the vendor", Decide(Mode::kOn, 0x5143, false, true).active, true);
-    Check("on makes no sense with BC", Decide(Mode::kOn, kArmMaliVendorID, true, true).active, false);
-    Check("on makes no sense without ASTC", Decide(Mode::kOn, kArmMaliVendorID, false, false).active, false);
+    // Forced, but only where the workaround is technically applicable.
+    CheckActive("on overrides the vendor", Decide(Mode::kOn, 0x5143, false, false, true), true, false);
+    CheckActive("on with partial BC", Decide(Mode::kOn, 0x5143, true, false, true), false, true);
+    CheckActive("on makes no sense with all BC", Decide(Mode::kOn, kArmMaliVendorID, true, true, true), false, false);
+    CheckActive("on makes no sense without ASTC", Decide(Mode::kOn, kArmMaliVendorID, false, false, false), false, false);
+
+    // ---- the per-format path -----------------------------------------------
+    // A texture takes ASTC only when its own format is not sampled and ASTC is
+    // available. A driver's real support always wins, which is what prevents a
+    // conversion on a format it can handle -- and, with the caller's single
+    // branch, prevents converting a converted texture again.
+    Check("sampled format keeps the driver path",
+          UseAstcFor(false, true, false, true, true), false);
+    Check("unsampled format on an all-BC driver",
+          UseAstcFor(false, false, false, false, true), false);
+    Check("unsampled format on a Mali without BC",
+          UseAstcFor(false, true, false, false, true), true);
+    Check("unsampled format on a partial-BC driver",
+          UseAstcFor(false, false, true, false, true), true);
+    Check("partial driver keeps the formats it samples",
+          UseAstcFor(false, false, true, true, true), false);
+    Check("no ASTC on the device means no conversion",
+          UseAstcFor(false, true, true, false, false), false);
+    Check("the experiment switch still forces ASTC",
+          UseAstcFor(true, false, false, false, true), true);
+    Check("the experiment switch still respects a sampled format",
+          UseAstcFor(true, false, false, true, true), false);
 
     // ---- the reasons are never empty ---------------------------------------
     for (Mode mode : { Mode::kAuto, Mode::kOff, Mode::kOn })
@@ -84,13 +113,16 @@ int main()
         {
             for (bool bc : { false, true })
             {
-                for (bool astc : { false, true })
+                for (bool all : { false, true })
                 {
-                    const Decision d = Decide(mode, vendor, bc, astc);
-                    if (!d.reason || !d.reason[0])
+                    for (bool astc : { false, true })
                     {
-                        std::printf("FAIL a decision has no reason\n");
-                        ++g_failures;
+                        const Decision d = Decide(mode, vendor, bc, all, astc);
+                        if (!d.reason || !d.reason[0])
+                        {
+                            std::printf("FAIL a decision has no reason\n");
+                            ++g_failures;
+                        }
                     }
                 }
             }
@@ -104,7 +136,7 @@ int main()
     // inactive, or Graphics would show a workaround that never ran.
     {
         char text[512];
-        const Decision inert = Decide(Mode::kOn, 0x5143, true, true);
+        const Decision inert = Decide(Mode::kOn, 0x5143, true, true, true);
         const int n = FormatStatus(text, sizeof text, Mode::kOn, inert.active, inert.reason);
         Check("a status record is written", n > 0, true);
         Check("it names the mode that ran", std::strstr(text, "mode=on\n") != nullptr, true);
@@ -115,7 +147,7 @@ int main()
         Check("a buffer too small is refused, not truncated",
               FormatStatus(tiny, sizeof tiny, Mode::kOff, false, "x") == 0, true);
 
-        const Decision ran = Decide(Mode::kAuto, kArmMaliVendorID, false, true);
+        const Decision ran = Decide(Mode::kAuto, kArmMaliVendorID, false, false, true);
         FormatStatus(text, sizeof text, Mode::kAuto, ran.active, ran.reason);
         Check("an active Auto records active=1", std::strstr(text, "active=1\n") != nullptr, true);
         Check("it ends after the reason line", std::strstr(text, "\nreason=") != nullptr &&
@@ -126,13 +158,16 @@ int main()
         {
             for (bool bc : { false, true })
             {
-                for (bool astc : { false, true })
+                for (bool all : { false, true })
                 {
-                    const Decision d = Decide(mode, kArmMaliVendorID, bc, astc);
-                    if (FormatStatus(text, sizeof text, mode, d.active, d.reason) <= 0)
+                    for (bool astc : { false, true })
                     {
-                        std::printf("FAIL a status record does not fit: %s\n", d.reason);
-                        ++g_failures;
+                        const Decision d = Decide(mode, kArmMaliVendorID, bc, all, astc);
+                        if (FormatStatus(text, sizeof text, mode, d.active, d.reason) <= 0)
+                        {
+                            std::printf("FAIL a status record does not fit: %s\n", d.reason);
+                            ++g_failures;
+                        }
                     }
                 }
             }

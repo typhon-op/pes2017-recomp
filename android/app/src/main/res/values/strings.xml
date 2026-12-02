@@ -91,7 +91,7 @@
     <string name="up_one">..  (up one)</string>
 
     <!-- the driver screen -->
-    <string name="driver_hint">Adreno phones can run Mesa\'s Turnip driver, which is often much quicker than the one the phone shipped with, and sometimes renders things the shipped one gets wrong. Import the driver\'s zip archive as it was downloaded; it is unpacked into the app\'s own storage.</string>
+    <string name="driver_hint">A custom Vulkan driver can be quicker than the phone\'s own, and sometimes renders things it gets wrong. Import the driver\'s zip as it was downloaded; it is unpacked into the app\'s own storage. Only the section matching this phone\'s GPU can be used.</string>
     <string name="import_driver">Import a driver (.zip)</string>
     <string name="driver_system">The phone\'s own driver</string>
     <string name="driver_in_use">In use: %1$s</string>
@@ -106,6 +106,27 @@
     <string name="driver_download_failed">The download failed. Check the connection and try again.</string>
     <string name="driver_downloaded">Downloaded %1$s and set it as the driver.</string>
     <string name="driver_remove">Remove</string>
+    <string name="driver_section_adreno">Adreno</string>
+    <string name="driver_section_mali">Mali</string>
+    <string name="driver_section_unavailable">Not available on this device: its GPU is %1$s.</string>
+    <string name="driver_vendor_unknown">GPU vendor not detected. Imported packages are still checked against the right family.</string>
+    <string name="driver_vendor_unknown_short">unknown</string>
+    <string name="driver_system_active">Using the phone\'s own driver.</string>
+    <string name="driver_mali_stock">System Stock Driver</string>
+    <string name="driver_mali_stock_hint">The phone\'s own Mali driver. The safe default, and always available.</string>
+    <string name="driver_mali_stock_active">Using the phone\'s stock Mali driver.</string>
+    <string name="driver_bundled_tag">Bundled · </string>
+    <string name="driver_bundled_note">bundled %1$s %2$s</string>
+    <string name="driver_mali_no_manifest">No verified Mali driver download is configured in this build. Import a .adpkg.zip package instead.</string>
+    <string name="driver_download_short">Download</string>
+    <string name="driver_import_short">Import</string>
+    <string name="driver_not_android">That package is not an Android driver (emulator or desktop build).</string>
+    <string name="driver_glibc">That driver is a glibc/desktop build, not an Android one.</string>
+    <string name="driver_wrong_vendor">That package is for a different GPU vendor.</string>
+    <string name="driver_unsupported_gpu">This driver does not list this phone\'s GPU as supported.</string>
+    <string name="driver_legacy_gpu">This driver does not support legacy Mali-T7xx/T8xx (Midgard) GPUs.</string>
+    <string name="driver_status_fallback">Last start: %1$s failed (%2$s). The system driver ran instead.</string>
+    <string name="driver_mali_node_note">The preliminary /dev/mali0 check could not read the node (Android often hides it from apps). The driver is still verified after it loads; if it cannot start Vulkan, the system driver is restored automatically.</string>
     <string name="driver_removed">Removed.</string>
     <string name="driver_api">Vulkan %1$s, for Android API %2$d and later</string>
 

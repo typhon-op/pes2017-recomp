@@ -349,7 +349,12 @@ class SettingsActivity : AppCompatActivity() {
         val storage: TextView = findViewById(R.id.storage)
         refreshStorage(storage)
         findViewById<Button>(R.id.clear_shaders).setOnClickListener {
-            shaderCacheFiles().forEach { try { it.delete() } catch (_: Throwable) {} }
+            shaderCacheFiles().forEach {
+                try {
+                    if (it.isDirectory) it.deleteRecursively() else it.delete()
+                } catch (_: Throwable) {
+                }
+            }
             storage.text = getString(R.string.shaders_cleared)
             refreshStorage(storage)
         }
@@ -825,6 +830,11 @@ class SettingsActivity : AppCompatActivity() {
             java.io.File(base, "shader_cache.bin"),
             java.io.File(filesDir, "shader_cache.bin"),
             java.io.File(filesDir, "pipeline.cache"),
+            // The driver-aware caches (gpu/vulkan/cache_key.h): one directory
+            // per GPU/driver build, so a switch keeps them apart and clearing
+            // has to remove the whole tree.
+            java.io.File(filesDir, "shaders"),
+            java.io.File(base, "shaders"),
         )
     }
 
@@ -847,7 +857,9 @@ class SettingsActivity : AppCompatActivity() {
                 getString(R.string.saves_files) to sizeOf(saves),
                 getString(R.string.clear_shaders) to shaderCacheFiles().sumOf {
                     try {
-                        it.length()
+                        if (it.isDirectory) it.walkTopDown().filter { file -> file.isFile }
+                            .sumOf { file -> file.length() }
+                        else it.length()
                     } catch (_: Throwable) {
                         0L
                     }

@@ -7,6 +7,7 @@
 #include "../../platform.h"
 #include "../../report.h"
 #include "pipeline.h"
+#include "cache_key.h"
 
 #include <chrono>
 #include <condition_variable>
@@ -744,8 +745,44 @@ namespace vk::renderer::detail
     // place that state exists.
     const char* ShaderCachePath()
     {
-        static const char* path = env::Text("PES17_SHADER_CACHE");
-        return path;
+        static const std::string path = []() -> std::string {
+            const char* configured = env::Text("PES17_SHADER_CACHE");
+            if (!configured || !configured[0]) return std::string();
+#ifdef PES17_ANDROID
+            // The same isolation as the pipeline cache (gpu/vulkan/cache_key.h):
+            // a driver switch must not reuse recipes recorded against another
+            // driver, whose pipelines may not even share a shader ABI.
+            VkPhysicalDevice physical = static_cast<VkPhysicalDevice>(vk::pipeline::PhysicalDevice());
+            if (!physical) return std::string(configured);
+            VkPhysicalDeviceProperties properties{};
+            vkGetPhysicalDeviceProperties(physical, &properties);
+            // driverID lives in VK_KHR_driver_properties, not the 1.0 struct.
+            uint32_t driverID = 0;
+            if (vkGetPhysicalDeviceProperties2 && physical)
+            {
+                VkPhysicalDeviceDriverProperties driver{
+                    VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES };
+                VkPhysicalDeviceProperties2 more{ VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2 };
+                more.pNext = &driver;
+                vkGetPhysicalDeviceProperties2(physical, &more);
+                driverID = uint32_t(driver.driverID);
+            }
+            const vk::cache::Identity identity{
+                properties.vendorID, properties.deviceID, driverID,
+                properties.driverVersion, android::driver::SelectedIdentity().c_str() };
+            std::string isolated;
+            if (vk::cache::IsolatedPath(configured, vk::cache::Key(identity), isolated))
+            {
+                vk::cache::MakeParents(isolated);
+                // The app writes its bundled seed to the old single-file path;
+                // this is where it is taken into the per-driver directory.
+                vk::cache::AdoptNewer(configured, isolated);
+                return isolated;
+            }
+#endif
+            return std::string(configured);
+        }();
+        return path.empty() ? nullptr : path.c_str();
     }
 
     constexpr uint32_t kCacheMagic = 0x32574D53;   // 'SMW2'

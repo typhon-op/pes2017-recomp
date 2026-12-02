@@ -969,6 +969,11 @@ class GameActivity : AppCompatActivity(), NativeListener {
         // (vk::mali::Configure writes it, MaliCompat.lastRun reads it): Settings >
         // Graphics shows the outcome, so an On this GPU cannot use reads as inert.
         NativeBridge.nativeSetOption("PES17_MALI_STATUS", "${filesDir.absolutePath}/${MaliCompat.STATUS_FILE}")
+        // Where the runtime records whether the selected driver was the one
+        // that actually came up. Read back by the Drivers page, so a package
+        // that failed and fell back to the system driver is visible there
+        // instead of being a silent change of behaviour.
+        NativeBridge.nativeSetOption("PES17_DRIVER_STATUS", "${filesDir.absolutePath}/${DriverActivity.STATUS_FILE}")
         NativeBridge.nativeSetOption("PES17_FSR_SHARPNESS", String.format(Locale.US, "%.1f", prefs.fsrSharpness))
         // For trying other caps without a rebuild: a number in files/fps_limit
         // (adb shell "echo 40 > /sdcard/Android/data/com.pes2017.recomp/files/fps_limit") wins over the switch.
@@ -1132,9 +1137,55 @@ class GameActivity : AppCompatActivity(), NativeListener {
     private fun applyDriver() {
         val directory = prefs.driverDirectory
         val library = prefs.driverLibrary
+        val expected = prefs.gpuInfo()?.vendor
+        // A stored selection from the other family (an older build, a restored
+        // settings file) is not a driver this GPU can run. Clear it rather than
+        // handing the loader a package it must fail on: the system driver is
+        // the fallback, and the Drivers page still shows the choice was reset.
+        val storedVendor = DriverVendor.ofStorePath(directory)
+        if (directory.isNotEmpty() && library.isNotEmpty() &&
+            expected != null && storedVendor != null && storedVendor != expected
+        ) {
+            prefs.driverDirectory = ""
+            prefs.driverLibrary = ""
+            NativeBridge.nativeSetOption("PES17_DRIVER_EXPECT_VENDOR", "")
+            NativeBridge.nativeSetOption("PES17_DRIVER_EXPECT_DEVICE", "")
+            NativeBridge.nativeSelectDriver("", "")
+            android.util.Log.w(
+                "PES17",
+                "Driver: the stored selection is a ${storedVendor.key} package on a ${expected.key} GPU; using the system driver",
+            )
+            return
+        }
         if (directory.isNotEmpty() && library.isNotEmpty()) {
+            // The GPU this package must enumerate. The runtime checks it after
+            // vkCreateInstance and falls back to the system driver if it does
+            // not match (presenter.cpp, VerifyCustomDriver).
+            if (expected != null) {
+                NativeBridge.nativeSetOption(
+                    "PES17_DRIVER_EXPECT_VENDOR", String.format(java.util.Locale.US, "%04X", expected.vendorId),
+                )
+            } else {
+                NativeBridge.nativeSetOption("PES17_DRIVER_EXPECT_VENDOR", "")
+            }
+            // The device ids the package declares, when it declares any. The
+            // runtime rejects a matching vendor on the wrong device and falls
+            // back to the system driver (driver_policy.h).
+            val declaredIds: List<Int> = try {
+                val meta = File(directory, "meta.json")
+                if (meta.isFile) DriverPackage.parse(meta.readText())?.gpuIds.orEmpty() else emptyList()
+            } catch (_: Exception) {
+                emptyList()
+            }
+            NativeBridge.nativeSetOption(
+                "PES17_DRIVER_EXPECT_DEVICE",
+                if (declaredIds.isEmpty()) ""
+                else declaredIds.joinToString(",") { String.format(java.util.Locale.US, "%04X", it) },
+            )
             NativeBridge.nativeSelectDriver(directory, library)
         } else {
+            NativeBridge.nativeSetOption("PES17_DRIVER_EXPECT_VENDOR", "")
+            NativeBridge.nativeSetOption("PES17_DRIVER_EXPECT_DEVICE", "")
             NativeBridge.nativeSelectDriver("", "")
         }
     }

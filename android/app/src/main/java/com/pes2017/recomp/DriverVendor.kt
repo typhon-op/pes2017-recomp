@@ -1,0 +1,143 @@
+package com.pes2017.recomp
+
+/**
+ * Which of the two driver families a package or a GPU belongs to.
+ *
+ * The vendor id is the one Vulkan itself reports
+ * (VkPhysicalDeviceProperties::vendorID), not the device's marketing name:
+ * the same chipset name is sold with different parts, and Build.MODEL is a
+ * string the OEM writes. [GpuProbe] reads it from Android's own loader.
+ */
+enum class DriverVendor(val key: String, val vendorId: Int, val folder: String) {
+    ADRENO("adreno", 0x5143, "adreno"),
+    MALI("mali", 0x13B5, "mali");
+
+    companion object {
+        fun fromVendorId(vendorId: Int): DriverVendor? = values().firstOrNull { it.vendorId == vendorId }
+
+        /** "5143", "0x5143", "13b5"; anything else is unknown, never guessed. */
+        fun fromText(text: String?): DriverVendor? {
+            val cleaned = text?.trim()?.removePrefix("0x")?.removePrefix("0X") ?: return null
+            val value = cleaned.toIntOrNull(16) ?: return null
+            return fromVendorId(value)
+        }
+
+        /**
+         * Which store a driver folder belongs to. Used to refuse a selection
+         * that points at the other family's package even if the settings were
+         * written by an older build or by hand.
+         */
+        fun ofStorePath(path: String): DriverVendor? {
+            if (path.isEmpty()) return null
+            val normalized = path.replace('\\', '/')
+            return values().firstOrNull { normalized.contains("/drivers/${it.folder}/") }
+        }
+    }
+}
+
+/** The GPU as Android's own Vulkan described it (android/gpu_probe.cpp). */
+data class GpuInfo(
+    val vendorId: Int,
+    val deviceId: Int,
+    val driverId: Int,
+    val driverVersion: Int,
+    val apiVersion: Int,
+    val name: String,
+) {
+    val vendor: DriverVendor? get() = DriverVendor.fromVendorId(vendorId)
+
+    /**
+     * Midgard, the Mali generations PanVK does not support. Blocked for a
+     * package that does not explicitly declare support, and never decided from
+     * the family name alone: a package can list the device id it was built for.
+     */
+    val isMidgard: Boolean
+        get() = MIDGARD.containsMatchIn(name)
+
+    companion object {
+        /** Mali-T7xx/T8xx and the older Utgard/Midgard parts. */
+        private val MIDGARD = Regex("(?i)mali[ -]?(t[78]\\d{2}|4\\d{2}|[tb]\\d{3}\\b)")
+    }
+}
+
+/**
+ * Reading the probe's record. The format is written by
+ * runtime/android/jni.cpp (nativeProbeGpu) and is the only place the app gets
+ * a vendor from; a missing or unreadable answer is null, which the Drivers page
+ * shows as "not detected" instead of choosing a section for the player.
+ */
+object GpuProbe {
+    fun parse(text: String?): GpuInfo? {
+        if (text.isNullOrEmpty()) return null
+        val values = HashMap<String, String>()
+        for (line in text.lineSequence()) {
+            val index = line.indexOf('=')
+            if (index <= 0) continue
+            values[line.substring(0, index).trim()] = line.substring(index + 1).trim()
+        }
+        if (values["ok"] != "1") return null
+        val vendor = values["vendor"]?.toIntOrNull(16) ?: return null
+        return GpuInfo(
+            vendorId = vendor,
+            deviceId = values["device"]?.toIntOrNull(16) ?: 0,
+            driverId = values["driver"]?.toIntOrNull() ?: 0,
+            driverVersion = values["version"]?.toIntOrNull() ?: 0,
+            apiVersion = values["api"]?.toIntOrNull() ?: 0,
+            name = values["name"] ?: "",
+        )
+    }
+}
+
+/**
+ * Which section of the Graphic Drivers page the player may use. Both sections
+ * are always drawn; only the one matching the detected GPU accepts a tap.
+ *
+ * An undetected vendor leaves both usable on purpose: the probe can fail on a
+ * phone whose Vulkan is present but too old to enumerate, and disabling both
+ * would take away the one screen that could fix the driver. Package validation
+ * still refuses a package for the wrong family, so nothing incorrect can be
+ * installed in that state.
+ */
+object DriverSections {
+    fun enabled(detected: DriverVendor?, section: DriverVendor): Boolean =
+        detected == null || detected == section
+}
+
+/**
+ * Whether a row may become the active driver. Kept apart from the Activity so
+ * the rule -- the family's section has to match the GPU, and the folder has to
+ * be that family's -- is checked without an Activity, a Context or a driver.
+ */
+object DriverSelection {
+    fun canSelect(detected: DriverVendor?, section: DriverVendor, directory: String, library: String): Boolean {
+        if (directory.isEmpty() || library.isEmpty()) return false
+        if (!DriverSections.enabled(detected, section)) return false
+        return DriverVendor.ofStorePath(directory) == section
+    }
+
+    fun isSystem(directory: String): Boolean = directory.isEmpty()
+}
+
+/**
+ * The preliminary `/dev/mali0` check, before a Mali package is selected.
+ *
+ * Android's SELinux policy commonly denies an app this node even on a phone
+ * whose Mali driver works through the platform, so this is information, never a
+ * verdict: an unreadable node is not proof that Vulkan will fail, and a readable
+ * one is not proof that it will succeed. The real check is the runtime's
+ * instance/GPU verification after the driver loads (presenter.cpp).
+ */
+object MaliDevice {
+    enum class Node { READABLE, DENIED, ABSENT }
+
+    fun node(): Node = try {
+        val file = java.io.File("/dev/mali0")
+        when {
+            !file.exists() -> Node.ABSENT
+            file.canRead() -> Node.READABLE
+            else -> Node.DENIED
+        }
+    } catch (_: Throwable) {
+        Node.ABSENT
+    }
+}

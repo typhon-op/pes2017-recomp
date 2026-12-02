@@ -66,6 +66,13 @@ namespace vk::loader
     // instance's, which stay valid.
     void ForgetDevice();
 
+    // Drops the imported driver and binds every entry point to the phone's own
+    // libvulkan.so again. Used when a selected driver loaded but produced no
+    // instance or no GPU: the caller destroys whatever it made with the first
+    // implementation, calls this, and tries once more. Returns false when even
+    // the system loader cannot be opened, with `error` filled in.
+    bool ReopenSystem(std::string& error);
+
     // What was opened, for the log ("the system's libvulkan.so", a driver's
     // file name).
     const char* Description();

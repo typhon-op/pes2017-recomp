@@ -295,6 +295,39 @@ class MainActivity : AppCompatActivity() {
         )
         checkForUpdates()
         predownloadDriver()
+        seedBundledDrivers()
+    }
+
+    /**
+     * The GPU as Android's own Vulkan reports it, cached across launches and
+     * re-read when the app is updated. Never derived from the device name: the
+     * driver sections, package checks and the cache keys all key off this.
+     */
+    private fun probedGpu(): GpuInfo? {
+        val build = android.os.Build.FINGERPRINT ?: ""
+        val cached = prefs.gpuInfo()
+        if (cached != null && prefs.gpuProbedBuild == build) return cached
+        if (!nativeReady && !NativeBridge.isLoaded()) return cached
+        val text = try { NativeBridge.nativeProbeGpu() } catch (_: Throwable) { null }
+        val info = GpuProbe.parse(text) ?: return cached
+        prefs.saveGpuInfo(info, build)
+        return info
+    }
+
+    /**
+     * A Mali package bundled in the APK is stored once, on a Mali phone, and
+     * never selected. It does not replace an imported driver; see BundledDriver.
+     */
+    private fun seedBundledDrivers() {
+        if (prefs.maliBundledSeeded) return
+        thread(name = "driver-seed", isDaemon = true) {
+            val info = probedGpu()
+            if (info?.vendor != DriverVendor.MALI) {
+                prefs.maliBundledSeeded = true
+                return@thread
+            }
+            BundledDriver.seed(this, prefs)
+        }
     }
 
     /**
@@ -305,12 +338,18 @@ class MainActivity : AppCompatActivity() {
     private fun predownloadDriver() {
         if (prefs.driverAutoTried) return
         thread(name = "driver-predownload", isDaemon = true) {
+            // Turnip is an Adreno driver. On a Mali phone the first-run fetch
+            // would only fail, and its list belongs to the other section now.
+            if (probedGpu()?.vendor != DriverVendor.ADRENO) {
+                prefs.driverAutoTried = true
+                return@thread
+            }
             val renderer = try { DeviceProfile.detect(this, prefs).specs.gpu } catch (_: Throwable) { "" }
             if (!DriverDownloader.suitable(renderer)) {
                 prefs.driverAutoTried = true
                 return@thread
             }
-            val store = DriverStore(this)
+            val store = DriverStore(this, DriverVendor.ADRENO)
             if (store.list().isNotEmpty()) {
                 prefs.driverAutoTried = true
                 return@thread
@@ -685,6 +724,16 @@ class MainActivity : AppCompatActivity() {
     private fun applyDriverChoice() {
         val directory = prefs.driverDirectory
         val library = prefs.driverLibrary
+        val expected = prefs.gpuInfo()?.vendor
+        val storedVendor = DriverVendor.ofStorePath(directory)
+        // The other family's package can never be the active driver, even if a
+        // preference came from an older build or a restored backup.
+        if (directory.isNotEmpty() && expected != null && storedVendor != null && storedVendor != expected) {
+            prefs.driverDirectory = ""
+            prefs.driverLibrary = ""
+            safely(Unit) { NativeBridge.nativeSelectDriver("", "") }
+            return
+        }
         if (directory.isNotEmpty() && library.isNotEmpty() && File(directory, library).exists()) {
             safely(Unit) { NativeBridge.nativeSelectDriver(directory, library) }
         } else {

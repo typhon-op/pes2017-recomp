@@ -244,6 +244,40 @@ namespace android::driver
     // True when the chosen driver was asked for and did not load, so the app
     // can tell the player instead of silently running on the system's.
     bool CustomDriverFailed();
+    // True while an imported driver is the selection (not necessarily opened).
+    bool UsingCustom();
+    // The imported driver's folder name, or "system": the "driver identity"
+    // half of the shader/pipeline cache key (gpu/vulkan/cache_key.h).
+    const std::string& SelectedIdentity();
+    // Drops the imported driver and opens the phone's own libvulkan.so. Called
+    // when a selected driver loaded but could not create an instance or find a
+    // GPU: the run continues on the system driver instead of failing, and the
+    // record PES17_DRIVER_STATUS says so.
+    bool FallBackToSystem(std::string& error);
+}
+
+// ---- the phone's own Vulkan, for the driver screen -------------------------
+// A probe that never involves an imported driver: the app asks before it
+// decides which section of the Drivers page is the one this GPU belongs to.
+// Vendor detection must not come from the device's marketing name.
+namespace android::gpu
+{
+    struct Probe
+    {
+        bool ok = false;
+        uint32_t vendorID = 0;
+        uint32_t deviceID = 0;
+        uint32_t driverID = 0;
+        uint32_t driverVersion = 0;
+        uint32_t apiVersion = 0;
+        std::string deviceName;
+    };
+
+    // Opens the system libvulkan.so, creates a throwaway instance, enumerates
+    // the physical devices and returns the first one that can draw. Nothing is
+    // left open. Never throws, never aborts: a phone with no Vulkan answers
+    // ok=false, which the app shows instead of guessing a vendor.
+    Probe ProbeSystem();
 }
 
 // ---- performance ----------------------------------------------------------

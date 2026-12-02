@@ -11,6 +11,9 @@
 #include "../../stutters.h"
 #include "../../signin.h"
 #include "../../online/service.h"
+#ifdef PES17_ANDROID
+#include "../../android/driver_policy.h"
+#endif
 
 #include <cstdlib>
 
@@ -385,6 +388,61 @@ namespace
         VkPhysicalDeviceProperties info{};
         vkGetPhysicalDeviceProperties(g.physical, &info);
         LOGI("vulkan: %s", info.deviceName);
+        return true;
+    }
+
+    // An imported driver is not trusted just because it produced an instance:
+    // a PanVK/Turnip build can come up on the wrong device (or on none), and a
+    // package for another vendor can load and answer with a GPU the title was
+    // never measured on. Only what the renderer genuinely needs is checked
+    // here (runtime/android/driver_policy.h):
+    //  * the GPU is the vendor, and one of the device ids, the package is for;
+    //  * it is hardware, not a software rasteriser that happens to enumerate;
+    //  * it can present (VK_KHR_swapchain) and its images hold a 1280-wide frame.
+    // Dynamic rendering, extended dynamic state, a Vulkan 1.3 instance and a
+    // hardware compressed-texture format are deliberately NOT required: the
+    // renderer has a classic render-pass path for Vulkan 1.1 drivers and
+    // decodes BC textures in software. Requiring either would reject a driver
+    // PES renders with, and the steps after this one (vkCreateDevice, the
+    // swapchain, command pool, pipeline layouts) are what decide the rest.
+    bool VerifyCustomDriver(android::driver::policy::Check& failure)
+    {
+#ifdef PES17_ANDROID
+        failure = android::driver::policy::Check::kNone;
+        if (!android::driver::UsingCustom()) return true;
+
+        VkPhysicalDeviceProperties p{};
+        vkGetPhysicalDeviceProperties(g.physical, &p);
+
+        android::driver::policy::Capabilities caps{};
+        caps.vendorID = p.vendorID;
+        caps.deviceID = p.deviceID;
+        caps.deviceName = p.deviceName;
+        caps.maxImageDimension2D = p.limits.maxImageDimension2D;
+        caps.hasSwapchain = vk::pipeline::DeviceHasExtension(g.physical, VK_KHR_SWAPCHAIN_EXTENSION_NAME);
+        if (const char* expected = env::Text("PES17_DRIVER_EXPECT_VENDOR"))
+            caps.expectedVendor = uint32_t(std::strtoul(expected, nullptr, 16));
+        // The device ids the selected package declares, when it declares any.
+        static uint32_t declaredDevices[16];
+        caps.expectedDevices = declaredDevices;
+        caps.expectedDeviceCount = android::driver::policy::ParseDeviceIds(
+            env::Text("PES17_DRIVER_EXPECT_DEVICE"), declaredDevices, 16);
+
+        failure = android::driver::policy::Verify(caps);
+        if (android::driver::policy::Failed(failure))
+        {
+            LOGW("vulkan: the imported driver is not usable (%s): %04X:%04X %s, image limit %u",
+                 android::driver::policy::Describe(failure), p.vendorID, p.deviceID, p.deviceName,
+                 p.limits.maxImageDimension2D);
+            return false;
+        }
+        LOGI("vulkan: imported driver verified: %04X:%04X %s, driver %08X (Vulkan %u.%u, %s)",
+             p.vendorID, p.deviceID, p.deviceName, p.driverVersion,
+             VK_API_VERSION_MAJOR(p.apiVersion), VK_API_VERSION_MINOR(p.apiVersion),
+             p.apiVersion >= VK_API_VERSION_1_3 ? "core 1.3" : "pre-1.3; the renderer's own path decides");
+#else
+        (void)failure;
+#endif
         return true;
     }
 
@@ -1328,7 +1386,10 @@ namespace
         SubmitAndPresent(*slot, imageIndex, 0, shown.serial);
     }
 
-    void Teardown()
+    // Destroys everything built on the GPU and its instance. `releaseWindow`
+    // is false when a failed bring-up is being retried with the system driver:
+    // the activity's window is still the one the new surface presents to.
+    void Teardown(bool releaseWindow = true)
     {
         if (g.device)
         {
@@ -1368,7 +1429,7 @@ namespace
         g.window = nullptr;
 #endif
 #ifdef PES17_ANDROID
-        if (g.nativeWindow)
+        if (releaseWindow && g.nativeWindow)
         {
             android::ReleaseWindow(g.nativeWindow);
             g.nativeWindow = nullptr;
@@ -1377,6 +1438,7 @@ namespace
 #endif
         g.surface = VK_NULL_HANDLE;
         g.instance = VK_NULL_HANDLE;
+        g.images.clear();
     }
 
 #ifdef PES17_ANDROID
@@ -1464,31 +1526,95 @@ namespace
         g.generation = android::WindowGeneration();
         g.nativeWindow = android::AcquireWindow();
         if (!g.nativeWindow) { LOGW("vulkan: no surface to present to"); return false; }
-        if (!CreateInstance()) {
-            android::SetStatus("Failed to create Vulkan instance");
+        // The first attempt may be with an imported driver, so a failure here
+        // is not the end: the driver is dropped and the phone's own libvulkan.so
+        // is tried in its place. A run must not die -- or keep a half-selected
+        // driver -- because a package loaded but could not make an instance or
+        // find a GPU. The selection the player made is left in the app's
+        // settings for the next start; this run is the system's.
+        const bool custom = android::driver::UsingCustom();
+        std::string how;
+        auto bringUp = [&](android::driver::policy::Check& failure) -> bool {
+            failure = android::driver::policy::Check::kNone;
+            if (!CreateInstance()) {
+                failure = android::driver::policy::Check::kInstance;
+                return false;
+            }
+            if (!CreateSurfaceForWindow()) {
+                failure = android::driver::policy::Check::kSurface;
+                return false;
+            }
+            if (!PickDevice()) {
+                failure = android::driver::policy::Check::kDevice;
+                return false;
+            }
+            if (!VerifyCustomDriver(failure)) return false;
+            // What the renderer itself needs to initialise. A driver that comes
+            // up but cannot make a device, swapchain, command pool or pipeline
+            // layouts is as unusable as one that fails identification, and gets
+            // the same system-driver fallback below.
+            if (!CreateDevice()) {
+                failure = android::driver::policy::Check::kRequiredFunction;
+                return false;
+            }
+            if (!CreateSwapchain()) {
+                failure = android::driver::policy::Check::kRequiredFunction;
+                return false;
+            }
+            if (!CreateFrames()) {
+                failure = android::driver::policy::Check::kRequiredFunction;
+                return false;
+            }
+            if (!vk::pipeline::Initialise(g.device, g.physical, g.queue, g.queueFamily, g.instance))
+            {
+                failure = android::driver::policy::Check::kRequiredFunction;
+                return false;
+            }
+            return true;
+        };
+        android::driver::policy::Check failure = android::driver::policy::Check::kNone;
+        bool up = bringUp(failure);
+        if (!up)
+        {
+            // Whatever came up is dropped in full before the loader changes:
+            // pipeline objects on this device, the device, swapchain, frames,
+            // surface and instance. Keeping the activity's window for the retry.
+            vk::pipeline::Shutdown();
+            Teardown(false);
+        }
+        if (!up && android::driver::policy::ShouldFallBack(custom, failure))
+        {
+            std::string error;
+            LOGW("vulkan: the imported driver failed (%s); falling back to the system's",
+                 android::driver::policy::Describe(failure));
+            android::SetStatus((std::string("Imported driver failed: ") +
+                                android::driver::policy::Describe(failure) +
+                                ". Using the system driver.").c_str());
+            if (vk::loader::ReopenSystem(error))
+            {
+                up = bringUp(failure);
+                if (!up)
+                {
+                    LOGW("vulkan: the system driver failed too (%s)",
+                         android::driver::policy::Describe(failure));
+                    vk::pipeline::Shutdown();
+                    Teardown(false);
+                }
+            }
+            else
+            {
+                LOGE("vulkan: the system driver could not be opened either (%s)", error.c_str());
+                android::SetStatus(("The system Vulkan driver could not be opened: " + error).c_str());
+            }
+        }
+        if (!up)
+        {
+            // Nothing is left initialised. The window stays with the activity
+            // until presenter shutdown, as it did before an init failure.
+            Teardown(false);
+            android::SetStatus(android::driver::policy::Describe(failure));
             return false;
         }
-        if (!CreateSurfaceForWindow()) {
-            android::SetStatus("Failed to create Vulkan surface for Android window");
-            return false;
-        }
-        if (!PickDevice()) {
-            android::SetStatus("No Vulkan physical device found");
-            return false;
-        }
-        if (!CreateDevice()) {
-            android::SetStatus("Failed to create Vulkan logical device");
-            return false;
-        }
-        if (!CreateSwapchain()) {
-            android::SetStatus("Failed to create Vulkan swapchain");
-            return false;
-        }
-        if (!CreateFrames()) {
-            android::SetStatus("Failed to create Vulkan presentation frames");
-            return false;
-        }
-        vk::pipeline::Initialise(g.device, g.physical, g.queue, g.queueFamily, g.instance);
         android::SetStatus((std::string("Running on ") + vk::pipeline::DeviceName()).c_str());
         return true;
 #else

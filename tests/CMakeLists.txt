@@ -83,6 +83,24 @@ add_executable(mali-compat-test
 target_include_directories(mali-compat-test PRIVATE "${PES17_RUNTIME}")
 add_test(NAME mali-compat COMMAND mali-compat-test)
 
+# ---- when an imported driver falls back to the system one --------------------
+# The pure rule behind presenter.cpp's retry (runtime/android/driver_policy.h):
+# a custom driver is dropped for every start-up failure, the system driver is
+# never dropped, and a working custom driver is kept.
+add_executable(driver-policy-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/driver_policy_test.cpp")
+target_include_directories(driver-policy-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME driver-policy COMMAND driver-policy-test)
+
+# ---- the shader/pipeline cache key -------------------------------------------
+# Each (vendor, GPU, driver build, imported driver) gets its own cache directory
+# (runtime/gpu/vulkan/cache_key.h). Header-only, so the rule that a switched
+# driver cannot reuse another one's blobs is checked without a GPU.
+add_executable(driver-cache-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/driver_cache_test.cpp")
+target_include_directories(driver-cache-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME driver-cache COMMAND driver-cache-test)
+
 # ---- the layout a converted texture must have ---------------------------------
 # Which converted buffers can be uploaded as ASTC 4x4 (gpu::IsAstc4x4Layout,
 # runtime/gpu/texture.h), the rule texture_cache.cpp applies to a record the

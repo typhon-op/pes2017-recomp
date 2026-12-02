@@ -45,9 +45,10 @@ namespace vk::mali
 
     Mode Current() { return g_mode; }
     bool Active() { return g_decision.active; }
+    bool PerFormat() { return g_decision.perFormat; }
     const char* Reason() { return g_decision.reason; }
 
-    void Configure(uint32_t vendorID, bool bcSampled, bool astcSampled)
+    void Configure(uint32_t vendorID, bool bcSampled, bool bcAllSampled, bool astcSampled)
     {
         const char* text = env::Text("PES17_MALI_COMPAT");
         g_mode = ParseMode(text);
@@ -55,10 +56,11 @@ namespace vk::mali
                            !std::strcmp(text, "off") || !std::strcmp(text, "on");
         if (!known)
             LOGW("vulkan: PES17_MALI_COMPAT=%s is not auto, off or on; Auto instead", text);
-        g_decision = Decide(g_mode, vendorID, bcSampled, astcSampled);
-        LOGI("vulkan: mali compatibility %s (vendor %04X, BC sampling %s, ASTC 4x4 %s): %s",
-             ModeName(g_mode), vendorID, bcSampled ? "yes" : "no", astcSampled ? "yes" : "no",
-             g_decision.reason);
+        g_decision = Decide(g_mode, vendorID, bcSampled, bcAllSampled, astcSampled);
+        LOGI("vulkan: mali compatibility %s (vendor %04X, BC sampling %s, every BC format %s,"
+             " ASTC 4x4 %s): %s",
+             ModeName(g_mode), vendorID, bcSampled ? "yes" : "no", bcAllSampled ? "yes" : "no",
+             astcSampled ? "yes" : "no", g_decision.reason);
         WriteStatus(g_mode, g_decision);
     }
 }

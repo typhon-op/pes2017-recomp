@@ -383,6 +383,13 @@ object NativeBridge {
     external fun nativeSelectDriver(directory: String, library: String)
     external fun nativeDriverDescription(): String
 
+    /**
+     * The GPU as Android's own Vulkan describes it, as `key=value` lines
+     * (vendor=5143, device=..., name=...), or `ok=0`. Used before either
+     * driver section is enabled: the vendor must not come from the device name.
+     */
+    external fun nativeProbeGpu(): String
+
     // ---- installing --------------------------------------------------------
 
     external fun nativeGameInstalled(gameDir: String): Boolean

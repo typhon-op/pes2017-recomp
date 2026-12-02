@@ -724,6 +724,73 @@ class Prefs(context: Context) {
         get() = store.getString(KEY_DRIVER_LIB, "") ?: ""
         set(value) = store.edit().putString(KEY_DRIVER_LIB, value).apply()
 
+    /**
+     * The GPU Android's own Vulkan described, cached so the Drivers page can
+     * draw its two sections before the probe finishes -- and so the game process
+     * can set the vendor it expects an imported driver to enumerate. Written
+     * only by the probe (GpuProbe/nativeProbeGpu); a vendor id of 0 means "not
+     * read yet", never a guess from the device's name.
+     */
+    var gpuVendorId: Int
+        get() = store.getInt(KEY_GPU_VENDOR, 0)
+        set(value) = store.edit().putInt(KEY_GPU_VENDOR, value).apply()
+
+    var gpuDeviceId: Int
+        get() = store.getInt(KEY_GPU_DEVICE, 0)
+        set(value) = store.edit().putInt(KEY_GPU_DEVICE, value).apply()
+
+    var gpuDriverId: Int
+        get() = store.getInt(KEY_GPU_DRIVER, 0)
+        set(value) = store.edit().putInt(KEY_GPU_DRIVER, value).apply()
+
+    var gpuDriverVersion: Int
+        get() = store.getInt(KEY_GPU_VERSION, 0)
+        set(value) = store.edit().putInt(KEY_GPU_VERSION, value).apply()
+
+    var gpuProbeApi: Int
+        get() = store.getInt(KEY_GPU_API, 0)
+        set(value) = store.edit().putInt(KEY_GPU_API, value).apply()
+
+    var gpuProbeName: String
+        get() = store.getString(KEY_GPU_NAME_PROBE, "") ?: ""
+        set(value) = store.edit().putString(KEY_GPU_NAME_PROBE, value).apply()
+
+    /** The build the probe was taken on, so an app update asks again. */
+    var gpuProbedBuild: String
+        get() = store.getString(KEY_GPU_BUILD_PROBE, "") ?: ""
+        set(value) = store.edit().putString(KEY_GPU_BUILD_PROBE, value).apply()
+
+    /** Set once the bundled Mali driver has been looked for, found or not. */
+    var maliBundledSeeded: Boolean
+        get() = store.getBoolean(KEY_MALI_BUNDLED, false)
+        set(value) = store.edit().putBoolean(KEY_MALI_BUNDLED, value).apply()
+
+    /** The GPU the last probe found, or null when it has not answered. */
+    fun gpuInfo(): GpuInfo? {
+        val vendor = gpuVendorId
+        if (vendor == 0) return null
+        return GpuInfo(
+            vendorId = vendor,
+            deviceId = gpuDeviceId,
+            driverId = gpuDriverId,
+            driverVersion = gpuDriverVersion,
+            apiVersion = gpuProbeApi,
+            name = gpuProbeName,
+        )
+    }
+
+    fun saveGpuInfo(info: GpuInfo, build: String) {
+        store.edit()
+            .putInt(KEY_GPU_VENDOR, info.vendorId)
+            .putInt(KEY_GPU_DEVICE, info.deviceId)
+            .putInt(KEY_GPU_DRIVER, info.driverId)
+            .putInt(KEY_GPU_VERSION, info.driverVersion)
+            .putInt(KEY_GPU_API, info.apiVersion)
+            .putString(KEY_GPU_NAME_PROBE, info.name)
+            .putString(KEY_GPU_BUILD_PROBE, build)
+            .apply()
+    }
+
     // ---- where the game lives ------------------------------------------------
 
     /** Set once the files are in place; empty means "not installed yet". */
@@ -957,6 +1024,14 @@ class Prefs(context: Context) {
         const val STAGE_TWO = 2
         private const val KEY_DRIVER_DIR = "driverDirectory"
         private const val KEY_DRIVER_LIB = "driverLibrary"
+        private const val KEY_GPU_VENDOR = "gpuVendorId"
+        private const val KEY_GPU_DEVICE = "gpuDeviceId"
+        private const val KEY_GPU_DRIVER = "gpuDriverId"
+        private const val KEY_GPU_VERSION = "gpuDriverVersion"
+        private const val KEY_GPU_API = "gpuVulkanApi"
+        private const val KEY_GPU_NAME_PROBE = "gpuProbeName"
+        private const val KEY_GPU_BUILD_PROBE = "gpuProbedBuild"
+        private const val KEY_MALI_BUNDLED = "maliBundledSeeded"
         private const val KEY_GAME_DIR = "gameDirectory"
         private const val KEY_LAST_BROWSED = "lastBrowsed"
         private const val KEY_LAST_SOURCE = "lastSource"

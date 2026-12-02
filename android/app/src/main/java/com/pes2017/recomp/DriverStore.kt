@@ -8,15 +8,20 @@ import java.io.InputStream
 import java.util.zip.ZipInputStream
 
 /**
- * The drivers the player has imported.
+ * The drivers the player has imported, for one GPU family.
  *
  * A driver package is a plain zip: a meta.json naming the library inside it,
- * and the library itself. It is unpacked into filesDir/drivers/<name>/,
- * which is the layout the loader expects (runtime/android/driver.cpp) and
- * the one every other app that does this uses, so a package downloaded for
- * one works here.
+ * and the library itself. It is unpacked into
+ * filesDir/drivers/<adreno|mali>/<name>/, which is the layout the loader
+ * expects (runtime/android/driver.cpp) and the one every other app that does
+ * this uses, so a package downloaded for one works here.
+ *
+ * The two families live apart on purpose: an Adreno/Turnip package must never
+ * be selectable on Mali, or the reverse. The split also gives the cache and the
+ * Drivers page a way to tell which family a stored selection belongs to without
+ * trusting a preference written by an older build.
  */
-class DriverStore(private val context: Context) {
+class DriverStore(private val context: Context, val vendor: DriverVendor = DriverVendor.ADRENO) {
 
     data class Driver(
         val directory: File,
@@ -27,13 +32,62 @@ class DriverStore(private val context: Context) {
         val library: String,
         val vendor: String,
         val minimumApi: Int,
-    )
+        val gpuIds: List<Int> = emptyList(),
+        val gpuFamilies: List<String> = emptyList(),
+        val supportsLegacy: Boolean = false,
+        val bundled: Boolean = false,
+    ) {
+        /** What the Drivers page shows for compatibility, from the package. */
+        fun compatibilityText(): String = when {
+            gpuFamilies.isNotEmpty() -> gpuFamilies.joinToString(", ") { it.uppercase() }
+            gpuIds.isNotEmpty() -> gpuIds.joinToString(", ") { "0x%04X".format(it) }
+            else -> ""
+        }
+    }
 
-    private val root: File get() = File(context.filesDir, "drivers").apply { mkdirs() }
+    private val prefs by lazy { Prefs(context) }
+    private val driversRoot: File get() = File(context.filesDir, "drivers").apply { mkdirs() }
+    val root: File get() = File(driversRoot, vendor.folder).apply { mkdirs() }
+
+    init {
+        if (vendor == DriverVendor.ADRENO) migrateLegacyAdreno()
+    }
+
+    /**
+     * Before the families were split, every driver sat directly in
+     * files/drivers/<name>/. Those are Adreno packages by construction (Turnip
+     * was the only source), and a player who had chosen one must keep it chosen
+     * across the update -- so they are moved, and the stored selection follows.
+     * A failure here leaves the folder alone rather than losing it.
+     */
+    private fun migrateLegacyAdreno() {
+        val folders = driversRoot.listFiles() ?: return
+        val target = root
+        val selected = prefs.driverDirectory
+        for (folder in folders) {
+            if (!folder.isDirectory) continue
+            if (DriverVendor.values().any { it.folder == folder.name }) continue
+            if (!File(folder, "meta.json").exists()) continue
+            val destination = File(target, folder.name)
+            try {
+                if (destination.exists()) continue
+                if (!folder.renameTo(destination)) folder.copyRecursively(destination, overwrite = false)
+                if (selected.startsWith(folder.absolutePath + File.separator) ||
+                    selected == folder.absolutePath
+                ) {
+                    prefs.driverDirectory = destination.absolutePath +
+                        selected.removePrefix(folder.absolutePath)
+                }
+            } catch (_: Throwable) {
+                // Left where it is; listing this family will not see it, but
+                // nothing was deleted.
+            }
+        }
+    }
 
     fun list(): List<Driver> {
         val folders = root.listFiles() ?: return emptyList()
-        return folders.filter { it.isDirectory }
+        return folders.filter { it.isDirectory && !it.name.startsWith(".") }
             .mapNotNull { read(it) }
             .sortedBy { it.name.lowercase() }
     }
@@ -45,6 +99,7 @@ class DriverStore(private val context: Context) {
             val json = JSONObject(meta.readText())
             val library = json.optString("libraryName")
             if (library.isEmpty() || !File(directory, library).exists()) return null
+            val compatibility = json.optJSONObject("compatibility")
             Driver(
                 directory = directory,
                 name = json.optString("name", directory.name),
@@ -54,10 +109,31 @@ class DriverStore(private val context: Context) {
                 library = library,
                 vendor = json.optString("vendor", ""),
                 minimumApi = json.optInt("minApi", 0),
+                gpuIds = parseIds(nested(json, compatibility, "gpuIds")),
+                gpuFamilies = parseFamilies(nested(json, compatibility, "gpuFamilies")),
+                supportsLegacy = (compatibility ?: json).optBoolean("midgard", false),
+                bundled = File(directory, BUNDLED_MARKER).exists(),
             )
         } catch (_: Throwable) {
             null
         }
+    }
+
+    private fun nested(root: JSONObject, compatibility: JSONObject?, key: String): String {
+        val value = compatibility?.optString(key, "") ?: ""
+        return if (value.isNotEmpty()) value else root.optString(key, "")
+    }
+
+    private fun parseIds(text: String): List<Int> {
+        if (text.isBlank()) return emptyList()
+        return text.split(',', ' ', ';').mapNotNull {
+            it.trim().removePrefix("0x").removePrefix("0X").toIntOrNull(16)
+        }
+    }
+
+    private fun parseFamilies(text: String): List<String> {
+        if (text.isBlank()) return emptyList()
+        return text.split(',', ';').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
     }
 
     /** What went wrong, or the driver that is now in place. */
@@ -66,19 +142,27 @@ class DriverStore(private val context: Context) {
         data class Failed(val reason: String) : Outcome()
     }
 
-    /**
-     * Unpacks a zip the player picked. Everything is written into a folder
-     * of its own and only moved into place once meta.json has been read and
-     * makes sense, so a half-unpacked archive never becomes a driver the
-     * runtime then fails to load.
-     */
     fun import(uri: Uri, suggestedName: String): Outcome {
-        val staging = File(context.cacheDir, "driver-import-${System.currentTimeMillis()}")
+        val stream = try {
+            context.contentResolver.openInputStream(uri)
+        } catch (_: Throwable) {
+            null
+        } ?: return Outcome.Failed(context.getString(R.string.driver_bad_zip))
+        return stream.use { importStream(it, suggestedName) }
+    }
+
+    /**
+     * Unpacks a zip the player picked, or one bundled in the APK. Everything is
+     * written into a folder of its own and only moved into place once meta.json
+     * has been read and the package has passed [DriverPackage.vet], so a
+     * half-unpacked or wrong-package archive never becomes a driver the runtime
+     * then fails to load.
+     */
+    fun importStream(input: InputStream, suggestedName: String): Outcome {
+        val staging = File(context.cacheDir, "driver-import-${System.nanoTime()}")
         staging.mkdirs()
         try {
-            val stream = context.contentResolver.openInputStream(uri)
-                ?: return Outcome.Failed(context.getString(R.string.driver_bad_zip))
-            stream.use { unzip(it, staging) }
+            unzip(input, staging)
 
             // Some archives hold one folder with everything inside it.
             var content = staging
@@ -89,23 +173,27 @@ class DriverStore(private val context: Context) {
             val metaFile = File(content, "meta.json")
             if (!metaFile.exists()) return Outcome.Failed(context.getString(R.string.driver_bad_zip))
 
-            val json = JSONObject(metaFile.readText())
-            val library = json.optString("libraryName")
-            if (library.isEmpty() || !File(content, library).exists()) {
+            val meta = DriverPackage.parse(metaFile.readText())
+                ?: return Outcome.Failed(context.getString(R.string.driver_bad_zip))
+            val libraryFile = File(content, meta.libraryName).canonicalFile
+            if (!libraryFile.path.startsWith(content.canonicalFile.path + File.separator) ||
+                !libraryFile.exists()
+            ) {
                 return Outcome.Failed(context.getString(R.string.driver_bad_zip))
             }
-            if (!looksLikeArm64(File(content, library))) {
-                return Outcome.Failed(context.getString(R.string.driver_not_arm64))
-            }
 
-            val minApi = json.optInt("minApi", 0)
-            if (minApi > 0 && android.os.Build.VERSION.SDK_INT < minApi) {
-                return Outcome.Failed(
-                    context.getString(R.string.driver_needs_api, minApi, android.os.Build.VERSION.SDK_INT),
-                )
-            }
+            val bytes = readPrefix(libraryFile, 256 * 1024)
+            val problem = DriverPackage.vet(
+                meta = meta,
+                libraryHeader = bytes.copyOf(minOf(bytes.size, 64)),
+                librarySnippet = bytes,
+                apiLevel = android.os.Build.VERSION.SDK_INT,
+                section = vendor,
+                gpu = prefs.gpuInfo(),
+            )
+            if (problem != PackageProblem.NONE) return Outcome.Failed(problemText(problem, meta))
 
-            val name = json.optString("name", suggestedName).ifEmpty { suggestedName }
+            val name = meta.name.ifEmpty { suggestedName }
             val driverFolderName = safeName(name)
             val target = File(root, driverFolderName).canonicalFile
             val rootCanonical = root.canonicalFile
@@ -113,7 +201,7 @@ class DriverStore(private val context: Context) {
                 return Outcome.Failed(context.getString(R.string.driver_bad_zip))
             }
 
-            val tempTarget = File(root, ".import-${System.currentTimeMillis()}").canonicalFile
+            val tempTarget = File(root, ".import-${System.nanoTime()}").canonicalFile
             tempTarget.deleteRecursively()
             if (!content.renameTo(tempTarget)) {
                 content.copyRecursively(tempTarget, overwrite = true)
@@ -137,6 +225,28 @@ class DriverStore(private val context: Context) {
         }
     }
 
+    private fun problemText(problem: PackageProblem, meta: DriverMeta): String = when (problem) {
+        PackageProblem.NONE -> ""
+        PackageProblem.BAD_METADATA -> context.getString(R.string.driver_bad_zip)
+        PackageProblem.NOT_ANDROID -> context.getString(R.string.driver_not_android)
+        PackageProblem.NOT_ARM64 -> context.getString(R.string.driver_not_arm64)
+        PackageProblem.GLIBC -> context.getString(R.string.driver_glibc)
+        PackageProblem.NEEDS_API -> context.getString(
+            R.string.driver_needs_api, meta.minApi, android.os.Build.VERSION.SDK_INT,
+        )
+        PackageProblem.WRONG_VENDOR -> context.getString(R.string.driver_wrong_vendor)
+        PackageProblem.UNSUPPORTED_GPU -> context.getString(R.string.driver_unsupported_gpu)
+        PackageProblem.LEGACY_GPU -> context.getString(R.string.driver_legacy_gpu)
+    }
+
+    /** Marks a driver that came out of the APK, so the page can say so. */
+    fun markBundled(driver: Driver) {
+        try {
+            File(driver.directory, BUNDLED_MARKER).writeText(driver.version)
+        } catch (_: Throwable) {
+        }
+    }
+
     fun remove(driver: Driver) {
         val canonicalDir = driver.directory.canonicalFile
         val rootCanonical = root.canonicalFile
@@ -153,26 +263,19 @@ class DriverStore(private val context: Context) {
         return if (result == "." || result == ".." || result.isEmpty()) "driver" else result
     }
 
-    /**
-     * The first bytes of an ELF say what machine it is for. A driver built
-     * for the wrong one would fail to load with a message nobody can act
-     * on; this way the app can say so plainly.
-     */
-    private fun looksLikeArm64(library: File): Boolean = try {
-        library.inputStream().use { stream ->
-            val header = ByteArray(20)
-            if (stream.read(header) < 20) false
-            else {
-                val elf = header[0] == 0x7F.toByte() && header[1] == 'E'.code.toByte() &&
-                    header[2] == 'L'.code.toByte() && header[3] == 'F'.code.toByte()
-                val sixtyFour = header[4].toInt() == 2
-                // e_machine, little endian, at offset 18: 0xB7 is AArch64.
-                val machine = (header[18].toInt() and 0xFF) or ((header[19].toInt() and 0xFF) shl 8)
-                elf && sixtyFour && machine == 0xB7
+    private fun readPrefix(file: File, limit: Int): ByteArray = try {
+        file.inputStream().use { stream ->
+            val buffer = ByteArray(minOf(limit, file.length().toInt().coerceAtLeast(0)))
+            var read = 0
+            while (read < buffer.size) {
+                val n = stream.read(buffer, read, buffer.size - read)
+                if (n <= 0) break
+                read += n
             }
+            if (read == buffer.size) buffer else buffer.copyOf(read)
         }
     } catch (_: Throwable) {
-        false
+        ByteArray(0)
     }
 
     /**
@@ -209,5 +312,9 @@ class DriverStore(private val context: Context) {
                 zip.closeEntry()
             }
         }
+    }
+
+    companion object {
+        const val BUNDLED_MARKER = ".bundled"
     }
 }
