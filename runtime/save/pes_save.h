@@ -71,16 +71,17 @@ namespace save
     /**
      * A career squad word is a whole player ID, and PES 2017 gives players that
      * are not in the base range their own ID blocks instead of renumbering the
-     * database: 262,144 (0x40000) for the Brazilian-league squads and the
-     * national-team players whose clubs are not in the club table, 1,048,576
-     * (0x100000) for created players, and 1,073,741,824 (0x40000000) for the AFC
-     * Champions League squads. The block is part of the ID, not a flag beside a
-     * smaller one, so the screen shows the ID whole and names its block.
+     * database: 262,144 (0x40000) for the generic copies the game uses where it
+     * may not name a player — the ID is 262,144 plus the real player's ID, as the
+     * community's PES 2017 "fake players" list has it — 1,048,576 (0x100000) for
+     * created players, and 1,073,741,824 (0x40000000) for the AFC Champions
+     * League squads. The block is part of the ID, not a flag beside a smaller
+     * one, so the screen shows the ID whole and names its block.
      */
     enum class CareerPlayerSet
     {
         Base,      // under 262,144
-        Extra,     // 262,144 and up: Brazilian league, clubs outside the table
+        Generic,   // 262,144 and up: generic-name copy of a real player
         Created,   // 1,048,576 and up: created players
         Acl,       // 1,073,741,824 and up: AFC Champions League
     };
@@ -200,7 +201,7 @@ namespace save
     constexpr size_t kCareerSquad = 0xF8;
     constexpr size_t kCareerSquadSlots = 32;
     constexpr size_t kCareerSquadEntry = 8;
-    constexpr uint32_t kCareerPlayerExtra = 0x40000;     // 262,144: Brazilian league / outside the club table
+    constexpr uint32_t kCareerPlayerGeneric = 0x40000;   // 262,144: generic-name copy of a real player
     constexpr uint32_t kCareerPlayerCreated = 0x100000;  // 1,048,576: created players
     constexpr uint32_t kCareerPlayerAcl = 0x40000000;    // 1,073,741,824: AFC Champions League
 
@@ -209,7 +210,7 @@ namespace save
     {
         if (id >= kCareerPlayerAcl) return CareerPlayerSet::Acl;
         if (id >= kCareerPlayerCreated) return CareerPlayerSet::Created;
-        if (id >= kCareerPlayerExtra) return CareerPlayerSet::Extra;
+        if (id >= kCareerPlayerGeneric) return CareerPlayerSet::Generic;
         return CareerPlayerSet::Base;
     }
 

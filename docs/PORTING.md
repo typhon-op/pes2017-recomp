@@ -206,11 +206,14 @@ A career save's data begins with a 600-slot club table: 1,312 bytes per club, th
 id in the low 16 bits of the first word, the name at +4, the three-letter short name at
 +0x4A and 32 squad entries of eight bytes at +0xF8 (unused entries hold 0xFFFF). A squad
 entry's last word is a whole player ID, and PES 2017 gives players outside the base range
-their own ID blocks: 262,144 (0x40000) for the Brazilian-league squads (and Red Bull Brasil)
-and the national-team players whose clubs are not in the club table, 1,048,576 (0x100000) for created players, and
-1,073,741,824 (0x40000000) for the AFC Champions League squads (all 32 of those clubs' squads
-carry it, and a national-team entry for one of their players carries it too). The screen shows
-the ID whole, grouped by block. The Save
+their own ID blocks: 262,144 (0x40000) for the generic copies the game uses where it may not
+name a player — the ID is 262,144 plus the real player's ID, as the community "PES 2017 fake
+players" list has it — 1,048,576 (0x100000) for created players, and 1,073,741,824
+(0x40000000) for the AFC Champions League squads (all 32 of those clubs' squads carry it, and a
+national-team entry for one of their players carries it too). In the tested saves the 262,144
+block is the Brazilian league's generic players and the generic players of unlicensed national
+teams: 262,886 there is R. Carroll in Northern Ireland's squad. The screen shows the ID whole,
+grouped by block. The Save
 Editor shows that table read-only in the ML and BAL tabs (clubs, short names, ids and squad
 player ids); the value search and offset patch remain the only writes.
 

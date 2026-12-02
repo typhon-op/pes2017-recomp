@@ -428,7 +428,7 @@ int main()
         }
         // The three other ID blocks real saves use, one entry each.
         PutBe32(table, save::kCareerSquad + 29 * save::kCareerSquadEntry + 4,
-                save::kCareerPlayerExtra + 200u);
+                save::kCareerPlayerGeneric + 200u);
         PutBe32(table, save::kCareerSquad + 30 * save::kCareerSquadEntry + 4,
                 save::kCareerPlayerCreated + 186u);
         PutBe32(table, save::kCareerSquad + 31 * save::kCareerSquadEntry + 4,
@@ -448,8 +448,8 @@ int main()
         ExpectInt("club 0 squad size", (long)club.squad.size(), 32);
         ExpectInt("first squad player id", (long)club.squad.front().id, 1000);
         Expect("first squad player is base range", club.squad.front().set == save::CareerPlayerSet::Base);
-        ExpectInt("extra block id", (long)club.squad[29].id, 262344);
-        Expect("extra block set", club.squad[29].set == save::CareerPlayerSet::Extra);
+        ExpectInt("generic block id", (long)club.squad[29].id, 262344);
+        Expect("generic block set", club.squad[29].set == save::CareerPlayerSet::Generic);
         ExpectInt("created block id", (long)club.squad[30].id, 1048762);
         Expect("created block set", club.squad[30].set == save::CareerPlayerSet::Created);
         ExpectInt("acl block id", (long)club.squad.back().id, 1073743058);
@@ -504,7 +504,7 @@ int main()
                 ExpectInt("club 0 squad size", (long)first.squad.size(), 32);
                 Expect("club 64 reads", file.ReadCareerTeam(64, dijon));
                 Expect("club 64 is Dijon", dijon.name == "DIJON FCO");
-                int base = 0, extra = 0, created = 0, acl = 0;
+                int base = 0, generic = 0, created = 0, acl = 0;
                 int clubs = 0;
                 for (int i = 0; i < file.CareerTeamCount(); i++)
                 {
@@ -515,7 +515,7 @@ int main()
                     {
                         switch (player.set)
                         {
-                        case save::CareerPlayerSet::Extra: extra++; break;
+                        case save::CareerPlayerSet::Generic: generic++; break;
                         case save::CareerPlayerSet::Created: created++; break;
                         case save::CareerPlayerSet::Acl: acl++; break;
                         case save::CareerPlayerSet::Base: base++; break;
@@ -524,7 +524,7 @@ int main()
                 }
                 Expect("the save's clubs are all there", clubs >= 490);
                 Expect("most of the squads are in the base range", base > 10000);
-                Expect("the 262,144 block is there", extra > 500);
+                Expect("the generic block is there", generic > 500);
                 Expect("the AFC block is there", acl > 900);
                 Expect("created players only in the Become a Legend save",
                        (file.GetKind() == save::Kind::Legend) == (created == 1));
@@ -534,9 +534,9 @@ int main()
                     if (player.set != save::CareerPlayerSet::Acl) allAcl = false;
                 Expect("an AFC club's whole squad is in the AFC block", allAcl);
                 std::printf("  clubs %d; club 0 %s (%u), squad %zu; club 64 %s; base %d, "
-                            "extra %d, created %d, acl %d\n",
+                            "generic %d, created %d, acl %d\n",
                             clubs, first.name.c_str(), unsigned(first.id), first.squad.size(),
-                            dijon.name.c_str(), base, extra, created, acl);
+                            dijon.name.c_str(), base, generic, created, acl);
             }
             else
             {

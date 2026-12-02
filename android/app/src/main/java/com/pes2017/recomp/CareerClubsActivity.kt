@@ -143,7 +143,7 @@ class CareerClubsActivity : AppCompatActivity() {
             // are documented, so a big ID is never read as a base-range one.
             val groups = listOf(
                 "base" to R.string.save_editor_squad_group_base,
-                "extra" to R.string.save_editor_squad_group_extra,
+                "generic" to R.string.save_editor_squad_group_generic,
                 "created" to R.string.save_editor_squad_group_created,
                 "acl" to R.string.save_editor_squad_group_acl,
             )

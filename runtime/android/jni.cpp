@@ -716,7 +716,7 @@ static const char* CareerSetName(save::CareerPlayerSet set)
 {
     switch (set)
     {
-    case save::CareerPlayerSet::Extra: return "extra";
+    case save::CareerPlayerSet::Generic: return "generic";
     case save::CareerPlayerSet::Created: return "created";
     case save::CareerPlayerSet::Acl: return "acl";
     case save::CareerPlayerSet::Base: break;
