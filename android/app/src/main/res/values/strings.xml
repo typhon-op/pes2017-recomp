@@ -956,7 +956,7 @@
     <string name="mali_compat_status_pending">Saved choice is %1$s and applies from the next start.</string>
 
     <string name="save_editor">SAVE EDITOR</string>
-    <string name="save_editor_hint">Edit Master League, Become a Legend and EDIT00000000 saves. A copy is taken before every write. ML/BAL field layouts are not verified, so only value search and byte patches are offered for them.</string>
+    <string name="save_editor_hint">Edit Master League, Become a Legend and EDIT00000000 saves. A copy is taken before every write. A career save\'s club table can be browsed read-only; everything else in it is value search and byte patches.</string>
     <string name="save_editor_ml">MASTER LEAGUE</string>
     <string name="save_editor_bal">BECOME A LEGEND</string>
     <string name="save_editor_edit">EDIT FILE</string>
@@ -979,11 +979,19 @@
     <string name="save_editor_yes">yes</string>
     <string name="save_editor_no">no</string>
     <string name="save_editor_data_size">Data: %1$d KB</string>
-    <string name="save_editor_career_unverified">This career save\'s data layout has not been verified. Only value search and raw byte patches are offered; a wrong byte can break the career. A copy is kept first.</string>
+    <string name="save_editor_career_unverified">Only the club table of a career save has been verified, and it is shown read-only. Everything else is value search and raw byte patches; a wrong byte can break the career. A copy is kept first.</string>
     <string name="save_editor_find_value">Find a value</string>
     <string name="save_editor_patch_offset">Patch at an offset</string>
     <string name="save_editor_save_changes">Save changes</string>
     <string name="save_editor_restore_copy">Restore a copy</string>
+    <string name="save_editor_clubs">Clubs and squads</string>
+    <string name="save_editor_clubs_hint">Search clubs</string>
+    <string name="save_editor_clubs_status">%1$d clubs · read-only</string>
+    <string name="save_editor_clubs_none">No clubs in this career save.</string>
+    <string name="save_editor_club_row">%1$s · %2$s · ID %3$d</string>
+    <string name="save_editor_squad_title">%1$s · %2$d</string>
+    <string name="save_editor_squad_empty">This club has no squad players recorded.</string>
+    <string name="save_editor_squad_note">Player IDs as the save stores them. This screen does not change them.</string>
     <string name="save_editor_value_hint">Value (decimal or 0x hex)</string>
     <string name="save_editor_find">Find</string>
     <string name="save_editor_bad_value">Enter a number.</string>

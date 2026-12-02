@@ -68,6 +68,15 @@ namespace save
     };
     const Field* Fields(size_t& count);
 
+    /** One club in a career save's team table (the Android port's layout). */
+    struct CareerTeam
+    {
+        uint16_t id = 0;               // the PES team id (low 16 bits of the first word)
+        std::string name;              // PES display name, e.g. "ARSENAL FC"
+        std::string shortName;         // three letters, e.g. "ARS"
+        std::vector<uint32_t> squad;   // player ids, as the save stores them
+    };
+
     struct Summary
     {
         bool open = false;
@@ -107,6 +116,14 @@ namespace save
         bool ReadTeam(int index, uint32_t& id, uint32_t& manager, std::string& name,
                       std::string& shortName) const;
         bool WriteTeam(int index, const std::string& key, const std::string& value, std::string& error);
+
+        // ---- the port's career team table --------------------------------
+        /** True when this is a port ML/BAL save with the 600-slot team table. */
+        bool CareerReady() const;
+        /** Team slots in the table (600), or 0 when there is no table. */
+        int CareerTeamCount() const;
+        /** One club; false for an empty slot or one past the table. */
+        bool ReadCareerTeam(int slot, CareerTeam& team) const;
 
         // ---- any decrypted save ------------------------------------------
         /** Every offset holding `value`, little-endian, and big-endian in a port save. */
@@ -148,6 +165,18 @@ namespace save
     void Crypt(const uint8_t key[64], uint8_t* buffer, size_t length);
     /** The header the Android port's saves start with (the title's own). */
     constexpr size_t kPortHeader = 0x50;
+
+    // The career team table sits at the start of a port ML/BAL save's data:
+    // 600 slots of 1,312 bytes, the club's id in the low 16 bits of the first
+    // word, its name at +4, short name at +0x4A, and 32 squad entries of eight
+    // bytes at +0xF8. Measured on real Master League and BAL saves.
+    constexpr size_t kCareerTeamSlots = 600;
+    constexpr size_t kCareerTeamSize = 1312;
+    constexpr size_t kCareerTeamName = 4;
+    constexpr size_t kCareerTeamShort = 0x4A;
+    constexpr size_t kCareerSquad = 0xF8;
+    constexpr size_t kCareerSquadSlots = 32;
+    constexpr size_t kCareerSquadEntry = 8;
 
     /** The block sizes a decrypted PES 2017 file header declares. */
     bool HeaderSizes(const uint8_t header[kFileHeader], uint32_t& dataSize, uint32_t& logoSize,

@@ -409,6 +409,10 @@ object NativeBridge {
     external fun nativeSavePatch(token: Long, offset: Long, hex: String): Boolean
     external fun nativeSaveCommit(token: Long, path: String): Boolean
 
+    // The career club table, read-only: no call here writes.
+    external fun nativeSaveCareerClubs(token: Long): String
+    external fun nativeSaveCareerSquad(token: Long, slot: Int): String
+
     // ---- installing --------------------------------------------------------
 
     external fun nativeGameInstalled(gameDir: String): Boolean

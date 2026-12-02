@@ -712,6 +712,46 @@ PES17_NATIVE(jboolean, nativeSaveCommit)(JNIEnv* env, jobject, jlong token, jstr
     return ok ? JNI_TRUE : JNI_FALSE;
 }
 
+// The club table of a port Master League / Become a Legend save. Read-only:
+// these two calls have no counterpart that writes, so the raw patch path stays
+// the only way to change a career save.
+PES17_NATIVE(jstring, nativeSaveCareerClubs)(JNIEnv* env, jobject, jlong token)
+{
+    auto file = SaveFor(token);
+    if (!file) return FromString(env, "{\"slots\":0,\"clubs\":[]}");
+    std::string out = "{\"slots\":" + std::to_string(file->CareerTeamCount()) + ",\"clubs\":[";
+    bool first = true;
+    for (int i = 0; i < file->CareerTeamCount(); i++)
+    {
+        save::CareerTeam club;
+        if (!file->ReadCareerTeam(i, club)) continue;
+        if (!first) out += ",";
+        first = false;
+        out += "{\"slot\":" + std::to_string(i) + ",\"id\":" + std::to_string(club.id) +
+               ",\"name\":\"" + Escape(club.name) + "\",\"short\":\"" + Escape(club.shortName) +
+               "\"}";
+    }
+    out += "]}";
+    return FromString(env, out);
+}
+
+PES17_NATIVE(jstring, nativeSaveCareerSquad)(JNIEnv* env, jobject, jlong token, jint slot)
+{
+    auto file = SaveFor(token);
+    save::CareerTeam club;
+    if (!file || !file->ReadCareerTeam(slot, club)) return FromString(env, "{}");
+    std::string out = "{\"slot\":" + std::to_string(slot) + ",\"id\":" + std::to_string(club.id) +
+                      ",\"name\":\"" + Escape(club.name) + "\",\"short\":\"" +
+                      Escape(club.shortName) + "\",\"players\":[";
+    for (size_t i = 0; i < club.squad.size(); i++)
+    {
+        if (i) out += ",";
+        out += std::to_string(club.squad[i]);
+    }
+    out += "]}";
+    return FromString(env, out);
+}
+
 PES17_NATIVE(jboolean, nativeStart)(JNIEnv* env, jobject, jstring gameDirectory)
 {
     if (g_started.exchange(true, std::memory_order_acq_rel))

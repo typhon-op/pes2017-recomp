@@ -217,6 +217,11 @@ namespace
         return (uint32_t(p[0]) << 24) | (uint32_t(p[1]) << 16) | (uint32_t(p[2]) << 8) | uint32_t(p[3]);
     }
 
+    uint16_t ReadBe16(const uint8_t* p)
+    {
+        return uint16_t((uint16_t(p[0]) << 8) | p[1]);
+    }
+
     bool PortLayout(const std::vector<uint8_t>& in)
     {
         if (in.size() <= kPortHeader) return false;
@@ -598,6 +603,38 @@ bool File::WriteTeam(int index, const std::string& key, const std::string& value
     uint8_t* target = data.data() + kTeamStart + size_t(index) * kTeamSize + offset;
     std::memset(target, 0, capacity);
     std::memcpy(target, value.data(), value.size());
+    return true;
+}
+
+bool File::CareerReady() const
+{
+    return portSave && (summary.kind == Kind::MasterLeague || summary.kind == Kind::Legend) &&
+           data.size() >= kCareerTeamSlots * kCareerTeamSize;
+}
+
+int File::CareerTeamCount() const { return CareerReady() ? int(kCareerTeamSlots) : 0; }
+
+bool File::ReadCareerTeam(int slot, CareerTeam& team) const
+{
+    if (!CareerReady() || slot < 0 || slot >= int(kCareerTeamSlots)) return false;
+    const size_t base = size_t(slot) * kCareerTeamSize;
+    if (!InBounds(base, kCareerTeamSize)) return false;
+
+    const uint32_t first = ReadBe32(data.data() + base);
+    if (first == 0xFFFFFFFFu) return false;   // an unused table slot
+    team.id = uint16_t(first & 0xFFFFu);
+    team.name = CString(data.data() + base + kCareerTeamName, kCareerTeamShort - kCareerTeamName);
+    team.shortName = CString(data.data() + base + kCareerTeamShort, 4);
+
+    team.squad.clear();
+    for (size_t i = 0; i < kCareerSquadSlots; i++)
+    {
+        const size_t at = base + kCareerSquad + i * kCareerSquadEntry;
+        if (ReadBe16(data.data() + at) == 0xFFFF) continue;   // an unused squad slot
+        const uint32_t player = ReadBe32(data.data() + at + 4);
+        if (player == 0) continue;
+        team.squad.push_back(player);
+    }
     return true;
 }
 

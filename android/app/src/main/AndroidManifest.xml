@@ -173,6 +173,16 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
 
+        <!-- A Master League / Become a Legend save's club table, read-only,
+             opened from SAVE EDITOR. -->
+        <activity
+            android:name=".CareerClubsActivity"
+            android:exported="false"
+            android:parentActivityName=".SaveEditorActivity"
+            android:screenOrientation="fullUser"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
         <!-- EDIT00000000's players and teams, opened from SAVE EDITOR. -->
         <activity
             android:name=".EditDataActivity"

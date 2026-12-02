@@ -204,24 +204,27 @@ class SaveEditorActivity : AppCompatActivity() {
             append("\n\n")
             append(getString(R.string.save_editor_career_unverified))
         }
+        // The club table is the one career layout that has been verified, and it
+        // is offered read-only. The bytes path below it is unchanged.
+        val actions = mutableListOf<Pair<String, () -> Unit>>()
+        if (entry.kind == SaveStore.Kind.ML || entry.kind == SaveStore.Kind.BAL) {
+            actions += getString(R.string.save_editor_clubs) to {
+                closeCareer()
+                startActivity(
+                    Intent(this, CareerClubsActivity::class.java)
+                        .putExtra(CareerClubsActivity.EXTRA_PATH, entry.file.absolutePath),
+                )
+            }
+        }
+        actions += getString(R.string.save_editor_find_value) to { findValue(token, entry) { careerMenu(entry) } }
+        actions += getString(R.string.save_editor_patch_offset) to { patchOffset(token, null) { careerMenu(entry) } }
+        actions += getString(R.string.save_editor_save_changes) to { commit(token, entry.file) { closeCareer() } }
+        actions += getString(R.string.save_editor_restore_copy) to { restoreCopy(entry.file) { careerMenu(entry) } }
+        actions += getString(R.string.close) to { closeCareer() }
         AlertDialog.Builder(this)
             .setTitle(entry.display)
             .setMessage(summary)
-            .setItems(arrayOf(
-                getString(R.string.save_editor_find_value),
-                getString(R.string.save_editor_patch_offset),
-                getString(R.string.save_editor_save_changes),
-                getString(R.string.save_editor_restore_copy),
-                getString(R.string.close),
-            )) { _, which ->
-                when (which) {
-                    0 -> findValue(token, entry) { careerMenu(entry) }
-                    1 -> patchOffset(token, null) { careerMenu(entry) }
-                    2 -> commit(token, entry.file) { closeCareer() }
-                    3 -> restoreCopy(entry.file) { careerMenu(entry) }
-                    else -> closeCareer()
-                }
-            }
+            .setItems(actions.map { it.first }.toTypedArray()) { _, which -> actions[which].second() }
             .setOnCancelListener { closeCareer() }
             .show()
     }

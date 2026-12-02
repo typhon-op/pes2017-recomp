@@ -401,6 +401,49 @@ int main()
         junk[0] = 0x0A;
         save::File notASave;
         Expect("a header that is not the title's is refused", !notASave.OpenBytes(junk, error));
+
+        // A career save's data starts with the 600-slot club table.
+        std::vector<uint8_t> career(save::kPortHeader, 0);
+        career[0] = 0x0A;
+        career[7] = uint8_t(save::kPortHeader);
+        std::vector<uint8_t> table(save::kCareerTeamSlots * save::kCareerTeamSize, 0);
+        auto PutBe16 = [](std::vector<uint8_t>& v, size_t at, uint16_t x) {
+            v[at] = uint8_t(x >> 8);
+            v[at + 1] = uint8_t(x);
+        };
+        auto PutBe32 = [](std::vector<uint8_t>& v, size_t at, uint32_t x) {
+            v[at] = uint8_t(x >> 24);
+            v[at + 1] = uint8_t(x >> 16);
+            v[at + 2] = uint8_t(x >> 8);
+            v[at + 3] = uint8_t(x);
+        };
+        PutBe32(table, 0, 101);
+        PutText(table, save::kCareerTeamName, 70, "ARSENAL FC");
+        PutText(table, save::kCareerTeamShort, 4, "ARS");
+        for (size_t i = 0; i < save::kCareerSquadSlots; i++)
+        {
+            const size_t at = save::kCareerSquad + i * save::kCareerSquadEntry;
+            PutBe16(table, at, uint16_t(i));
+            PutBe32(table, at + 4, uint32_t(1000 + i));
+        }
+        PutBe32(table, save::kCareerTeamSize, 0xFFFFFFFF);   // the second slot is empty
+        career.insert(career.end(), table.begin(), table.end());
+
+        save::File careerSave;
+        Expect("a career port save opens", careerSave.OpenBytes(career, error));
+        Expect("its club table is available", careerSave.CareerReady());
+        ExpectInt("600 club slots", careerSave.CareerTeamCount(), 600);
+        save::CareerTeam club;
+        Expect("club 0 reads", careerSave.ReadCareerTeam(0, club));
+        ExpectInt("club 0 id", club.id, 101);
+        Expect("club 0 name", club.name == "ARSENAL FC");
+        Expect("club 0 short name", club.shortName == "ARS");
+        ExpectInt("club 0 squad size", (long)club.squad.size(), 32);
+        ExpectInt("first squad player", (long)club.squad.front(), 1000);
+        ExpectInt("last squad player", (long)club.squad.back(), 1031);
+        Expect("an empty club slot does not read", !careerSave.ReadCareerTeam(1, club));
+        Expect("a club past the table does not read", !careerSave.ReadCareerTeam(600, club));
+        Expect("a system save has no club table", !system.CareerReady());
     }
 
     // ---- a real save, when one is supplied --------------------------------
@@ -436,6 +479,32 @@ int main()
                 Expect("a real save opens with a kind", file.GetKind() != save::Kind::Unknown &&
                        file.GetKind() != save::Kind::Other);
                 Expect("it has data to search", !file.Data().empty());
+            }
+            if (file.GetKind() == save::Kind::MasterLeague || file.GetKind() == save::Kind::Legend)
+            {
+                Expect("a real career save has the club table", file.CareerReady());
+                ExpectInt("600 club slots", file.CareerTeamCount(), 600);
+                save::CareerTeam first, dijon;
+                Expect("club 0 reads", file.ReadCareerTeam(0, first));
+                ExpectInt("club 0 id", first.id, 101);
+                Expect("club 0 is Arsenal", first.name == "ARSENAL FC");
+                ExpectInt("club 0 squad size", (long)first.squad.size(), 32);
+                Expect("club 64 reads", file.ReadCareerTeam(64, dijon));
+                Expect("club 64 is Dijon", dijon.name == "DIJON FCO");
+                int clubs = 0;
+                for (int i = 0; i < file.CareerTeamCount(); i++)
+                {
+                    save::CareerTeam counted;
+                    if (file.ReadCareerTeam(i, counted)) clubs++;
+                }
+                Expect("the save's clubs are all there", clubs >= 490);
+                std::printf("  clubs %d; club 0 %s (%u), squad %zu; club 64 %s\n", clubs,
+                            first.name.c_str(), unsigned(first.id), first.squad.size(),
+                            dijon.name.c_str());
+            }
+            else
+            {
+                Expect("a non-career save has no club table", !file.CareerReady());
             }
         }
         else

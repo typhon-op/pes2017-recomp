@@ -202,6 +202,12 @@ commit writes back the header and every byte that was not patched. No EDIT packa
 the export the layout was checked against, so the EDIT type byte is not claimed and its
 field offsets are still the container's only.
 
+A career save's data begins with a 600-slot club table: 1,312 bytes per club, the PES team
+id in the low 16 bits of the first word, the name at +4, the three-letter short name at
++0x4A and 32 squad entries of eight bytes at +0xF8 (unused entries hold 0xFFFF). The Save
+Editor shows that table read-only in the ML and BAL tabs (clubs, short names, ids and squad
+player ids); the value search and offset patch remain the only writes.
+
 ## Memory for the match load (October 2026)
 
 The Exhibition kick-off runs the 512 MB bank dry ("MmAllocatePhysicalMemoryEx: out of

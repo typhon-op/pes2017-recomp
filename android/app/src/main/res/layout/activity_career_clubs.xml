@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A Master League / Become a Legend save's club table, opened from SAVE
+     EDITOR. Read-only: the list and a club's squad are shown, nothing is
+     written. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/pesPage"
+    android:orientation="vertical">
+
+    <include layout="@layout/view_back_bar" />
+
+    <EditText
+        android:id="@+id/clubs_search"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:hint="@string/save_editor_clubs_hint"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLines="1" />
+
+    <TextView
+        android:id="@+id/clubs_status"
+        style="@style/SettingLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:textSize="12sp"
+        android:textStyle="normal" />
+
+    <ListView
+        android:id="@+id/clubs_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:divider="?attr/pesMuted"
+        android:dividerHeight="1dp" />
+</LinearLayout>
