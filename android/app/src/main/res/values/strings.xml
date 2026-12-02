@@ -991,7 +991,8 @@
     <string name="save_editor_club_row">%1$s · %2$s · ID %3$d</string>
     <string name="save_editor_squad_title">%1$s · %2$d</string>
     <string name="save_editor_squad_empty">This club has no squad players recorded.</string>
-    <string name="save_editor_squad_note">Player IDs as the save stores them. This screen does not change them.</string>
+    <string name="save_editor_squad_flagged">%1$d (0x%2$x)</string>
+    <string name="save_editor_squad_note">Player IDs, with the extra bits the save stores above some of them in brackets, in hex. Those bits are not part of the ID, and the save does not name what they mark. Nothing here is changed.</string>
     <string name="save_editor_value_hint">Value (decimal or 0x hex)</string>
     <string name="save_editor_find">Find</string>
     <string name="save_editor_bad_value">Enter a number.</string>

@@ -32,6 +32,9 @@ class CareerClubsActivity : AppCompatActivity() {
 
     private data class Club(val slot: Int, val id: Int, val name: String, val short: String)
 
+    // A squad word is an id with flags above it, not one wide id.
+    private data class Player(val id: Long, val flags: Long)
+
     private var token = 0L
     private val clubs = mutableListOf<Club>()
     private val shown = mutableListOf<Club>()
@@ -120,12 +123,15 @@ class CareerClubsActivity : AppCompatActivity() {
     }
 
     private fun showSquad(club: Club) {
-        val players = mutableListOf<Long>()
+        val players = mutableListOf<Player>()
         try {
             val json = JSONObject(NativeBridge.nativeSaveCareerSquad(token, club.slot))
             val array = json.optJSONArray("players")
             if (array != null) {
-                for (i in 0 until array.length()) players += array.optLong(i)
+                for (i in 0 until array.length()) {
+                    val player = array.optJSONObject(i) ?: continue
+                    players += Player(player.optLong("id"), player.optLong("flags"))
+                }
             }
         } catch (_: Throwable) {
             // Shown as an empty squad rather than a wrong one.
@@ -133,8 +139,12 @@ class CareerClubsActivity : AppCompatActivity() {
         val text = if (players.isEmpty()) {
             getString(R.string.save_editor_squad_empty)
         } else {
-            players.chunked(4).joinToString("\n") { row -> row.joinToString(", ") } +
-                "\n\n" + getString(R.string.save_editor_squad_note)
+            players.chunked(2).joinToString("\n") { row ->
+                row.joinToString("      ") { player ->
+                    if (player.flags == 0L) player.id.toString()
+                    else getString(R.string.save_editor_squad_flagged, player.id, player.flags)
+                }
+            } + "\n\n" + getString(R.string.save_editor_squad_note)
         }
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.save_editor_squad_title, club.name, club.id))

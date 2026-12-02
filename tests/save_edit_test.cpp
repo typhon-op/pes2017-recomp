@@ -426,6 +426,8 @@ int main()
             PutBe16(table, at, uint16_t(i));
             PutBe32(table, at + 4, uint32_t(1000 + i));
         }
+        // One entry carries 0x40000000 beside its id, as real saves do.
+        PutBe32(table, save::kCareerSquad + 31 * save::kCareerSquadEntry + 4, 0x40000000u | 1234u);
         PutBe32(table, save::kCareerTeamSize, 0xFFFFFFFF);   // the second slot is empty
         career.insert(career.end(), table.begin(), table.end());
 
@@ -439,8 +441,10 @@ int main()
         Expect("club 0 name", club.name == "ARSENAL FC");
         Expect("club 0 short name", club.shortName == "ARS");
         ExpectInt("club 0 squad size", (long)club.squad.size(), 32);
-        ExpectInt("first squad player", (long)club.squad.front(), 1000);
-        ExpectInt("last squad player", (long)club.squad.back(), 1031);
+        ExpectInt("first squad player id", (long)club.squad.front().id, 1000);
+        ExpectInt("first squad player flags", (long)club.squad.front().flags, 0);
+        ExpectInt("last squad player id", (long)club.squad.back().id, 1234);
+        ExpectInt("last squad player flags", (long)club.squad.back().flags, 0x40000000);
         Expect("an empty club slot does not read", !careerSave.ReadCareerTeam(1, club));
         Expect("a club past the table does not read", !careerSave.ReadCareerTeam(600, club));
         Expect("a system save has no club table", !system.CareerReady());
@@ -491,16 +495,41 @@ int main()
                 ExpectInt("club 0 squad size", (long)first.squad.size(), 32);
                 Expect("club 64 reads", file.ReadCareerTeam(64, dijon));
                 Expect("club 64 is Dijon", dijon.name == "DIJON FCO");
+                // The word is an id with extra bits above it, not one wide id:
+                // ids stay below the first of them, and each extra value is a
+                // single high bit (0x40000, 0x100000, 0x40000000 in these saves).
+                uint32_t maxId = 0;
+                uint32_t notOneBit = 0;
+                int flagged = 0;
+                std::vector<uint32_t> extra;
                 int clubs = 0;
                 for (int i = 0; i < file.CareerTeamCount(); i++)
                 {
                     save::CareerTeam counted;
-                    if (file.ReadCareerTeam(i, counted)) clubs++;
+                    if (!file.ReadCareerTeam(i, counted)) continue;
+                    clubs++;
+                    for (const save::CareerPlayer& player : counted.squad)
+                    {
+                        if (player.id > maxId) maxId = player.id;
+                        if (player.flags)
+                        {
+                            flagged++;
+                            if (player.flags & (player.flags - 1)) notOneBit |= player.flags;
+                            if (std::find(extra.begin(), extra.end(), player.flags) == extra.end())
+                                extra.push_back(player.flags);
+                        }
+                    }
                 }
                 Expect("the save's clubs are all there", clubs >= 490);
-                std::printf("  clubs %d; club 0 %s (%u), squad %zu; club 64 %s\n", clubs,
-                            first.name.c_str(), unsigned(first.id), first.squad.size(),
-                            dijon.name.c_str());
+                Expect("player ids fit below the flag bits", maxId < 0x40000u);
+                Expect("each extra value is one high bit", notOneBit == 0);
+                Expect("some entries carry the high bits", flagged > 1000);
+                std::printf("  clubs %d; club 0 %s (%u), squad %zu; club 64 %s; max id %u, extra %d:",
+                            clubs, first.name.c_str(), unsigned(first.id), first.squad.size(),
+                            dijon.name.c_str(), unsigned(maxId), flagged);
+                std::sort(extra.begin(), extra.end());
+                for (uint32_t bit : extra) std::printf(" 0x%x", unsigned(bit));
+                std::printf("\n");
             }
             else
             {

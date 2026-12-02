@@ -743,10 +743,12 @@ PES17_NATIVE(jstring, nativeSaveCareerSquad)(JNIEnv* env, jobject, jlong token, 
     std::string out = "{\"slot\":" + std::to_string(slot) + ",\"id\":" + std::to_string(club.id) +
                       ",\"name\":\"" + Escape(club.name) + "\",\"short\":\"" +
                       Escape(club.shortName) + "\",\"players\":[";
+    // Id and flags apart: the word is not one wide id.
     for (size_t i = 0; i < club.squad.size(); i++)
     {
         if (i) out += ",";
-        out += std::to_string(club.squad[i]);
+        out += "{\"id\":" + std::to_string(club.squad[i].id) +
+               ",\"flags\":" + std::to_string(club.squad[i].flags) + "}";
     }
     out += "]}";
     return FromString(env, out);

@@ -68,13 +68,27 @@ namespace save
     };
     const Field* Fields(size_t& count);
 
+    /**
+     * One squad entry: the packed word is a player id in its low 18 bits with
+     * extra bits above it, not one wide id. Real saves hold ids up to about
+     * 113,000, and the first extra bit seen is 0x40000, so nothing between the
+     * two ranges is ever used. The extra values are single high bits (0x40000 /
+     * 0x100000 / 0x40000000) held by whole clubs and by single players, which an
+     * id would not be; showing the raw word as an id would be misleading.
+     */
+    struct CareerPlayer
+    {
+        uint32_t id = 0;      // the PES player id: the low 18 bits of the word
+        uint32_t flags = 0;   // extra high bits; what they mark is not named by the save
+    };
+
     /** One club in a career save's team table (the Android port's layout). */
     struct CareerTeam
     {
         uint16_t id = 0;               // the PES team id (low 16 bits of the first word)
         std::string name;              // PES display name, e.g. "ARSENAL FC"
         std::string shortName;         // three letters, e.g. "ARS"
-        std::vector<uint32_t> squad;   // player ids, as the save stores them
+        std::vector<CareerPlayer> squad;
     };
 
     struct Summary
@@ -177,6 +191,7 @@ namespace save
     constexpr size_t kCareerSquad = 0xF8;
     constexpr size_t kCareerSquadSlots = 32;
     constexpr size_t kCareerSquadEntry = 8;
+    constexpr uint32_t kCareerPlayerIdMask = 0x3FFFF;   // everything above it is a flag
 
     /** The block sizes a decrypted PES 2017 file header declares. */
     bool HeaderSizes(const uint8_t header[kFileHeader], uint32_t& dataSize, uint32_t& logoSize,

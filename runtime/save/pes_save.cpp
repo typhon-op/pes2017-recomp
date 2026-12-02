@@ -631,8 +631,11 @@ bool File::ReadCareerTeam(int slot, CareerTeam& team) const
     {
         const size_t at = base + kCareerSquad + i * kCareerSquadEntry;
         if (ReadBe16(data.data() + at) == 0xFFFF) continue;   // an unused squad slot
-        const uint32_t player = ReadBe32(data.data() + at + 4);
-        if (player == 0) continue;
+        const uint32_t word = ReadBe32(data.data() + at + 4);
+        if (word == 0) continue;
+        CareerPlayer player;
+        player.id = word & kCareerPlayerIdMask;
+        player.flags = word & ~kCareerPlayerIdMask;
         team.squad.push_back(player);
     }
     return true;
