@@ -98,8 +98,15 @@ set 2  binding 0  uint[]   the frame arena, as dwords
 push constants
   pixel  (offset 0, 16 B)   alpha function, alpha reference, colour scale, gamma-target flag
   vertex (offset 16, 16 B)  float2 scale, float2 offset: window to clip space
-  both   (offset 32, 4 B)   a bit per texture slot bound to a resolve's copy;
-                            only in shaders built under PES17_SCALE
+  both   (offset 32, 20 B)  a bit per texture slot bound to a resolve's copy;
+                            only in shaders built under PES17_SCALE: two
+                            masks, one for a copy drawn at the title's own
+                            scale, one for a copy drawn at the scene scale,
+                            then 1/PES17_SCALE for the first group, 1/(that
+                            times the second group's copies' scale) for the
+                            second, and 1/(the target's scale) for the pixel
+                            position -- for sizes, coordinates and that
+                            position
 ```
 
 - The hardware constant file holds 512 vec4; `SQ_VS_CONST` and `SQ_PS_CONST`

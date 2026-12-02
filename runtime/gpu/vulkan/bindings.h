@@ -42,10 +42,16 @@ namespace vk::bindings
     // Vertex: { float2 scale, float2 offset }, window coordinates to clip space
     // for a program drawn with the viewport transform off.
     constexpr uint32_t kVertexPushOffset = 16, kVertexPushBytes = 16;
-    // Both, and only in shaders built for render targets larger than the
-    // title's (PES17_SCALE): { uint, a bit per texture slot bound to a resolve's
-    // copy }, whose image is that many times the size the title gave it.
-    // Then two floats: 1/(the copies' scale) and 1/(the target's scale), for
-    // texture sizes and the pixel position (PES17_SCENE_SCALE below 1).
-    constexpr uint32_t kScaledPushOffset = 32, kScaledPushBytes = 12;
+    // Both, in every shader drawn for render targets that are not the title's
+    // size (PES17_SCALE, above or below 1x): { uint, a bit per texture slot
+    // bound to a resolve's copy drawn at the title's own scale }, then { uint,
+    // a bit per slot whose copy is drawn at the scene scale }. Two masks,
+    // because the copies one draw samples are not all resolved at one scale:
+    // the scene's full-frame surfaces are at the scene scale (PES17_SCENE_SCALE),
+    // the kits and the effect buffers at the title's own. Then three floats:
+    // 1/PES17_SCALE for the first group, 1/(PES17_SCALE times the second
+    // group's copies' scale) for the second, and 1/(the target's scale) for
+    // the pixel position. A float, so a quarter step is exact; each group's
+    // factor is its own, so one draw may sample both.
+    constexpr uint32_t kScaledPushOffset = 32, kScaledPushBytes = 20;
 }

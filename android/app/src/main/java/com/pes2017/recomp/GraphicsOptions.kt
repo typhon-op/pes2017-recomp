@@ -13,8 +13,13 @@ package com.pes2017.recomp
  */
 object GraphicsOptions {
 
-    /** Internal resolution, PES17_SCALE: the console's frame, twice it, three times it. */
-    val INTERNAL_SCALE = intArrayOf(1, 2, 3)
+    /**
+     * Internal resolution, PES17_SCALE, in percent: half the console's frame to three
+     * times it, in quarter steps -- 0.5x, 0.75x, 1x, 1.25x, 1.5x, 2x and 3x. Below
+     * 100% the match is drawn smaller and stretched into the window; above it it is
+     * drawn larger (supersampled) and shrunk back into the window.
+     */
+    val INTERNAL_SCALE = intArrayOf(50, 75, 100, 125, 150, 200, 300)
 
     /** Scene resolution, PES17_SCENE_SCALE: the four sizes Build 24 offered. */
     val SCENE_PERCENT = intArrayOf(50, 60, 75, 100)
@@ -45,11 +50,12 @@ object GraphicsOptions {
 
     /**
      * Whether the scene's drawn size can be chosen at all: the runtime reads PES17_SCENE_SCALE
-     * and PES17_HEAT_SCALE only at 1x internal resolution. At 2x and 3x the multiplier sets the
-     * scene's size itself (runtime/gpu/vulkan/renderer.cpp), so the quality slider and the heat
-     * rule are inert there and both pages disable them rather than let them look live.
+     * and PES17_HEAT_SCALE only up to 1x internal resolution. Above 1x the multiplier sets the
+     * scene's size itself (runtime/gpu/vulkan/renderer_state.h, SceneScaleFor), so the quality
+     * slider and the heat rule are inert there and both pages disable them rather than let them
+     * look live.
      */
-    fun sceneScaleApplies(renderScale: Int): Boolean = renderScale <= 1
+    fun sceneScaleApplies(renderScale: Int): Boolean = renderScale <= 100
 
     /**
      * One press further along [options], wrapping at both ends: a step of 1 from

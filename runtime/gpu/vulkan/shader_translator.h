@@ -57,8 +57,9 @@ namespace shader
 
     // `words` is the program in host byte order, `count` its length in dwords.
     // `scale` is how many times wider and taller than the title's the render
-    // targets are; past 1 the shader takes bindings::kScaledPushOffset.
-    Translation Translate(Type type, const uint32_t* words, size_t count, uint32_t scale = 1);
+    // targets are, in quarter steps; the shader takes bindings::kScaledPushOffset
+    // for any scale but 1.
+    Translation Translate(Type type, const uint32_t* words, size_t count, float scale = 1.0f);
 
     std::string Describe(const Translation& result);
 }

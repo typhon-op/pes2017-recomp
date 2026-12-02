@@ -34,7 +34,7 @@ namespace
     class Translator
     {
     public:
-        Translator(shader::Type type, const uint32_t* words, size_t count, uint32_t scale)
+        Translator(shader::Type type, const uint32_t* words, size_t count, float scale)
             : m_type(type), m_words(words), m_count(count), m_scale(scale) {}
 
         shader::Translation Run();
@@ -111,8 +111,8 @@ namespace
         const uint32_t* m_words;
         size_t m_count;
         // How many times wider and taller than the title's the render targets
-        // are (bindings::kScaledPushOffset).
-        uint32_t m_scale;
+        // are (bindings::kScaledPushOffset), a quarter step at a time.
+        float m_scale;
 
         Module m_module;
         shader::Translation m_result;
@@ -394,8 +394,11 @@ namespace
         Id block = m_module.Allocate();
         std::vector<uint32_t> operands{ block };
         operands.insert(operands.end(), members.begin(), members.end());
-        // The scaled-copy mask and the two factors (bindings::kScaledPushOffset).
+        // The two scaled-copy masks and the three factors
+        // (bindings::kScaledPushOffset).
         operands.push_back(m_uint);
+        operands.push_back(m_uint);
+        operands.push_back(m_float);
         operands.push_back(m_float);
         operands.push_back(m_float);
         auto& declarations = m_module.Declarations();
@@ -408,7 +411,7 @@ namespace
                          { block, i, uint32_t(Decoration::Offset), offset + 4 * i });
         {
             m_scaledMember = uint32_t(members.size());
-            for (uint32_t k = 0; k < 3; k++)
+            for (uint32_t k = 0; k < 5; k++)
                 Module::Emit(m_module.Decorations(), Op::MemberDecorate,
                              { block, m_scaledMember + k, uint32_t(Decoration::Offset),
                                bindings::kScaledPushOffset + 4 * k });
@@ -423,22 +426,40 @@ namespace
     }
 
     // The size the title gave a texture, from the size of the image bound for
-    // it. They differ for a resolve's copy when the render targets are larger
-    // than the title's: the copy is m_scale times the surface each way, and the
+    // it. They differ for a resolve's copy when the render targets are not the
+    // title's size: the copy is m_scale times the surface each way, and the
     // title's half texels and unnormalised coordinates are still the surface's.
     Id Translator::GuestSize(Id size, uint32_t slot, uint32_t components)
     {
-        Id mask = Emit(Op::Load, m_uint,
-                       { Emit(Op::AccessChain, m_module.Pointer(StorageClass::PushConstant, m_uint),
-                              { m_pushBlock, m_module.ConstantU(m_scaledMember) }) });
-        Id scaled = Emit(Op::INotEqual, m_bool,
-                         { Emit(Op::BitwiseAnd, m_uint, { mask, m_module.ConstantU(1u << slot) }),
-                           m_module.ConstantU(0) });
-        Id copyFactor = Emit(Op::Load, m_float,
-                             { Emit(Op::AccessChain, m_module.Pointer(StorageClass::PushConstant, m_float),
-                                    { m_pushBlock, m_module.ConstantU(m_scaledMember + 1) }) });
-        Id factor = Emit(Op::Select, m_float,
-                         { scaled, copyFactor, m_module.ConstantF(1.0f) });
+        // Two masks, because the copies one draw samples are not all resolved
+        // at the same scale -- the scene's full-frame surfaces at the scene
+        // scale, the kits and the effect buffers at the title's own -- and each
+        // slot has to be divided by the scale its own copy was resolved at.
+        // Dividing a kit's 256 texels by a global scene scale of 0.75 shrank
+        // what the title meant, so its composition landed at three quarters
+        // the size it asked for.
+        const Id uintPointer = m_module.Pointer(StorageClass::PushConstant, m_uint);
+        auto inGroup = [&](uint32_t member) {
+            const Id mask = Emit(Op::Load, m_uint,
+                                  { Emit(Op::AccessChain, uintPointer,
+                                         { m_pushBlock, m_module.ConstantU(member) }) });
+            return Emit(Op::INotEqual, m_bool,
+                        { Emit(Op::BitwiseAnd, m_uint, { mask, m_module.ConstantU(1u << slot) }),
+                          m_module.ConstantU(0) });
+        };
+        const Id floatPointer = m_module.Pointer(StorageClass::PushConstant, m_float);
+        auto factorOf = [&](uint32_t member) {
+            return Emit(Op::Load, m_float,
+                        { Emit(Op::AccessChain, floatPointer,
+                               { m_pushBlock, m_module.ConstantU(member) }) });
+        };
+        const Id atTitle = inGroup(m_scaledMember);
+        const Id atScene = inGroup(m_scaledMember + 1);
+        const Id factor = Emit(Op::Select, m_float,
+                                { atTitle, factorOf(m_scaledMember + 2),
+                                  Emit(Op::Select, m_float,
+                                       { atScene, factorOf(m_scaledMember + 3),
+                                         m_module.ConstantF(1.0f) }) });
         return Emit(Op::VectorTimesScalar,
                     components == 3 ? m_module.Float3() : m_module.Float2(), { size, factor });
     }
@@ -2135,7 +2156,7 @@ namespace
             // In the title's pixels: the pass may be drawn smaller (scene scale).
             Id toGuest = Emit(Op::Load, m_float,
                               { Emit(Op::AccessChain, m_module.Pointer(StorageClass::PushConstant, m_float),
-                                     { m_alphaTest, m_module.ConstantU(m_scaledMember + 2) }) });
+                                     { m_alphaTest, m_module.ConstantU(m_scaledMember + 4) }) });
             Id generated = Emit(Op::CompositeConstruct, m_float4,
                                 { Emit(Op::FMul, m_float, { Emit(Op::CompositeExtract, m_float, { coord, 0 }), toGuest }),
                                   Emit(Op::FMul, m_float, { Emit(Op::CompositeExtract, m_float, { coord, 1 }), toGuest }),
@@ -2476,7 +2497,7 @@ namespace
 }
 
 shader::Translation shader::Translate(Type type, const uint32_t* words, size_t count,
-                                      uint32_t scale)
+                                      float scale)
 {
     Translator translator(type, words, count, scale);
     return translator.Run();

@@ -239,8 +239,13 @@ namespace vk::renderer::detail
     // Slots neither shader names are left empty: the layout declares all
     // thirty-two, but a shader cannot read what it did not declare.
     //
-    // `scaled` gets a bit for each slot bound to a resolve's copy, whose image
-    // is State::scale times the size the title gave it.
+    // `scaled` gets a bit for each slot bound to a resolve's copy drawn at the
+    // title's own scale, `scaledScene` for each whose copy is drawn at the
+    // scene scale, and `scaledCopyScale` is that second group's copy scale.
+    // Each group is sized by its own factor: the title's by PES17_SCALE alone,
+    // the other by that and its copies' scale -- never by one group's factor
+    // standing in for the other's, which a kit and a scene surface sampled by
+    // the same draw would need.
 
     // Frame dump: a kit-sized texture's average colour, read from guest memory
     // (the bytes the title made, whatever the GPU side holds). tools/kits.sh
@@ -265,10 +270,28 @@ namespace vk::renderer::detail
              uint32_t(sum[2] / n), uint32_t(sum[3] / n));
     }
 
-    VkDescriptorSet TextureSetFor(const gpu::RegisterFile& r, uint32_t mask, const uint8_t* kinds,
-                                  uint32_t& scaled)
+    // A resolve copy the two-group push block cannot size exactly. Neither case
+    // is expected -- MakeResolveImage takes every copy's scale from
+    // SceneScaleFor -- but the heat rule lowers g.sceneScale while targets keep
+    // the scale they were made at, so a copy can outlive the value it was made
+    // for, and two such scales can meet in one draw. Said once, because the
+    // draw goes on with the factor its first such copy needs either way.
+    void NoteCopyScale(const char* why, uint32_t slot, uint32_t address, float copyScale)
     {
-        scaled = 0;
+        static std::atomic<uint32_t> told{ 0 };
+        if (told++ >= 8) return;
+        LOGW("renderer: %s: slot %u samples the resolve at %08X, resolved at %gx"
+             " (the scene's %gx, PES17_SCALE %gx)%s",
+             why, slot, address, double(copyScale), double(g.sceneScale), double(g.scale),
+             told == 1 ? "; further ones are not logged" : "");
+    }
+
+    VkDescriptorSet TextureSetFor(const gpu::RegisterFile& r, uint32_t mask, const uint8_t* kinds,
+                                  uint32_t& scaled, uint32_t& scaledScene,
+                                  float& scaledCopyScale)
+    {
+        scaled = scaledScene = 0;
+        scaledCopyScale = 0.0f;   // the non-1 group's copy scale, unset until one is bound
         Stopwatch watch(g.textureNanoseconds);
         uint64_t ids[vk::textures::kSlots]{};
         for (uint32_t slot = 0; slot < vk::textures::kSlots; slot++)
@@ -365,8 +388,27 @@ namespace vk::renderer::detail
                          linearise ? " linearised" : "", ids[slot] ? (corner ? "bound (corner)" : "bound") : "NOT BOUND");
                 if (ids[slot])
                 {
-                    // Only a copy whose image is not the title's size.
-                    if (g.scale > 1 || newest->scale != 1.0f) scaled |= 1u << slot;
+                    // Which of the two scales this slot's copy was resolved at,
+                    // and whether its image is therefore not the title's size --
+                    // which a fractional PES17_SCALE is as well (0.75x, 1.25x).
+                    // The copy's own scale, not the global scene scale: a kit
+                    // or an effect buffer is resolved at 1x while the scene's
+                    // full-frame surfaces are at the scene scale.
+                    if (newest->scale == 1.0f)
+                    {
+                        if (g.scale != 1.0f) scaled |= 1u << slot;
+                    }
+                    else
+                    {
+                        scaledScene |= 1u << slot;
+                        if (scaledCopyScale == 0.0f) scaledCopyScale = newest->scale;
+                        else if (scaledCopyScale != newest->scale)
+                            NoteCopyScale("two copy scales in one draw", slot, fetch.BaseAddress(),
+                                          newest->scale);
+                        if (newest->scale != g.sceneScale)
+                            NoteCopyScale("a copy neither at 1x nor at the scene's scale", slot,
+                                          fetch.BaseAddress(), newest->scale);
+                    }
                     if (g.drawRecord) NoteDrawTexture(slot, fetch, ids[slot], true);
                     continue;
                 }
@@ -475,8 +517,10 @@ namespace vk::renderer::detail
         float depthBias[2]{};
         uint32_t stencil[2]{};
         uint32_t push[4]{};
-        uint32_t scaled = 0;
-        float scaledFactors[2]{};
+        uint32_t scaled = 0, scaledScene = 0;
+        // The title's group's reciprocal scale, the other group's, and the
+        // pass's, for the pixel position (kScaledPushBytes).
+        float scaledFactors[3]{};
         VkCullModeFlags cullMode = 0;
         VkFrontFace frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
         DepthTests depthTests{};
@@ -498,8 +542,16 @@ namespace vk::renderer::detail
                                    bindings::kVertexPushOffset, sizeof ndc, ndc);
             if (set & kScaled)
             {
-                uint32_t words[3] = { scaled, 0, 0 };
-                std::memcpy(&words[1], scaledFactors, sizeof scaledFactors);
+                // All five words: the two masks, then the three factors. A word
+                // left unwritten pushes a zero, and the pixel position one is
+                // how every param-gen program (the pitch's screen-space
+                // lookups) reads texel (0,0): the scene drawn dark and flat.
+                uint32_t words[5] = { scaled, scaledScene };
+                std::memcpy(&words[2], scaledFactors, sizeof scaledFactors);
+                static_assert(sizeof words == bindings::kScaledPushBytes,
+                              "the scaled push block is the two masks and three floats");
+                static_assert(sizeof scaledFactors == 3 * sizeof(uint32_t),
+                              "the memcpy above fills the rest of the block");
                 vkCmdPushConstants(command, layout, kBoth, bindings::kScaledPushOffset, sizeof words, words);
             }
             if (set & kPipeline)
@@ -1267,10 +1319,12 @@ void vk::renderer::Draw(const gpu::RegisterFile& r, const DrawCall& call)
         kinds[s] = (pixel->translation.textureMask & (1u << s))
                        ? pixel->translation.textureKinds[s]
                        : vertex->translation.textureKinds[s];
-    uint32_t scaledSlots = 0;
+    uint32_t scaledSlots = 0, scaledSceneSlots = 0;
+    float scaledCopyScale = 1.0f;
     gpu::detail::SetCurrentDrawStage("Draw_TextureSetFor");
     VkDescriptorSet textureSet = TextureSetFor(
-        r, vertex->translation.textureMask | pixel->translation.textureMask, kinds, scaledSlots);
+        r, vertex->translation.textureMask | pixel->translation.textureMask, kinds,
+        scaledSlots, scaledSceneSlots, scaledCopyScale);
     if (!textureSet) { Skip("no texture descriptor set"); return; }
 
     VkViewport viewport{};
@@ -1397,17 +1451,29 @@ void vk::renderer::Draw(const gpu::RegisterFile& r, const DrawCall& call)
     }
 
     // Which slots read a resolve's copy drawn at another size than the title
-    // gave it, by how much, and how much smaller this pass is drawn: texture
-    // sizes and the pixel position the shader sees are the title's.
+    // gave it, at which of the two scales, by how much each, and how much
+    // smaller this pass is drawn: texture sizes and the pixel position the
+    // shader sees are the title's. Each copy's own scale, not the scene scale
+    // a kit or an effect buffer is never resolved at.
     {
-        const float factors[2] = { 1.0f / (float(g.scale) * (g.sceneScale)), 1.0f / hostScale };
+        // 1/(a copy at the title's scale), 1/(a copy at the other group's),
+        // and 1/(the pass's), for the pixel position a param-gen program
+        // reads. Copy-scale 0 is no copy of that group in this draw: its
+        // factor is never selected, and must not be a division by zero.
+        const float copyScale = scaledCopyScale > 0.0f ? scaledCopyScale : 1.0f;
+        const float factors[3] = { 1.0f / float(g.scale),
+                                   1.0f / (float(g.scale) * copyScale),
+                                   1.0f / hostScale };
         if (!bound.scaledValid || bound.scaled != scaledSlots ||
+            bound.scaledScene != scaledSceneSlots ||
             std::memcmp(bound.scaledFactors, factors, sizeof factors))
         {
             op.set |= DrawOp::kScaled;
             op.scaled = scaledSlots;
+            op.scaledScene = scaledSceneSlots;
             std::memcpy(op.scaledFactors, factors, sizeof factors);
             bound.scaled = scaledSlots;
+            bound.scaledScene = scaledSceneSlots;
             std::memcpy(bound.scaledFactors, factors, sizeof factors);
             bound.scaledValid = true;
         }

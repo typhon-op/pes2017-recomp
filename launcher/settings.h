@@ -10,10 +10,12 @@ namespace settings
 {
     void Load();
 
-    // PES17_SCALE: how many times the console's 1280x720 the game draws at.
-    constexpr int kMaxScale = 3;
-    int Scale();
-    void SetScale(int scale);
+    // PES17_SCALE: how many times the console's 1280x720 the game draws at, in
+    // quarter steps -- below 1 the frame is drawn smaller and stretched to the
+    // window, above it drawn larger and shrunk into it.
+    constexpr float kMinScale = 0.5f, kMaxScale = 3.0f;
+    float Scale();
+    void SetScale(float scale);
 
     // PES17_FPS_LIMIT: how many frames a second the game draws at most; 60 is
     // the console's own pacing and 0 no limit. HasFpsLimit is false until one

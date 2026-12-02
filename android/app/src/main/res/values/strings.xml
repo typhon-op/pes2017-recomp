@@ -23,8 +23,8 @@
     <string name="qg_fps">Frame rate limit</string>
     <!-- The value column of the three rows above. They are format strings on
          purpose, and a name is never one, so "%1$DX", "%1$D%%" and "%1$D"
-         cannot reach the player as text; they read "3x", "75%" and "45 FPS". -->
-    <string name="qg_scale_value">%1$dx</string>
+         cannot reach the player as text; they read "150%", "75%" and "45 FPS". -->
+    <string name="qg_scale_value">%1$d%%</string>
     <string name="qg_scene_value">%1$d%%</string>
     <string name="qg_fps_value">%1$d FPS</string>
     <string name="qg_msaa">Anti-aliasing (MSAA)</string>
@@ -382,8 +382,8 @@
     <string name="section_files">Game files</string>
     <string name="resolution">Display resolution: %1$d%%</string>
     <string name="resolution_hint">How many pixels are drawn on the screen, as a share of it. The display scales the result up. PES draws at a fixed 1280\u00d7720, so this mostly trades sharpness for battery.</string>
-    <string name="render_scale">Internal render multiplier: %1$dx</string>
-    <string name="render_scale_hint">Draws the match at 2x or 3x the console\u2019s 1280\u00d7720 (PES17_SCALE). Needs a lot of GPU; leave at 1x unless the phone has room to spare.</string>
+    <string name="render_scale">Internal render scale: %1$d%%</string>
+    <string name="render_scale_hint">Draws the match at half the console\u2019s 1280\u00d7720 up to three times it, in quarter steps (PES17_SCALE). Below 100% the scene is drawn smaller and stretched to the screen; above 100% it is supersampled and shrunk back. Both need GPU or save it; leave at 100% unless the phone needs the lighter picture or has room for the sharper one.</string>
     <string name="msaa">Smooth edges (multisampling)</string>
     <string name="msaa_hint">Keeps thin pitch lines from breaking into dashes. Cheap on most phones; turn it off if the match stutters.</string>
     <string name="prefer_60">Lock display to 60 Hz</string>
@@ -394,8 +394,8 @@
     <string name="scene_scale_hint">How large the 3D scene is drawn before it is stretched to the frame (PES17_SCENE_SCALE). 75% is the default: about 44% fewer pixels for a picture most players cannot tell apart. Go to 100% on a strong phone.</string>
     <string name="heat_scale">Lower quality when hot</string>
     <string name="heat_scale_hint">Match render quality above becomes the most the picture is drawn at. As Android reports the phone heating up (moderate, severe, critical) the picture is lowered, down to 50%, before the GPU is throttled, and raised again as it cools (PES17_HEAT_SCALE). Steps are held a few seconds; one shows as the scene being redrawn for a moment.</string>
-    <string name="quality_needs_1x">Only at 1x internal resolution: at 2x and 3x the multiplier sets the scene\'s drawn size, so this is disabled.</string>
-    <string name="qg_only_1x">1x only</string>
+    <string name="quality_needs_1x">Only at 1x internal scale and below: above 1x the multiplier sets the scene\'s drawn size, so this is disabled.</string>
+    <string name="qg_only_1x">At 1x only</string>
     <string name="load_scale">Lower quality when the GPU falls behind</string>
     <string name="load_scale_hint">Steps the picture down when the render passes take too long for the frame and back up when there is room (PES17_LOAD_SCALE). It only sees GPU pass time, which on the Snapdragon 865 was not what made a slow match slow, so it rarely acts there. Experimental.</string>
     <string name="perf_hint">System performance hint</string>
@@ -847,7 +847,7 @@
     <!-- One-word states, and the prompts the in-game menu draws at its foot. -->
     <string name="on">On</string>
     <string name="off">Off</string>
-    <string name="qg_hint">Renderer reads these as a match starts. 1x = 1280x720; 2x and 3x are for powerful GPUs.</string>
+    <string name="qg_hint">Renderer reads these as a match starts. 100% = 1280x720; below it is drawn smaller, above it supersampled.</string>
     <string name="menu_confirm">CONFIRM</string>
     <string name="menu_cancel">CANCEL</string>
     <string name="menu_prompt_confirm">A  %1$s     B  CANCEL</string>

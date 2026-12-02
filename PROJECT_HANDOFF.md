@@ -882,13 +882,15 @@ moved onto a new preset by installing an update.
 | Load rule | on | on | `PES17_LOAD_SCALE=1` |
 
 **Where the two scene-size switches act.** `PES17_SCENE_SCALE` and `PES17_HEAT_SCALE`
-are read only at 1x internal resolution (`runtime/gpu/vulkan/renderer.cpp`: `g.scale == 1`);
-at 2x and 3x the multiplier sets the scene's drawn size itself, and `SceneScaleFor` keeps
-full-size surfaces. On those settings both controls used to look live while the runtime
-ignored them. Settings now dims and disables Match render quality and Lower quality when
-hot, and Quick graphics shows them as `1x only`, with the reason printed under the slider
-(`GraphicsOptions.sceneScaleApplies`, pinned in `GraphicsOptionsTest`). Turning internal
-resolution back to 1x restores them with the saved values.
+are read only at 1x internal resolution and below (`runtime/gpu/vulkan/renderer_state.h`,
+`SceneScaleFor`: `g.scale <= 1.0f`); above 1x the multiplier sets the scene's drawn size
+itself, and `SceneScaleFor` keeps full-size surfaces. On those settings both controls used
+to look live while the runtime ignored them. Settings now dims and disables Match render
+quality and Lower quality when hot, and Quick graphics shows them as `At 1x only`, with the
+reason printed under the slider (`GraphicsOptions.sceneScaleApplies`, pinned in
+`GraphicsOptionsTest`). Turning internal resolution back to 1x or below restores them with
+the saved values. The internal multiplier itself is offered in percent -- 50 to 300, a quarter
+step at a time -- and `PES17_SCALE` takes it as a number rather than a whole one.
 
 Every value is one the pages already offer (`GraphicsOptions.SCENE_PERCENT`,
 `INTERNAL_SCALE`, `MAX_ANISO`, `FPS_LIMIT`), not a new number: 50% is the
@@ -1561,3 +1563,292 @@ SHA-256 `c7c55d8d...`: <https://gofile.io/d/D5vP1OEO>. Unsigned release apk,
 <https://gofile.io/d/Pkr8NnPw>. The earlier debug apk pair stays up only as
 history; the release apk is unsigned because the production keystore is not on
 this machine. Nothing is on GitHub except the commits.
+
+## tfix8 (2026-12-02): the fractional scales, per copy — resolve-copy sizes and write-backs at 0.5x-3x
+
+### What was actually wrong
+
+Two defects, both only visible at a fractional `PES17_SCALE` (0.75, 1.25, 1.5)
+or with the scene scale below 1x. Whole numbers 2x and 3x were fine.
+
+1. **The scaled push block had one copy factor for every slot, and the wrong
+   one.** `renderer_draw.cpp` pushed `1/(State::scale * State::sceneScale)`, and
+   the mask test was `State::scale > 1 || copy->scale != 1`. The scene scale only
+   exists for full-frame surfaces at 1x and below (`SceneScaleFor`: width >= 1152
+   and `g.scale <= 1`). So at `g.scale = 0.75` with a kit copy at scale 1:
+   - the slot was **not marked at all** (`g.scale > 1` false, `copy->scale == 1`),
+     so the shader took the bound image's size (192) for the title's 256-texel
+     kit -- every texel coordinate and half-texel offset 25% off; and
+   - had it been marked, the factor would have divided by `sceneScale` as well
+     (1/(0.75*0.75) = 1.778), giving 341 texels for the same 256-texel kit.
+   A kit's 256x256 composition sampled with coordinates meant for 341 or 192
+   texels reads the wrong part of the image (and, clamped, the empty part), which
+   is what "players entirely black" looked like at a fractional scale.
+
+2. **A scaled copy was never written back to guest memory.** The write-back gate
+   required `into.scale == 1.0f`, so at 0.75/1.25/1.5 the kits, the numbers/names
+   and the crowd's 256x2048 colour atlas stayed on the GPU. That is the one path
+   that does *not* depend on the shader's size arithmetic at all: the title's CPU
+   reads those bytes (it converts a kit composition to its 5_6_5 texture, and
+   packs the crowd swatches into the DXT1 atlas), so guest memory has to hold the
+   title's pixels, at the title's pitch, whatever the render scale is.
+
+### What changed
+
+- `runtime/gpu/vulkan/bindings.h`: `kScaledPushBytes` 12 -> 20. The block is now
+  two masks and three floats: `{ uint slots at the title's own scale, uint slots
+  at the scene scale, float 1/(first group's copy scale), float 1/(second
+  group's), float 1/(target's scale) }`. 32 + 20 = 52 bytes, inside Vulkan's
+  guaranteed 128.
+- `runtime/gpu/vulkan/shader_translator.cpp`: both push blocks declare the two
+  masks and three floats; `GuestSize` selects the factor of the mask its slot is
+  in (and 1.0 for neither). The alpha test's `fragCoord` factor moves from
+  member +2 to +4.
+- `runtime/gpu/vulkan/renderer_draw.cpp`: `TextureSetFor` reports both masks and
+  the scene-scale group's own copy scale (`copy->scale`); a slot is in group A
+  only when `g.scale != 1`, in group B whenever its copy's scale is not 1. The
+  pushed factors are `1/(g.scale * copy->scale)` and `1/(g.scale *
+  currentScale)`; the change test includes the second mask. At 1x both masks are
+  clear and all three factors are 1, so the whole-number path is byte-identical
+  to before.
+- `runtime/gpu/vulkan/renderer_state.h`: `State::Bound` carries the second mask.
+- `runtime/gpu/vulkan/renderer_resolve.cpp`: the write-back gate no longer
+  requires `into.scale == 1`, so a scaled copy is downscaled by the scratch blit
+  and copied out as the title's pixels. Also fixed the scratch's reuse barrier:
+  it was always `UNDEFINED -> TRANSFER_DST` with the *shader* stages as the source
+  stage, but after the first write-back the scratch is a `TRANSFER_SRC` that a
+  `vkCmdCopyImageToBuffer` may still be reading, so the next blit into it now
+  waits on `TRANSFER/TRANSFER_READ` (`WriteBackScratch::holds`).
+- `docs/rendering.md`, `docs/shaders.md`: the push block and the per-copy factor.
+
+### The write-back at 0.75, with numbers (copy scale 1, scene scale 1)
+
+| step | value |
+|---|---|
+| kit resolve surface | 256x256 title pixels, `destInfo.Format() == 6` (8_8_8_8) |
+| resolve image (`MakeResolveImage`) | `HostOf(256, 1)` = `lround(256*1*0.75)` = **192x192**, `Resolved::width` stays 256 |
+| write-back gate | fmt 6, RGBA8 copy, sides <= 2048, area 65536 <= 1M: **yes** |
+| staging buffer | `256*256*4` = 256 KiB (256x2048 crowd atlas: 2 MiB) |
+| scratch blit | src `[0,192]x[0,192]` of the copy -> dst `[0,256]x[0,256]` of a 256x256 scratch, `VK_FILTER_LINEAR` |
+| buffer copy | 256x256, tightly packed (`bufferRowLength` 0 => any pitch = 256 words) |
+| `ApplyWriteBack` | R/B swap from `destInfo.Swap()`, 8-in-32 from `Endian()`, 4 bytes at `TiledOffset2D(x, y, align32(pitch), 2)`; reads `pixels[(y*256 + x)*4]`, so the rect offset `destX/destY` is in the same title-pixel space as the image |
+| after it | the copy is `writtenBack`, so `TextureSetFor` reads that address from **guest memory** (`Upload(fetch)`), the whole-number path -- no shader size arithmetic involved |
+| before it lands | the slot is in mask A with factor 1/0.75 = 1.3333, so `GuestSize` = 192 * 1.3333 = 256, the title's size |
+
+Crowd: 256x2048, 524,288 <= 1,048,576 and both sides <= 2048, so it is written
+back too; the title's CPU then packs the DXT1 atlas from the title's bytes.
+Scene scale below 1 without a fractional global scale is the same path with
+`copy->scale` = the scene scale (mask B), factor 1/`sceneScale`.
+
+### What was verified here, and what was not
+
+Verified:
+- `g++ -std=c++20 -fsyntax-only` on `renderer_draw.cpp`, `renderer_resolve.cpp`
+  (with the `ppc/` stub) and `shader_translator.cpp` -- all clean.
+- An arithmetic harness of the write-back and the push block (throwaway, not in
+  the tree): every reachable pair of `PES17_SCALE` 0.5..3 and copy scale
+  {title's own, scene 0.5..1} over six surfaces (256x256 kit, 256x2048 crowd,
+  1280x720 frame, 1024x1024 portrait, 960x540, 320x180): **15,239 checks, 0
+  failed**. It checks that `GuestSize` is the title's size to within the
+  extent's own half-pixel rounding, that the scratch blit happens exactly when
+  the image is not the title's size, that the staging size is whole words and
+  <= 4 MiB inside the gate, and that `ApplyWriteBack`'s pixel loop stays inside
+  the image for every `destX`/width.
+- `git diff` reviewed: nothing outside the five renderer files, the two docs and
+  the already-present fractional-scale work.
+
+**Not verified: none of this has been run.** No engine was built (this workspace
+has no `ppc/`, no NDK, no cmake/ninja, and 2 vCPU / 4 GB / 8 GB), so the two-mask
+push block has not been through a driver, and the 0.75 write-back -- blit,
+buffer copy, tiling and the fetch that follows -- has not been observed on a GPU
+or a phone. It is reasoned from the code and checked arithmetically, which is not
+the same as a kit rendering correctly at 0.75.
+
+### Production build recipe (on a machine that can do it)
+
+Needs, from the repository's own build: **8+ cores (16 recommended), 32 GB RAM
+(16 GB works), 80 GB free SSD**, Linux x86_64 or macOS. Peak observed elsewhere on
+this repository: ~2.4 GB RSS per compile job, 1.5 GB at link, `ppc/` ~1.5 GB of
+source and 1,400+ objects, `build-android/` tens of GB. Toolchain versions the
+tree pins: cmake >= 3.20, ninja, python3, clang/clang++ (host, for XenonRecomp),
+**JDK 17**, **Android SDK platform 35**, **build-tools 35.0.0**, **NDK
+28.2.13676358** (`ndkVersion` in `android/app/build.gradle.kts`), optionally
+ccache.
+
+```bash
+# 0. tools
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk
+export ANDROID_HOME=$HOME/Android/Sdk
+export ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358
+export PATH=$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH
+sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358"
+cmake --version   # >= 3.20
+ninja --version
+java -version     # 17
+
+# 1. the title, and its hash (the installer and the app both check this one)
+mkdir -p ~/GAME
+curl -L -o ~/GAME/default.xex \
+  'https://www.dropbox.com/scl/fi/d4sjutivmm3kd9tn7gsxz/default.xex?rlkey=9hehotbppv2anv5kswel9itj7&st=a7w66xy6&dl=1'
+sha256sum ~/GAME/default.xex
+# must be b914ec9a1abb3a9b42a64255b6aa8ff27312da126f7c18f8c880106b832779e6
+
+# 2. ppc/ (regenerated from the XEX) and libpes17.so
+cd pes2017-recomp
+GAME=$HOME/GAME JOBS=$(nproc) ./build.sh
+# step 8 ends with:  ninja -C build-android -j$JOBS pes17
+#                    tools/verify_android_libs.sh build-android/libpes17.so
+ls -l build-android/libpes17.so
+
+# 3. stage the engine the way the apk packages it (arm64-v8a/ layout)
+STAGE=$PWD/build-android/stage
+rm -rf "$STAGE"; mkdir -p "$STAGE/arm64-v8a"
+cp build-android/libpes17.so "$STAGE/arm64-v8a/"
+HOST=$(uname -s | tr 'A-Z' 'a-z')-x86_64
+"$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$HOST/bin/llvm-strip" --strip-debug \
+  "$STAGE/arm64-v8a/libpes17.so"
+cp "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/$HOST/sysroot/usr/lib/aarch64-linux-android/libc++_shared.so" \
+  "$STAGE/arm64-v8a/"
+for hook in build-android/adrenotools/src/hook/lib*_hook.so \
+            build-android/adrenotools/src/hook/libhook_impl.so; do
+  [ -f "$hook" ] && cp "$hook" "$STAGE/arm64-v8a/"
+done
+
+# 4. the signed release apk. The key is yours; never put it in the tree or in a chat.
+export PES17_KEYSTORE=/secure/path/to/release.jks
+export PES17_KEYSTORE_PASSWORD='...'      # from your password manager
+export PES17_KEY_ALIAS='...'
+export PES17_KEY_PASSWORD='...'           # defaults to the store password
+export PES17_VERSION_CODE=$((62 + 1))     # 62 is the current default; must be > the installed one
+export PES17_VERSION_NAME=V0.2.6-native
+cd android
+./gradlew :app:assembleRelease -PprebuiltNative="$STAGE" --no-daemon
+```
+
+Artifacts, and what each one is:
+
+| command | file | signature |
+|---|---|---|
+| `:app:assembleDebug` | `app-debug.apk` | debug key -- **not production** |
+| `:app:assembleRelease` with no `PES17_KEYSTORE` | `app-release-unsigned.apk` | none at all (`apksigner`: `DOES NOT VERIFY`) |
+| `:app:assembleRelease` with the four `PES17_*` variables | `app-release.apk` | **production-signed** |
+
+```bash
+# 5. verify the apk, the engine inside it, and the signature
+BT=$ANDROID_HOME/build-tools/35.0.0
+APK=app/build/outputs/apk/release/app-release.apk
+$BT/apksigner verify --verbose --print-certs "$APK" | tee /tmp/certs.txt
+grep 'certificate SHA-256 digest:' /tmp/certs.txt | head -1
+# production cert the CI enforces (android.yml):
+# be8743f2f3382f798e8a6be892e65890e1e81e2fc1f0756abebd3f7abdf4bdc8
+$BT/zipalign -c -P 16 4 "$APK"
+unzip -l "$APK" | grep -E 'lib/arm64-v8a/(libpes17|libc\+\+_shared)\.so'
+unzip -p "$APK" lib/arm64-v8a/libpes17.so | sha256sum   # == sha256sum of $STAGE/.../libpes17.so
+$BT/aapt2 dump badging "$APK" | head -3                  # versionCode 63, versionName V0.2.6-native
+strings <(unzip -p "$APK" lib/arm64-v8a/libpes17.so) | grep -F 'resolve: wrote'
+```
+
+The last line confirms the engine carrying the write-back is the one packaged;
+it does not, on its own, show the fractional path working. For that, run a match
+at 0.75x (Settings -> Graphics -> internal resolution 75%) and read
+`PES17_DUMP_DRAWS=1` output: `resolve: wrote 256x256 back to ...` lines for the
+kit destinations, and `... resolve copy ... bound` for the copies that are not
+written back yet.
+
+### This pass
+
+Source only: five renderer files and two docs. **No engine was built, no apk was
+produced, signed or uploaded, and nothing was published as a GitHub release.**
+
+### Review pass on the two-mask push block and the write-back scratch (2026-12-02)
+
+Read back with fresh eyes, three defects were found in the block and one in the
+write-back list, all fixed in place:
+
+- **The fifth push word was never written.** `words[5] = { scaled, scaledScene }`
+  was followed by a `memcpy` of `scaledFactors`, which held two floats: words 2
+  and 3 were filled and word 4 stayed zero. That word is the reciprocal of the
+  pass's scale, which the pixel shader multiplies `gl_FragCoord` by for param-gen
+  programs (the pitch's shadow and lighting lookups): every one of them read
+  texel (0,0), the same "dark and flat" symptom the original fix was for.
+  `scaledFactors` is three floats now (`DrawOp` and `State::Bound`), and a
+  `static_assert` on its size sits next to the one on the block's.
+- **The title-scale group was sized with the other group's scale.** One
+  `scaledCopyScale` served both masks, so at PES17_SCALE 0.75 with a scene scale
+  of 0.5 a draw that sampled a 1x kit *and* a scene copy divided the kit's size
+  by 0.375 instead of 0.75. Each group now carries its own factor:
+  `1/PES17_SCALE` for copies resolved at the title's own scale, `1/(PES17_SCALE
+  times the copy's scale)` for the others, `1/hostScale` for the pixel position.
+  `kScaledPushBytes` is still 20 and the translated shader is unchanged -- it
+  already selected member +2, +3 and +4 per mask, and those now mean exactly
+  that.
+- **The write-back held a pointer into a rehashing hash map.** `PendingWriteBack`
+  carried `Resolved* copy` from `QueueWriteBack` until `ApplyWriteBack`, and
+  `g.resolvedTo` is an `unordered_map` that any new destination can rehash in
+  between. The entry is found by its destination (already stored) and checked
+  against the image and frame it was queued for, which is the same test without
+  the dangling pointer.
+- **Barrier.** The scratch's two paths are right: a reused scratch is left in
+  `TRANSFER_SRC_OPTIMAL` by the last blit with its copy possibly still in
+  flight, so the next blit waits on `TRANSFER_READ` -> `TRANSFER_WRITE` between
+  transfer stages; a recreated one is `UNDEFINED` and was named against the
+  shader stages, which denies nothing but is not what it means -- it is
+  `TOP_OF_PIPE` now. `holds` is cleared only when the image is recreated, which
+  is the only way it can leave that layout.
+
+And the guard asked for: **`NoteCopyScale`** (renderer_draw.cpp, at most eight
+lines) says so when a slot's copy is resolved at neither 1x nor the scene's
+scale -- the heat rule lowers `g.sceneScale` while targets keep the scale they
+were made at, so a copy can outlive the value it was made for -- and when one
+draw holds copies at two different non-1 scales, which one factor cannot size
+both. The draw continues with the first such copy's factor rather than black
+players or a silent wrong size.
+
+Verified: `g++ -std=c++20 -fsyntax-only` clean on `renderer_draw.cpp`,
+`renderer_resolve.cpp` and `shader_translator.cpp`; `-Wall -Wextra` shows no new
+warning in either edited file; the arithmetic harness (`/tmp/writeback_math.cpp`,
+untracked) still passes 15,239 checks with 0 failed, and its per-copy factor
+`1/(PES17_SCALE * copy scale)` is now the factor the code actually pushes.
+**Not verified:** no engine was built here, and none of this has run on a GPU or
+a phone -- the push block's fifth word, the per-group factors at 0.5/0.75/1.25/
+1.5, the scratch reuse barrier and the write-back re-lookup are source-level
+only. Nothing was signed or uploaded.
+
+## The engine, actually built (2026-12-02, this chat's 2 vCPU / 4 GB host)
+
+The host was **not** replaced; the build was done inside the 2-vCPU, 4-GB workspace
+by keeping every step inside memory and disk budgets:
+
+- host tools, installed without root: `cmake` 4.5.1 + `ninja` from pip into `/tmp/tc`,
+  `zig` 0.17.1 as the C/C++ compiler (`zig cc` / `zig c++`), Android NDK
+  **28.2.13676358** (r28c) in `/tmp/ndk`, JDK **17.0.21.1** in `/tmp/jdk`,
+  SDK platform **35** + build-tools **35.0.0** in `/tmp/sdk`, all unzipped there.
+  Nothing was installed system-wide (sudo is blocked by `no_new_privs`).
+- `default.xex`: SHA-256 `b914ec9a1abb3a9b42a64255b6aa8ff27312da126f7c18f8c880106b832779e6` -- matches the pin.
+- XenonRecomp + XenonAnalyse built with cmake/ninja and zig (fmt needed
+  `-include cstdlib` under a modern clang; no source change).
+- `ppc/`: **generated for real**, 1,420 files / 478 MB, one convergence pass
+  (0 jump-table errors, 0 undecodable except 44 known data-region words);
+  `genshared.py`: 723,212 defined / 361,887 referenced / 0 undefined non-imports;
+  kernel imports: 281 needed, 212 implemented, 69 stubbed.
+- `libpes17.so`: **built for arm64-v8a**, 1,417 recompiled units compiled with
+  0 errors on 2 cores (~1 h), linked to 462,799,480 B unstripped and
+  139,500,240 B with `llvm-strip --strip-unneeded`
+  (SHA-256 `391a7aede47211e91aa0dc387836278946db3286a919ef400239d43e92abd31c`),
+  LOAD segments 16 KB aligned (`tools/verify_android_libs.sh` says ok).
+  Its strings carry the new code: `two copy scales in one draw`,
+  `a copy neither at 1x nor at the scene's scale`, and the write-back's
+  `resolve: wrote %ux%u back to %08X..%08X`.
+- apks, both carrying the engine above (the packaged hash is the stripped
+  `391a7aed...`, the same in both):
+  - debug: `app-debug.apk`, 57,798,392 B, SHA-256
+    `337ca754089d69835e8d2ac02eba10146e15322f6d03a159f6419fcbfa5c083c`,
+    signed with the **Android Debug** key (not production).
+  - release: `app-release-unsigned.apk`, 49,790,334 B, SHA-256
+    `e12d91bfa1f117ae59f8f1c08f32925b5e48b0f447898aac1eca9c082b5b67fb`,
+    versionCode **63**, versionName **V0.2.6-native**, **unsigned**
+    (`apksigner`: `DOES NOT VERIFY`, no keystore on this host).
+- `tests/dynamic_scale_test.cpp`, built and run on the host: **50 checks, 0 failures**.
+- Still device-only: an actual GPU run of the 0.75x write-back, the scratch-reuse
+  barrier under the validation layers, and 0.5/0.75/1.25/1.5 rendering on a phone.
+  QEMU has no Vulkan here, so none of those three was done.

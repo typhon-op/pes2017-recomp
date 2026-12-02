@@ -90,7 +90,7 @@ class DeviceProfileTest {
         // internal multiplier: the three levers Low leaves alone.
         assertTrue(lowest.lowMemory)
         assertFalse(lowest.crowd)
-        assertEquals(1, lowest.renderScale)
+        assertEquals(100, lowest.renderScale)
     }
 
     @Test
@@ -258,45 +258,45 @@ class DeviceProfileTest {
         val lowest = preset(DeviceProfile.Tier.LOWEST)
         val medium = preset(DeviceProfile.Tier.MEDIUM)
 
-        val pinned = DeviceProfile.scaleShift(lowest, currentScale = 2, pinnedBefore = 0)
-        assertEquals(1, pinned.scale)
-        assertEquals(2, pinned.pinnedBefore)
+        val pinned = DeviceProfile.scaleShift(lowest, currentScale = 200, pinnedBefore = 0)
+        assertEquals(100, pinned.scale)
+        assertEquals(200, pinned.pinnedBefore)
         assertFalse(lowest.crowd)
 
         assertTrue(medium.crowd)
         val restored = DeviceProfile.scaleShift(medium, pinned.scale, pinned.pinnedBefore)
-        assertEquals(2, restored.scale)
+        assertEquals(200, restored.scale)
         assertEquals(0, restored.pinnedBefore)
 
         // High does the same, and both put the crowd back.
         assertTrue(preset(DeviceProfile.Tier.HIGH).crowd)
-        assertEquals(2, DeviceProfile.scaleShift(preset(DeviceProfile.Tier.HIGH), 1, 2).scale)
+        assertEquals(200, DeviceProfile.scaleShift(preset(DeviceProfile.Tier.HIGH), 100, 200).scale)
     }
 
 
     @Test
     fun aPresetThatDoesNotPinLeavesThePlayersMultiplierAlone() {
-        // Medium chosen with no pin behind it: a chosen 3x stays 3x, and so does 1x.
-        assertEquals(DeviceProfile.ScaleShift(3, 0), DeviceProfile.scaleShift(preset(DeviceProfile.Tier.MEDIUM), 3, 0))
-        assertEquals(DeviceProfile.ScaleShift(1, 0), DeviceProfile.scaleShift(preset(DeviceProfile.Tier.LOW), 1, 0))
-        assertEquals(DeviceProfile.ScaleShift(2, 0), DeviceProfile.scaleShift(preset(DeviceProfile.Tier.HIGH), 2, 0))
+        // Medium chosen with no pin behind it: a chosen 150% stays 150%, and so does 50%.
+        assertEquals(DeviceProfile.ScaleShift(150, 0), DeviceProfile.scaleShift(preset(DeviceProfile.Tier.MEDIUM), 150, 0))
+        assertEquals(DeviceProfile.ScaleShift(50, 0), DeviceProfile.scaleShift(preset(DeviceProfile.Tier.LOW), 50, 0))
+        assertEquals(DeviceProfile.ScaleShift(300, 0), DeviceProfile.scaleShift(preset(DeviceProfile.Tier.HIGH), 300, 0))
     }
 
     @Test
     fun choosingLowestTwiceRemembersTheFirstValueItOverrode() {
         // Pressing Lowest again must not remember its own 1x as the value to restore.
-        val first = DeviceProfile.scaleShift(preset(DeviceProfile.Tier.LOWEST), 2, 0)
+        val first = DeviceProfile.scaleShift(preset(DeviceProfile.Tier.LOWEST), 200, 0)
         val again = DeviceProfile.scaleShift(preset(DeviceProfile.Tier.LOWEST), first.scale, first.pinnedBefore)
-        assertEquals(1, again.scale)
-        assertEquals(2, again.pinnedBefore)
+        assertEquals(100, again.scale)
+        assertEquals(200, again.pinnedBefore)
     }
 
     @Test
     fun lowestWithNoStoredChoiceLeavesNothingToRestore() {
-        // A fresh install is already at 1x: the pin remembers nothing, and the next
-        // preset keeps 1x rather than inventing a value.
-        val pinned = DeviceProfile.scaleShift(preset(DeviceProfile.Tier.LOWEST), 1, 0)
-        assertEquals(1, pinned.scale)
+        // A fresh install is already at 100%: the pin remembers nothing, and the
+        // next preset keeps 100% rather than inventing a value.
+        val pinned = DeviceProfile.scaleShift(preset(DeviceProfile.Tier.LOWEST), 100, 0)
+        assertEquals(100, pinned.scale)
         assertEquals(0, pinned.pinnedBefore)
         assertEquals(1, DeviceProfile.scaleShift(preset(DeviceProfile.Tier.MEDIUM), pinned.scale, pinned.pinnedBefore).scale)
     }
@@ -305,7 +305,7 @@ class DeviceProfileTest {
     fun everyRestoredMultiplierIsAnOptionThePageOffers() {
         for (tier in DeviceProfile.Tier.values()) {
             for (current in GraphicsOptions.INTERNAL_SCALE) {
-                for (before in 0 until 4) {
+                for (before in listOf(0) + GraphicsOptions.INTERNAL_SCALE.toList()) {
                     val shift = DeviceProfile.scaleShift(preset(tier), current, before)
                     assertTrue("$tier from $current with $before -> ${shift.scale}",
                         GraphicsOptions.INTERNAL_SCALE.contains(shift.scale))

@@ -205,7 +205,6 @@ namespace vk::renderer::detail
     struct PendingWriteBack
     {
         Staging staging;
-        Resolved* copy = nullptr;      // marked written back if it is still this resolve
         VkImage image = VK_NULL_HANDLE;
         uint64_t writtenFrame = 0, frame = 0;
         uint64_t serial = 0;           // the submission its copy is in
@@ -307,9 +306,14 @@ namespace vk::renderer::detail
             }
         gpu::NoteWriteBack();
         // Fetches read guest memory from now on -- unless the copy has been resolved to again
-        // since, when it belongs to that later resolve.
-        if (p.copy && p.copy->image == p.image && p.copy->writtenFrame == p.writtenFrame)
-            p.copy->writtenBack = true;
+        // since, when it belongs to that later resolve. Found by its destination rather than
+        // held as a pointer: the ring lives in a hash map that inserting another resolve can
+        // rehash while a write-back is still pending.
+        if (auto found = g.resolvedTo.find(p.destination); found != g.resolvedTo.end())
+        {
+            Resolved& copy = found->second.copies[found->second.newest];
+            if (copy.image == p.image && copy.writtenFrame == p.writtenFrame) copy.writtenBack = true;
+        }
         g.windowWriteBacks++;
         if (p.width == 256 && p.height == 256)
         {
@@ -385,6 +389,12 @@ namespace vk::renderer::detail
         VkDeviceMemory memory = VK_NULL_HANDLE;
         VkFormat format = VK_FORMAT_UNDEFINED;
         uint32_t width = 0, height = 0;
+        // The scratch is left in TRANSFER_SRC_OPTIMAL by the last write-back's
+        // blit, and its copy out of it may still be in flight: so the next
+        // blit into it has to wait for that copy, not transition it from
+        // UNDEFINED, which names no stage at all (the shader stages it was
+        // blamed on are the wrong ones for a transfer read).
+        bool holds = false;
     };
     WriteBackScratch g_writeBackScratch;
 
@@ -447,7 +457,6 @@ namespace vk::renderer::detail
         if (g_pendingWriteBacks.size() >= kMostPendingWriteBacks) PublishWriteBacksNow();
         PendingWriteBack p;
         if (!TakeStaging(VkDeviceSize(into.width) * into.height * 4, p.staging)) return;
-        p.copy = &into;
         p.image = into.image;
         p.writtenFrame = into.writtenFrame;
         p.frame = g.frames;
@@ -481,10 +490,22 @@ namespace vk::renderer::detail
                 GiveBackStaging(p.staging);
                 return;
             }
-            RecordBarrier(scratch, VK_IMAGE_ASPECT_COLOR_BIT,
-                          VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                          0, VK_ACCESS_TRANSFER_WRITE_BIT, kShaderStages,
-                          VK_PIPELINE_STAGE_TRANSFER_BIT);
+            // A scratch already used this frame is still a blit's source, and the
+            // copy out of it may not have finished: a second blit into it waits
+            // for that copy. A new one is UNDEFINED -- nothing came before it, so
+            // top of pipe names every stage without blaming one.
+            if (g_writeBackScratch.holds)
+                RecordBarrier(scratch, VK_IMAGE_ASPECT_COLOR_BIT,
+                              VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+                              VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                              VK_ACCESS_TRANSFER_READ_BIT, VK_ACCESS_TRANSFER_WRITE_BIT,
+                              VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT);
+            else
+                RecordBarrier(scratch, VK_IMAGE_ASPECT_COLOR_BIT,
+                              VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                              0, VK_ACCESS_TRANSFER_WRITE_BIT,
+                              VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT);
+            g_writeBackScratch.holds = true;
             const VkImage image = into.image;
             const uint32_t guestWidth = into.width, guestHeight = into.height;
             Record([=](VkCommandBuffer command) {
@@ -943,9 +964,16 @@ void vk::renderer::Resolve(const gpu::RegisterFile& r)
     // The crowd's colour atlas is the other case: the title draws 256x2048 swatches, resolves them, and
     // packs the memory into the DXT1 atlas on the CPU, so a resolve that tall has to land in memory too
     // (held to 1024 it read zeros and the whole crowd was black). Area, not each side, is what costs.
+    // At every scale: a copy that is not the title's size (PES17_SCALE 0.75,
+    // 1.25 or 1.5 with PES17_SCENE_SCALE at 100, or the scene scale below 1x)
+    // used to be left on the GPU, and the fetch of it then had to be resized by
+    // the scaled push block. Writing the memory instead makes the fetch of a kit
+    // or the crowd's atlas an upload of the title's own bytes, the path a whole
+    // scale takes. QueueWriteBack sizes the copy out through
+    // ScaledWriteBackImage, which was the missing step for a scaled one.
     if (destInfo.Format() == 6 && into.format == VK_FORMAT_R8G8B8A8_UNORM &&
         surfaceWidth <= 2048 && surfaceHeight <= 2048 &&
-        uint64_t(surfaceWidth) * surfaceHeight <= 1024u * 1024u && into.scale == 1.0f)
+        uint64_t(surfaceWidth) * surfaceHeight <= 1024u * 1024u)
     {
         // The first 64 resolves of a destination. The kits reuse their scratch
         // destinations player after player -- a few dozen times in a load, in

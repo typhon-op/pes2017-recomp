@@ -210,33 +210,43 @@ A resolve does not end the submission unless the slot's arena share is half used
 
 ## Resolution scale
 
-`PES17_SCALE=2` or `3`, read once at start-up, makes every EDRAM surface, every
-resolve copy and the present images that many times wider and taller. The
-title is not told. A `Target`'s and a `Resolved`'s sizes, the keys, and every
-rectangle worked out from the registers stay in the title's pixels, and are
-multiplied where they are handed to Vulkan: image extents, render areas,
-viewport and scissor, and the regions of resolves, copies and blits. So the
+`PES17_SCALE`, from 0.5 to 3 and read once at start-up, makes every EDRAM
+surface, every resolve copy and the present images that many times wider and
+taller. It need not be a whole number: it is rounded to a quarter, so 0.75 draws
+the match at three quarters of the console's frame (960x540) and 1.25 at a quarter
+over it (1600x900). The title is not told. A `Target`'s and a `Resolved`'s sizes,
+the keys, and every rectangle worked out from the registers stay in the title's
+pixels, and are multiplied where they are handed to Vulkan: image extents, render
+areas, viewport and scissor, and the regions of resolves, copies and blits. So the
 frame is still "a colour resolve of 1280x720". The scale is lowered until
 4096 of the title's pixels fit one of the device's images.
 
-The scale is a whole number, so the title's scissors and resolve rectangles
-land on pixel boundaries, and it applies to every surface, since the passes
-read each other's at matching sizes. Three things are not a plain
-multiplication:
+Below 1 the frame is drawn smaller and the present stretches it into the window;
+above 1 it is drawn larger (supersampled) and the present shrinks it back down.
+The quarter steps keep the title's scissors and resolve rectangles on pixel
+boundaries at 0.75 (960x540) and at 1.25 (1600x900), and the scale applies to
+every surface, since the passes read each other's at matching sizes. Three things
+are not a plain multiplication:
 
 - **Fetches of a resolve's copy.** The translated shader takes a texture's
   size from the bound image, for half-texel offsets and unnormalised
-  coordinates, and a copy is larger than the surface the title means. Each
-  draw pushes a bit per slot bound to a copy, and a shader built under a scale
-  divides those slots' sizes by it. A shader built without one has no such
-  code ([shaders.md](shaders.md)).
+  coordinates, and a copy is not the size of the surface the title means. Each
+  draw pushes two bits per slot bound to a copy -- one for a copy drawn at the
+  title's own scale, one for a copy drawn at the scene scale -- and every
+  shader divides each slot's size by the scale that slot's own copy was
+  resolved at, which arrives as a float, so a fractional scale is exact
+  ([shaders.md](shaders.md)). A kit's 256x256 composition is resolved at 1x
+  even when the scene's full-frame surfaces are at 0.75, and dividing it by
+  the scene's scale shrank it.
 - **Occlusion counts** are divided by the scale squared: the title compares
   them with numbers of its own pixels.
 - **Depth bias.** The slope term is multiplied by the scale, as Xenia does: a
   slope is depth per pixel, and the pixels are smaller.
 
 The launcher's RESOLUTION entry keeps the scale in `.env` as
-`PES17_SCALE=<n>` ([switches.md](switches.md#the-settings-file)).
+`PES17_SCALE=<n>`, and Settings offers 50% to 300%; the two are the same switch,
+read as a number rather than a whole one
+([switches.md](switches.md#the-settings-file)).
 
 ## Multisampling
 

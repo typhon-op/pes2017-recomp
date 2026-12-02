@@ -269,11 +269,13 @@ namespace vk::renderer::detail
         bool msaa = false;
         VkSampleCountFlags sampleCounts = VK_SAMPLE_COUNT_1_BIT;
         // PES17_SCALE: how many times wider and taller than the title's every
-        // EDRAM surface and resolve copy is. The title is not told: a Target's
-        // and a Resolved's sizes, and every rectangle worked out from the
-        // registers, stay the title's, and are multiplied where they are
-        // handed to Vulkan (Scaled).
-        uint32_t scale = 1;
+        // EDRAM surface and resolve copy is, in steps of a quarter -- 0.75 draws
+        // the match at three quarters of the console's frame, and 1.25 at a
+        // quarter over it, which the present shrinks back into the window. The
+        // title is not told: a Target's and a Resolved's sizes, and every
+        // rectangle worked out from the registers, stay the title's, and are
+        // multiplied where they are handed to Vulkan (Scaled).
+        float scale = 1.0f;
         // PES17_SCENE_SCALE (0.5-1): the full-frame surfaces are drawn this much
         // smaller each way and everything that reads them follows; the present
         // stretches the frame back. Only with scale 1.
@@ -460,8 +462,14 @@ namespace vk::renderer::detail
             bool pushValid = false;
             float ndc[4]{};          // window -> clip, for a pre-transformed vertex
             bool ndcValid = false;
-            uint32_t scaled = 0;     // the slots bound to a resolve's copy
-            float scaledFactors[2]{}; // 1/(copy scale), 1/(target scale)
+            // The slots bound to a resolve's copy drawn at the title's own
+            // scale, and at the scene scale; then those copies' reciprocal
+            // scale and the target's (0.75, 1.25 and the scene scale are
+            // fractional, so both are floats).
+            uint32_t scaled = 0, scaledScene = 0;
+            // 1/(the title-scale group's copies' scale), 1/(the other group's),
+            // 1/(the target scale)
+            float scaledFactors[3]{};
             bool scaledValid = false;
             VkBuffer indexBuffer = VK_NULL_HANDLE;
             uint32_t indexOffset = 0;
@@ -611,13 +619,13 @@ namespace vk::renderer::detail
     constexpr VkPipelineStageFlags kShaderStages =
         VK_PIPELINE_STAGE_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT;
 
-    // The title's pixels as the images': State::scale (whole numbers, every
-    // surface) times a surface's own scale (the scene render scale, below 1,
-    // only for full-frame surfaces).
+    // The title's pixels as the images': State::scale (every surface, in quarter
+    // steps) times a surface's own scale (the scene render scale, only for
+    // full-frame surfaces), rounded to the nearest pixel since either can be a
+    // fraction of one.
     inline int32_t HostCoord(int32_t guest, float scale = 1.0f)
     {
-        return scale == 1.0f ? guest * int32_t(g.scale)
-                             : int32_t(std::lround(double(guest) * scale)) * int32_t(g.scale);
+        return int32_t(std::lround(double(guest) * double(scale) * double(g.scale)));
     }
     inline uint32_t HostOf(uint32_t guest, float scale = 1.0f)
     {
@@ -637,10 +645,12 @@ namespace vk::renderer::detail
     }
     // The scene render scale for a surface this wide: full-frame surfaces only
     // (1152 and up -- the console's 1280-wide frame), so the shadow maps,
-    // effect buffers and kit compositions keep their sizes.
+    // effect buffers and kit compositions keep their sizes. Above 1x the multiplier
+    // is the player's own choice of size, so the quality slider and the heat rule
+    // are inert there (GraphicsOptions.sceneScaleApplies).
     inline float SceneScaleFor(uint32_t width)
     {
-        return (g.scale == 1 && width >= 1152) ? g.sceneScale : 1.0f;
+        return (g.scale <= 1.0f && width >= 1152) ? g.sceneScale : 1.0f;
     }
 
     inline uint32_t FindMemory(uint32_t allowed, VkMemoryPropertyFlags want)

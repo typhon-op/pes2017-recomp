@@ -28,7 +28,7 @@ different key, so Android will refuse to update it. Back up your saves first (**
 ## What's in it
 
 - **Installer:** install from an ISO or an extracted folder, or play a detected extracted folder in place.
-- **Picture:** display resolution, internal render scale (1x to 3x), match render quality, FSR upscaling,
+- **Picture:** display resolution, internal render scale (0.5x to 3x), match render quality, FSR upscaling,
   multisampling for clean pitch lines, widescreen that fills the screen, and a larger match ball option.
 - **Performance:** High / Medium / Low presets chosen for your phone, adaptive quality that lowers the render
   scale when the phone gets hot, FPS limit (30 to 60), a crowd on/off option, and a shipped shader cache so

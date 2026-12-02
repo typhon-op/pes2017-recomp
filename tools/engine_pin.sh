@@ -58,9 +58,11 @@ ENGINE_SOURCE=tree
 
 ENGINE_URL="https://github.com/$ENGINE_REPO/releases/download/$ENGINE_TAG/$ENGINE_ASSET"
 
-# The container this engine was taken from: the V0.2.5-native debug apk,
-# 58,206,816 B.
-ENGINE_APK_SHA256=c7c55d8d6bb9e2c08588bace01aaf00504079c23a222ee5107e8af8a0d69bbcf
+# The container this engine was taken from: the app-debug.apk built here on
+# 2026-12-02, 57,798,392 B.
+ENGINE_APK_SHA256=337ca754089d69835e8d2ac02eba10146e15322f6d03a159f6419fcbfa5c083c
 # lib/arm64-v8a/libpes17.so inside that container: what lands in the apk.
-# Built here on 2026-12-01 from the player's default.xex; 139,422,208 B stripped.
-ENGINE_SO_SHA256=cf336cf90bcd9d32382ad1c128a269c655f6810b1fbecf76628d569e16700987
+# Built here on 2026-12-02 from the player's default.xex with the fractional
+# scale fixes (ppc/ 1,420 files, 1,417 recompiled units, 0 errors), stripped
+# by llvm-strip --strip-unneeded; 139,500,240 B.
+ENGINE_SO_SHA256=391a7aede47211e91aa0dc387836278946db3286a919ef400239d43e92abd31c

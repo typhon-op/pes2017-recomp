@@ -112,7 +112,7 @@ object QuickGraphics {
             // resource prints "%1$d" at the player, and the row's capitals turn
             // that into "%1$D"; a value inside a long label is also the first
             // thing a narrow panel truncates. The value is formatted here, so the
-            // three placeholders read "3x", "75%" and "45 FPS".
+            // three placeholders read "150%", "75%" and "45 FPS".
             rows += PesMenu.Row(
                 activity.getString(R.string.qg_scale),
                 detail = activity.getString(R.string.qg_scale_value, v.scale),
@@ -122,9 +122,9 @@ object QuickGraphics {
                     m.refresh()
                 },
             )
-            // The scene size the heat rule moves is read only at 1x internal resolution
+            // The scene size the heat rule moves is read only up to 1x internal resolution
             // (GraphicsOptions.sceneScaleApplies), so the two rows that set it say so and
-            // take no press at 2x and 3x. A disabled row ignores its onAdjust (PesMenu).
+            // take no press above 1x. A disabled row ignores its onAdjust (PesMenu).
             val sceneApplies = GraphicsOptions.sceneScaleApplies(v.scale)
             rows += PesMenu.Row(
                 activity.getString(R.string.qg_scene),

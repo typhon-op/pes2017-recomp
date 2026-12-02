@@ -245,8 +245,8 @@ class SettingsActivity : AppCompatActivity() {
             GraphicsOptions.INTERNAL_SCALE.indexOf(prefs.renderScale),
             { getString(R.string.render_scale, GraphicsOptions.INTERNAL_SCALE[it]) }) {
             prefs.renderScale = GraphicsOptions.INTERNAL_SCALE[it]
-            // 2x and 3x set the scene's size themselves, so the two controls that
-            // move it follow the multiplier rather than look live while ignored.
+            // Above 1x the multiplier sets the scene's size itself, so the two controls
+            // that move it follow the multiplier rather than look live while ignored.
             showSceneScaleOptions()
         }
         switch(R.id.load_scale, prefs.loadScale) { prefs.loadScale = it; presetTouched() }
@@ -891,7 +891,7 @@ class SettingsActivity : AppCompatActivity() {
     /**
      * Match render quality and Lower quality when hot both move the scene's drawn size
      * (PES17_SCENE_SCALE, PES17_HEAT_SCALE), which the runtime reads only at 1x internal
-     * resolution: at 2x and 3x the multiplier sets that size itself. They stay on the page
+     * resolution and below: above 1x the multiplier sets that size itself. They stay on the page
      * -- dimmed, with the reason under them -- rather than vanish or look live while ignored,
      * as the 30 FPS refresh choice does while frame generation owns 60 Hz.
      */

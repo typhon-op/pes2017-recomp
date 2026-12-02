@@ -1,6 +1,8 @@
 #include "settings.h"
 
 #include <algorithm>
+#include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <map>
@@ -17,6 +19,12 @@ namespace
         std::ofstream file(kFile, std::ios::trunc);
         for (const auto& [name, value] : g_kept) file << name << '=' << value << '\n';
     }
+
+    // The nearest quarter, since the runtime rounds the scale to one.
+    float Quarter(float scale)
+    {
+        return float(std::round(double(scale) * 4.0) / 4.0);
+    }
 }
 
 void settings::Load()
@@ -32,15 +40,18 @@ void settings::Load()
     }
 }
 
-int settings::Scale()
+float settings::Scale()
 {
     const auto kept = g_kept.find("PES17_SCALE");
-    return std::clamp(kept == g_kept.end() ? 1 : std::atoi(kept->second.c_str()), 1, kMaxScale);
+    const float scale = kept == g_kept.end() ? 1.0f : float(std::atof(kept->second.c_str()));
+    return std::clamp(Quarter(scale), kMinScale, kMaxScale);
 }
 
-void settings::SetScale(int scale)
+void settings::SetScale(float scale)
 {
-    g_kept["PES17_SCALE"] = std::to_string(std::clamp(scale, 1, kMaxScale));
+    char text[16];
+    std::snprintf(text, sizeof text, "%.2f", std::clamp(Quarter(scale), kMinScale, kMaxScale));
+    g_kept["PES17_SCALE"] = text;
     Save();
 }
 

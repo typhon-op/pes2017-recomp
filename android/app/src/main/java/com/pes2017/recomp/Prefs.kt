@@ -61,14 +61,21 @@ class Prefs(context: Context) {
         set(value) = store.edit().putFloat(KEY_RESOLUTION, value.coerceIn(0.35f, 1.0f)).apply()
 
     /**
-     * Internal Vulkan render scale multiplier (PES17_SCALE):
-     * 1 = 1x native base dimensions, 2 = 2x multiplier, 3 = 3x multiplier.
+     * Internal Vulkan render scale (PES17_SCALE), in percent: 50 is half the console's
+     * frame each way, 100 native, 300 three times it (GraphicsOptions.INTERNAL_SCALE).
+     * One of the seven options, so what the page shows is what the runtime is given.
      */
     var renderScale: Int
-        get() = GraphicsOptions.normalize(
-            GraphicsOptions.INTERNAL_SCALE,
-            store.getInt(KEY_RENDER_SCALE, 1).coerceIn(1, 3),
-        )
+        get() {
+            // An older build stored a whole multiplier (1-3); a stored one reads as that
+            // many hundredths, and none stored is native.
+            val stored = store.getInt(KEY_RENDER_SCALE, 0)
+            val percent = if (stored in 1..3) stored * 100 else stored
+            return GraphicsOptions.normalize(
+                GraphicsOptions.INTERNAL_SCALE,
+                if (percent <= 0) 100 else percent,
+            )
+        }
         set(value) = store.edit()
             .putInt(KEY_RENDER_SCALE, GraphicsOptions.normalize(GraphicsOptions.INTERNAL_SCALE, value))
             .apply()
@@ -133,14 +140,23 @@ class Prefs(context: Context) {
         set(value) = store.edit().putBoolean(KEY_CROWD, value).apply()
 
     /**
-     * The internal multiplier the player had before a preset pinned one (0 when no
-     * preset is pinning it). DeviceProfile.Tier.LOWEST pins 1x; this is what the
-     * next preset that does not pin one puts back, so a switch away from Lowest
+     * The internal scale in percent the player had before a preset pinned one (0 when
+     * no preset is pinning it). DeviceProfile.Tier.LOWEST pins 100%; this is what
+     * the next preset that does not pin one puts back, so a switch away from Lowest
      * restores the player's own value instead of leaving the lowest one behind.
      */
     var renderScaleBeforePin: Int
-        get() = store.getInt(KEY_RENDER_SCALE_BEFORE, 0)
-        set(value) = store.edit().putInt(KEY_RENDER_SCALE_BEFORE, value).apply()
+        get() {
+            // A value stored by an older build is a whole multiplier (1-3), not a percent.
+            val stored = store.getInt(KEY_RENDER_SCALE_BEFORE, 0)
+            val percent = if (stored in 1..3) stored * 100 else stored
+            return if (percent <= 0) 0
+                   else GraphicsOptions.normalize(GraphicsOptions.INTERNAL_SCALE, percent)
+        }
+        set(value) = store.edit()
+            .putInt(KEY_RENDER_SCALE_BEFORE,
+                if (value <= 0) 0 else GraphicsOptions.normalize(GraphicsOptions.INTERNAL_SCALE, value))
+            .apply()
 
     /** Bug-hunting experiments (Settings > Experiments); each is sent to the runtime at the next start. */
     var arenaMB: Int   // 0 = automatic

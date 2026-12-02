@@ -72,11 +72,12 @@ object DeviceProfile {
          */
         val crowd: Boolean,
         /**
-         * Internal resolution (PES17_SCALE: the console's frame, twice it, three times
-         * it), or 0 for "this preset does not pin it" -- what High, Medium and Low do,
-         * because a preset never resets a multiplier the player chose for this phone.
-         * [Tier.LOWEST] pins it to 1x, the cheapest, and [scaleShift] is what puts the
-         * player's own value back when a later preset stops pinning it.
+         * Internal resolution in percent (PES17_SCALE: half the console's frame to three
+         * times it, GraphicsOptions.INTERNAL_SCALE), or 0 for "this preset does not pin
+         * it" -- what High, Medium and Low do, because a preset never resets a scale the
+         * player chose for this phone. [Tier.LOWEST] pins it to 100%, the cheapest, and
+         * [scaleShift] is what puts the player's own value back when a later preset stops
+         * pinning it.
          */
         val renderScale: Int = 0,
     )
@@ -106,7 +107,7 @@ object DeviceProfile {
         Tier.LOW -> Preset(60, multisampling = false, fsr = false, fpsLimit = 30, lowMemory = false, heatScale = true, loadScale = true, maxAniso = 2, crowd = true)
         // Lowest: the Helio G85 baseline at 30 FPS. Each of these is the cheapest
         // value the page itself offers, not an invented one -- 50% is the smallest
-        // scene in GraphicsOptions.SCENE_PERCENT, 1x the smallest internal scale,
+        // scene in GraphicsOptions.SCENE_PERCENT, 100% the smallest internal scale,
         // 1x the smallest anisotropy, 30 the lowest limit.
         //
         // The two rules stay on: the heat rule is what lets the scene give ground
@@ -125,7 +126,7 @@ object DeviceProfile {
         // smallest value would evict and re-upload textures: that spends frame time
         // to save memory this preset has already saved elsewhere -- no MSAA
         // attachments, a 50% scene, no FSR target, no vertex shadow buffer.
-        Tier.LOWEST -> Preset(50, multisampling = false, fsr = false, fpsLimit = 30, lowMemory = true, heatScale = true, loadScale = true, maxAniso = 1, crowd = false, renderScale = 1)
+        Tier.LOWEST -> Preset(50, multisampling = false, fsr = false, fpsLimit = 30, lowMemory = true, heatScale = true, loadScale = true, maxAniso = 1, crowd = false, renderScale = 100)
     }
 
     /**

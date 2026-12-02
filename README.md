@@ -68,7 +68,7 @@ Game files go to `Android/data/com.pes2017.recomp/files/game/` (about 6.5 GB; pl
 ## Features
 
 - **Install from the app:** pick your disc folder or ISO; an interrupted copy carries on where it stopped.
-- **Picture settings:** display resolution, internal render multiplier (1x to 3x), match render quality, FSR
+- **Picture settings:** display resolution, internal render scale (0.5x to 3x), match render quality, FSR
   sharpening upscale, multisampling for clean pitch lines, and a larger match ball that is easier to follow on a
   small screen.
 - **Widescreen:** fills the whole phone screen instead of showing black bars.

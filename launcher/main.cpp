@@ -440,8 +440,15 @@ namespace
                 player = (player + 1) % players.size();
                 break;
             case Action::Resolution:
-                settings::SetScale(settings::Scale() % settings::kMaxScale + 1);
+            {
+                // The choice after the one kept, wrapping: a value written by hand
+                // that is none of them goes back to the first.
+                static constexpr float kScales[] = { 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f, 3.0f };
+                const float* const kept = std::find(kScales, kScales + 7, settings::Scale());
+                settings::SetScale(kept == kScales + 7 || kept + 1 == kScales + 7
+                                       ? kScales[0] : kept[1]);
                 break;
+            }
             case Action::FpsLimit:
             {
                 // The choice after the one kept; one written by hand that is
@@ -737,12 +744,19 @@ namespace
                 return &entries.back();
             };
             static const char* const kSizes[] = { "720P", "1440P", "4K" };
-            const int scale = settings::Scale();
-            add(Action::Resolution, std::string("RESOLUTION ") + kSizes[scale - 1], "RESOLUTION",
-                std::string("The size the game draws at, whatever the window's: now ") + std::to_string(1280 * scale) + "x" +
-                std::to_string(720 * scale) + (scale == 1 ? ", the console's own." : ".") +
-                "\n\nChoose to go to the next: 720p, 1440p, 4K. A larger one is sharper and needs a faster graphics card: "
-                "1440p draws four times the pixels and 4K nine times."
+            const float scale = settings::Scale();
+            const int whole = int(std::lround(scale));
+            const bool named = scale == float(whole) && whole >= 1 && whole <= 3;
+            add(Action::Resolution,
+                std::string("RESOLUTION ") +
+                    (named ? kSizes[whole - 1] : std::to_string(int(std::lround(scale * 100))) + "%"),
+                "RESOLUTION",
+                std::string("The size the game draws at, whatever the window's: now ") +
+                std::to_string(int(std::lround(1280 * scale))) + "x" +
+                std::to_string(int(std::lround(720 * scale))) + (scale == 1.0f ? ", the console's own." : ".") +
+                "\n\nChoose to go to the next: half the console's frame, three quarters of it, the console's own, "
+                "a quarter over, one and a half, twice, three times. A larger one is sharper and needs a faster "
+                "graphics card; a smaller one needs less."
                 "\n\nIt applies to the campaign and the multiplayer, from the next time either is started.");
             const int limit = settings::FpsLimit();
             add(Action::FpsLimit, "FPS LIMIT " + (limit ? std::to_string(limit) : std::string("NONE")), "FPS LIMIT",
