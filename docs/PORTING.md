@@ -216,7 +216,9 @@ teams: 262,886 there is R. Carroll in Northern Ireland's squad. The screen shows
 grouped by block, and for the generic block adds the real name where the community "PES 2017
 fake players" list has one (`runtime/save/pes2017_fake_players.cpp`, keyed by the stored ID);
 that list names 245 of the 596 generic IDs the tested ML and BAL saves contain, so the rest
-show the ID alone. The Save
+show the ID alone. The table keeps the document's REAL ID column beside each ID and the save
+test fails if any row breaks ID = 262,144 + REAL ID, so a mistyped ID cannot show another
+player's name. The Save
 Editor shows that table read-only in the ML and BAL tabs (clubs, short names, ids and squad
 player ids); the value search and offset patch remain the only writes.
 

@@ -452,6 +452,14 @@ int main()
         ExpectInt("generic block id", (long)club.squad[29].id, 262344);
         Expect("generic block set", club.squad[29].set == save::CareerPlayerSet::Generic);
         Expect("an unlisted generic ID has no name", save::FakePlayerName(262344) == nullptr);
+        // Every row must obey the document's ID = 262,144 + REAL ID rule, and be
+        // sorted without duplicates: a mistyped ID would name another player.
+        const int tableErrors = save::FakePlayerTableErrors();
+        if (tableErrors)
+            std::printf("  %d fake-players row(s) break ID = 262,144 + REAL ID or the order\n",
+                        tableErrors);
+        ExpectInt("the fake-players table matches the document's REAL ID column",
+                  (long)tableErrors, 0);
         Expect("the fake-players list names 262886",
                std::string(save::FakePlayerName(262886) ? save::FakePlayerName(262886) : "") ==
                    "R. CARROLL");

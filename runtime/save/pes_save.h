@@ -223,6 +223,13 @@ namespace save
      */
     const char* FakePlayerName(uint32_t id);
 
+    /**
+     * How many rows of that table break the list's rule ID = 262,144 + REAL ID,
+     * or are out of order. Zero is the only good answer: a mistyped ID would
+     * otherwise return another player's name. Exposed for the save test.
+     */
+    int FakePlayerTableErrors();
+
     /** The block sizes a decrypted PES 2017 file header declares. */
     bool HeaderSizes(const uint8_t header[kFileHeader], uint32_t& dataSize, uint32_t& logoSize,
                      uint32_t& descriptionSize, uint32_t& serialChars);
