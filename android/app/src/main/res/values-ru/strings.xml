@@ -18,7 +18,7 @@
     <string name="qg_title">Графика и производительность</string>
     <string name="qg_preset">Профиль</string>
     <string name="qg_scene">Разрешение сцены</string>
-    <string name="qg_scale">Внутреннее разрешение</string>
+    <string name="qg_scale">Внутренний рендеринг</string>
     <string name="qg_fps">Ограничение частоты кадров</string>
     <string name="qg_msaa">Сглаживание (MSAA)</string>
     <string name="qg_fsr">Масштабирование FSR</string>
@@ -274,8 +274,8 @@
     <string name="section_files">Файлы игры</string>
     <string name="resolution">Разрешение экрана: %1$d %%</string>
     <string name="resolution_hint">Сколько пикселей рисуется на экране, как доля от него. Экран растягивает результат. PES рисует фиксированно в 1280×720, поэтому это в основном обмен чёткости на батарею.</string>
-    <string name="render_scale">Внутренний множитель рендеринга: %1$dx</string>
-    <string name="render_scale_hint">Рисует матч в 2x или 3x от консольных 1280×720 (PES17_SCALE). Требует много GPU; оставьте 1x, если у телефона нет запаса.</string>
+    <string name="render_scale">Внутренний рендеринг: %1$s</string>
+    <string name="render_scale_hint">0,5x и 0,75x дают соответствие меньше, чем 1280×720 консоли для более слабого телефона; 1х родной. 1.25x и 1.5x запрашивают у среды выполнения кадр большего размера, который отрисовывается целыми шагами, поэтому оба используют кадр 2x (PES17_SCALE). Вступает в силу при следующем запуске.</string>
     <string name="msaa">Сглаживание краёв (мультисэмплинг)</string>
     <string name="msaa_hint">Не даёт тонким линиям поля рассыпаться в пунктир. На большинстве телефонов дёшево; выключите, если матч подтормаживает.</string>
     <string name="prefer_60">Заблокировать экран на 60 Гц</string>
@@ -326,7 +326,7 @@
     <string name="audio_on">Звук</string>
     <string name="touch_controls">Экранные кнопки</string>
     <string name="use_gamepad">Использовать физический геймпад</string>
-    <string name="gamepad_p2">Физический геймпад — игрок 2 (тест)</string>
+    <string name="gamepad_p2">Физический контроллер — игрок 2.</string>
     <string name="gamepad_p2_hint">Экранные кнопки остаются игроком 1; первый физический геймпад управляет игроком 2. Действует при запуске матча.</string>
     <string name="gamepad_hint">Выключите, чтобы полностью игнорировать геймпады. Некоторые телефоны сообщают об аксессуаре как о геймпаде с нецентрированным стиком, из-за чего игрок бежит сам.</string>
     <string name="vibration">Тактильный отклик (вся вибрация)</string>
@@ -510,7 +510,7 @@
     <string name="language_hint">Все экраны показываются на этом языке. Выбор сохраняется при закрытии приложения и применяется сразу при смене.</string>
     <string name="on">Вкл.</string>
     <string name="off">Выкл.</string>
-    <string name="qg_hint">Движок читает эти настройки при старте матча. 1x = 1280x720; 2x и 3x — для мощных GPU.</string>
+    <string name="qg_hint">Рендерер считывает их, когда начинается матч. 1x = 1280x720; нижний отрисовывает меньше, а 1,25x и 1,5x используют 2x кадр среды выполнения.</string>
     <string name="menu_confirm">ПОДТВЕРДИТЬ</string>
     <string name="menu_cancel">ОТМЕНА</string>
     <string name="menu_prompt_confirm">A  %1$s     B  ОТМЕНА</string>
@@ -639,7 +639,7 @@
     <string name="stick_switch_manual">Вручную</string>
     <string name="stick_switch_manual_detail">Выбираете кнопкой MATCH/MENU</string>
     <string name="stick_switch_hint">Стик MATCH ускоряется, когда палец доходит до края. Стик MENU никогда не шлёт R1, поэтому меню не может поехать. В режиме «авто» переключатель двигается сам; нажатие на кнопку переопределяет его до следующего старта матча, паузы или меню.</string>
-    <string name="qg_scale_value">%1$dx</string>
+    <string name="qg_scale_value">%1$s</string>
     <string name="qg_scene_value">%1$d%%</string>
     <string name="qg_fps_value">%1$d FPS</string>
     <string name="allow_all_files">Разрешить доступ ко всем файлам</string>
@@ -799,6 +799,18 @@
     <string name="save_editor_none">Нет сохранений в %1$s</string>
     <string name="save_editor_found">%1$d сохранений в %2$s</string>
     <string name="save_editor_auto_backup">Автокопия · %1$s · %2$d КБ</string>
+    <string name="save_editor_refresh">ОБНОВИТЬ</string>
+    <string name="save_editor_found_of">%1$d из %2$d сохранений PES · %3$s</string>
+    <string name="save_editor_empty_title">Нет сохранений для показа</string>
+    <string name="save_editor_folder_missing_body">Игра ещё не сохранялась, поэтому этой папки нет:\n%1$s</string>
+    <string name="save_editor_folder_unreadable_title">Не удаётся прочитать папку сохранений</string>
+    <string name="save_editor_folder_unreadable_body">Android не разрешает этому приложению читать:\n%1$s\n\nПроверьте, что у приложения по-прежнему есть доступ к хранилищу телефона.</string>
+    <string name="save_editor_empty_body">Папка пуста:\n%1$s\n\nИгра создаёт сохранения при первом сохранении.</string>
+    <string name="save_editor_unrecognised_title">Сохранения PES не распознаны</string>
+    <string name="save_editor_unrecognised_body">Найдено файлов: %1$d в %2$s, но ни один не является сохранением PES 2017, которое открывает этот редактор.\n\n%3$s</string>
+    <string name="save_editor_tab_empty_title">В этом разделе нет сохранений</string>
+    <string name="save_editor_tab_empty_body">Найдено сохранений PES: %1$d в %2$s на другой вкладке. Используйте вкладки выше.</string>
+    <string name="save_editor_no_backups_title">Нет автоматических копий</string>
     <string name="save_editor_no_backups">Автокопий пока нет. Копия создаётся при каждом запуске из меню.</string>
     <string name="save_editor_backups_found">Автокопий: %1$d</string>
     <string name="save_editor_kind">Тип файла: %1$s</string>
@@ -860,4 +872,6 @@
     <string name="save_pos_rwf">RWF</string>
     <string name="save_pos_ss">SS</string>
     <string name="save_pos_cf">CF</string>
+    <string name="language_name_hi">हिन्दी</string>
+    <string name="language_name_id">Bahasa Indonesia</string>
 </resources>

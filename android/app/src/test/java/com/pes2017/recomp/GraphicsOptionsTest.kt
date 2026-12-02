@@ -13,25 +13,52 @@ import org.junit.Test
 class GraphicsOptionsTest {
 
     @Test
-    fun internalResolutionKeepsItsThreeOptions() {
-        assertArrayEquals(intArrayOf(1, 2, 3), GraphicsOptions.INTERNAL_SCALE)
+    fun internalRenderOffersTheFiveMultipliers() {
+        assertArrayEquals(intArrayOf(50, 75, 100, 125, 150), GraphicsOptions.INTERNAL_PERCENT)
     }
 
     @Test
-    fun internalResolutionCyclesBackTo1x() {
-        assertEquals(2, GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, 1, 1))
-        assertEquals(3, GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, 2, 1))
-        // The press after 3x is 1x: the one the page used to swallow.
-        assertEquals(1, GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, 3, 1))
+    fun internalRenderCycles50To150AndBack() {
+        assertEquals(75, GraphicsOptions.step(GraphicsOptions.INTERNAL_PERCENT, 50, 1))
+        assertEquals(125, GraphicsOptions.step(GraphicsOptions.INTERNAL_PERCENT, 100, 1))
+        // The press after 1.5x is 0.5x: one press is one option, never a jump.
+        assertEquals(50, GraphicsOptions.step(GraphicsOptions.INTERNAL_PERCENT, 150, 1))
+        assertEquals(150, GraphicsOptions.step(GraphicsOptions.INTERNAL_PERCENT, 50, -1))
     }
 
     @Test
-    fun sceneQualityOnlyAppliesAtOneX() {
-        // PES17_SCENE_SCALE and PES17_HEAT_SCALE are read only at PES17_SCALE=1: at 2x and
-        // 3x the multiplier sets the scene's size, so both pages disable those controls.
-        assertTrue(GraphicsOptions.sceneScaleApplies(1))
-        assertFalse(GraphicsOptions.sceneScaleApplies(2))
-        assertFalse(GraphicsOptions.sceneScaleApplies(3))
+    fun theMultiplierPrintsWithDecimalsOnlyWhereItNeedsThem() {
+        assertEquals("0.5x", GraphicsOptions.multiplierLabel(50))
+        assertEquals("0.75x", GraphicsOptions.multiplierLabel(75))
+        assertEquals("1x", GraphicsOptions.multiplierLabel(100))
+        assertEquals("1.25x", GraphicsOptions.multiplierLabel(125))
+        assertEquals("1.5x", GraphicsOptions.multiplierLabel(150))
+    }
+
+    @Test
+    fun aboveNativeUsesTheRuntimesSmallestWholeStep() {
+        // PES17_SCALE is a whole multiplier: 1.25x and 1.5x both ask for 2x.
+        assertEquals(1, GraphicsOptions.frameScale(50))
+        assertEquals(1, GraphicsOptions.frameScale(100))
+        assertEquals(2, GraphicsOptions.frameScale(125))
+        assertEquals(2, GraphicsOptions.frameScale(150))
+        // Below native the multiplier is the scene's own size; at native the player's
+        // scene setting is.
+        assertEquals(50, GraphicsOptions.scenePercent(50, 75))
+        assertEquals(75, GraphicsOptions.scenePercent(75, 75))
+        assertEquals(75, GraphicsOptions.scenePercent(100, 75))
+    }
+
+    @Test
+    fun sceneQualityOnlyAppliesAtNative() {
+        // PES17_SCENE_SCALE and PES17_HEAT_SCALE are read only at the native multiplier:
+        // below it the multiplier sets the scene's size, above it the frame multiplier
+        // does, so both pages disable those controls there.
+        assertTrue(GraphicsOptions.sceneScaleApplies(100))
+        assertFalse(GraphicsOptions.sceneScaleApplies(50))
+        assertFalse(GraphicsOptions.sceneScaleApplies(75))
+        assertFalse(GraphicsOptions.sceneScaleApplies(125))
+        assertFalse(GraphicsOptions.sceneScaleApplies(150))
     }
 
     @Test
@@ -92,8 +119,8 @@ class GraphicsOptionsTest {
         assertEquals(100, GraphicsOptions.normalize(GraphicsOptions.SCENE_PERCENT, 100))
         assertEquals(50, GraphicsOptions.normalize(GraphicsOptions.SCENE_PERCENT, 49))
         assertEquals(75, GraphicsOptions.step(GraphicsOptions.SCENE_PERCENT, 55, 1))
-        assertEquals(1, GraphicsOptions.normalize(GraphicsOptions.INTERNAL_SCALE, 0))
-        assertEquals(3, GraphicsOptions.normalize(GraphicsOptions.INTERNAL_SCALE, 4))
+        assertEquals(50, GraphicsOptions.normalize(GraphicsOptions.INTERNAL_PERCENT, 0))
+        assertEquals(150, GraphicsOptions.normalize(GraphicsOptions.INTERNAL_PERCENT, 400))
         assertEquals(60, GraphicsOptions.normalize(GraphicsOptions.FPS_LIMIT, 58))
         assertEquals(30, GraphicsOptions.normalize(GraphicsOptions.FPS_LIMIT, 1))
     }
@@ -101,7 +128,7 @@ class GraphicsOptionsTest {
     @Test
     fun everyPressAdvancesExactlyOneOptionAndAFullTurnReturns() {
         for (options in listOf(
-            GraphicsOptions.INTERNAL_SCALE,
+            GraphicsOptions.INTERNAL_PERCENT,
             GraphicsOptions.SCENE_PERCENT,
             GraphicsOptions.FPS_LIMIT,
         )) {

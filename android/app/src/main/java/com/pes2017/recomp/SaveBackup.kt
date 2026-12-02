@@ -28,11 +28,27 @@ object SaveBackup {
     private const val PREFIX = "saves/"
     private const val KEEP_AUTOMATIC = 5
 
+    /**
+     * Every folder the saves can be in, most likely first: beside the chosen
+     * game folder (what the runtime uses), then the app's own external saves
+     * folder and its internal one. A game folder that was forgotten after a
+     * reinstall must not make the saves look missing.
+     */
+    fun savesCandidates(context: Context, prefs: Prefs): List<File> {
+        val found = mutableListOf<File>()
+        val game = prefs.gameDirectory.ifEmpty { null }?.let { File(it) }
+        if (game != null) found += File(game.parentFile ?: game, "saves")
+        context.getExternalFilesDir(null)?.let { found += File(it, "saves") }
+        found += File(context.filesDir, "saves")
+        return found.distinctBy { it.absolutePath }
+    }
+
     /** The folder the runtime saves into for the chosen game folder. */
     fun savesDir(context: Context, prefs: Prefs): File {
-        val game = prefs.gameDirectory.ifEmpty { null }?.let { File(it) }
-        val base = context.getExternalFilesDir(null) ?: context.filesDir
-        return File(game?.parentFile ?: base, "saves")
+        val candidates = savesCandidates(context, prefs)
+        return candidates.firstOrNull { it.isDirectory }
+            ?: candidates.firstOrNull { it.exists() }
+            ?: candidates.first()
     }
 
     /** Where the automatic backups are kept: the app's own folder, so no permission is needed. */

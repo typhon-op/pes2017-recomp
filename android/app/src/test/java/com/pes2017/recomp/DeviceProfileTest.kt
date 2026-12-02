@@ -90,7 +90,7 @@ class DeviceProfileTest {
         // internal multiplier: the three levers Low leaves alone.
         assertTrue(lowest.lowMemory)
         assertFalse(lowest.crowd)
-        assertEquals(1, lowest.renderScale)
+        assertEquals(100, lowest.renderScale)
     }
 
     @Test
@@ -104,7 +104,7 @@ class DeviceProfileTest {
             assertTrue("${tier} aniso ${p.maxAniso}", GraphicsOptions.MAX_ANISO.contains(p.maxAniso))
             assertTrue("${tier} fps ${p.fpsLimit}", GraphicsOptions.FPS_LIMIT.contains(p.fpsLimit))
             assertTrue("${tier} scale ${p.renderScale}",
-                p.renderScale == 0 || GraphicsOptions.INTERNAL_SCALE.contains(p.renderScale))
+                p.renderScale == 0 || GraphicsOptions.INTERNAL_PERCENT.contains(p.renderScale))
         }
     }
 
@@ -127,7 +127,9 @@ class DeviceProfileTest {
         // frame at half scale, which is what the page already offers and the smallest
         // size the renderer has been exercised at.
         assertEquals(GraphicsOptions.SCENE_PERCENT.first(), preset(DeviceProfile.Tier.LOWEST).sceneScalePercent)
-        assertEquals(GraphicsOptions.INTERNAL_SCALE.first(), preset(DeviceProfile.Tier.LOWEST).renderScale)
+        // 100 is 1x, the native multiplier; the page's cheaper 0.5x stays the player's
+        // own choice and no preset pins it.
+        assertEquals(100, preset(DeviceProfile.Tier.LOWEST).renderScale)
         assertEquals(GraphicsOptions.MAX_ANISO.first(), preset(DeviceProfile.Tier.LOWEST).maxAniso)
     }
 
@@ -258,58 +260,58 @@ class DeviceProfileTest {
         val lowest = preset(DeviceProfile.Tier.LOWEST)
         val medium = preset(DeviceProfile.Tier.MEDIUM)
 
-        val pinned = DeviceProfile.scaleShift(lowest, currentScale = 2, pinnedBefore = 0)
-        assertEquals(1, pinned.scale)
-        assertEquals(2, pinned.pinnedBefore)
+        val pinned = DeviceProfile.scaleShift(lowest, currentScale = 150, pinnedBefore = 0)
+        assertEquals(100, pinned.scale)
+        assertEquals(150, pinned.pinnedBefore)
         assertFalse(lowest.crowd)
 
         assertTrue(medium.crowd)
         val restored = DeviceProfile.scaleShift(medium, pinned.scale, pinned.pinnedBefore)
-        assertEquals(2, restored.scale)
+        assertEquals(150, restored.scale)
         assertEquals(0, restored.pinnedBefore)
 
         // High does the same, and both put the crowd back.
         assertTrue(preset(DeviceProfile.Tier.HIGH).crowd)
-        assertEquals(2, DeviceProfile.scaleShift(preset(DeviceProfile.Tier.HIGH), 1, 2).scale)
+        assertEquals(150, DeviceProfile.scaleShift(preset(DeviceProfile.Tier.HIGH), 100, 150).scale)
     }
 
 
     @Test
     fun aPresetThatDoesNotPinLeavesThePlayersMultiplierAlone() {
-        // Medium chosen with no pin behind it: a chosen 3x stays 3x, and so does 1x.
-        assertEquals(DeviceProfile.ScaleShift(3, 0), DeviceProfile.scaleShift(preset(DeviceProfile.Tier.MEDIUM), 3, 0))
-        assertEquals(DeviceProfile.ScaleShift(1, 0), DeviceProfile.scaleShift(preset(DeviceProfile.Tier.LOW), 1, 0))
-        assertEquals(DeviceProfile.ScaleShift(2, 0), DeviceProfile.scaleShift(preset(DeviceProfile.Tier.HIGH), 2, 0))
+        // Medium chosen with no pin behind it: a chosen 1.5x stays 1.5x, and so does 1x.
+        assertEquals(DeviceProfile.ScaleShift(150, 0), DeviceProfile.scaleShift(preset(DeviceProfile.Tier.MEDIUM), 150, 0))
+        assertEquals(DeviceProfile.ScaleShift(100, 0), DeviceProfile.scaleShift(preset(DeviceProfile.Tier.LOW), 100, 0))
+        assertEquals(DeviceProfile.ScaleShift(125, 0), DeviceProfile.scaleShift(preset(DeviceProfile.Tier.HIGH), 125, 0))
     }
 
     @Test
     fun choosingLowestTwiceRemembersTheFirstValueItOverrode() {
         // Pressing Lowest again must not remember its own 1x as the value to restore.
-        val first = DeviceProfile.scaleShift(preset(DeviceProfile.Tier.LOWEST), 2, 0)
+        val first = DeviceProfile.scaleShift(preset(DeviceProfile.Tier.LOWEST), 150, 0)
         val again = DeviceProfile.scaleShift(preset(DeviceProfile.Tier.LOWEST), first.scale, first.pinnedBefore)
-        assertEquals(1, again.scale)
-        assertEquals(2, again.pinnedBefore)
+        assertEquals(100, again.scale)
+        assertEquals(150, again.pinnedBefore)
     }
 
     @Test
     fun lowestWithNoStoredChoiceLeavesNothingToRestore() {
         // A fresh install is already at 1x: the pin remembers nothing, and the next
         // preset keeps 1x rather than inventing a value.
-        val pinned = DeviceProfile.scaleShift(preset(DeviceProfile.Tier.LOWEST), 1, 0)
-        assertEquals(1, pinned.scale)
+        val pinned = DeviceProfile.scaleShift(preset(DeviceProfile.Tier.LOWEST), 100, 0)
+        assertEquals(100, pinned.scale)
         assertEquals(0, pinned.pinnedBefore)
-        assertEquals(1, DeviceProfile.scaleShift(preset(DeviceProfile.Tier.MEDIUM), pinned.scale, pinned.pinnedBefore).scale)
+        assertEquals(100, DeviceProfile.scaleShift(preset(DeviceProfile.Tier.MEDIUM), pinned.scale, pinned.pinnedBefore).scale)
     }
 
     @Test
     fun everyRestoredMultiplierIsAnOptionThePageOffers() {
         for (tier in DeviceProfile.Tier.values()) {
-            for (current in GraphicsOptions.INTERNAL_SCALE) {
-                for (before in 0 until 4) {
+            for (current in GraphicsOptions.INTERNAL_PERCENT) {
+                for (before in listOf(0) + GraphicsOptions.INTERNAL_PERCENT.toList()) {
                     val shift = DeviceProfile.scaleShift(preset(tier), current, before)
                     assertTrue("$tier from $current with $before -> ${shift.scale}",
-                        GraphicsOptions.INTERNAL_SCALE.contains(shift.scale))
-                    assertTrue(shift.pinnedBefore == 0 || GraphicsOptions.INTERNAL_SCALE.contains(shift.pinnedBefore))
+                        GraphicsOptions.INTERNAL_PERCENT.contains(shift.scale))
+                    assertTrue(shift.pinnedBefore == 0 || GraphicsOptions.INTERNAL_PERCENT.contains(shift.pinnedBefore))
                 }
             }
         }

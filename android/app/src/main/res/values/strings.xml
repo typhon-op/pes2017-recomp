@@ -19,12 +19,12 @@
     <string name="qg_title">Graphics &amp; performance</string>
     <string name="qg_preset">Preset</string>
     <string name="qg_scene">Scene resolution</string>
-    <string name="qg_scale">Internal resolution</string>
+    <string name="qg_scale">Internal render</string>
     <string name="qg_fps">Frame rate limit</string>
     <!-- The value column of the three rows above. They are format strings on
          purpose, and a name is never one, so "%1$DX", "%1$D%%" and "%1$D"
          cannot reach the player as text; they read "3x", "75%" and "45 FPS". -->
-    <string name="qg_scale_value">%1$dx</string>
+    <string name="qg_scale_value">%1$s</string>
     <string name="qg_scene_value">%1$d%%</string>
     <string name="qg_fps_value">%1$d FPS</string>
     <string name="qg_msaa">Anti-aliasing (MSAA)</string>
@@ -382,8 +382,8 @@
     <string name="section_files">Game files</string>
     <string name="resolution">Display resolution: %1$d%%</string>
     <string name="resolution_hint">How many pixels are drawn on the screen, as a share of it. The display scales the result up. PES draws at a fixed 1280\u00d7720, so this mostly trades sharpness for battery.</string>
-    <string name="render_scale">Internal render multiplier: %1$dx</string>
-    <string name="render_scale_hint">Draws the match at 2x or 3x the console\u2019s 1280\u00d7720 (PES17_SCALE). Needs a lot of GPU; leave at 1x unless the phone has room to spare.</string>
+    <string name="render_scale">Internal render: %1$s</string>
+    <string name="render_scale_hint">0.5x and 0.75x draw the match smaller than the console\u2019s 1280\u00d7720 for a weaker phone; 1x is native. 1.25x and 1.5x ask the runtime for a bigger frame, which it draws in whole steps, so both use its 2x frame (PES17_SCALE). Takes effect at the next start.</string>
     <string name="msaa">Smooth edges (multisampling)</string>
     <string name="msaa_hint">Keeps thin pitch lines from breaking into dashes. Cheap on most phones; turn it off if the match stutters.</string>
     <string name="prefer_60">Lock display to 60 Hz</string>
@@ -443,7 +443,7 @@
     <string name="audio_on">Sound</string>
     <string name="touch_controls">On-screen controls</string>
     <string name="use_gamepad">Use a physical controller</string>
-    <string name="gamepad_p2">Physical controller is player 2 (testing)</string>
+    <string name="gamepad_p2">Physical controller is player 2</string>
     <string name="gamepad_p2_hint">Touch controls stay player 1; the first physical controller drives player 2. Takes effect when a match is started.</string>
     <string name="gamepad_hint">Turn off to ignore controllers entirely. Some phones report an accessory as a gamepad with a stick that is not centred, which makes a player run on his own.</string>
     <string name="vibration">Haptics (all feedback)</string>
@@ -648,6 +648,8 @@
     <string name="language_name_es">Español</string>
     <string name="language_name_ru">Русский</string>
     <string name="language_name_pt">Português (Portugal)</string>
+    <string name="language_name_hi">हिन्दी</string>
+    <string name="language_name_id">Bahasa Indonesia</string>
 
     <!-- PATCHES: the data pack and the edit save beside the game, the backups
          each operation keeps, and the game folder every one of them uses
@@ -847,7 +849,7 @@
     <!-- One-word states, and the prompts the in-game menu draws at its foot. -->
     <string name="on">On</string>
     <string name="off">Off</string>
-    <string name="qg_hint">Renderer reads these as a match starts. 1x = 1280x720; 2x and 3x are for powerful GPUs.</string>
+    <string name="qg_hint">Renderer reads these as a match starts. 1x = 1280x720; lower draws less, and 1.25x and 1.5x use the runtime\u2019s 2x frame.</string>
     <string name="menu_confirm">CONFIRM</string>
     <string name="menu_cancel">CANCEL</string>
     <string name="menu_prompt_confirm">A  %1$s     B  CANCEL</string>
@@ -972,6 +974,18 @@
     <string name="save_editor_none">No saves in %1$s</string>
     <string name="save_editor_found">%1$d saves in %2$s</string>
     <string name="save_editor_auto_backup">Automatic backup · %1$s · %2$d KB</string>
+    <string name="save_editor_refresh">REFRESH</string>
+    <string name="save_editor_found_of">%1$d of %2$d PES saves · %3$s</string>
+    <string name="save_editor_empty_title">No saves to show</string>
+    <string name="save_editor_folder_missing_body">The game has not saved yet, so this folder does not exist:\n%1$s</string>
+    <string name="save_editor_folder_unreadable_title">Saves folder cannot be read</string>
+    <string name="save_editor_folder_unreadable_body">Android is not letting this app read:\n%1$s\n\nCheck that the app still has access to the phone’s storage.</string>
+    <string name="save_editor_empty_body">The folder is empty:\n%1$s\n\nThe game creates its saves the first time it saves.</string>
+    <string name="save_editor_unrecognised_title">No PES saves recognised</string>
+    <string name="save_editor_unrecognised_body">Found %1$d files in %2$s, but none is a PES 2017 save this editor opens.\n\n%3$s</string>
+    <string name="save_editor_tab_empty_title">No saves in this section</string>
+    <string name="save_editor_tab_empty_body">Found %1$d PES saves in %2$s under another tab. Use the tabs above to open them.</string>
+    <string name="save_editor_no_backups_title">No automatic backups</string>
     <string name="save_editor_no_backups">No automatic backups yet. One is taken each time you start from the launcher.</string>
     <string name="save_editor_backups_found">%1$d automatic backups</string>
     <string name="save_editor_kind">File type: %1$s</string>

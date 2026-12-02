@@ -18,7 +18,7 @@
     <string name="qg_title">الرسوميات والأداء</string>
     <string name="qg_preset">إعداد مسبق</string>
     <string name="qg_scene">دقة المشهد</string>
-    <string name="qg_scale">الدقة الداخلية</string>
+    <string name="qg_scale">تقديم داخلي</string>
     <string name="qg_fps">حد معدل الإطارات</string>
     <string name="qg_msaa">إزالة التعرجات (MSAA)</string>
     <string name="qg_fsr">رفع الدقة FSR</string>
@@ -274,8 +274,8 @@
     <string name="section_files">ملفات اللعبة</string>
     <string name="resolution">دقة العرض: %1$d %%</string>
     <string name="resolution_hint">عدد البكسلات المرسومة على الشاشة كنسبة منها. تكبّر الشاشة النتيجة. يرسم PES بدقة ثابتة 1280×720، لذا يقايض هذا الحدة بالبطارية غالبًا.</string>
-    <string name="render_scale">مضاعف العرض الداخلي: %1$dx</string>
-    <string name="render_scale_hint">يرسم المباراة بدقة 2x أو 3x من 1280×720 الخاصة بالمنصة (PES17_SCALE). يحتاج بطاقة قوية؛ اتركه 1x إلا إذا كان الهاتف يملك فائضًا.</string>
+    <string name="render_scale">العرض الداخلي: %1$s</string>
+    <string name="render_scale_hint">0.5x و0.75x يجعلان المطابقة أصغر من 1280×720 الخاصة بوحدة التحكم بالنسبة لهاتف أضعف؛ 1x أصلي. يطلب 1.25x و1.5x من وقت التشغيل إطارًا أكبر، والذي يرسمه بخطوات كاملة، لذا يستخدم كلاهما إطاره 2x (PES17_SCALE). يسري مفعوله في البداية التالية.</string>
     <string name="msaa">حواف ناعمة (مضاعفة العينات)</string>
     <string name="msaa_hint">يمنع خطوط الملعب الرفيعة من التقطّع إلى شُرط. غير مكلف على معظم الهواتف؛ أوقفه إذا تعثّرت المباراة.</string>
     <string name="prefer_60">تثبيت الشاشة على 60 هرتز</string>
@@ -326,7 +326,7 @@
     <string name="audio_on">الصوت</string>
     <string name="touch_controls">عناصر التحكم على الشاشة</string>
     <string name="use_gamepad">استخدام ذراع تحكم فعلية</string>
-    <string name="gamepad_p2">ذراع التحكم الفعلية هي اللاعب 2 (اختبار)</string>
+    <string name="gamepad_p2">وحدة التحكم المادية هي اللاعب 2</string>
     <string name="gamepad_p2_hint">تبقى عناصر اللمس للاعب 1؛ وأول ذراع تحكم فعلية تقود اللاعب 2. يسري عند بدء المباراة.</string>
     <string name="gamepad_hint">أوقفه لتجاهل أذرع التحكم تمامًا. بعض الهواتف تبلّغ عن ملحق كذراع تحكم بعصا غير متمركزة، مما يجعل اللاعب يركض من تلقاء نفسه.</string>
     <string name="vibration">الاهتزاز (كل التغذية الراجعة)</string>
@@ -510,7 +510,7 @@
     <string name="language_hint">تُعرض كل الشاشات بهذه اللغة. يُحفظ الاختيار عند إغلاق التطبيق ويُطبَّق فورًا عند تغييره.</string>
     <string name="on">مشغّل</string>
     <string name="off">متوقف</string>
-    <string name="qg_hint">يقرأ المحرك هذه الإعدادات عند بدء المباراة. 1x = 1280x720؛ و2x و3x لبطاقات الرسوميات القوية.</string>
+    <string name="qg_hint">يقرأ العارض هذه العناصر عند بدء المباراة. 1x = 1280x720; السحب الأقل أقل، ويستخدم 1.25x و1.5x الإطار 2x الخاص بوقت التشغيل.</string>
     <string name="menu_confirm">تأكيد</string>
     <string name="menu_cancel">إلغاء</string>
     <string name="menu_prompt_confirm">A  %1$s     B  إلغاء</string>
@@ -639,7 +639,7 @@
     <string name="stick_switch_manual">يدوي</string>
     <string name="stick_switch_manual_detail">تختارها بزر MATCH/MENU</string>
     <string name="stick_switch_hint">عصا MATCH تركض عندما يبلغ الإبهام الحافة. وعصا MENU لا ترسل R1 أبدًا، فلا يمكن أن تُمرَّر قائمة بها. في الوضع التلقائي يتحرك المفتاح وحده؛ ولمسة على الزر تجاوز ذلك حتى بداية المباراة التالية أو الإيقاف التالي أو القائمة التالية.</string>
-    <string name="qg_scale_value">%1$dx</string>
+    <string name="qg_scale_value">%1$s</string>
     <string name="qg_scene_value">%1$d%%</string>
     <string name="qg_fps_value">%1$d FPS</string>
     <string name="allow_all_files">السماح بالوصول إلى جميع الملفات</string>
@@ -799,6 +799,18 @@
     <string name="save_editor_none">لا حفظ في %1$s</string>
     <string name="save_editor_found">%1$d حفظ في %2$s</string>
     <string name="save_editor_auto_backup">نسخة تلقائية · %1$s · %2$d كيلوبايت</string>
+    <string name="save_editor_refresh">تحديث</string>
+    <string name="save_editor_found_of">%1$d من %2$d حفظ PES · %3$s</string>
+    <string name="save_editor_empty_title">لا حفظ للعرض</string>
+    <string name="save_editor_folder_missing_body">لم تحفظ اللعبة بعد، لذا هذا المجلد غير موجود:\n%1$s</string>
+    <string name="save_editor_folder_unreadable_title">تعذّرت قراءة مجلد الحفظ</string>
+    <string name="save_editor_folder_unreadable_body">لا يسمح Android لهذا التطبيق بقراءة:\n%1$s\n\nتأكد من أن التطبيق ما زال يملك صلاحية الوصول إلى تخزين الهاتف.</string>
+    <string name="save_editor_empty_body">المجلد فارغ:\n%1$s\n\nتنشئ اللعبة حفظها عند أول حفظ.</string>
+    <string name="save_editor_unrecognised_title">لم يُتعرّف على أي حفظ PES</string>
+    <string name="save_editor_unrecognised_body">وُجدت %1$d ملفات في %2$s، لكن أياً منها ليس حفظ PES 2017 يفتحه هذا المحرر.\n\n%3$s</string>
+    <string name="save_editor_tab_empty_title">لا حفظ في هذا القسم</string>
+    <string name="save_editor_tab_empty_body">وُجد %1$d من حفظ PES في %2$s ضمن تبويب آخر. استخدم التبويبات أعلاه.</string>
+    <string name="save_editor_no_backups_title">لا نسخ احتياطية تلقائية</string>
     <string name="save_editor_no_backups">لا نسخ تلقائية بعد. تُؤخذ نسخة عند كل بدء من القائمة.</string>
     <string name="save_editor_backups_found">%1$d نسخ تلقائية</string>
     <string name="save_editor_kind">نوع الملف: %1$s</string>
@@ -860,4 +872,6 @@
     <string name="save_pos_rwf">RWF</string>
     <string name="save_pos_ss">SS</string>
     <string name="save_pos_cf">CF</string>
+    <string name="language_name_hi">हिन्दी</string>
+    <string name="language_name_id">Bahasa Indonesia</string>
 </resources>

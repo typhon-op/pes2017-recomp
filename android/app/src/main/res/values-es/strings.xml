@@ -18,7 +18,7 @@
     <string name="qg_title">Gráficos y rendimiento</string>
     <string name="qg_preset">Ajuste predefinido</string>
     <string name="qg_scene">Resolución de la escena</string>
-    <string name="qg_scale">Resolución interna</string>
+    <string name="qg_scale">renderizado interno</string>
     <string name="qg_fps">Límite de fotogramas</string>
     <string name="qg_msaa">Antialiasing (MSAA)</string>
     <string name="qg_fsr">Escalado FSR</string>
@@ -274,8 +274,8 @@
     <string name="section_files">Archivos del juego</string>
     <string name="resolution">Resolución de pantalla: %1$d %%</string>
     <string name="resolution_hint">Cuántos píxeles se dibujan en pantalla, como parte de ella. La pantalla escala el resultado. PES dibuja a 1280×720 fijos, así que esto cambia sobre todo nitidez por batería.</string>
-    <string name="render_scale">Multiplicador de renderizado interno: %1$dx</string>
-    <string name="render_scale_hint">Dibuja el partido a 2x o 3x el 1280×720 de la consola (PES17_SCALE). Necesita mucha GPU; déjalo en 1x salvo que el móvil vaya sobrado.</string>
+    <string name="render_scale">Representación interna: %1$s</string>
+    <string name="render_scale_hint">0,5x y 0,75x hacen que la coincidencia sea más pequeña que los 1280×720 de la consola para un teléfono más débil; 1x es nativo. 1,25x y 1,5x solicitan al motor de ejecución un fotograma más grande, que dibuja en pasos completos, por lo que ambos utilizan su fotograma 2x (PES17_SCALE). Entra en vigor en el próximo inicio.</string>
     <string name="msaa">Bordes suaves (multisampling)</string>
     <string name="msaa_hint">Evita que las líneas finas del campo se rompan en guiones. Barato en la mayoría de móviles; desactívalo si el partido da tirones.</string>
     <string name="prefer_60">Bloquear la pantalla a 60 Hz</string>
@@ -326,7 +326,7 @@
     <string name="audio_on">Sonido</string>
     <string name="touch_controls">Controles en pantalla</string>
     <string name="use_gamepad">Usar un mando físico</string>
-    <string name="gamepad_p2">El mando físico es el jugador 2 (prueba)</string>
+    <string name="gamepad_p2">El controlador físico es el jugador 2.</string>
     <string name="gamepad_p2_hint">Los controles táctiles siguen siendo el jugador 1; el primer mando físico lleva al jugador 2. Se aplica al empezar un partido.</string>
     <string name="gamepad_hint">Desactívalo para ignorar los mandos por completo. Algunos móviles informan de un accesorio como mando con un stick descentrado, lo que hace que un jugador corra solo.</string>
     <string name="vibration">Respuesta háptica (toda la vibración)</string>
@@ -510,7 +510,7 @@
     <string name="language_hint">Todas las pantallas se muestran en este idioma. La elección se conserva al cerrar la aplicación y se aplica al instante al cambiarla.</string>
     <string name="on">Activado</string>
     <string name="off">Desactivado</string>
-    <string name="qg_hint">El motor lee estos ajustes al empezar un partido. 1x = 1280x720; 2x y 3x son para GPU potentes.</string>
+    <string name="qg_hint">El renderizador los lee cuando comienza una partida. 1x = 1280x720; inferior dibuja menos, y 1,25x y 1,5x utilizan el fotograma 2x del tiempo de ejecución.</string>
     <string name="menu_confirm">CONFIRMAR</string>
     <string name="menu_cancel">CANCELAR</string>
     <string name="menu_prompt_confirm">A  %1$s     B  CANCELAR</string>
@@ -639,7 +639,7 @@
     <string name="stick_switch_manual">Manual</string>
     <string name="stick_switch_manual_detail">Lo eliges con el botón MATCH/MENU</string>
     <string name="stick_switch_hint">El stick MATCH esprinta cuando el pulgar llega al borde. El stick MENU no envía R1, así que no puede desplazar un menú. En automático el cambio se mueve solo; un toque en el botón lo anula hasta el próximo saque de centro, pausa o menú.</string>
-    <string name="qg_scale_value">%1$dx</string>
+    <string name="qg_scale_value">%1$s</string>
     <string name="qg_scene_value">%1$d%%</string>
     <string name="qg_fps_value">%1$d FPS</string>
     <string name="allow_all_files">Permitir el acceso a todos los archivos</string>
@@ -799,6 +799,18 @@
     <string name="save_editor_none">No hay guardados en %1$s</string>
     <string name="save_editor_found">%1$d guardados en %2$s</string>
     <string name="save_editor_auto_backup">Copia automática · %1$s · %2$d KB</string>
+    <string name="save_editor_refresh">ACTUALIZAR</string>
+    <string name="save_editor_found_of">%1$d de %2$d partidas de PES · %3$s</string>
+    <string name="save_editor_empty_title">No hay partidas que mostrar</string>
+    <string name="save_editor_folder_missing_body">El juego aún no ha guardado, así que esta carpeta no existe:\n%1$s</string>
+    <string name="save_editor_folder_unreadable_title">No se puede leer la carpeta de partidas</string>
+    <string name="save_editor_folder_unreadable_body">Android no permite que esta aplicación lea:\n%1$s\n\nComprueba que la aplicación siga teniendo acceso al almacenamiento del teléfono.</string>
+    <string name="save_editor_empty_body">La carpeta está vacía:\n%1$s\n\nEl juego crea sus partidas la primera vez que guarda.</string>
+    <string name="save_editor_unrecognised_title">No se reconoce ninguna partida de PES</string>
+    <string name="save_editor_unrecognised_body">Se encontraron %1$d archivos en %2$s, pero ninguno es una partida de PES 2017 que este editor abra.\n\n%3$s</string>
+    <string name="save_editor_tab_empty_title">No hay partidas en esta sección</string>
+    <string name="save_editor_tab_empty_body">Se encontraron %1$d partidas de PES en %2$s en otra pestaña. Usa las pestañas de arriba.</string>
+    <string name="save_editor_no_backups_title">No hay copias automáticas</string>
     <string name="save_editor_no_backups">Aún no hay copias automáticas. Se hace una al iniciar desde el menú.</string>
     <string name="save_editor_backups_found">%1$d copias automáticas</string>
     <string name="save_editor_kind">Tipo de archivo: %1$s</string>
@@ -860,4 +872,6 @@
     <string name="save_pos_rwf">RWF</string>
     <string name="save_pos_ss">SS</string>
     <string name="save_pos_cf">CF</string>
+    <string name="language_name_hi">हिन्दी</string>
+    <string name="language_name_id">Bahasa Indonesia</string>
 </resources>

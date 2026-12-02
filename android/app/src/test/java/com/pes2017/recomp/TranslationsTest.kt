@@ -84,7 +84,7 @@ class TranslationsTest {
     @Test
     fun everyLanguageIsSupported() {
         // The languages the settings page offers, in the folders that carry them.
-        val offered = setOf("ar", "es", "fr", "pt-rPT", "ru")
+        val offered = setOf("ar", "es", "fr", "hi", "id", "pt-rPT", "ru")
         assertEquals(offered, locales.map { it.name.removePrefix("values-") }.toSet())
     }
 

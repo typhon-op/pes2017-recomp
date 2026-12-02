@@ -513,7 +513,7 @@ class GameActivity : AppCompatActivity(), NativeListener {
         // load again (GameService.kt).
         GameService.start(this)
         Trail.clear(this)
-        pads.firstSlot = if (prefs.padAsPlayer2 && prefs.developerTools) 1 else 0
+        pads.firstSlot = if (prefs.padAsPlayer2) 1 else 0
         pads.setEnabled(prefs.gamepadEnabled)
         pads.refreshDevices()
         startHardwareMonitor()
@@ -941,8 +941,8 @@ class GameActivity : AppCompatActivity(), NativeListener {
         NativeBridge.nativeSetOption("PES17_FULLSCREEN", "1")
         NativeBridge.nativeSetOption("PES17_NO_AUDIO", if (prefs.audioEnabled) "" else "1")
         NativeBridge.nativeSetOption("PES17_NO_MSAA", if (prefs.multisampling) "0" else "1")   // "0", not unset: perf.cpp defaults an unset one to 1
-        if (prefs.renderScale in 1..3) {
-            NativeBridge.nativeSetOption("PES17_SCALE", prefs.renderScale.toString())
+        if (prefs.renderScale in GraphicsOptions.INTERNAL_PERCENT) {
+            NativeBridge.nativeSetOption("PES17_SCALE", GraphicsOptions.frameScale(prefs.renderScale).toString())
         }
         NativeBridge.nativeSetOption("PES17_STUTTERS", "1")
         NativeBridge.nativeSetOption("PES17_BLACK_GUARD", if (prefs.blackGuard) "1" else "")
@@ -954,7 +954,7 @@ class GameActivity : AppCompatActivity(), NativeListener {
         NativeBridge.nativeSetOption("PES17_DYNAMIC_DEPTH_STATE", if (prefs.expDynamicDepth) "1" else "")
         // The port's own switches, from Settings > Performance. Always given,
         // so a player's choice wins over the runtime's per-device defaults.
-        NativeBridge.nativeSetOption("PES17_SCENE_SCALE", String.format(Locale.US, "%.4f", prefs.sceneScalePercent / 100.0))
+        NativeBridge.nativeSetOption("PES17_SCENE_SCALE", String.format(Locale.US, "%.4f", GraphicsOptions.scenePercent(prefs.renderScale, prefs.sceneScalePercent) / 100.0))
         NativeBridge.nativeSetOption("PES17_BALL_SCALE", String.format(Locale.US, "%.2f", prefs.ballScalePercent / 100.0))
         NativeBridge.nativeSetOption("PES17_HEAT_SCALE", if (prefs.heatScale) "1" else "")
         NativeBridge.nativeSetOption("PES17_LOAD_SCALE", if (prefs.loadScale) "1" else "")
@@ -1689,7 +1689,7 @@ class GameActivity : AppCompatActivity(), NativeListener {
         // Without this it stays cut, and every texture is uploaded again on
         // every draw for the rest of the run.
         NativeBridge.nativeRestoreMemory()
-        pads.firstSlot = if (prefs.padAsPlayer2 && prefs.developerTools) 1 else 0
+        pads.firstSlot = if (prefs.padAsPlayer2) 1 else 0
         pads.setEnabled(prefs.gamepadEnabled)
         // Feel settings may have been changed in Settings while the run was away.
         applyInputSettings()

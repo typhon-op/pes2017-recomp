@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A section tab's ink: the accent on the chosen tab, the page's ink on the
+     others. It is a state list rather than one colour because the tab's fill
+     changes with its state too. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:state_selected="true"
+        android:color="?attr/pesAccentText" />
+    <item android:color="?attr/pesText" />
+</selector>

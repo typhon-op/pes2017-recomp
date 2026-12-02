@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- SAVE EDITOR, directly below PATCHES in the main menu. The sections are the
-     game's own save kinds; the list below shows what was found in saves/, and
-     the foot carries the whole-folder export and restore. Laid out like the
-     other launcher pages: the back strip, a panel, a status line. -->
+<!-- SAVE EDITOR, opened from the main menu. The four sections are the game's
+     own save kinds; the card below lists what was found in saves/, and the
+     foot carries the whole-folder export and restore.
+
+     The sections are equal-width tabs whose labels may wrap to two lines, so
+     every one of them stays whole on a portrait phone and in a longer
+     translation (Arabic keeps the Latin MASTER LEAGUE / BECOME A LEGEND, and a
+     narrower screen still fits them). fitsSystemWindows keeps the page out of
+     the status and navigation bars on Android 15's edge-to-edge windows. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/pesPage">
+    android:background="?attr/pesPage"
+    android:fitsSystemWindows="true">
 
     <ImageView
         android:id="@+id/hero_art"
@@ -14,7 +20,7 @@
         android:layout_height="match_parent"
         android:layout_gravity="end"
         android:adjustViewBounds="true"
-        android:alpha="0.14"
+        android:alpha="0.10"
         android:scaleType="fitEnd"
         android:src="@drawable/launcher_players"
         android:importantForAccessibility="no" />
@@ -29,74 +35,146 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginTop="8dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="6dp"
+            android:baselineAligned="false"
             android:orientation="horizontal">
 
             <Button
                 android:id="@+id/save_tab_ml"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/save_editor_ml"
-                android:textAllCaps="false" />
+                style="@style/SaveTab"
+                android:layout_marginStart="3dp"
+                android:text="@string/save_editor_ml" />
 
             <Button
                 android:id="@+id/save_tab_bal"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/save_editor_bal"
-                android:textAllCaps="false" />
+                style="@style/SaveTab"
+                android:layout_marginStart="3dp"
+                android:text="@string/save_editor_bal" />
 
             <Button
                 android:id="@+id/save_tab_edit"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/save_editor_edit"
-                android:textAllCaps="false" />
+                style="@style/SaveTab"
+                android:layout_marginStart="3dp"
+                android:text="@string/save_editor_edit" />
 
             <Button
                 android:id="@+id/save_tab_backup"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/save_editor_backup"
-                android:textAllCaps="false" />
+                style="@style/SaveTab"
+                android:layout_marginStart="3dp"
+                android:text="@string/save_editor_backup" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/save_status"
-            style="@style/SettingLabel"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
-            android:layout_marginTop="4dp"
-            android:text="@string/save_editor_no_folder"
-            android:textSize="12sp"
-            android:textStyle="normal" />
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <ListView
-            android:id="@+id/save_list"
+            <TextView
+                android:id="@+id/save_status"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="middle"
+                android:fontFamily="sans-serif-condensed"
+                android:maxLines="2"
+                android:text="@string/save_editor_no_folder"
+                android:textColor="?attr/pesMuted"
+                android:textSize="11sp" />
+
+            <Button
+                android:id="@+id/save_refresh"
+                style="@style/SaveRefresh"
+                android:layout_marginStart="8dp"
+                android:text="@string/save_editor_refresh" />
+        </LinearLayout>
+
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
             android:layout_marginStart="12dp"
             android:layout_marginEnd="12dp"
-            android:layout_marginTop="4dp"
-            android:divider="?attr/pesMuted"
-            android:dividerHeight="1dp"
-            android:scrollbars="vertical" />
+            android:layout_marginTop="6dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:id="@+id/save_list_card"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_setting_group"
+                android:orientation="vertical"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp">
+
+                <ListView
+                    android:id="@+id/save_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:divider="?attr/pesDivider"
+                    android:dividerHeight="1dp"
+                    android:drawSelectorOnTop="true"
+                    android:listSelector="@drawable/bg_save_pressed"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="2dp"
+                    android:scrollbars="vertical" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/save_empty"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_setting_group"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:paddingTop="20dp"
+                android:paddingBottom="20dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/save_empty_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:textColor="?attr/pesText"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:fontFamily="sans-serif-condensed" />
+
+                <TextView
+                    android:id="@+id/save_empty_body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
+                    android:lineSpacingExtra="2dp"
+                    android:textColor="?attr/pesMuted"
+                    android:textSize="13sp" />
+
+                <Button
+                    android:id="@+id/save_empty_refresh"
+                    style="@style/SaveRefresh"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/save_editor_refresh" />
+            </LinearLayout>
+        </FrameLayout>
 
         <LinearLayout
             android:id="@+id/save_backup_actions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="6dp"
             android:orientation="horizontal"
             android:visibility="gone">
 
@@ -111,6 +189,7 @@
                 android:id="@+id/save_import"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:text="@string/save_editor_import" />
         </LinearLayout>
@@ -121,8 +200,8 @@
             android:layout_height="wrap_content"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="6dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="8dp"
             android:text="@string/save_editor_hint"
             android:textColor="?attr/pesMuted"
             android:textSize="11sp" />

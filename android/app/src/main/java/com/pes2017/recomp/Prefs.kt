@@ -61,17 +61,30 @@ class Prefs(context: Context) {
         set(value) = store.edit().putFloat(KEY_RESOLUTION, value.coerceIn(0.35f, 1.0f)).apply()
 
     /**
-     * Internal Vulkan render scale multiplier (PES17_SCALE):
-     * 1 = 1x native base dimensions, 2 = 2x multiplier, 3 = 3x multiplier.
+     * Internal render multiplier, as a percentage of the console's frame
+     * (GraphicsOptions.INTERNAL_PERCENT): 50 = 0.5x, 75 = 0.75x, 100 = 1x,
+     * 125 = 1.25x, 150 = 1.5x. Sent as PES17_SCENE_SCALE below native and as
+     * PES17_SCALE above it.
+     *
+     * The value used to be the whole frame multiplier 1, 2 or 3
+     * (PES17_SCALE). An install from then keeps its 2x when it reads 2 and its
+     * 3x when it reads 3: both become 150, which draws the 2x frame -- the
+     * engine's only step above native.
      */
     var renderScale: Int
         get() = GraphicsOptions.normalize(
-            GraphicsOptions.INTERNAL_SCALE,
-            store.getInt(KEY_RENDER_SCALE, 1).coerceIn(1, 3),
+            GraphicsOptions.INTERNAL_PERCENT,
+            migrateRenderScale(store.getInt(KEY_RENDER_SCALE, 100)),
         )
         set(value) = store.edit()
-            .putInt(KEY_RENDER_SCALE, GraphicsOptions.normalize(GraphicsOptions.INTERNAL_SCALE, value))
+            .putInt(KEY_RENDER_SCALE, GraphicsOptions.normalize(GraphicsOptions.INTERNAL_PERCENT, value))
             .apply()
+
+    private fun migrateRenderScale(stored: Int): Int = when (stored) {
+        1 -> 100
+        2, 3 -> 150
+        else -> stored
+    }
 
     /**
      * How large the 3D scene is drawn, in percent of 1280x720 (PES17_SCENE_SCALE,

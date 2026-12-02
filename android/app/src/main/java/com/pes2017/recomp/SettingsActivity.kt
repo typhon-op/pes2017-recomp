@@ -241,10 +241,10 @@ class SettingsActivity : AppCompatActivity() {
         // ---- advanced: rendering, memory, testing ----
         // The three lists are Build 24's own options (GraphicsOptions): a slider
         // stops on exactly those values, and the value it prints is the one saved.
-        bar(R.id.render_scale, R.id.render_scale_label, GraphicsOptions.INTERNAL_SCALE.size - 1,
-            GraphicsOptions.INTERNAL_SCALE.indexOf(prefs.renderScale),
-            { getString(R.string.render_scale, GraphicsOptions.INTERNAL_SCALE[it]) }) {
-            prefs.renderScale = GraphicsOptions.INTERNAL_SCALE[it]
+        bar(R.id.render_scale, R.id.render_scale_label, GraphicsOptions.INTERNAL_PERCENT.size - 1,
+            GraphicsOptions.INTERNAL_PERCENT.indexOf(prefs.renderScale),
+            { getString(R.string.render_scale, GraphicsOptions.multiplierLabel(GraphicsOptions.INTERNAL_PERCENT[it])) }) {
+            prefs.renderScale = GraphicsOptions.INTERNAL_PERCENT[it]
             // 2x and 3x set the scene's size themselves, so the two controls that
             // move it follow the multiplier rather than look live while ignored.
             showSceneScaleOptions()
@@ -261,7 +261,6 @@ class SettingsActivity : AppCompatActivity() {
         // The bug-hunting experiments (arena size, render path, the black-frame guard) are the same: hidden
         // until then, and all off by default.
         val testing = listOf<android.view.View>(
-            findViewById(R.id.testing_heading), findViewById(R.id.testing_group),
             findViewById(R.id.experiments_heading), findViewById(R.id.experiments_group),
             findViewById(R.id.black_guard), findViewById(R.id.black_guard_hint),
         )

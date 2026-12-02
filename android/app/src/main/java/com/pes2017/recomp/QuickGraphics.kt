@@ -30,12 +30,14 @@ object QuickGraphics {
     private const val X_PRESET = "gfx_preset"
     private const val X_PACING = "gfx_pacing"
     private const val X_PACING_REFRESH = "gfx_pacing_refresh"
+    private const val X_PADP2 = "gfx_p2"
 
     private class Values(
         var scene: Int, var scale: Int, var msaa: Boolean, var fsr: Boolean, var fps: Int,
         var heat: Boolean, var loadScale: Boolean, var crowd: Boolean, var lowMemory: Boolean,
         var aniso: Int, var refresh: Boolean, var preset: String,
         var pacing: String, var pacingRefresh: String,
+        var p2: Boolean,
     )
 
     /**
@@ -59,7 +61,7 @@ object QuickGraphics {
             prefs.sceneScalePercent, prefs.renderScale, prefs.multisampling, prefs.fsr, prefs.fpsLimit,
             prefs.heatScale, prefs.loadScale, prefs.crowd, prefs.lowMemory,
             prefs.maxAniso, prefs.matchRefresh, prefs.preset,
-            prefs.framePacing, prefs.framePacingRefresh,
+            prefs.framePacing, prefs.framePacingRefresh, prefs.padAsPlayer2,
         )
         private val tiers = DeviceProfile.Tier.values()
 
@@ -115,9 +117,9 @@ object QuickGraphics {
             // three placeholders read "3x", "75%" and "45 FPS".
             rows += PesMenu.Row(
                 activity.getString(R.string.qg_scale),
-                detail = activity.getString(R.string.qg_scale_value, v.scale),
+                detail = activity.getString(R.string.qg_scale_value, GraphicsOptions.multiplierLabel(v.scale)),
                 onAdjust = { m, d ->
-                    v.scale = GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, v.scale, d)
+                    v.scale = GraphicsOptions.step(GraphicsOptions.INTERNAL_PERCENT, v.scale, d)
                     touched()
                     m.refresh()
                 },
@@ -171,6 +173,15 @@ object QuickGraphics {
             // The load rule is what keeps a GPU with no headroom steady; Low turns it on.
             toggle(activity.getString(R.string.load_scale), { v.loadScale }) { v.loadScale = it }
             toggle(activity.getString(R.string.qg_crowd), { v.crowd }) { v.crowd = it }
+            // The second player: the first physical controller drives player 2 while
+            // the touch controls keep player 1, so one phone can hold both sides. The
+            // change is handed to the launcher with the rest and takes effect as the
+            // next match starts.
+            rows += PesMenu.Row(
+                activity.getString(R.string.gamepad_p2),
+                detail = activity.getString(if (v.p2) R.string.on else R.string.off),
+                onAdjust = { m, _ -> v.p2 = !v.p2; m.refresh() },
+            )
             toggle(activity.getString(R.string.qg_lowmem), { v.lowMemory }) { v.lowMemory = it }
             toggle(activity.getString(R.string.match_refresh), { v.refresh }) { v.refresh = it }
 
@@ -222,6 +233,7 @@ object QuickGraphics {
                 .putExtra(X_PRESET, v.preset)
                 .putExtra(X_PACING, v.pacing)
                 .putExtra(X_PACING_REFRESH, v.pacingRefresh)
+                .putExtra(X_PADP2, v.p2)
             activity.startActivity(intent)
             onApply()
         }
@@ -250,6 +262,7 @@ object QuickGraphics {
             prefs.preset = intent.getStringExtra(X_PRESET) ?: prefs.preset
             prefs.framePacing = intent.getStringExtra(X_PACING) ?: prefs.framePacing
             prefs.framePacingRefresh = intent.getStringExtra(X_PACING_REFRESH) ?: prefs.framePacingRefresh
+            prefs.padAsPlayer2 = intent.getBooleanExtra(X_PADP2, prefs.padAsPlayer2)
         }
         return true
     }

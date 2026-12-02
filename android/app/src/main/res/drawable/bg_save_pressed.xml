@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The touch highlight under a save row: the accent blue, kept translucent so
+     the row's own ink stays readable over it. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#2E1B8DFF" />
+    <corners android:radius="4dp" />
+</shape>

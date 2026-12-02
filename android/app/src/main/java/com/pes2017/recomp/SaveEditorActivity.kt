@@ -5,6 +5,10 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.BaseAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -48,9 +52,14 @@ class SaveEditorActivity : AppCompatActivity() {
     private lateinit var tabEdit: Button
     private lateinit var tabBackup: Button
 
+    private lateinit var listCard: LinearLayout
+    private lateinit var emptyState: LinearLayout
+    private lateinit var emptyTitle: TextView
+    private lateinit var emptyBody: TextView
+    private val tabs = mutableListOf<Pair<SaveStore.Kind, Button>>()
+
     private var tab: SaveStore.Kind = SaveStore.Kind.ML
     private var entries: List<SaveStore.Entry> = emptyList()
-    private val labels = mutableListOf<String>()
     private var pendingCareer: SaveStore.Entry? = null
     private var careerToken = 0L
     private var careerEntry: SaveStore.Entry? = null
@@ -81,6 +90,19 @@ class SaveEditorActivity : AppCompatActivity() {
         tabBal = findViewById(R.id.save_tab_bal)
         tabEdit = findViewById(R.id.save_tab_edit)
         tabBackup = findViewById(R.id.save_tab_backup)
+        listCard = findViewById(R.id.save_list_card)
+        emptyState = findViewById(R.id.save_empty)
+        emptyTitle = findViewById(R.id.save_empty_title)
+        emptyBody = findViewById(R.id.save_empty_body)
+
+        tabs.clear()
+        tabs += SaveStore.Kind.ML to tabMl
+        tabs += SaveStore.Kind.BAL to tabBal
+        tabs += SaveStore.Kind.EDIT to tabEdit
+
+        for (refresh in listOf(findViewById<Button>(R.id.save_refresh), findViewById<Button>(R.id.save_empty_refresh))) {
+            refresh.setOnClickListener { reload() }
+        }
 
         findViewById<android.view.View>(R.id.back_button).setOnClickListener {
             onBackPressedDispatcher.onBackPressed()
@@ -100,12 +122,12 @@ class SaveEditorActivity : AppCompatActivity() {
             if (tab == SaveStore.Kind.OTHER) restoreAutomatic(position)
             else openEntry(position)
         }
-        show(SaveStore.Kind.ML)
+        openFirstTab()
     }
 
     override fun onResume() {
         super.onResume()
-        if (tab != SaveStore.Kind.OTHER) refresh()
+        reload()
     }
 
     override fun onDestroy() {
@@ -123,49 +145,194 @@ class SaveEditorActivity : AppCompatActivity() {
 
     private fun show(kind: SaveStore.Kind) {
         tab = kind
-        backupActions.visibility = android.view.View.GONE
+        backupActions.visibility = View.GONE
+        markTab()
         refresh()
     }
 
+    /** The chosen section's tab is the only filled one, so it reads at a glance. */
+    private fun markTab() {
+        for ((kind, button) in tabs) button.isSelected = kind == tab
+    }
+
+    private fun reload() {
+        if (tab == SaveStore.Kind.OTHER) showBackups() else refresh()
+    }
+
+    /**
+     * Opens on a section that has something in it: the career saves first, then
+     * the edit file. A folder with only SYSTEM00000000 still opens on a section
+     * that says exactly that, instead of claiming there are no saves.
+     */
+    private fun openFirstTab() {
+        val found = SaveStore.scan(this, prefs)
+        val order = listOf(SaveStore.Kind.ML, SaveStore.Kind.BAL, SaveStore.Kind.EDIT)
+        val first = order.firstOrNull { kind -> found.entries.any { it.kind == kind } } ?: SaveStore.Kind.ML
+        show(first)
+    }
+
     private fun refresh() {
-        entries = SaveStore.entries(this, prefs, tab)
-        labels.clear()
-        for (entry in entries) {
-            val info = entry.info
-            val what = when {
-                info == null -> getString(R.string.save_editor_unreadable)
-                !info.open -> info.error.ifEmpty { getString(R.string.save_editor_unsupported) }
-                info.kindId == "edit" -> getString(R.string.save_editor_edit_summary, info.players, info.teams)
-                else -> getString(
-                    R.string.save_editor_career_summary,
-                    info.type.ifEmpty { "?" },
-                    info.dataSize / 1024,
-                )
-            }
-            labels.add("${entry.file.name}  ·  ${entry.packageName}\n$what")
+        val found = SaveStore.scan(this, prefs)
+        entries = found.entries.filter { it.kind == tab }
+        val rows = entries.map { entry ->
+            Row(
+                title = entry.displayName,
+                subtitle = entrySubtitle(entry),
+                badge = badgeOf(entry.kind),
+            )
         }
-        list.adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_list_item_1, labels)
-        val folder = SaveStore.savesDir(this, prefs)
-        status.text = if (entries.isEmpty()) {
-            getString(R.string.save_editor_none, folder.absolutePath)
+        showRows(rows)
+        status.text = if (found.entries.isEmpty()) {
+            found.folder.absolutePath
         } else {
-            getString(R.string.save_editor_found, entries.size, folder.absolutePath)
+            getString(
+                R.string.save_editor_found_of,
+                entries.size,
+                found.entries.size,
+                found.folder.absolutePath,
+            )
         }
+        if (rows.isNotEmpty()) {
+            hideEmpty()
+            return
+        }
+        val (title, body) = when {
+            found.state == SaveStore.Scan.State.MISSING ->
+                getString(R.string.save_editor_empty_title) to
+                    getString(R.string.save_editor_folder_missing_body, found.folder.absolutePath)
+            found.state == SaveStore.Scan.State.UNREADABLE ->
+                getString(R.string.save_editor_folder_unreadable_title) to
+                    getString(R.string.save_editor_folder_unreadable_body, found.folder.absolutePath)
+            // Valid saves are here, just not in this section: name them rather
+            // than report the folder as empty.
+            found.entries.isNotEmpty() ->
+                getString(R.string.save_editor_tab_empty_title) to
+                    getString(
+                        R.string.save_editor_tab_empty_body,
+                        found.entries.size,
+                        found.folder.absolutePath,
+                    )
+            found.state == SaveStore.Scan.State.NO_SAVES ->
+                getString(R.string.save_editor_unrecognised_title) to
+                    getString(
+                        R.string.save_editor_unrecognised_body,
+                        found.seen,
+                        found.folder.absolutePath,
+                        found.unrecognised.take(4).joinToString("\n").ifEmpty { "—" },
+                    )
+            else ->
+                getString(R.string.save_editor_empty_title) to
+                    getString(R.string.save_editor_empty_body, found.folder.absolutePath)
+        }
+        showEmpty(title, body)
     }
 
     private fun showBackups() {
         tab = SaveStore.Kind.OTHER
-        backupActions.visibility = android.view.View.VISIBLE
+        markTab()
+        backupActions.visibility = View.VISIBLE
         val auto = SaveBackup.automaticBackups(this)
-        labels.clear()
-        for (file in auto) {
-            val when_ = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
-                .format(Date(file.lastModified()))
-            labels.add(getString(R.string.save_editor_auto_backup, when_, file.length() / 1024))
+        val rows = auto.map { file ->
+            Row(
+                title = file.name,
+                subtitle = getString(
+                    R.string.save_editor_auto_backup,
+                    DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+                        .format(Date(file.lastModified())),
+                    file.length() / 1024,
+                ),
+                badge = "ZIP",
+            )
         }
-        list.adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_list_item_1, labels)
-        status.text = if (auto.isEmpty()) getString(R.string.save_editor_no_backups)
-        else getString(R.string.save_editor_backups_found, auto.size)
+        showRows(rows)
+        status.text = if (auto.isEmpty()) {
+            getString(R.string.save_editor_no_backups)
+        } else {
+            getString(R.string.save_editor_backups_found, auto.size)
+        }
+        if (rows.isEmpty()) {
+            showEmpty(
+                getString(R.string.save_editor_no_backups_title),
+                getString(R.string.save_editor_no_backups),
+            )
+        } else {
+            hideEmpty()
+        }
+    }
+
+    /**
+     * One row's second line: what the save is, when it was written and how big
+     * it is, plus what the engine could read from it when the runtime is loaded.
+     */
+    private fun entrySubtitle(entry: SaveStore.Entry): String {
+        val when_ = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+            .format(Date(entry.file.lastModified()))
+        val parts = mutableListOf(kindLabel(entry.kind), when_, "${entry.file.length() / 1024} KB")
+        val info = entry.info
+        if (info != null) {
+            when {
+                !info.open -> parts += info.error.ifEmpty { getString(R.string.save_editor_unsupported) }
+                info.kindId == "edit" && (info.players > 0 || info.teams > 0) ->
+                    parts += getString(R.string.save_editor_edit_summary, info.players, info.teams)
+                info.type.isNotEmpty() -> parts += getString(R.string.save_editor_kind, info.type)
+            }
+        }
+        return parts.joinToString("  ·  ")
+    }
+
+    private fun kindLabel(kind: SaveStore.Kind): String = when (kind) {
+        SaveStore.Kind.ML -> getString(R.string.save_editor_ml)
+        SaveStore.Kind.BAL -> getString(R.string.save_editor_bal)
+        SaveStore.Kind.EDIT -> getString(R.string.save_editor_edit)
+        else -> kind.name
+    }
+
+    private fun badgeOf(kind: SaveStore.Kind): String = when (kind) {
+        SaveStore.Kind.ML -> "ML"
+        SaveStore.Kind.BAL -> "BAL"
+        SaveStore.Kind.EDIT -> "EDIT"
+        SaveStore.Kind.SYSTEM -> "SYSTEM"
+        SaveStore.Kind.OTHER -> "SAVE"
+    }
+
+    private fun showRows(rows: List<Row>) {
+        list.adapter = RowAdapter(rows)
+        val visible = if (rows.isEmpty()) View.GONE else View.VISIBLE
+        list.visibility = visible
+        listCard.visibility = visible
+    }
+
+    private fun showEmpty(title: String, body: String) {
+        emptyTitle.text = title
+        emptyBody.text = body
+        list.visibility = View.GONE
+        listCard.visibility = View.GONE
+        emptyState.visibility = View.VISIBLE
+    }
+
+    private fun hideEmpty() {
+        emptyState.visibility = View.GONE
+    }
+
+    private data class Row(val title: String, val subtitle: String, val badge: String)
+
+    private class RowAdapter(private val rows: List<Row>) : BaseAdapter() {
+        override fun getCount(): Int = rows.size
+        override fun getItem(position: Int): Row = rows[position]
+        override fun getItemId(position: Int): Long = position.toLong()
+
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+            val view = convertView
+                ?: LayoutInflater.from(parent.context).inflate(R.layout.item_save, parent, false)
+            val row = rows[position]
+            view.findViewById<TextView>(R.id.save_row_title).text = row.title
+            view.findViewById<TextView>(R.id.save_row_subtitle).text = row.subtitle
+            view.findViewById<TextView>(R.id.save_row_badge).apply {
+                text = row.badge
+                visibility = if (row.badge.isEmpty()) View.GONE else View.VISIBLE
+            }
+            return view
+        }
     }
 
     private fun openEntry(position: Int) {
@@ -350,7 +517,7 @@ class SaveEditorActivity : AppCompatActivity() {
                 runOnUiThread {
                     if (message == null) Toast.makeText(this, R.string.save_editor_restored, Toast.LENGTH_LONG).show()
                     else message(message)
-                    refresh()
+                    showBackups()
                 }
             }
         }
@@ -372,7 +539,7 @@ class SaveEditorActivity : AppCompatActivity() {
             runOnUiThread {
                 if (count > 0) Toast.makeText(this, getString(R.string.save_editor_imported, count), Toast.LENGTH_LONG).show()
                 else message(getString(R.string.save_editor_import_failed))
-                refresh()
+                showBackups()
             }
         }
     }

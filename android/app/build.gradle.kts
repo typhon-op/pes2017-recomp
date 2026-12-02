@@ -114,7 +114,21 @@ android {
 
     // -PprebuiltNative=<dir with arm64-v8a/*.so> packages libraries built by
     // ./build.sh instead of compiling the 1,600 generated units a second time here.
+    //
+    // A binary-only checkout (one without the machine-generated ppc/ tree) has
+    // nothing for CMake to compile, and stages an engine in libpes17_prebuilt/
+    // instead -- tools/fetch_engine.sh writes it there, or an apk's own
+    // lib/arm64-v8a is unpacked into it (git-ignored, the same layout the flag
+    // takes). In that case the staged engine is used without the flag, so a
+    // plain `./gradlew :app:assembleDebug` packages the engine this branch
+    // carries instead of failing at CMake configure time. A checkout with ppc/
+    // still compiles from source unless -PprebuiltNative says otherwise.
+    val stagedNative = repositoryRoot.resolve("libpes17_prebuilt")
     val prebuiltNative = providers.gradleProperty("prebuiltNative").orNull
+        ?: stagedNative.takeIf {
+            !repositoryRoot.resolve("ppc").isDirectory &&
+                it.resolve("arm64-v8a/libpes17.so").isFile
+        }?.absolutePath
     if (prebuiltNative == null) {
         externalNativeBuild {
             cmake {

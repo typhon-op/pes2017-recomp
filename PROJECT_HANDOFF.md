@@ -1561,3 +1561,64 @@ SHA-256 `c7c55d8d...`: <https://gofile.io/d/D5vP1OEO>. Unsigned release apk,
 <https://gofile.io/d/Pkr8NnPw>. The earlier debug apk pair stays up only as
 history; the release apk is unsigned because the production keystore is not on
 this machine. Nothing is on GitHub except the commits.
+
+## tfix9: the engine staged from the supplied APK
+
+The branch builds with the native engine taken from the apk at
+<https://gofile.io/d/C0O4fpoL> — the link's `app-release-unsigned.apk`
+(51,683,030 B, SHA-256
+`fe926275fa4bb72dddc5925a0c5ef79ace559f1c8e2bdfee26d6ddf4e71f1dcf`,
+versionName `V0.2.5-native`, the same 16 KB-aligned arm64 packaging as the
+pinned one). Its `lib/arm64-v8a` was unpacked into `libpes17_prebuilt/`
+(git-ignored, the `-PprebuiltNative` layout):
+
+| File | Size | SHA-256 |
+|---|---|---|
+| `libpes17.so` | 139,499,760 B | `788f0403e7b68a5c5c373b1a351cd34c70dcc9b0a883be5642157db5cf50e9d4` |
+| `libc++_shared.so` | 9,236,352 B | `ab4e6c71b96b851de45a8a9bd86369e7dbc2130a44b3b4520564be94847910f2` |
+
+This is not the library `tools/engine_pin.sh` pins (`cf336cf9...`, the engine
+rebuilt here on 2026-12-01), so the pin was left alone: the supplied apk has no
+tag or commit that could be named as its source. If it is to be the pinned
+engine, publish it as a release asset and move the five values together.
+
+`app/build.gradle.kts` now uses a staged engine on its own in a checkout without
+`ppc/`: when the machine-generated tree is absent and
+`libpes17_prebuilt/arm64-v8a/libpes17.so` is there, that folder is the jniLibs
+input, so `cd android && ./gradlew :app:assembleDebug` packages this engine
+without needing `-PprebuiltNative`. A full checkout still compiles from source
+unless the flag is given, and an explicit `-PprebuiltNative` always wins.
+
+### tfix9: the build that checked it, and the round that followed
+
+`cd android && ./gradlew :app:assembleDebug` was run here with a JDK 17 and an
+Android SDK 35 on the machine (no `ppc/`, so the staged engine is what went in).
+The apk's `lib/arm64-v8a/libpes17.so` hashes to
+`788f0403e7b68a5c5c373b1a351cd34c70dcc9b0a883be5642157db5cf50e9d4`, byte for
+byte the library staged above, and `libc++_shared.so` to `ab4e6c71...`. The
+debug apk is 59,975,139 B. `:app:testDebugUnitTest` runs 565 tests.
+
+Four changes ride on that build:
+
+* **Internal render is a five-step multiplier.** The three whole steps
+  (`PES17_SCALE` 1, 2, 3) became 0.5x, 0.75x, 1x, 1.25x and 1.5x, stored as a
+  percentage (`GraphicsOptions.INTERNAL_PERCENT`) in the same `renderScale` key.
+  A stored 1 reads as 1x; a stored 2 or 3 reads as 1.5x, which draws the 2x
+  frame. Below native the multiplier *is* the scene size (`PES17_SCENE_SCALE`,
+  which the runtime reads from 0.5 to 1); above native it asks for
+  `PES17_SCALE`. The engine draws whole multiples only, so 1.25x and 1.5x both
+  land on the 2x frame -- the smallest step above native it has -- and both
+  pages say so in their hint. "Scene resolution" and "Lower the picture as the
+  phone heats" are live only at 1x, as before.
+* **The same page in a match.** The in-match Graphics & performance screen
+  (`QuickGraphics`) carries the same five steps, and gained the player-2 row.
+* **The second player is a normal setting.** "Physical controller is player 2"
+  moved out of Settings > Testing into Controls, no longer needs developer
+  tools, and is on the in-match page too; it is handed back with the relaunch
+  intent (`gfx_p2`) and takes effect as the next match starts.
+* **Hindi and Indonesian.** `values-hi` and `values-id` carry all 946 keys,
+  with `hi` and `id` added to `Localization.TAGS`, the LANGUAGE screen, and
+  `xml/locale_config.xml`. They are machine-translated drafts (the five older
+  languages were written by hand) and want a native reader before a release.
+  The six strings this round changed in the base were re-translated into the
+  five older languages, and `TranslationsTest` now pins the eight-folder list.
