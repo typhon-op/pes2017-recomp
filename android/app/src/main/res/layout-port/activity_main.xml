@@ -128,7 +128,13 @@
                     style="@style/MenuEntry"
                     android:text="@string/patches" />
 
-                <!-- The wrapper's Dark Mode switch, directly under PATCHES. -->
+                <!-- Directly below PATCHES, as its own screen. -->
+                <Button
+                    android:id="@+id/save_editor"
+                    style="@style/MenuEntry"
+                    android:text="@string/save_editor" />
+
+                <!-- The wrapper's Dark Mode switch, directly under SAVE EDITOR. -->
                 <Button
                     android:id="@+id/entry_dark_mode"
                     style="@style/MenuEntry"

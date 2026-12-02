@@ -390,6 +390,25 @@ object NativeBridge {
      */
     external fun nativeProbeGpu(): String
 
+    // ---- the save editor ---------------------------------------------------
+    // The app finds and backs up the files; the engine holds the decrypted save
+    // and edits it. A token is a session, so 21,000 player records never cross
+    // JNI in one call.
+    external fun nativeSaveInspect(path: String): String
+    external fun nativeSaveFields(): String
+    external fun nativeSaveOpen(path: String): Long
+    external fun nativeSaveClose(token: Long)
+    external fun nativeSaveLastError(): String
+    external fun nativeSavePlayers(token: Long, query: String, offset: Int, limit: Int): String
+    external fun nativeSavePlayer(token: Long, index: Int): String
+    external fun nativeSaveSet(token: Long, index: Int, key: String, value: String): Boolean
+    external fun nativeSaveTeams(token: Long, query: String): String
+    external fun nativeSaveTeam(token: Long, index: Int): String
+    external fun nativeSaveSetTeam(token: Long, index: Int, key: String, value: String): Boolean
+    external fun nativeSaveFind(token: Long, value: Long, limit: Int): String
+    external fun nativeSavePatch(token: Long, offset: Long, hex: String): Boolean
+    external fun nativeSaveCommit(token: Long, path: String): Boolean
+
     // ---- installing --------------------------------------------------------
 
     external fun nativeGameInstalled(gameDir: String): Boolean

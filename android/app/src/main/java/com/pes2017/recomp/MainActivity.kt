@@ -257,6 +257,12 @@ class MainActivity : AppCompatActivity() {
             showDetail(getString(R.string.patches_menu), getString(R.string.patches_hint))
             startActivity(Intent(this, PatchesActivity::class.java))
         }
+        // SAVE EDITOR sits directly below PATCHES and never starts the game.
+        findViewById<Button>(R.id.save_editor).setOnClickListener {
+            select(it as Button)
+            showDetail(getString(R.string.save_editor), getString(R.string.save_editor_hint))
+            startActivity(Intent(this, SaveEditorActivity::class.java))
+        }
         // Dark Mode, directly under PATCHES: its label carries the state and
         // the whole launcher is rebuilt in the chosen palette, which is also
         // what every page and dialog opened from here will use.
