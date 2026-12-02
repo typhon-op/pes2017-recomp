@@ -142,7 +142,7 @@ class SaveEditorActivity : AppCompatActivity() {
                     info.dataSize / 1024,
                 )
             }
-            labels.add("${entry.file.name}  ·  ${entry.packageName}\n$what")
+            labels.add("${entry.display}  ·  ${entry.packageName}\n$what")
         }
         list.adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_list_item_1, labels)
         val folder = SaveStore.savesDir(this, prefs)
@@ -205,7 +205,7 @@ class SaveEditorActivity : AppCompatActivity() {
             append(getString(R.string.save_editor_career_unverified))
         }
         AlertDialog.Builder(this)
-            .setTitle(entry.file.name)
+            .setTitle(entry.display)
             .setMessage(summary)
             .setItems(arrayOf(
                 getString(R.string.save_editor_find_value),

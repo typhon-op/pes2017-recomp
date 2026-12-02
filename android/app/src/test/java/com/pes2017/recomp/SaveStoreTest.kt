@@ -31,4 +31,16 @@ class SaveStoreTest {
         assertNull(SaveStore.kindOf("PES2017.exe"))
         assertNull(SaveStore.kindOf("EDIT00000000.bak"))
     }
+
+    @Test
+    fun aPackageSaveIsNamedByItsFolder() {
+        assertEquals(SaveStore.Kind.EDIT, SaveStore.kindOf("data.bin", "EDIT00000000"))
+        assertEquals(SaveStore.Kind.ML, SaveStore.kindOf("data.bin", "ML00000000"))
+        assertEquals(SaveStore.Kind.BAL, SaveStore.kindOf("data.bin", "BL00000000"))
+        assertEquals(SaveStore.Kind.SYSTEM, SaveStore.kindOf("data.bin", "SYSTEM00000000"))
+        assertNull(SaveStore.kindOf("data.bin", "PES2017"))
+        // A copy taken before an edit is not a save of its own.
+        assertNull(SaveStore.kindOf("data.bin.before-edit-20260101-000000", "EDIT00000000"))
+        assertEquals(SaveStore.Kind.EDIT, SaveStore.kindOf("EDIT00000000", "saves"))
+    }
 }

@@ -12,10 +12,14 @@ import java.util.Locale
  * The game's saves as the Save Editor sees them.
  *
  * The runtime keeps each content package in its own folder under `saves/`
- * beside the game (runtime/kernel/content.cpp), and PES writes its files inside
- * that folder: EDIT00000000, Master League (ML…) and Become a Legend (BL…).
- * This finds those files and asks the engine what each one actually is; the
- * filename only decides which section offers it, never whether it is editable.
+ * beside the game (runtime/kernel/content.cpp), and the title writes the save
+ * inside it as `data.bin` (finished as `data.tmp`, then renamed):
+ * `saves/EDIT00000000/data.bin`, `saves/SYSTEM00000000/data.bin`, and the same
+ * for the career slots. The folder is the slot the title asked for, so the
+ * folder's name is what tells the saves apart; a copied save can also be one
+ * loose file named after its slot. This finds both and asks the engine what
+ * each one actually is; the name only decides which section offers it, never
+ * whether it is editable.
  *
  * Editing and backup are deliberately separate: [backup] is a per-file copy
  * taken before the editor writes, while [SaveBackup] is the whole-folder zip the
@@ -24,6 +28,12 @@ import java.util.Locale
 object SaveStore {
 
     enum class Kind { EDIT, ML, BAL, SYSTEM, OTHER }
+
+    /** The file a package folder holds: the title writes its save as this. */
+    private const val DATA_BIN = "data.bin"
+
+    /** The suffix a package gets when a newer save replaces it (content.cpp). */
+    private const val BACKUP_SUFFIX = ".bak"
 
     /** What the engine reported about one file. */
     data class Info(
@@ -44,6 +54,10 @@ object SaveStore {
         val info: Info?,
         val packageName: String,
     ) {
+        /** What the editor calls this save: the package's slot name, not its data.bin. */
+        val display: String
+            get() = if (file.name.equals(DATA_BIN, ignoreCase = true)) packageName else file.name
+
         val editable: Boolean
             get() = info?.open == true && info.kindId == "edit"
     }
@@ -51,22 +65,44 @@ object SaveStore {
     /** The folder the runtime saves into for the chosen game folder. */
     fun savesDir(context: Context, prefs: Prefs): File = SaveBackup.savesDir(context, prefs)
 
-    /** Every PES save in the folder, grouped by what its name says it is. */
+    /**
+     * Every PES save in the folder, grouped by what its name says it is. A
+     * package is a folder named after its slot with `data.bin` inside it; a
+     * package a newer save rotated aside (`<package>.bak`) holds a previous
+     * save, so it is left out.
+     */
     fun list(context: Context, prefs: Prefs): List<Entry> {
         val root = savesDir(context, prefs)
         if (!root.isDirectory) return emptyList()
         val found = mutableListOf<Entry>()
         root.walkTopDown().maxDepth(3).filter { it.isFile }.forEach { file ->
-            val kind = kindOf(file.name) ?: return@forEach
+            val packageDir = file.parentFile
+            val inPackage = packageDir != null && packageDir != root &&
+                file.name.equals(DATA_BIN, ignoreCase = true)
+            if (inPackage && packageDir!!.name.endsWith(BACKUP_SUFFIX)) return@forEach
+            val named = kindOf(file.name) ?: (if (inPackage) kindOf(packageDir!!.name) else null)
+            // Only a package's data.bin or a slot-named file is a save; its
+            // data.inf, data.png and the editor's own copies are not.
+            if (!inPackage && named == null) return@forEach
             val info = info(file)
-            val packageName = file.parentFile?.name ?: root.name
+            val kind = named ?: kindFromEngine(info) ?: return@forEach
+            val packageName = if (inPackage) packageDir!!.name else packageDir?.name ?: root.name
             found += Entry(file, kind, info, packageName)
         }
-        return found.sortedWith(compareBy({ it.kind.ordinal }, { it.file.name.lowercase() }))
+        return found.sortedWith(
+            compareBy<Entry>({ it.kind.ordinal }, { it.packageName.lowercase() }, { it.file.name.lowercase() }),
+        )
     }
 
     fun entries(context: Context, prefs: Prefs, kind: Kind): List<Entry> =
         list(context, prefs).filter { it.kind == kind }
+
+    /**
+     * From the name only: a loose save file's own name, or -- when the file is
+     * the `data.bin` inside a package folder -- the folder's.
+     */
+    fun kindOf(name: String, packageName: String?): Kind? =
+        kindOf(name) ?: if (name.equals(DATA_BIN, ignoreCase = true)) kindOf(packageName.orEmpty()) else null
 
     /** From the name only: the file's contents still decide what can be edited. */
     fun kindOf(name: String): Kind? {
@@ -78,6 +114,15 @@ object SaveStore {
             upper.startsWith("SYSTEM") -> Kind.SYSTEM
             else -> null
         }
+    }
+
+    /** What the engine says a save is, for a package whose folder name is not a slot name. */
+    private fun kindFromEngine(info: Info?): Kind? = when (info?.kindId) {
+        "edit" -> Kind.EDIT
+        "ml" -> Kind.ML
+        "bal" -> Kind.BAL
+        "system" -> Kind.SYSTEM
+        else -> null
     }
 
     fun info(file: File): Info? = try {
