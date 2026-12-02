@@ -991,8 +991,11 @@
     <string name="save_editor_club_row">%1$s · %2$s · ID %3$d</string>
     <string name="save_editor_squad_title">%1$s · %2$d</string>
     <string name="save_editor_squad_empty">This club has no squad players recorded.</string>
-    <string name="save_editor_squad_flagged">%1$d (0x%2$x)</string>
-    <string name="save_editor_squad_note">Player IDs, with the extra bits the save stores above some of them in brackets, in hex. Those bits are not part of the ID, and the save does not name what they mark. Nothing here is changed.</string>
+    <string name="save_editor_squad_group_base">Squad (under 262,144)</string>
+    <string name="save_editor_squad_group_extra">Extra records (262,144+)</string>
+    <string name="save_editor_squad_group_created">Created player (1,048,576+)</string>
+    <string name="save_editor_squad_group_acl">AFC Champions League (1,073,741,824+)</string>
+    <string name="save_editor_squad_note">IDs from 262,144 up are separate player-ID blocks, not flags on a smaller ID: the AFC Champions League squads sit in the 1,073,741,824 block, created players start at 1,048,576, and the 262,144 block holds the Brazilian-league squads (plus Red Bull Brasil) and the national-team players whose clubs are not in the club table. The save does not name the blocks. Nothing here is changed.</string>
     <string name="save_editor_value_hint">Value (decimal or 0x hex)</string>
     <string name="save_editor_find">Find</string>
     <string name="save_editor_bad_value">Enter a number.</string>

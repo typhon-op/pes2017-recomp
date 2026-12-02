@@ -634,8 +634,8 @@ bool File::ReadCareerTeam(int slot, CareerTeam& team) const
         const uint32_t word = ReadBe32(data.data() + at + 4);
         if (word == 0) continue;
         CareerPlayer player;
-        player.id = word & kCareerPlayerIdMask;
-        player.flags = word & ~kCareerPlayerIdMask;
+        player.id = word;
+        player.set = ClassifyCareerPlayer(word);
         team.squad.push_back(player);
     }
     return true;

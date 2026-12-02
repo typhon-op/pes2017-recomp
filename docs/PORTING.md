@@ -205,10 +205,12 @@ field offsets are still the container's only.
 A career save's data begins with a 600-slot club table: 1,312 bytes per club, the PES team
 id in the low 16 bits of the first word, the name at +4, the three-letter short name at
 +0x4A and 32 squad entries of eight bytes at +0xF8 (unused entries hold 0xFFFF). A squad
-entry's last word is a player id in its low 18 bits with flags above it: the ids reach about
-113,000, while single high bits (0x40000, 0x100000, 0x40000000 in the tested saves) sit
-beside them — held by every player of a club or by one player — so the word is not one wide id
-and the screen prints the id with those bits apart. The Save
+entry's last word is a whole player ID, and PES 2017 gives players outside the base range
+their own ID blocks: 262,144 (0x40000) for the Brazilian-league squads (and Red Bull Brasil)
+and the national-team players whose clubs are not in the club table, 1,048,576 (0x100000) for created players, and
+1,073,741,824 (0x40000000) for the AFC Champions League squads (all 32 of those clubs' squads
+carry it, and a national-team entry for one of their players carries it too). The screen shows
+the ID whole, grouped by block. The Save
 Editor shows that table read-only in the ML and BAL tabs (clubs, short names, ids and squad
 player ids); the value search and offset patch remain the only writes.
 

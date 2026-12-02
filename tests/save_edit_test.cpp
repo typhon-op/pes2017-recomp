@@ -426,8 +426,13 @@ int main()
             PutBe16(table, at, uint16_t(i));
             PutBe32(table, at + 4, uint32_t(1000 + i));
         }
-        // One entry carries 0x40000000 beside its id, as real saves do.
-        PutBe32(table, save::kCareerSquad + 31 * save::kCareerSquadEntry + 4, 0x40000000u | 1234u);
+        // The three other ID blocks real saves use, one entry each.
+        PutBe32(table, save::kCareerSquad + 29 * save::kCareerSquadEntry + 4,
+                save::kCareerPlayerExtra + 200u);
+        PutBe32(table, save::kCareerSquad + 30 * save::kCareerSquadEntry + 4,
+                save::kCareerPlayerCreated + 186u);
+        PutBe32(table, save::kCareerSquad + 31 * save::kCareerSquadEntry + 4,
+                save::kCareerPlayerAcl + 1234u);
         PutBe32(table, save::kCareerTeamSize, 0xFFFFFFFF);   // the second slot is empty
         career.insert(career.end(), table.begin(), table.end());
 
@@ -442,9 +447,13 @@ int main()
         Expect("club 0 short name", club.shortName == "ARS");
         ExpectInt("club 0 squad size", (long)club.squad.size(), 32);
         ExpectInt("first squad player id", (long)club.squad.front().id, 1000);
-        ExpectInt("first squad player flags", (long)club.squad.front().flags, 0);
-        ExpectInt("last squad player id", (long)club.squad.back().id, 1234);
-        ExpectInt("last squad player flags", (long)club.squad.back().flags, 0x40000000);
+        Expect("first squad player is base range", club.squad.front().set == save::CareerPlayerSet::Base);
+        ExpectInt("extra block id", (long)club.squad[29].id, 262344);
+        Expect("extra block set", club.squad[29].set == save::CareerPlayerSet::Extra);
+        ExpectInt("created block id", (long)club.squad[30].id, 1048762);
+        Expect("created block set", club.squad[30].set == save::CareerPlayerSet::Created);
+        ExpectInt("acl block id", (long)club.squad.back().id, 1073743058);
+        Expect("acl block set", club.squad.back().set == save::CareerPlayerSet::Acl);
         Expect("an empty club slot does not read", !careerSave.ReadCareerTeam(1, club));
         Expect("a club past the table does not read", !careerSave.ReadCareerTeam(600, club));
         Expect("a system save has no club table", !system.CareerReady());
@@ -495,13 +504,7 @@ int main()
                 ExpectInt("club 0 squad size", (long)first.squad.size(), 32);
                 Expect("club 64 reads", file.ReadCareerTeam(64, dijon));
                 Expect("club 64 is Dijon", dijon.name == "DIJON FCO");
-                // The word is an id with extra bits above it, not one wide id:
-                // ids stay below the first of them, and each extra value is a
-                // single high bit (0x40000, 0x100000, 0x40000000 in these saves).
-                uint32_t maxId = 0;
-                uint32_t notOneBit = 0;
-                int flagged = 0;
-                std::vector<uint32_t> extra;
+                int base = 0, extra = 0, created = 0, acl = 0;
                 int clubs = 0;
                 for (int i = 0; i < file.CareerTeamCount(); i++)
                 {
@@ -510,26 +513,30 @@ int main()
                     clubs++;
                     for (const save::CareerPlayer& player : counted.squad)
                     {
-                        if (player.id > maxId) maxId = player.id;
-                        if (player.flags)
+                        switch (player.set)
                         {
-                            flagged++;
-                            if (player.flags & (player.flags - 1)) notOneBit |= player.flags;
-                            if (std::find(extra.begin(), extra.end(), player.flags) == extra.end())
-                                extra.push_back(player.flags);
+                        case save::CareerPlayerSet::Extra: extra++; break;
+                        case save::CareerPlayerSet::Created: created++; break;
+                        case save::CareerPlayerSet::Acl: acl++; break;
+                        case save::CareerPlayerSet::Base: base++; break;
                         }
                     }
                 }
                 Expect("the save's clubs are all there", clubs >= 490);
-                Expect("player ids fit below the flag bits", maxId < 0x40000u);
-                Expect("each extra value is one high bit", notOneBit == 0);
-                Expect("some entries carry the high bits", flagged > 1000);
-                std::printf("  clubs %d; club 0 %s (%u), squad %zu; club 64 %s; max id %u, extra %d:",
+                Expect("most of the squads are in the base range", base > 10000);
+                Expect("the 262,144 block is there", extra > 500);
+                Expect("the AFC block is there", acl > 900);
+                Expect("created players only in the Become a Legend save",
+                       (file.GetKind() == save::Kind::Legend) == (created == 1));
+                save::CareerTeam afcClub;
+                bool allAcl = file.ReadCareerTeam(385, afcClub) && !afcClub.squad.empty();
+                for (const save::CareerPlayer& player : afcClub.squad)
+                    if (player.set != save::CareerPlayerSet::Acl) allAcl = false;
+                Expect("an AFC club's whole squad is in the AFC block", allAcl);
+                std::printf("  clubs %d; club 0 %s (%u), squad %zu; club 64 %s; base %d, "
+                            "extra %d, created %d, acl %d\n",
                             clubs, first.name.c_str(), unsigned(first.id), first.squad.size(),
-                            dijon.name.c_str(), unsigned(maxId), flagged);
-                std::sort(extra.begin(), extra.end());
-                for (uint32_t bit : extra) std::printf(" 0x%x", unsigned(bit));
-                std::printf("\n");
+                            dijon.name.c_str(), base, extra, created, acl);
             }
             else
             {

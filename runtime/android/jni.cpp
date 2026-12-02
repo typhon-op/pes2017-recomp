@@ -712,6 +712,18 @@ PES17_NATIVE(jboolean, nativeSaveCommit)(JNIEnv* env, jobject, jlong token, jstr
     return ok ? JNI_TRUE : JNI_FALSE;
 }
 
+static const char* CareerSetName(save::CareerPlayerSet set)
+{
+    switch (set)
+    {
+    case save::CareerPlayerSet::Extra: return "extra";
+    case save::CareerPlayerSet::Created: return "created";
+    case save::CareerPlayerSet::Acl: return "acl";
+    case save::CareerPlayerSet::Base: break;
+    }
+    return "base";
+}
+
 // The club table of a port Master League / Become a Legend save. Read-only:
 // these two calls have no counterpart that writes, so the raw patch path stays
 // the only way to change a career save.
@@ -743,12 +755,12 @@ PES17_NATIVE(jstring, nativeSaveCareerSquad)(JNIEnv* env, jobject, jlong token, 
     std::string out = "{\"slot\":" + std::to_string(slot) + ",\"id\":" + std::to_string(club.id) +
                       ",\"name\":\"" + Escape(club.name) + "\",\"short\":\"" +
                       Escape(club.shortName) + "\",\"players\":[";
-    // Id and flags apart: the word is not one wide id.
+    // The whole stored ID, with the block it belongs to.
     for (size_t i = 0; i < club.squad.size(); i++)
     {
         if (i) out += ",";
-        out += "{\"id\":" + std::to_string(club.squad[i].id) +
-               ",\"flags\":" + std::to_string(club.squad[i].flags) + "}";
+        out += "{\"id\":" + std::to_string(club.squad[i].id) + ",\"set\":\"" +
+               CareerSetName(club.squad[i].set) + "\"}";
     }
     out += "]}";
     return FromString(env, out);

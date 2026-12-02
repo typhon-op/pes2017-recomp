@@ -32,8 +32,8 @@ class CareerClubsActivity : AppCompatActivity() {
 
     private data class Club(val slot: Int, val id: Int, val name: String, val short: String)
 
-    // A squad word is an id with flags above it, not one wide id.
-    private data class Player(val id: Long, val flags: Long)
+    // The stored player ID and the block it belongs to.
+    private data class Player(val id: Long, val set: String)
 
     private var token = 0L
     private val clubs = mutableListOf<Club>()
@@ -130,7 +130,7 @@ class CareerClubsActivity : AppCompatActivity() {
             if (array != null) {
                 for (i in 0 until array.length()) {
                     val player = array.optJSONObject(i) ?: continue
-                    players += Player(player.optLong("id"), player.optLong("flags"))
+                    players += Player(player.optLong("id"), player.optString("set").ifEmpty { "base" })
                 }
             }
         } catch (_: Throwable) {
@@ -139,12 +139,24 @@ class CareerClubsActivity : AppCompatActivity() {
         val text = if (players.isEmpty()) {
             getString(R.string.save_editor_squad_empty)
         } else {
-            players.chunked(2).joinToString("\n") { row ->
-                row.joinToString("      ") { player ->
-                    if (player.flags == 0L) player.id.toString()
-                    else getString(R.string.save_editor_squad_flagged, player.id, player.flags)
+            // Grouped by the ID block the save uses, in the order the blocks
+            // are documented, so a big ID is never read as a base-range one.
+            val groups = listOf(
+                "base" to R.string.save_editor_squad_group_base,
+                "extra" to R.string.save_editor_squad_group_extra,
+                "created" to R.string.save_editor_squad_group_created,
+                "acl" to R.string.save_editor_squad_group_acl,
+            )
+            buildString {
+                for ((key, title) in groups) {
+                    val ids = players.filter { it.set == key }.map { it.id }
+                    if (ids.isEmpty()) continue
+                    if (isNotEmpty()) append("\n\n")
+                    append(getString(title)).append('\n')
+                    append(ids.chunked(2).joinToString("\n") { row -> row.joinToString("      ") })
                 }
-            } + "\n\n" + getString(R.string.save_editor_squad_note)
+                append("\n\n").append(getString(R.string.save_editor_squad_note))
+            }
         }
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.save_editor_squad_title, club.name, club.id))

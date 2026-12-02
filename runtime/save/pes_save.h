@@ -69,17 +69,26 @@ namespace save
     const Field* Fields(size_t& count);
 
     /**
-     * One squad entry: the packed word is a player id in its low 18 bits with
-     * extra bits above it, not one wide id. Real saves hold ids up to about
-     * 113,000, and the first extra bit seen is 0x40000, so nothing between the
-     * two ranges is ever used. The extra values are single high bits (0x40000 /
-     * 0x100000 / 0x40000000) held by whole clubs and by single players, which an
-     * id would not be; showing the raw word as an id would be misleading.
+     * A career squad word is a whole player ID, and PES 2017 gives players that
+     * are not in the base range their own ID blocks instead of renumbering the
+     * database: 262,144 (0x40000) for the Brazilian-league squads and the
+     * national-team players whose clubs are not in the club table, 1,048,576
+     * (0x100000) for created players, and 1,073,741,824 (0x40000000) for the AFC
+     * Champions League squads. The block is part of the ID, not a flag beside a
+     * smaller one, so the screen shows the ID whole and names its block.
      */
+    enum class CareerPlayerSet
+    {
+        Base,      // under 262,144
+        Extra,     // 262,144 and up: Brazilian league, clubs outside the table
+        Created,   // 1,048,576 and up: created players
+        Acl,       // 1,073,741,824 and up: AFC Champions League
+    };
+
     struct CareerPlayer
     {
-        uint32_t id = 0;      // the PES player id: the low 18 bits of the word
-        uint32_t flags = 0;   // extra high bits; what they mark is not named by the save
+        uint32_t id = 0;   // the player ID as the save stores it
+        CareerPlayerSet set = CareerPlayerSet::Base;
     };
 
     /** One club in a career save's team table (the Android port's layout). */
@@ -191,7 +200,18 @@ namespace save
     constexpr size_t kCareerSquad = 0xF8;
     constexpr size_t kCareerSquadSlots = 32;
     constexpr size_t kCareerSquadEntry = 8;
-    constexpr uint32_t kCareerPlayerIdMask = 0x3FFFF;   // everything above it is a flag
+    constexpr uint32_t kCareerPlayerExtra = 0x40000;     // 262,144: Brazilian league / outside the club table
+    constexpr uint32_t kCareerPlayerCreated = 0x100000;  // 1,048,576: created players
+    constexpr uint32_t kCareerPlayerAcl = 0x40000000;    // 1,073,741,824: AFC Champions League
+
+    /** Which block a stored player ID belongs to. */
+    inline CareerPlayerSet ClassifyCareerPlayer(uint32_t id)
+    {
+        if (id >= kCareerPlayerAcl) return CareerPlayerSet::Acl;
+        if (id >= kCareerPlayerCreated) return CareerPlayerSet::Created;
+        if (id >= kCareerPlayerExtra) return CareerPlayerSet::Extra;
+        return CareerPlayerSet::Base;
+    }
 
     /** The block sizes a decrypted PES 2017 file header declares. */
     bool HeaderSizes(const uint8_t header[kFileHeader], uint32_t& dataSize, uint32_t& logoSize,
