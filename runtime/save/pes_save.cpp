@@ -201,6 +201,58 @@ bool HeaderSizes(const uint8_t header[kFileHeader], uint32_t& dataSize, uint32_t
 
 namespace
 {
+    // The save the Android port writes. The title builds the Xbox 360 save
+    // itself and the console's content container (the encryption header and
+    // the serial) is a kernel service the port does not provide, so what lands
+    // in data.bin is the title's own layout, unencrypted: an 80-byte header
+    // with the slot type in the first byte, 0x50 as a big-endian word at 4 and
+    // the data size at 8, then the data. Checked against a real Master League,
+    // Become a Legend and SYSTEM save exported from the port.
+    constexpr uint8_t kPortMasterLeague = 0x0A;
+    constexpr uint8_t kPortLegend = 0x0B;
+    constexpr uint8_t kPortSystem = 0x10;
+
+    uint32_t ReadBe32(const uint8_t* p)
+    {
+        return (uint32_t(p[0]) << 24) | (uint32_t(p[1]) << 16) | (uint32_t(p[2]) << 8) | uint32_t(p[3]);
+    }
+
+    bool PortLayout(const std::vector<uint8_t>& in)
+    {
+        if (in.size() <= kPortHeader) return false;
+        // A container's first bytes are ciphertext; the header length word is
+        // the title's own and lands in the same place in every port save.
+        return ReadBe32(in.data() + 4) == kPortHeader;
+    }
+
+    Kind PortKind(uint8_t type)
+    {
+        switch (type)
+        {
+        case kPortMasterLeague: return Kind::MasterLeague;
+        case kPortLegend:       return Kind::Legend;
+        case kPortSystem:       return Kind::System;
+        default:                return Kind::Other;
+        }
+    }
+
+    std::string PortTypeName(uint8_t type)
+    {
+        switch (type)
+        {
+        case kPortMasterLeague: return "ML";
+        case kPortLegend:       return "BL";
+        case kPortSystem:       return "SYSTEM";
+        default:                break;
+        }
+        char name[8];
+        std::snprintf(name, sizeof name, "0x%02X", type);
+        return name;
+    }
+}
+
+namespace
+{
     void BlockKey(const uint8_t rolling[64], uint64_t param, uint8_t out[64])
     {
         for (int i = 0; i < 64; i += 8)
@@ -277,6 +329,22 @@ bool File::OpenBytes(std::vector<uint8_t> bytes, std::string& error)
     encryptedBytes = std::move(bytes);
     encrypted = true;
     if (Decrypt(error)) return true;
+
+    // The title's own save, as the port writes it: an 80-byte header and the
+    // data, with no container and nothing encrypted.
+    if (PortLayout(encryptedBytes))
+    {
+        portType = encryptedBytes[0];
+        portHeader.assign(encryptedBytes.begin(), encryptedBytes.begin() + kPortHeader);
+        data.assign(encryptedBytes.begin() + kPortHeader, encryptedBytes.end());
+        encrypted = false;
+        portSave = true;
+        summary.kind = PortKind(portType);
+        RefreshSummary();
+        summary.open = true;
+        error.clear();
+        return true;
+    }
 
     // Not a container: an unencrypted EDIT file (data.dat itself).
     data = encryptedBytes;
@@ -390,6 +458,10 @@ void File::RefreshSummary()
             else utf16.push_back('?');
         }
         summary.serial = utf16;
+    }
+    else if (portSave)
+    {
+        summary.fileType = PortTypeName(portType);
     }
     else
     {
@@ -535,6 +607,17 @@ std::vector<uint32_t> File::FindValue(uint32_t value, size_t limit) const
     if (limit == 0) limit = 200;
     for (size_t i = 0; i + 4 <= data.size() && found.size() < limit; i++)
         if (Read32(data.data() + i) == value) found.push_back(uint32_t(i));
+    // The port's saves are the Xbox 360 title's, and the 360 is big-endian: the
+    // same value is stored the other way round, so both orders are reported.
+    if (portSave && found.size() < limit)
+    {
+        const uint32_t swapped = (value >> 24) | ((value >> 8) & 0x0000FF00u) |
+                                 ((value << 8) & 0x00FF0000u) | (value << 24);
+        for (size_t i = 0; i + 4 <= data.size() && found.size() < limit; i++)
+            if (Read32(data.data() + i) == swapped) found.push_back(uint32_t(i));
+        std::sort(found.begin(), found.end());
+        found.erase(std::unique(found.begin(), found.end()), found.end());
+    }
     return found;
 }
 
@@ -549,6 +632,15 @@ bool File::Patch(uint32_t offset, const std::vector<uint8_t>& bytes, std::string
 
 std::vector<uint8_t> File::Encrypt(std::string& error) const
 {
+    // The port's save is the title's header and data; it is written back the
+    // way it was read, with the header untouched.
+    if (portSave)
+    {
+        std::vector<uint8_t> out = portHeader;
+        out.insert(out.end(), data.begin(), data.end());
+        error.clear();
+        return out;
+    }
     if (!encrypted)
     {
         error.clear();

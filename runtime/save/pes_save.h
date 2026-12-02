@@ -28,6 +28,15 @@
 // like an EDIT file (the console builds may write the same data without the PC
 // container); its bytes are written back unchanged in shape.
 //
+//  * The Android port's saves. The port is the Xbox 360 title and provides no
+//    content container, so the title's own save is what sits in data.bin: an
+//    80-byte header (type in the first byte, 0x50 as a big-endian word at 4,
+//    the data size at 8) followed by plain data. Checked against a real Master
+//    League, Become a Legend and SYSTEM save exported from the port; they are
+//    opened as ML, BAL and System saves, and are value-searchable and
+//    offset-patchable like a decrypted career save. Nothing in them is
+//    encrypted, so Commit() writes the header back untouched.
+//
 // No checksum is stored in the container: the size fields in the file header
 // are the integrity check, and Commit() reopens what it wrote before replacing
 // the original. Callers keep a copy of the original first.
@@ -100,6 +109,7 @@ namespace save
         bool WriteTeam(int index, const std::string& key, const std::string& value, std::string& error);
 
         // ---- any decrypted save ------------------------------------------
+        /** Every offset holding `value`, little-endian, and big-endian in a port save. */
         std::vector<uint32_t> FindValue(uint32_t value, size_t limit) const;
         bool Patch(uint32_t offset, const std::vector<uint8_t>& bytes, std::string& error);
 
@@ -115,6 +125,9 @@ namespace save
 
         Summary summary;
         bool encrypted = false;
+        bool portSave = false;           // the port's own header + plain data
+        uint8_t portType = 0;            // the title's slot type byte
+        std::vector<uint8_t> portHeader; // 80 bytes, as read
         std::vector<uint8_t> encryptionHeader;   // 320 bytes, plain
         std::vector<uint8_t> fileHeader;         // 176 bytes, plain
         std::vector<uint8_t> description;
@@ -133,6 +146,9 @@ namespace save
     const uint8_t* MasterKey();
     /** XOR `buffer` with the MT19937 stream `key` seeds. Symmetric. */
     void Crypt(const uint8_t key[64], uint8_t* buffer, size_t length);
+    /** The header the Android port's saves start with (the title's own). */
+    constexpr size_t kPortHeader = 0x50;
+
     /** The block sizes a decrypted PES 2017 file header declares. */
     bool HeaderSizes(const uint8_t header[kFileHeader], uint32_t& dataSize, uint32_t& logoSize,
                      uint32_t& descriptionSize, uint32_t& serialChars);

@@ -12,13 +12,17 @@
 //  * changing a field and committing writes a save that reopens with the new
 //    value and leaves the original file untouched;
 //  * a wrong key, a truncated file and a broken layout are refused, not guessed;
-//  * a value search and an offset patch stay inside data.dat.
+//  * a value search and an offset patch stay inside data.dat;
+//  * the save the Android port writes (the title's own 80-byte header, no
+//    container) opens as ML, BAL or System, commits byte for byte untouched,
+//    and keeps its header when it is patched.
 //
 // A real save can be pointed at with PES17_REAL_SAVE; when it is set the same
 // parser must open it and find the real player/team tables. It is not committed
 // (a save is the player's data), so the synthetic save is the default.
 #include "save/pes_save.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -329,6 +333,76 @@ int main()
                !raw.WriteField(21000, "attack", 50, error));
     }
 
+    // ---- the save the Android port writes ---------------------------------
+    {
+        // The port provides no content container, so the title's own save is
+        // what lands in data.bin: an 80-byte header (slot type first, 0x50 as a
+        // big-endian word at 4, the data size at 8) and then plain data.
+        auto PortSave = [](uint8_t type) {
+            std::vector<uint8_t> bytes(save::kPortHeader, 0);
+            bytes[0] = type;
+            bytes[7] = uint8_t(save::kPortHeader);
+            bytes[10] = 0x10;   // a data size word, as a real save carries
+            const char payload[] = "ARSENAL FC / English League";
+            bytes.insert(bytes.end(), payload, payload + sizeof payload - 1);
+            return bytes;
+        };
+
+        const std::vector<uint8_t> bytes = PortSave(0x0A);
+        save::File ml;
+        Expect("a port save opens", ml.OpenBytes(bytes, error));
+        Expect("it is a Master League save", ml.GetKind() == save::Kind::MasterLeague);
+        Expect("it is not encrypted", !ml.Info().encrypted);
+        Expect("its type reads ML", ml.Info().fileType == "ML");
+        ExpectInt("its data starts after the header", (long)ml.Data().size(),
+                  (long)(bytes.size() - save::kPortHeader));
+        ExpectInt("its file size is the whole file", (long)ml.Info().fileSize, (long)bytes.size());
+
+        const std::string path = "save-port.bin";
+        Write(path, bytes);
+        Expect("an untouched port save commits", ml.Commit(path, error));
+        Expect("it is written back byte for byte", Read(path) == bytes);
+
+        save::File edited;
+        Expect("the committed port save reopens", edited.Open(path, error));
+        Expect("a patch inside its data works", edited.Patch(4, {'F', 'C'}, error));
+        Expect("the edited port save commits", edited.Commit(path, error));
+        const std::vector<uint8_t> after = Read(path);
+        Expect("its header is kept", after.size() == bytes.size() && after[0] == 0x0A && after[7] == 0x50);
+        Expect("the patch is in the file", after[save::kPortHeader + 4] == 'F' &&
+                                              after[save::kPortHeader + 5] == 'C');
+        save::File again;
+        Expect("the patched save reopens", again.Open(path, error));
+        Expect("the patched data reads back", again.Data()[4] == 'F' && again.Data()[5] == 'C');
+        std::remove(path.c_str());
+
+        save::File system;
+        Expect("a SYSTEM port save opens", system.OpenBytes(PortSave(0x10), error));
+        Expect("it is a System save", system.GetKind() == save::Kind::System);
+        Expect("its type reads SYSTEM", system.Info().fileType == "SYSTEM");
+
+        save::File other;
+        Expect("an unknown port slot still opens", other.OpenBytes(PortSave(0x09), error));
+        Expect("it is left unclassified", other.GetKind() == save::Kind::Other);
+
+        // The 360 writes numbers big-endian, so a search has to see them.
+        std::vector<uint8_t> numeric = PortSave(0x0A);
+        numeric[save::kPortHeader + 4] = 0x00;
+        numeric[save::kPortHeader + 5] = 0x01;
+        numeric[save::kPortHeader + 6] = 0x86;
+        numeric[save::kPortHeader + 7] = 0xA0;   // 100,000
+        save::File be;
+        Expect("a port save with numbers opens", be.OpenBytes(numeric, error));
+        const std::vector<uint32_t> hits = be.FindValue(100000, 10);
+        Expect("a big-endian value is found in a port save",
+               std::find(hits.begin(), hits.end(), 4u) != hits.end());
+
+        std::vector<uint8_t> junk(save::kPortHeader + 64, 0x11);
+        junk[0] = 0x0A;
+        save::File notASave;
+        Expect("a header that is not the title's is refused", !notASave.OpenBytes(junk, error));
+    }
+
     // ---- a real save, when one is supplied --------------------------------
     if (const char* real = std::getenv("PES17_REAL_SAVE"))
     {
@@ -359,8 +433,8 @@ int main()
             }
             else
             {
-                Expect("a real career save opens as a career", file.GetKind() == save::Kind::MasterLeague ||
-                       file.GetKind() == save::Kind::Legend);
+                Expect("a real save opens with a kind", file.GetKind() != save::Kind::Unknown &&
+                       file.GetKind() != save::Kind::Other);
                 Expect("it has data to search", !file.Data().empty());
             }
         }

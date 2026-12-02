@@ -185,6 +185,23 @@ Launch 2 then loads the save and skips `FirstFlow/ProcStart`. Open: the two
 language the title saves is not what it compares against), and the streaming install to
 `cache:` is not implemented.
 
+### What the title leaves in data.bin
+
+PES 2017 on the PC and PS4 writes a container: a 320-byte encryption header, a 176-byte
+file header and the data, all XORed with an MT19937 stream (`runtime/save/pes_save.cpp`).
+That container is a kernel service on the console and the port supplies none, so the title
+writes its own layout into `<package>/data.bin`, unencrypted: an 80-byte header — the slot
+type in the first byte (`0x0A` Master League, `0x0B` Become a Legend, `0x10` system data),
+`0x50` as a big-endian word at 4, the data size at 8, then two 16-byte values whose meaning
+is not known — followed by the data. A real Master League save is 11,607,659 bytes (11.6 MB
+of data), Become a Legend 11,568,414, system data 342,664.
+
+The Save Editor reads both: the container when the file has one, and this layout otherwise.
+The second opens as ML, BAL or system data, is value-searchable and offset-patchable, and a
+commit writes back the header and every byte that was not patched. No EDIT package was in
+the export the layout was checked against, so the EDIT type byte is not claimed and its
+field offsets are still the container's only.
+
 ## Memory for the match load (October 2026)
 
 The Exhibition kick-off runs the 512 MB bank dry ("MmAllocatePhysicalMemoryEx: out of
