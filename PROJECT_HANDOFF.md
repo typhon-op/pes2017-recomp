@@ -1476,16 +1476,22 @@ exactly this reason: an apk carrying a different engine must not claim to be
 the release whose engine it does not have, and Android needs the higher code to
 install it as an update.
 
-**The pin moved with it.** `tools/engine_pin.sh` now names
-`V0.2.5-native` / commit `d7177f8`, `ENGINE_APK_SHA256` = `c7c55d8d...` (this
-apk) and `ENGINE_SO_SHA256` = `cf336cf9...` (the rebuilt library). Both were
-re-derived from the artifacts after the version bump, and `bash -c '. tools/engine_pin.sh'`
-prints values that match `sha256sum` on the apk and on
-`engine/built/libpes17.so`. `V0.2.5-native` has **no GitHub release asset yet**
-(the apk was delivered through GoFile), so `tools/fetch_engine.sh` will 404 -- by
-design -- until that apk is uploaded as the tag's `pes17native.apk`. CI builds
-that fetch the engine will therefore fail loudly rather than package the old
-one; a local build uses `-PprebuiltNative` and is unaffected.
+**The pin moved with it.** `tools/engine_pin.sh` names `V0.2.5-native` /
+commit `9ba9876`, `ENGINE_APK_SHA256` = `337ca754...` (the 57,798,392 B
+`app-debug.apk`) and `ENGINE_SO_SHA256` = `391a7aed...` (the 139,500,240 B
+rebuilt library). The commit is the one whose sources produced that library --
+the fractional-scale rebuild -- not `d7177f8`, where the earlier 2026-12-01
+library was built from (`cf336cf9...`, packaged in the `c7c55d8d...` apk
+described above); a rebuild started from `d7177f8` reproduces that older engine,
+without the fractional-scale fixes. Both hashes were re-derived from the
+artifacts, and `bash -c '. tools/engine_pin.sh'` prints values that match
+`sha256sum` on the apk and on `engine/built/libpes17.so`. `V0.2.5-native` has
+**no GitHub release asset yet** (the apk is committed under
+`android/app/build/outputs/apk/debug/`, not attached to the tag), so
+`tools/fetch_engine.sh` will 404 -- by design -- until that apk is uploaded as
+the tag's `pes17native.apk`. CI builds that fetch the engine will therefore fail
+loudly rather than package the old one; a local build uses `-PprebuiltNative`
+and is unaffected.
 
 **One trap worth remembering.** Rebuilding the APK in place left a 108 MB file:
 ~50 MB of zero padding sat before `assets/shader_cache.bin`, so `ls` and

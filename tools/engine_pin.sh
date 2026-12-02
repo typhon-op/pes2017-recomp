@@ -25,13 +25,16 @@
 
 ENGINE_REPO=typhon-op/pes2017-recomp
 ENGINE_TAG=V0.2.5-native
-# Built here, from the tree: d7177f8 is the commit that recorded the rebuild,
-# and the sources that produced the library are that commit's (the later
-# documentation commits change no code). The library was recompiled from the
-# player's own default.xex -- XenonRecomp regenerated ppc/, the NDK r28c
-# compiled it -- so this pin now names a build of this repository rather than a
-# binary-only container somebody supplied.
-ENGINE_COMMIT=d7177f8
+# Built here, from the tree: 9ba9876 is the commit whose sources produced the
+# library -- it makes the fractional internal scale fixes and records that
+# rebuild, and the later commits change no native code. (d7177f8 was the
+# previous rebuild, on 2026-12-01: rebuilding from that commit reproduces the
+# older library, without the fractional scale fixes, so it is not the engine
+# named below.) The library was recompiled from the player's own default.xex --
+# XenonRecomp regenerated ppc/, the NDK r28c compiled it -- so this pin now
+# names a build of this repository rather than a binary-only container somebody
+# supplied.
+ENGINE_COMMIT=9ba9876
 ENGINE_ASSET=pes17native.apk
 # The whole apk, not a bare library: tools/fetch_engine.sh unpacks
 # lib/arm64-v8a out of whichever asset the pin names, hooks and all, which is
