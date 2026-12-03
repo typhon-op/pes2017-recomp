@@ -47,8 +47,9 @@ ENGINE_ASSET=pes17native.apk
 #
 # NOTE: that tag has no release asset yet. V0.2.5-native is the container
 # delivered for this round through GoFile, not a GitHub release; until the same
-# apk is uploaded as this tag's pes17native.apk, tools/fetch_engine.sh fails with
-# a 404 rather than package a different engine -- which is what the pin is for.
+# apk is uploaded as this tag's pes17native.apk, tools/fetch_engine.sh takes the
+# identical container from ENGINE_REPO_COMMIT below rather than package a
+# different engine -- what the pin is for is the engine, not the url.
 # The outer hash below is the container as built here; ENGINE_SO_SHA256 does not
 # change with signing and is the one that proves an apk carries this engine.
 # Where a build takes the engine from when the release has no asset. `tree` says
@@ -60,6 +61,17 @@ ENGINE_ASSET=pes17native.apk
 ENGINE_SOURCE=tree
 
 ENGINE_URL="https://github.com/$ENGINE_REPO/releases/download/$ENGINE_TAG/$ENGINE_ASSET"
+
+# The same container, committed in this repository. This pin names an engine
+# built here, and the apk that build packaged was committed on the branch that
+# made it (android/app/build/outputs/apk/debug/app-debug.apk, commit c64c869),
+# so a raw link to that commit serves exactly the bytes ENGINE_APK_SHA256 names
+# -- checked, not assumed, by tools/fetch_engine.sh. It is a second place to
+# get one engine, not a second engine: the release asset above is still
+# preferred, and whichever is used has to hash to the two values below.
+ENGINE_REPO_COMMIT=c64c869e5d62f8ddeed407deebd0b3274f1dffa1
+ENGINE_REPO_PATH=android/app/build/outputs/apk/debug/app-debug.apk
+ENGINE_REPO_URL="https://raw.githubusercontent.com/$ENGINE_REPO/$ENGINE_REPO_COMMIT/$ENGINE_REPO_PATH"
 
 # The container this engine was taken from: the app-debug.apk built here on
 # 2026-12-02, 57,798,392 B.

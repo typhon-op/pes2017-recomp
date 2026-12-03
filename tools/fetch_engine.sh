@@ -8,18 +8,21 @@
 # tools/engine_pin.sh; this script enforces them and prints what it got, so a
 # build log says which engine it packaged without anyone having to guess.
 #
-# The engine can come from three places, tried in this order:
+# The engine can come from four places, tried in this order:
 #
 #   1. --from=PATH -- a library handed in explicitly, checked against
 #      ENGINE_SO_SHA256. Nothing else is trusted.
 #   2. the pinned release asset -- downloaded, its apk hash checked, its
 #      lib/arm64-v8a/libpes17.so hash checked. This is what CI does.
-#   3. with ENGINE_SOURCE=tree, the library this checkout built --
+#   3. the same container as committed in this repository ($ENGINE_REPO_URL, a
+#      raw link to the commit that built it), checked by the same two hashes.
+#      A pin that names an engine built here has no release asset until that
+#      apk is published, and this is the apk it was cut from -- so without it
+#      every workflow that produces an apk is skipped instead of building one.
+#   4. with ENGINE_SOURCE=tree, the library this checkout built --
 #      build-android/libpes17.so, stripped the way it is packaged and checked
-#      against ENGINE_SO_SHA256. A pin that names an engine built here has no
-#      release asset until that apk is published, and that is a normal state,
-#      not a download failure: the fallback keeps local builds working and the
-#      hash keeps them honest.
+#      against ENGINE_SO_SHA256. That keeps local builds working, and the hash
+#      keeps them honest.
 #
 # --check answers "would a build get the pinned engine?" without writing
 # anything: exit 0 when it would, 1 when it would not, with the reason on
@@ -153,7 +156,67 @@ APK=$TMP/$ENGINE_ASSET
 
 # ---- where the engine comes from ------------------------------------------
 have=          # set once an engine is staged (or, for --check, would be)
-reason=        # why the release path did not produce one
+reason=        # why the sources produced none, for the messages below
+
+# Adds to the reason no engine was found. The sources are tried in order and
+# the message names every one that failed, not just the last.
+no_engine() {
+    if [ -n "$reason" ]; then reason="$reason, and $1"; else reason=$1; fi
+}
+
+# One apk holding the engine: downloads it and stages it, or with --check only
+# asks whether it is there. $1 is the url, $2 names it in the messages, $3 is
+# the file it is saved under. A hash mismatch is fatal rather than a reason to
+# try the next source: it means a source serves something else under this name.
+try_apk() {
+    local url=$1 what=$2 name=$3 got
+    APK=$TMP/$name
+    if [ -n "$CHECK" ]; then
+        if curl -fsIL --retry 2 --max-time 20 -o /dev/null "$url" 2>/dev/null; then
+            say "yes: $what"
+            have=1
+            return 0
+        fi
+        no_engine "$what is not available"
+        return 1
+    fi
+    # -f so a 404 or a login wall exits non-zero instead of leaving an html
+    # page that fails the hash check with a misleading message. curl's own line
+    # is not wanted here: a missing asset is a state this script explains
+    # better than "The requested URL returned error: 404".
+    if ! curl -fsSL --retry 2 --retry-delay 2 --max-time 300 -o "$APK" "$url" 2>/dev/null; then
+        no_engine "$what is not available"
+        return 1
+    fi
+    got=$(sha_of "$APK")
+    if [ "$got" != "$ENGINE_APK_SHA256" ]; then
+        warn "ERROR: the apk from $what does not match the pin."
+        warn "  expected $ENGINE_APK_SHA256"
+        warn "  got      $got"
+        warn "A re-uploaded asset? Update tools/engine_pin.sh to the new release,"
+        warn "or restore the container the pin names -- do not build with this one."
+        exit 1
+    fi
+    say "apk sha256 ok ($what)"
+    mkdir -p "$DEST/arm64-v8a"
+    rm -f "$DEST"/arm64-v8a/*.so
+    unzip -j -o -q "$APK" "lib/arm64-v8a/*" -d "$DEST/arm64-v8a"
+    SO=$DEST/arm64-v8a/libpes17.so
+    if [ ! -f "$SO" ]; then
+        warn "ERROR: the apk from $what has no lib/arm64-v8a/libpes17.so"
+        exit 1
+    fi
+    got=$(sha_of "$SO")
+    if [ "$got" != "$ENGINE_SO_SHA256" ]; then
+        warn "ERROR: the libpes17.so in the apk from $what does not match the pin."
+        warn "  expected $ENGINE_SO_SHA256"
+        warn "  got      $got"
+        exit 1
+    fi
+    say "libpes17.so sha256 ok ($what)"
+    have=1
+    return 0
+}
 
 if [ -n "$FROM" ]; then
     if [ -z "$CHECK" ]; then
@@ -168,50 +231,10 @@ if [ -n "$FROM" ]; then
 fi
 
 if [ -z "$have" ]; then
-    if [ -n "$CHECK" ]; then
-        if curl -fsIL --retry 2 --max-time 20 -o /dev/null "$ENGINE_URL" 2>/dev/null; then
-            say "yes: $ENGINE_ASSET is published at $ENGINE_TAG"
-            have=1
-        else
-            reason="the release asset $ENGINE_URL is not published"
-        fi
-    else
-        # -f so a 404 or a login wall exits non-zero instead of leaving an html
-        # page that fails the hash check with a misleading message. curl's own
-        # line is not wanted here: a missing asset is a state this script
-        # explains better than "The requested URL returned error: 404".
-        if curl -fsSL --retry 2 --retry-delay 2 --max-time 120 -o "$APK" "$ENGINE_URL" 2>/dev/null; then
-            got=$(sha_of "$APK")
-            if [ "$got" != "$ENGINE_APK_SHA256" ]; then
-                warn "ERROR: $ENGINE_ASSET does not match the pin."
-                warn "  expected $ENGINE_APK_SHA256"
-                warn "  got      $got"
-                warn "A re-uploaded asset? Update tools/engine_pin.sh to the new release,"
-                warn "or restore the asset the pin names -- do not build with this one."
-                exit 1
-            fi
-            say "apk sha256 ok"
-            mkdir -p "$DEST/arm64-v8a"
-            rm -f "$DEST"/arm64-v8a/*.so
-            unzip -j -o -q "$APK" "lib/arm64-v8a/*" -d "$DEST/arm64-v8a"
-            SO=$DEST/arm64-v8a/libpes17.so
-            if [ ! -f "$SO" ]; then
-                warn "ERROR: $ENGINE_ASSET has no lib/arm64-v8a/libpes17.so"
-                exit 1
-            fi
-            got=$(sha_of "$SO")
-            if [ "$got" != "$ENGINE_SO_SHA256" ]; then
-                warn "ERROR: the libpes17.so in $ENGINE_ASSET does not match the pin."
-                warn "  expected $ENGINE_SO_SHA256"
-                warn "  got      $got"
-                exit 1
-            fi
-            say "libpes17.so sha256 ok (release asset $ENGINE_ASSET)"
-            have=1
-        else
-            reason="the release asset $ENGINE_URL is not published"
-        fi
-    fi
+    try_apk "$ENGINE_URL" "the release asset $ENGINE_ASSET at $ENGINE_TAG" "$ENGINE_ASSET" || true
+fi
+if [ -z "$have" ]; then
+    try_apk "$ENGINE_REPO_URL" "the $ENGINE_ASSET committed at $ENGINE_REPO_COMMIT" "$ENGINE_ASSET" || true
 fi
 
 if [ -z "$have" ]; then
@@ -246,11 +269,12 @@ fi
 if [ -z "$have" ]; then
     if [ -n "$CHECK" ]; then exit 1; fi
     warn ""
-    warn "This pin names an engine that is not published yet. Either publish the apk"
-    warn "it names as the $ENGINE_TAG release asset ($ENGINE_ASSET, sha256"
-    warn "$ENGINE_APK_SHA256), build the engine in this checkout so ENGINE_SOURCE=tree"
-    warn "can use build-android/libpes17.so, or pass --from=PATH with a library whose"
-    warn "sha256 is $ENGINE_SO_SHA256."
+    warn "This pin names an engine that is not obtainable: publish the apk it"
+    warn "names as the $ENGINE_TAG release asset ($ENGINE_ASSET, sha256"
+    warn "$ENGINE_APK_SHA256), point ENGINE_REPO_COMMIT at the commit that"
+    warn "carries that apk, build the engine in this checkout so ENGINE_SOURCE=tree"
+    warn "can use build-android/libpes17.so, or pass --from=PATH with a library"
+    warn "whose sha256 is $ENGINE_SO_SHA256."
     exit 3
 fi
 

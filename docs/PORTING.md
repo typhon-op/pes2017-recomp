@@ -37,13 +37,20 @@ automatic helper location, and a 16 KB-alignment check after the link.
 The recompiled title cannot be built from this tree — it is linked from the
 disc's own executables — so every apk here carries a prebuilt `libpes17.so`.
 Which one is pinned in one committed file, `tools/engine_pin.sh`: release
-`V0.2.3` of this repository (`app-debug.apk`, commit `ee4af63`), with the
-SHA-256 of the asset and of the `libpes17.so` inside it. `tools/fetch_engine.sh`
+`V0.2.5-native` of this repository (`pes17native.apk`, commit `d7177f8`), with
+the SHA-256 of the asset and of the `libpes17.so` inside it. `tools/fetch_engine.sh`
 downloads it, enforces both hashes, unpacks `lib/arm64-v8a/` into
 `libpes17_prebuilt/` and prints the tag, commit and hashes; both workflows call
 that script and nothing else, so a build here and a build on a laptop package
 the same engine. A re-uploaded asset, or a library that is not the pinned one,
 fails the build with the hash it actually got instead of shipping silently.
+
+A pin whose release asset is not published yet is a normal state, not a broken
+pin: `tools/fetch_engine.sh` then takes the same container from the commit that
+carries it in this repository (`ENGINE_REPO_COMMIT`, a raw link to
+`android/app/build/outputs/apk/debug/app-debug.apk`) under the same two hashes,
+so the workflows package an apk instead of skipping the build. Publishing the
+asset remains the better home for it.
 
 ```sh
 tools/fetch_engine.sh                  # into ./libpes17_prebuilt (git-ignored)

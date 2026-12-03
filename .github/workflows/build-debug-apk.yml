@@ -81,7 +81,7 @@ jobs:
             echo "available=true" >> "$GITHUB_OUTPUT"
           else
             echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=No engine to package::This commit pins $ENGINE_TAG ($ENGINE_COMMIT), whose release asset $ENGINE_ASSET is not published, and the checkout has no build-android/libpes17.so to fall back on. The apk build is skipped rather than shipping a different engine. Publish the asset, or build the engine in-tree, and this job runs again."
+            echo "::notice title=No engine to package::This commit pins $ENGINE_TAG ($ENGINE_COMMIT), whose release asset $ENGINE_ASSET is not published, the apk committed at $ENGINE_REPO_COMMIT is not served, and the checkout has no build-android/libpes17.so to fall back on. The apk build is skipped rather than shipping a different engine. Publish the asset, serve that commit, or build the engine in-tree, and this job runs again."
           fi
 
   debug:
