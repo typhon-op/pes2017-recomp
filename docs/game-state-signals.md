@@ -232,10 +232,12 @@ What to do with them:
 
 1. Start a match, stand the carrier still facing one way, take a snapshot; turn
    the body 90 and 180 degrees without moving, take two more.
-2. In the image, a float whose value steps by ~180 (or ~90) between snapshots
-   while the words around it hold still is the heading; the three floats before it
-   at a fixed distance are the origin. A `ptrs` line whose chunk contains them is
-   the pointer the title uses, and the image offset that held it is the global.
+2. In the image or in a chased chunk, a float whose value steps by ~180 (or ~90)
+   between snapshots while the words around it hold still is the heading; the
+   three floats before it at a fixed distance are the origin. A `ptrs` line whose
+   chunk contains them is the pointer the title uses, and the image word that
+   held it is the global. `tools/guest_dump_scan.py dump.00 dump.01 dump.02` does
+   this comparison and prints each candidate with the pointer that leads to it.
 3. That gives `T_DATA_ClientStates` (the global), `T_CLIENT_ORIGIN` and
    `T_CLIENT_ANGLES`; the word `viewpos` checks -- nonzero once a player exists,
    zero in the menus -- is `T_CLIENT_VALID`, and it sits just before the fields
