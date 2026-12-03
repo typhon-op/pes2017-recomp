@@ -253,6 +253,20 @@ What to do with them:
 4. Confirm on a fourth snapshot taken mid-turn, and by `player::Locate` logging
    the same numbers as the dump.
 
+### Read-only, and the one unverified mapping
+
+Nothing in the runtime writes this chain: `player::Locate` and `ball::Read`
+(`runtime/player.cpp`) only load the pointer and the fields beside it, and
+`nativePitchSignals` only copies what it read into a new array. The reader also
+rejects a client word that is zero, an angle that is not finite, or a position
+that is implausible, so a derived chain can only ever report what is there.
+
+One step is an assumption rather than a measurement: `PlayerOrientation.fromYaw`
+(`android/app/src/main/java/com/pes2017/recomp/PlayerOrientation.kt`) reads the
+title's `+x` as screen right and `+y` as screen up. A camera on the other
+touchline would mirror the vertical, and that one line is where it would be
+corrected -- the eight sectors themselves are unaffected.
+
 ## Checks
 
 `tests/match_state_test.cpp` (ctest `match-state`) pins the classification, the
