@@ -267,6 +267,160 @@ title's `+x` as screen right and `+y` as screen up. A camera on the other
 touchline would mirror the vertical, and that one line is where it would be
 corrected -- the eight sectors themselves are unaffected.
 
+## The static pass over the joint-blend cluster
+
+A read-only disassembly pass over `pes/default.pe`'s `.text` (capstone, the
+section table in `tools/title.py`) narrowed the chain behind the per-joint
+records without touching `runtime/title.h` or `runtime/player.cpp`. Every
+address is an offset into the title image and every call is a direct `bl`
+unless it says "indirect". Nothing in the runtime writes any of it.
+
+### The per-part attachment offset: `0x828E4650`
+
+`vec3 f(host, vec3 *out, u8 part)`: "where is part N on this body", in the
+plane.
+
+| Part | Answer | Evidence |
+|---|---|---|
+| `<= 0x1B` | `obj = *(host+4)`, then `obj->vtable[0x1C](obj, out, part)` | one indirect call, `0x828E4680` |
+| `0x1C` | `(obj+0x60, obj+0x64, obj+0x68)` | `0x828E4690` |
+| `0x1D` | `(-(obj+0x1C), (obj+0x28) * 0.5, 0)` | `0x828E46B0` |
+| `0x1E` | `( (obj+0x1C), (obj+0x28) * 0.5, 0)` | `0x828E46F0` |
+| `> 0x1E` | nothing written; the caller's zeroed buffer stands | `0x828E4718` |
+
+`0x1D`/`0x1E` are a mirrored left/right pair (`0.5` is the float at
+`0x82009EB0`), so the default part id `0x1F` means "no attachment". Its 36
+callers all call it directly and no `.data`/`.rdata` vtable slot points at it,
+so it is a plain helper, not a virtual. The one unresolved point is the target
+of `vtable+0x1C`.
+
+### The state dispatch inside the 55-slot updater: `0x828F9F38`
+
+3148 bytes, the largest function in the cluster and not an entity-owned value:
+a 55-entry (`0x37`) loop of 8-byte slots whose base is `*(self+0x94)`, with the
+working index cached in byte `self+0xB`.
+
+Per slot it reads a state word at `self+0x14` and, identically, a second one at
+`self+0x1C`, plus floats `self+0x18`/`self+0x20`, and dispatches four ways for
+each:
+
+| State | Handler |
+|---|---|
+| `< 0xC` | `0x828F6720` -- the only writer found of the record's `+0xB4..+0xBC`, `+0xFC`, `+0x100`, `+0x104`, `+0x108` |
+| `== 0x16` | `0x828F6928` |
+| always | `0x828F69B8` |
+| `0xC .. 0x19` | `0x828F46A8(self, state, angle)`: non-zero keeps the slot's angle, otherwise it is pulled toward 0 by `0.2` (`0x820393AC`) |
+
+So `0xC`, `0x16`, `0x1A` are pose states, not part or entity ids, and the
+`> 0xC` arm cannot reach `0x828F6720` at all: its only branch sits behind two
+compares of the same `cr6`, so it is dead.
+
+### The angles are degrees, in 22.5-degree sectors
+
+`0x828F46A8` (668 bytes, jump table `0x828F4708`, parts `0xD..0x19`) is the
+reach/angle predicate over that record, and it compares the angle at `+0x108`
+against `22.5`, `67.5`, `112.5` and `157.5` (`0x821352D8`, `0x820296F8`,
+`0x82026304`, `0x820296E4`) -- 360/16 steps. That is independent of the
+producer's `atan2 -> x57.295776 -> wrap +-360` pipeline and agrees with it: the
+record's `+0x104`/`+0x108` are degrees.
+
+### The one player-level facing: `player+0xDC4`
+
+`0x828EB178` (492 bytes) computes a body facing and stores it at
+`player+0xDC4`:
+
+1. two attachment vec3s for part `player+0xD61`, through `0x828E4650` and
+   `0x828E6DB0`;
+2. their difference, `atan2` (`0x831D17C0`), `x57.295776` (`0x83DD8438`),
+   wrapped to `[0, 360)` (`360.0` at `0x82042C94`), then `0x828E5888` (a
+   wrapped angular difference, `180.0` at `0x82019DBC`);
+3. latched by bit 0 of byte `player+0xD60`: set, and the function returns
+   immediately on the next call.
+
+The pair is `player+0xD61`/`player+0xD62`, default `0x1F` ("none"), set by
+`0x828ED580(partA, partB)` and cleared by `0x828ED5F0`. A full-`.text` scan of
+the 16-bit displacement shows the only `stfs 0xDC4` is `0x828EB178` and the
+only `lfs 0xDC4` is `0x828EB368`, which compares the angle against degree
+thresholds to pick the body animation state. Callers stay in one family
+(`0x828EFC28`/`0x828EFAA8` -> `0x828ED580`/`0x828ED5F0`, `0x828EE760` ->
+`0x828EB368` -> `0x828EB178`, `0x828ED7B0` -> `0x828EB178`), so the engine does
+compute a real body yaw in degrees, but it is a locomotion-selector input and is
+not published to any reader outside that family.
+
+`0x828EFC28` is where the pair is chosen: `(partA, partB, two floats, flags,
+object, mode)`. It resets the pair, records the part in the bitset at
+`+0xD5C` (count at `+0xD58`), writes the container's `+0xB0`/`+0xB1` bytes and
+clears a bit in its `+0xAE` halfword, sets the pitch limit at `+0x240` to the
+larger of the two floats, and on one flag calls `0x828EC148`/`0x828E8DF8` with
+`22.5` degrees, writes `+0x2D0`/`+0x2D4`/`+0x2D8` and `3` at `+0xCBE`, then
+finally calls `0x828ED580`. Two more instances of the same pattern:
+`0x828EC450` derives a heading from parts `+0x2B0`/`+0x2B1` into `+0x310`,
+beside the attachment world position at `+0x304..+0x30C`; and `0x828F9F38`
+derives a heading at `0x828FA7F8..0x828FA8D8` from parts `pose+9` and
+`host+0x2B0` and feeds its slots. It reads neither `+0xDC4` nor `+0x104`.
+
+### What this changes, and what it does not
+
+The wheel still has no live body yaw to read: the obvious fields (`+0x104` on
+the per-joint record, `+0xDC4` on the player) are write-only as far as the rest
+of the image is concerned. So `PlayerOrientation.assumed(side)` remains the
+compiled path, and `PlayerOrientation.fromYaw`'s contact-line assumption is
+still unverified. Deriving a signal needs either a dump diff
+(`PES17_DUMP_GUEST`) or the concrete target of `vtable+0x1C`.
+
+Not verified in this pass: the class of `*(player+0x2A4 + 4)`; whether
+`0x828F9F38`'s `self` is the player object (they share `+0xAC`/`+0xB0` reads,
+but their callers differ); the meaning of `+0xD61` vs `+0xD62` and the
+`+0xD98` latch.
+
+### The next clues (same pass)
+
+`0x828EFC28` is the chooser behind that pair: `(partA, partB, two floats, flags,
+object, mode)`. It resets the pair through `0x828ED5F0`, zeroes `+0xD48`, bumps
+the count at `+0xD58` and sets bit `partA` in the `+0xD5C` bitset, writes the
+container's own ids at `+0x2B0`/`+0x2B1` (clearing a bit in its `+0x2AE` halfword
+when they change), sets the pitch limit at `+0x240` to the larger of the two
+floats, and only when one flag is set calls `0x828EC148` and `0x828E8DF8`, writes
+`+0x2D0`/`+0x2D4`/`+0x2D8` and `3` at `+0xCBE`, and then calls
+`0x828ED580(partA, partB)`.
+
+So the attachment container the whole family works on is now readable:
+
+| Offset | What | Evidence |
+|---|---|---|
+| `+0x0` | vtable (`+0x04` is a reset, called by both setters) | `0x828ED5A8` |
+| `+0x4` | the per-part object whose `vtable+0x1C` answers a part's offset | `0x828E4670` |
+| `+0xA` | halfword, a used-part bitset | `0x828EFD10`, `0x828EFD38` |
+| `+0xC`, `+0xD` | the container's own part pair, i.e. `player+0x2B0`/`+0x2B1` | `0x828EFCFC`, `0x828EFD48` |
+| `+0x60..+0x68` | resolved attachment world position (player: `+0x304..+0x30C`) | `0x828EC5C0` |
+| `+0x6C` | its heading in degrees (player: `+0x310`) | `0x828EC58C` |
+
+`player+0x2A4` is that container inline, which is why `0x828E4650` is always
+handed `player+0x2A4`, and why its `+0xC`/`+0xD` are `player+0x2B0`/
+`player+0x2B1`. The player keeps a *second* pair at `+0xD61`/`+0xD62`, the one
+`0x828EB178` reads.
+
+The `vtable+0x1C` scan did not resolve the class, and the static route stops
+here. Treating every run of consecutive `.text` pointers in `.data`/`.rdata` as
+a vtable gives, per run length, 2,873 arrays and 880 distinct `[0x1C]` entries
+at 12 or more, 3,159/1,032 at 8 or more, 3,453/1,093 at 6 or more and
+3,690/1,209 at 4 or more. Nothing in any of those sets qualifies: none of the
+469 that resolve to a `.pdata` function writes a three-float result through its
+out argument or reads `+0x1C`/`+0x28` of the object within its first 80
+instructions, and all 73 slot-`0x1C` targets under 80 bytes are ordinary small
+virtuals that delegate -- `832671E0` scales a call into its own `+0x1C`,
+`83B68F90` looks a value up by id `0x1C` and returns 0, `8246C120` wraps
+`0x831CE980`. A shape-based pass cannot single that slot out: it would also
+miss a function that copies its out argument into a saved register, and the
+container may not even be the C++ object this reading assumes.
+
+So static discovery is exhausted for `vtable+0x1C`, and the class of
+`*(player+0x2A4 + 4)` stays unknown. If the live engine heading is ever
+pursued, the route is the dump diff above (`PES17_DUMP_GUEST`): stand the
+carrier still, turn 90 and 180 degrees, and read the field that steps while its
+neighbours hold still. No offset in this document is inferred from this scan,
+and none should be.
+
 ## Checks
 
 `tests/match_state_test.cpp` (ctest `match-state`) pins the classification, the
