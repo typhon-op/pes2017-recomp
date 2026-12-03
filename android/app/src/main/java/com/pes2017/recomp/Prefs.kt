@@ -729,6 +729,25 @@ class Prefs(context: Context) {
         get() = store.getBoolean(KEY_DEFENDING_PAD, false)
         set(value) = store.edit().putBoolean(KEY_DEFENDING_PAD, value).apply()
 
+    /**
+     * Which way this team attacks, for the two things that need a side rather
+     * than a heading: the goalward inputs ([SkillCatalog.Frame.PITCH], the
+     * sombrero's left stick) and the fallback the wheel uses when the title has
+     * no body heading to give.
+     *
+     * The heading itself is not this: it is read from the engine at every press
+     * ([PlayerOrientation], `nativePitchSignals()[7]`) and this value never
+     * stands in for it while one is available. Today none is -- the client-state
+     * chain is underived (docs/game-state-signals.md) -- so the pause menu's row
+     * (labelled "fallback") is what the wheel falls back to, and the log says so.
+     *
+     * False is the shipped value, because right is how every move in
+     * [SkillCatalog] is written (docs/skill-moves.md).
+     */
+    var attackingLeft: Boolean
+        get() = store.getBoolean(KEY_ATTACKING_LEFT, false)
+        set(value) = store.edit().putBoolean(KEY_ATTACKING_LEFT, value).apply()
+
     // ---- the graphics driver ------------------------------------------------
 
     /** The folder of the driver the player picked, or "" for the system's. */
@@ -1010,6 +1029,7 @@ class Prefs(context: Context) {
          */
         const val DEFAULT_STICK_AUTO = false
         private const val KEY_DEFENDING_PAD = "defendingPad"
+        private const val KEY_ATTACKING_LEFT = "attackingLeft"
 
         /** The movement stick under the thumb, anywhere in its half of the screen. */
         const val STICK_MOVE = "move"

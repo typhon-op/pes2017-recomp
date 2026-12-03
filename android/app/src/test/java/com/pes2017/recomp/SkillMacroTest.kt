@@ -94,7 +94,7 @@ class SkillMacroTest {
     }
 
     @Test
-    fun aStepOverStepsRightThenUpBeforeTheExit() {
+    fun aStepOverSweepsFromRightToUpBeforeTheExit() {
         val frames = SkillMacro.compile(
             SkillCatalog.at(SkillCatalog.indexOfId("step-over-up"))!!, 60,
         )
@@ -107,9 +107,10 @@ class SkillMacroTest {
                 directions.add(frame.rx to frame.ry)
             }
         }
-        assertEquals("right, up: two edges and no sweep", 2, directions.size)
+        assertEquals("right, up-right, up: one quarter circle", 3, directions.size)
         assertTrue("first leg is right", directions[0].first > 0f && directions[0].second == 0f)
-        assertTrue("second leg is up", directions[1].first == 0f && directions[1].second > 0f)
+        assertTrue("through the diagonal", directions[1].first > 0f && directions[1].second > 0f)
+        assertTrue("last leg is up", directions[2].first == 0f && directions[2].second > 0f)
     }
 
     @Test

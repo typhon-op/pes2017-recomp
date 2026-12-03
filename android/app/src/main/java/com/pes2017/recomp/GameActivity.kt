@@ -1256,6 +1256,20 @@ class GameActivity : AppCompatActivity(), NativeListener {
         val rows = ArrayList<PesMenu.Row>()
         rows += PesMenu.Row(getString(R.string.resume)) { it.closeMenu() }
         rows += PesMenu.Row(getString(R.string.edit_controls)) { editControls() }
+        // The team side the skill wheel needs for its goalward inputs, and the
+        // fallback it uses while the engine reports no body heading (see
+        // PlayerOrientation). The label says "fallback" so it is not mistaken for
+        // the wheel's normal facing, which comes from the title itself. It names
+        // what tapping it does, like the rows below.
+        rows += PesMenu.Row(
+            getString(
+                if (prefs.attackingLeft) R.string.skill_side_attack_right
+                else R.string.skill_side_attack_left,
+            ),
+        ) { paused ->
+            prefs.attackingLeft = !prefs.attackingLeft
+            paused.refresh()
+        }
         // Below Edit controls, and its own screen for the same reason: the
         // match stays paused under it and closing it returns here.
         rows += PesMenu.Row(getString(R.string.left_stick_menu)) {

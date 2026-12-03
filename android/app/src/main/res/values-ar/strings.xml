@@ -344,6 +344,8 @@
     <string name="defending_pad_hint">يُظهر عناصر التحكم المرتبة للدفاع بدلًا من الهجوم. لا تُبلغ اللعبة من يملك الكرة، لذا هذا مفتاحك أنت.</string>
     <string name="switch_to_defending_pad">إظهار لوحة الدفاع</string>
     <string name="switch_to_attacking_pad">إظهار لوحة الهجوم</string>
+    <string name="skill_side_attack_left">بديل اتجاه المهارات: يسار</string>
+    <string name="skill_side_attack_right">بديل اتجاه المهارات: يمين</string>
     <string name="arrangement">الترتيب</string>
     <string name="arrangement_always">كلتا اللوحتين</string>
     <string name="arrangement_menus">القوائم فقط</string>

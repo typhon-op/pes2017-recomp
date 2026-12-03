@@ -32,8 +32,52 @@ object SkillCatalog {
         LEFT(-1f, 0f),
         DOWN_LEFT(-0.7071f, -0.7071f),
         DOWN(0f, -1f),
-        DOWN_RIGHT(0.7071f, -0.7071f),
+        DOWN_RIGHT(0.7071f, -0.7071f);
+
+        /**
+         * The same throw on the other side of the body: X negated, Y kept. This
+         * is what the sheet's "facing left" column is for every family whose
+         * exit is vertical or a diagonal, and it is its own inverse, so
+         * mirroring twice gives the original direction back.
+         */
+        val mirror: Dir
+            get() = when (this) {
+                RIGHT -> LEFT
+                UP_RIGHT -> UP_LEFT
+                UP -> UP
+                UP_LEFT -> UP_RIGHT
+                LEFT -> RIGHT
+                DOWN_LEFT -> DOWN_RIGHT
+                DOWN -> DOWN
+                DOWN_RIGHT -> DOWN_LEFT
+                NONE -> NONE
+            }
     }
+
+    /**
+     * Which way the carrier points on screen, and so which way its stick throws
+     * have to go. Every macro here is authored facing right, because the sheet is
+     * written that way (docs/skill-moves.md); [Facing.LEFT] plays the same skill
+     * mirrored -- or the explicit left sequence, where the sheet's left column is
+     * not a mirror of its right one.
+     *
+     * This is the sheet's two-column view only. The wheel itself plays
+     * [PlayerOrientation], which carries the player's actual heading; [Facing] is
+     * kept because it is the pair of columns the catalogue was written in and the
+     * tests name.
+     */
+    enum class Facing { RIGHT, LEFT }
+
+    /**
+     * What a direction is written against.
+     *
+     * [BODY] is the player's own body, which is what the whole sheet's right-stick
+     * column is: turn the player round and the strip has to go the other way.
+     * [PITCH] is the pitch itself -- an input given toward the opponent's goal,
+     * which stays goalward whoever the player happens to be facing (the
+     * sombrero's left stick).
+     */
+    enum class Frame { BODY, PITCH }
 
     /**
      * The pad bits a macro may press. They are the same values as
@@ -87,7 +131,25 @@ object SkillCatalog {
         val buttons: Int = 0,
         val rt: Boolean = false,
         val gapMs: Int = 0,
-    )
+        /** What [rs] is written against: the body, or the pitch. */
+        val rsFrame: Frame = Frame.BODY,
+        /** What [ls] is written against: the body, or the pitch. */
+        val lsFrame: Frame = Frame.BODY,
+    ) {
+        /** The same step with both sticks thrown the other way round the body. */
+        fun mirrored(): Step = Step(ms, rs.mirror, ls.mirror, buttons, rt, gapMs, rsFrame, lsFrame)
+
+        /**
+         * The same step for the player's actual facing. Returns the same instance
+         * when nothing changes, so an unmirrored sequence is not rewritten.
+         */
+        fun resolved(orientation: PlayerOrientation): Step {
+            val px = orientation.padDirection(rs, rsFrame)
+            val py = orientation.padDirection(ls, lsFrame)
+            return if (px == rs && py == ls) this
+                   else Step(ms, px, py, buttons, rt, gapMs, rsFrame, lsFrame)
+        }
+    }
 
     /** One skill: a name the editor shows and the steps that play it. */
     class Skill(
@@ -100,7 +162,36 @@ object SkillCatalog {
         val ability: String = "",
         /** What the player supplies, or why the entry exists, for the editor. */
         val note: String = "",
-    )
+        /**
+         * The left-facing sequence, written out, for the entries whose left
+         * column the sheet does not leave to a mirror. Null means "mirror
+         * [steps]", which is what every other skill does.
+         */
+        val leftSteps: List<Step>? = null,
+    ) {
+        /**
+         * What this skill plays when the carrier faces [facing], in the sheet's
+         * own two-column view.
+         */
+        fun stepsFor(facing: Facing): List<Step> = stepsFor(PlayerOrientation.of(facing))
+
+        /**
+         * What this skill plays for the player's actual facing.
+         *
+         * Resolved once per macro, never per frame: the move itself turns the
+         * body, so a facing re-read mid-sequence would mirror the rest of it.
+         *
+         * The explicit left sequence is the sheet's 180-degree column and is used
+         * only there; any other facing is the canonical sequence transformed, so a
+         * body pointed down-left still plays the right move instead of falling off
+         * a two-valued switch.
+         */
+        fun stepsFor(orientation: PlayerOrientation): List<Step> = when {
+            orientation.isExactlyLeft && leftSteps != null ->
+                leftSteps.map { it.resolved(orientation.asCanonical()) }
+            else -> steps.map { it.resolved(orientation) }
+        }
+    }
 
     // ---- step builders -------------------------------------------------------
 
@@ -112,6 +203,19 @@ object SkillCatalog {
 
     /** An RS leg that is also a separation: the gap makes the next flick an edge. */
     private fun legGap(dir: Dir) = Step(Timing.COMBO, rs = dir, gapMs = Timing.NEUTRAL)
+
+    /**
+     * The legs of one rotation, as a sweep: a quarter circle through its own
+     * diagonal, with no neutral between the legs.
+     *
+     * [leg] has no gap on purpose. A gap after every leg is what made the title
+     * read "right, pause, up" as two separate flicks instead of one quarter
+     * circle, and the sweep is the whole move.
+     */
+    private fun sweep(vararg dirs: Dir): List<Step> = dirs.map { leg(it) }
+
+    /** A neutral beat with nothing held, between two gestures that follow each other. */
+    private fun beat() = Step(Timing.NEUTRAL)
 
     /** The LS half the player would otherwise supply: full throw, then a gap. */
     private fun exit(dir: Dir) = Step(Timing.EXIT, ls = dir, gapMs = Timing.NEUTRAL)
@@ -127,8 +231,9 @@ object SkillCatalog {
 
     /** A button held for [ms], optionally with a stick direction. */
     private fun hold(ms: Int, bits: Int = 0, rt: Boolean = false,
-                     rs: Dir = Dir.NONE, ls: Dir = Dir.NONE) =
-        Step(ms, rs = rs, ls = ls, buttons = bits, rt = rt, gapMs = Timing.NEUTRAL)
+                     rs: Dir = Dir.NONE, ls: Dir = Dir.NONE,
+                     lsFrame: Frame = Frame.BODY) =
+        Step(ms, rs = rs, ls = ls, buttons = bits, rt = rt, gapMs = Timing.NEUTRAL, lsFrame = lsFrame)
 
     /** A direction for the LS only: the player's movement, commanded by the macro. */
     private fun run(ls: Dir, ms: Int = 220) = Step(ms, ls = ls, gapMs = Timing.NEUTRAL)
@@ -216,17 +321,24 @@ object SkillCatalog {
         ),
         Skill(
             "sombrero", "SOMBRERO", "SOMB", "Flicks",
-            listOf(hold(Timing.HOLD, bits = Bits.R3, ls = Dir.UP)),
+            // The left stick is toward the opponent's goal, not against the body:
+            // the same input whoever the player is facing, and the one entry here
+            // that is resolved from the team's attacking side (Frame.PITCH).
+            listOf(hold(Timing.HOLD, bits = Bits.R3, ls = Dir.RIGHT, lsFrame = Frame.PITCH)),
             ability = "Sombrero",
-            note = "hold R3 with the LS toward the opponent, stationary or receiving",
+            note = "hold R3 with the LS toward the opponent's goal, stationary or receiving",
         ),
+        // A flick and a release, and nothing after it: the sheet asks for no
+        // left-stick exit on either body feint, so the macro must not add one.
         Skill(
             "body-feint-up", "BODY FEINT UP", "FEINT-U", "Flicks",
-            listOf(flick(Dir.UP), exit(Dir.UP_RIGHT)),
+            listOf(flick(Dir.UP)),
+            note = "flick the RS up and release; no left-stick exit",
         ),
         Skill(
             "body-feint-down", "BODY FEINT DOWN", "FEINT-D", "Flicks",
-            listOf(flick(Dir.DOWN), exit(Dir.DOWN_RIGHT)),
+            listOf(flick(Dir.DOWN)),
+            note = "flick the RS down and release; no left-stick exit",
         ),
         Skill(
             "double-touch-up", "DOUBLE TOUCH UP", "DBL-U", "Flicks",
@@ -247,28 +359,35 @@ object SkillCatalog {
 
         // 3. Step overs.
 
+        // One unbroken quarter circle: the sweep has no neutral inside it, so
+        // the title sees a rotation rather than two flicks one after the other.
         Skill(
             "step-over-up", "STEP OVER UP", "STEP-U", "Step overs",
-            listOf(legGap(Dir.RIGHT), legGap(Dir.UP), exit(Dir.UP_RIGHT)),
+            sweep(Dir.RIGHT, Dir.UP_RIGHT, Dir.UP) + exit(Dir.UP_RIGHT),
+            note = "a quarter circle from right to up, then the diagonal exit",
         ),
         Skill(
             "step-over-down", "STEP OVER DOWN", "STEP-D", "Step overs",
-            listOf(legGap(Dir.RIGHT), legGap(Dir.DOWN), exit(Dir.DOWN_RIGHT)),
+            sweep(Dir.RIGHT, Dir.DOWN_RIGHT, Dir.DOWN) + exit(Dir.DOWN_RIGHT),
+            note = "a quarter circle from right to down, then the diagonal exit",
         ),
         Skill(
             "reverse-step-over-up", "REVERSE STEP OVER UP", "RSTEP-U", "Step overs",
-            listOf(legGap(Dir.UP), legGap(Dir.RIGHT), exit(Dir.UP_RIGHT)),
+            sweep(Dir.UP, Dir.UP_RIGHT, Dir.RIGHT) + exit(Dir.UP_RIGHT),
+            note = "a quarter circle from up to right",
         ),
         Skill(
             "reverse-step-over-down", "REVERSE STEP OVER DOWN", "RSTEP-D", "Step overs",
-            listOf(legGap(Dir.DOWN), legGap(Dir.RIGHT), exit(Dir.DOWN_RIGHT)),
+            sweep(Dir.DOWN, Dir.DOWN_RIGHT, Dir.RIGHT) + exit(Dir.DOWN_RIGHT),
+            note = "a quarter circle from down to right",
         ),
         Skill(
             "multiple-step-overs", "MULTIPLE STEP OVERS", "MSTEP", "Step overs",
-            listOf(
-                legGap(Dir.RIGHT), leg(Dir.UP), leg(Dir.RIGHT), legGap(Dir.UP),
-                exit(Dir.UP_RIGHT),
-            ),
+            // Right to down, then the half circle down to right to up: one sweep
+            // with no neutral inside it, which is what makes it "multiple".
+            sweep(
+                Dir.RIGHT, Dir.DOWN_RIGHT, Dir.DOWN, Dir.DOWN_RIGHT, Dir.RIGHT, Dir.UP_RIGHT, Dir.UP,
+            ) + exit(Dir.UP_RIGHT),
             note = "two step-over cycles, then the diagonal exit",
         ),
 
@@ -286,11 +405,15 @@ object SkillCatalog {
         ),
         Skill(
             "half-roulette-up", "HALF ROULETTE UP", "HROUL-U", "Spins",
-            listOf(legGap(Dir.LEFT), legGap(Dir.UP), legGap(Dir.RIGHT), exit(Dir.RIGHT)),
+            // A half circle is one gesture too: continuous through the diagonals,
+            // then the exit. A neutral between the legs would be two flicks.
+            sweep(Dir.LEFT, Dir.UP_LEFT, Dir.UP, Dir.UP_RIGHT, Dir.RIGHT) + exit(Dir.RIGHT),
+            note = "half a circle through the top, then the LS right",
         ),
         Skill(
             "half-roulette-down", "HALF ROULETTE DOWN", "HROUL-D", "Spins",
-            listOf(legGap(Dir.LEFT), legGap(Dir.DOWN), legGap(Dir.RIGHT), exit(Dir.RIGHT)),
+            sweep(Dir.LEFT, Dir.DOWN_LEFT, Dir.DOWN, Dir.DOWN_RIGHT, Dir.RIGHT) + exit(Dir.RIGHT),
+            note = "half a circle through the bottom, then the LS right",
         ),
         Skill(
             "mcgeady-up", "McGEADY SPIN UP", "MCG-U", "Spins",
@@ -339,15 +462,24 @@ object SkillCatalog {
             "drag-back-down", "DRAG BACK DOWN", "DRAG-D", "Directional",
             listOf(flick(Dir.UP), exit(Dir.LEFT)),
         ),
+        // The Scotch Move / Draw and Close family is the one place the sheet's
+        // left column is not a plain mirror: run the other way and the two swap
+        // their vertical exit (Scotch Move throws the LS up, Draw and Close
+        // down). Both are written out rather than flipped, so the entries carry
+        // the sheet's own left-facing rows even if the two are split apart later.
         Skill(
             "l-feint-up", "DRAW & OPEN / L-FEINT UP", "LFEINT-U", "Directional",
             listOf(both(Dir.LEFT, Dir.UP)),
             ability = "Scotch Move",
+            note = "flick the RS across the body, then the LS out of it",
+            leftSteps = listOf(both(Dir.RIGHT, Dir.UP)),
         ),
         Skill(
             "l-feint-down", "DRAW & OPEN / L-FEINT DOWN", "LFEINT-D", "Directional",
             listOf(both(Dir.LEFT, Dir.DOWN)),
             ability = "Scotch Move",
+            note = "flick the RS across the body, then the LS out of it",
+            leftSteps = listOf(both(Dir.RIGHT, Dir.DOWN)),
         ),
         Skill(
             "cruyff-up", "CRUYFF TURN UP", "CRUYFF-U", "Directional",
@@ -370,17 +502,15 @@ object SkillCatalog {
         ),
         Skill(
             "step-over-combo-up", "STEP OVER COMBO UP", "STEP-C-U", "Combos",
-            listOf(
-                legGap(Dir.RIGHT), leg(Dir.UP), leg(Dir.UP), legGap(Dir.RIGHT),
-                exit(Dir.UP_RIGHT),
-            ),
+            sweep(Dir.RIGHT, Dir.UP_RIGHT, Dir.UP) + beat() +
+                sweep(Dir.RIGHT, Dir.UP_RIGHT, Dir.UP) + exit(Dir.UP_RIGHT),
+            note = "two quarter circles, each one unbroken",
         ),
         Skill(
             "step-over-combo-down", "STEP OVER COMBO DOWN", "STEP-C-D", "Combos",
-            listOf(
-                legGap(Dir.RIGHT), leg(Dir.DOWN), leg(Dir.DOWN), legGap(Dir.RIGHT),
-                exit(Dir.DOWN_RIGHT),
-            ),
+            sweep(Dir.RIGHT, Dir.DOWN_RIGHT, Dir.DOWN) + beat() +
+                sweep(Dir.RIGHT, Dir.DOWN_RIGHT, Dir.DOWN) + exit(Dir.DOWN_RIGHT),
+            note = "two quarter circles, each one unbroken",
         ),
         Skill(
             "fake-chop-up", "FAKE SHOT -> CHOP UP", "FKE-CH-U", "Combos",
@@ -552,6 +682,9 @@ object SkillCatalog {
         lines += "Group: ${skill.group}"
         if (skill.ability.isNotEmpty()) lines += "Ability: ${skill.ability}"
         if (skill.note.isNotEmpty()) lines += skill.note
+        if (skill.leftSteps != null) {
+            lines += "Left-facing: its own sequence, not a mirror of this one."
+        }
         lines += ""
         lines += "Sequence:"
         skill.steps.forEachIndexed { number, step ->

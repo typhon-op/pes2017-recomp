@@ -57,12 +57,22 @@ object SkillMacro {
     }
 
     /** The frames a skill takes at [fps], including its release tail. */
-    fun durationFrames(skill: SkillCatalog.Skill, fps: Int): Int =
-        compile(skill, fps).size
+    fun durationFrames(
+        skill: SkillCatalog.Skill,
+        fps: Int,
+        orientation: PlayerOrientation = PlayerOrientation.CANONICAL,
+    ): Int = compile(skill, fps, orientation).size
+
+    /** The sheet's two-column view, for the tests and the editor. */
+    fun durationFrames(skill: SkillCatalog.Skill, fps: Int, facing: SkillCatalog.Facing): Int =
+        durationFrames(skill, fps, PlayerOrientation.of(facing))
 
     /** The frames a skill takes at [fps], in milliseconds. */
-    fun durationMs(skill: SkillCatalog.Skill, fps: Int): Int =
-        durationFrames(skill, fps) * 1000 / fps.coerceAtLeast(1)
+    fun durationMs(
+        skill: SkillCatalog.Skill,
+        fps: Int,
+        orientation: PlayerOrientation = PlayerOrientation.CANONICAL,
+    ): Int = durationFrames(skill, fps, orientation) * 1000 / fps.coerceAtLeast(1)
 
     /**
      * The whole macro as pad states, one per guest frame. Every step is held
@@ -70,8 +80,18 @@ object SkillMacro {
      * with a short neutral tail so the release edge is as clean as the press
      * that started it -- a thumb waiting on the glass cannot take the pad on the
      * same frame the move finished.
+     *
+     * [orientation] is why the transform belongs here and not in the catalogue:
+     * every macro is authored facing right, and the player's actual facing decides
+     * how its sticks are given. The choice is made once, from the orientation
+     * [SkillPlayback] was started with, so a macro can never be half transformed
+     * and the picker keeps one entry per skill.
      */
-    fun compile(skill: SkillCatalog.Skill, fps: Int): List<PadFrame> {
+    fun compile(
+        skill: SkillCatalog.Skill,
+        fps: Int,
+        orientation: PlayerOrientation = PlayerOrientation.CANONICAL,
+    ): List<PadFrame> {
         val rate = fps.coerceAtLeast(1)
         val frames = ArrayList<PadFrame>(64)
         // Frames are counted against the time the macro *should* have spent so
@@ -91,7 +111,7 @@ object SkillMacro {
             return count
         }
 
-        for (step in skill.steps) {
+        for (step in skill.stepsFor(orientation)) {
             val rsX = step.rs.x * RS_MAGNITUDE
             val rsY = step.rs.y * RS_MAGNITUDE
             val lsX = step.ls.x * LS_MAGNITUDE
@@ -109,6 +129,10 @@ object SkillMacro {
         repeat(take(SkillCatalog.Timing.NEUTRAL, 0)) { frames.add(PadFrame.NEUTRAL) }
         return frames
     }
+
+    /** The sheet's two-column view, kept for callers written before the heading. */
+    fun compile(skill: SkillCatalog.Skill, fps: Int, facing: SkillCatalog.Facing): List<PadFrame> =
+        compile(skill, fps, PlayerOrientation.of(facing))
 }
 
 /**
@@ -140,6 +164,15 @@ object SkillPlayback {
     var fps: Int = 60
         private set
 
+    /**
+     * The facing the macro was compiled for, latched when it started. It is never
+     * re-read while the sequence plays, so the player turning mid-animation cannot
+     * change the rest of the move.
+     */
+    @Volatile
+    var orientation: PlayerOrientation = PlayerOrientation.CANONICAL
+        private set
+
     /** Whether a macro owns the pad right now. */
     val active: Boolean
         @Synchronized get() = index < frames.size
@@ -149,21 +182,31 @@ object SkillPlayback {
         @Synchronized get() = (frames.size - index).coerceAtLeast(0)
 
     /**
-     * Starts [next] at [rate] guest frames a second. False when a macro is
-     * already running (the caller's press is dropped, not queued) or when the
-     * skill has no steps.
+     * Starts [next] at [rate] guest frames a second, compiled for [orientation].
+     * False when a macro is already running (the caller's press is dropped, not
+     * queued) or when the skill has no steps.
      */
     @Synchronized
-    fun start(next: SkillCatalog.Skill, rate: Int): Boolean {
+    fun start(
+        next: SkillCatalog.Skill,
+        rate: Int,
+        orientation: PlayerOrientation = PlayerOrientation.CANONICAL,
+    ): Boolean {
         if (index < frames.size) return false
-        val compiled = SkillMacro.compile(next, rate)
+        val compiled = SkillMacro.compile(next, rate, orientation)
         if (compiled.isEmpty()) return false
         frames = compiled
         index = 0
         skill = next
         fps = rate.coerceAtLeast(1)
+        this.orientation = orientation
         return true
     }
+
+    /** The sheet's two-column view, kept for callers written before the heading. */
+    @Synchronized
+    fun start(next: SkillCatalog.Skill, rate: Int, facing: SkillCatalog.Facing): Boolean =
+        start(next, rate, PlayerOrientation.of(facing))
 
     /**
      * The state for the next guest frame, advancing the macro. Null once the

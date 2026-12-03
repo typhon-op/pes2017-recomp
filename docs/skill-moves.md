@@ -71,7 +71,18 @@ Conditions that apply to **every** right-stick move:
 3. The listed **ability** must be on the player; the command otherwise does
    nothing or produces a different animation.
 4. Inputs are written **relative to the player facing forward** (left to right
-   on screen); mirror them when running the other way.
+   on screen). `SkillCatalog.stepsFor(PlayerOrientation)` turns both sticks into
+   the player's own frame from the title's body heading, sampled once at the
+   press and latched for the whole macro; it is a mirror across the body, not a
+   rotation, because these columns keep their vertical direction. Every skill
+   stays one picker entry. The family the sheet does not leave to a mirror --
+   Scotch Move and Draw and Close, whose vertical exit swaps between columns --
+   carries its left-facing rows explicitly (`Skill.leftSteps`), and the one input
+   that is not body-relative, the sombrero's left stick toward the opponent's
+   goal, is marked `Frame.PITCH` and follows the team's attacking side. The
+   heading itself is unavailable in every v0.2.4 build (the client-state chain
+   is underived, `game-state-signals.md`); until it exists the wheel falls back
+   to the canonical column and says so in the log.
 
 ## The pad, in the units the macros use
 

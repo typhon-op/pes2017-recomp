@@ -461,6 +461,8 @@
     <string name="defending_pad_hint">Bring out the controls arranged for defending instead of the attacking ones. The title does not report who has the ball, so this is your own switch.</string>
     <string name="switch_to_defending_pad">Bring out the defending pad</string>
     <string name="switch_to_attacking_pad">Bring out the attacking pad</string>
+    <string name="skill_side_attack_left">Skill facing fallback: left</string>
+    <string name="skill_side_attack_right">Skill facing fallback: right</string>
     <string name="arrangement">Arrangement</string>
     <string name="arrangement_always">Both pads</string>
     <string name="arrangement_menus">Menus only</string>

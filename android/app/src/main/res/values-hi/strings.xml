@@ -404,6 +404,8 @@
     <string name="defending_pad_hint">हमले के बजाय बचाव के लिए सजाए गए कंट्रोल सामने लाता है। गेम नहीं बताता किसके पास गेंद है, इसलिए यह आपका अपना स्विच है।</string>
     <string name="switch_to_defending_pad">डिफ़ेंडिंग पैड सामने लाएँ</string>
     <string name="switch_to_attacking_pad">अटैकिंग पैड सामने लाएँ</string>
+    <string name="skill_side_attack_left">स्किल दिशा फ़ॉलबैक: बाएँ</string>
+    <string name="skill_side_attack_right">स्किल दिशा फ़ॉलबैक: दाएँ</string>
     <string name="arrangement">व्यवस्था</string>
     <string name="arrangement_always">दोनों पैड</string>
     <string name="arrangement_menus">सिर्फ़ मेन्यू</string>

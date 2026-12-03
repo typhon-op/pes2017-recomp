@@ -344,6 +344,8 @@
     <string name="defending_pad_hint">Saca los controles colocados para defender en lugar de los de ataque. El juego no indica quién tiene el balón, así que este interruptor es tuyo.</string>
     <string name="switch_to_defending_pad">Sacar el mando defensivo</string>
     <string name="switch_to_attacking_pad">Sacar el mando de ataque</string>
+    <string name="skill_side_attack_left">Orientación de reserva: izquierda</string>
+    <string name="skill_side_attack_right">Orientación de reserva: derecha</string>
     <string name="arrangement">Disposición</string>
     <string name="arrangement_always">Ambos mandos</string>
     <string name="arrangement_menus">Solo menús</string>

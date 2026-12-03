@@ -183,6 +183,38 @@ symbol (its JNI exports are listed by `strings`), and this worktree has no
 `ppc/` generated guest tree and no `pes/default.xex`, so the runtime cannot be
 relinked here. The Kotlin side is ready; the native reader is the missing half.
 
+## The facing the skill wheel plays against
+
+The skill macros are written in the sheet's "facing right" column, so the wheel
+has to know which way the controlled player is facing before it compiles one
+(`PlayerOrientation.kt`). That heading is the same client-state angle block
+`player::Locate` reads, and the JNI surface already carries it:
+`nativePitchSignals()[7]` is the body yaw in degrees counter-clockwise from +x,
+marked in the field bits as `ball::Field::PlayerFacing`
+(`runtime/android/jni.cpp`, `runtime/ball_state.h`).
+
+What the app can and cannot do with it today:
+
+* `ball::Read` fills `PlayerFacing` only inside
+  `#if T_DATA_ClientStates != 0 && T_CLIENT_VALID != 0 && …`
+  (`runtime/player.cpp`), and all five constants in `runtime/title.h` are still
+  0, so `available` is 0 and there is no facing in the answer. Every v0.2.4
+  build behaves this way.
+* So the app compiles against `PlayerOrientation.assumed(side)`: the canonical
+  column with the team side the player picked in the pause menu, and one log
+  line per run saying the heading was missing. A fallback for an absent signal,
+  not a substitute for one.
+* When the five addresses exist and the engine is relinked, the same press reads
+  `[7]`, quantises it to 45 degrees and transforms both sticks before a single
+  frame is sent; the heading is latched for the whole macro. No app change and
+  no new interface are needed. `SkillOrientationTest` already pins the
+  quantisation, the transform, the exception rows and the latch on the host.
+
+Deriving the chain is the blocked half: it is a reverse-engineering pass over
+`pes/default.xex` (the title's own `viewpos`, `sub_821237C0`, walks exactly this
+chain), and the runtime then has to be rebuilt -- the released library has no
+such reader, and this worktree has neither the image nor the `ppc/` tree.
+
 ## Checks
 
 `tests/match_state_test.cpp` (ctest `match-state`) pins the classification, the

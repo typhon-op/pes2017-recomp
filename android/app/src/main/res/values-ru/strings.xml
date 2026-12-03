@@ -344,6 +344,8 @@
     <string name="defending_pad_hint">Показывает элементы, расположенные для защиты, вместо атакующих. Игра не сообщает, у кого мяч, поэтому это ваш переключатель.</string>
     <string name="switch_to_defending_pad">Показать панель защиты</string>
     <string name="switch_to_attacking_pad">Показать панель атаки</string>
+    <string name="skill_side_attack_left">Запасная ориентация: влево</string>
+    <string name="skill_side_attack_right">Запасная ориентация: вправо</string>
     <string name="arrangement">Раскладка</string>
     <string name="arrangement_always">Обе панели</string>
     <string name="arrangement_menus">Только меню</string>

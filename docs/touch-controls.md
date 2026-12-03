@@ -573,6 +573,23 @@ on) and **lift**: the move bound to that sector plays. A quick tap does
   The names are the catalogue's English words: the app has no translation of
   skill names, and the picker has always shown these. `WheelLabelTest` pins
   every catalogue name and both default wheels.
+- **Which way the player faces.** Every macro is authored facing right, the way
+  the sheet is written, and `SkillCatalog.stepsFor(PlayerOrientation)` transforms
+  its sticks into the player's own frame before the macro is compiled: one entry
+  per skill, any facing. The heading is the title's own body yaw, read from
+  `nativePitchSignals()[7]` at the moment of the press and latched into
+  `SkillPlayback` for the whole macro -- the move itself turns the body, so a
+  heading read again mid-sequence would transform the rest of it. The
+  transform is a mirror across the body rather than a rotation, because the
+  sheet's two columns keep their vertical direction (see `PlayerOrientation`),
+  and directions that are not body-relative -- the sombrero's "toward the
+  opponent" -- are marked `Frame.PITCH` and resolved from the team's attacking
+  side instead. The Scotch Move / Draw and Close pair keeps its explicit
+  left-facing row. While the engine's client-state chain is underived the
+  heading is unavailable (`game-state-signals.md`), so the wheel falls back to
+  the canonical column and says so in the log; the pause menu's SKILL FACING
+  FALLBACK row (`Prefs.attackingLeft`) only picks the team side for that case
+  and for the goalward inputs.
 - **Persistence and safety.** The sectors are saved as an additive `trick`
   array in `controls.json`; a layout from before the wheel keeps its defaults.
   Nothing is held while the wheel is open, so lift, `ACTION_CANCEL`, pause,

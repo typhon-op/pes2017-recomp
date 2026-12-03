@@ -933,3 +933,5 @@ save_pos_lwf	LWF
 save_pos_rwf	RWF
 save_pos_ss	SS
 save_pos_cf	CF
+skill_side_attack_left	Cadangan arah skill: kiri
+skill_side_attack_right	Cadangan arah skill: kanan

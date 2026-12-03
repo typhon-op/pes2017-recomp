@@ -933,3 +933,5 @@ save_pos_lwf	LWF
 save_pos_rwf	RWF
 save_pos_ss	SS
 save_pos_cf	CF
+skill_side_attack_left	स्किल दिशा फ़ॉलबैक: बाएँ
+skill_side_attack_right	स्किल दिशा फ़ॉलबैक: दाएँ

@@ -931,7 +931,12 @@ class TouchOverlayView @JvmOverloads constructor(
         // overwritten a millisecond later.
         if (Macro.playing) return
         if (!NativeBridge.isLoaded()) return
-        if (!SkillPlayback.start(skill, prefs.fpsLimit.coerceIn(30, 60))) return
+        // The player's actual facing, sampled once, right here, and latched into
+        // the playback: the move itself turns the body, so a heading read again
+        // mid-sequence would transform the rest of it. See currentOrientation.
+        val orientation = currentOrientation()
+        Log.i(TouchTraceGate.TAG, "skill: ${skill.id} $orientation")
+        if (!SkillPlayback.start(skill, prefs.fpsLimit.coerceIn(30, 60), orientation)) return
         // Every classifier that could still be mid-gesture is reset: a wheel
         // left open, a flick half-classified or a trigger's grace would
         // otherwise ride into the macro's first frames.
@@ -970,6 +975,41 @@ class TouchOverlayView @JvmOverloads constructor(
         )
         invalidate()
     }
+
+    /**
+     * Which way the player is facing, for the macro about to play.
+     *
+     * The source is the title's own body heading, the `yaw` of the client-state
+     * angle block, which the engine's reader returns as
+     * `nativePitchSignals()[7]` (`ball::Read`, runtime/player.cpp). It is asked
+     * once per press: the answer is latched into [SkillPlayback] and never read
+     * again while the move plays.
+     *
+     * When the title has no heading to give -- every build whose client-state
+     * chain is still underived, which is this one (runtime/title.h) -- the answer
+     * is the canonical column with the player's own team side, and the log line
+     * in [playSkill] says so. It is a fallback, not a substitute: the moment the
+     * engine answers with a facing field, the wheel follows the player with no
+     * further change here.
+     */
+    private fun currentOrientation(): PlayerOrientation {
+        val reading = PlayerPitchSignals.LiveSource.read()
+        val yaw = reading.facingYawDegrees
+        val hasFacing = reading.fields and PlayerPitchSignals.Fields.PLAYER_FACING != 0
+        if (reading.available && hasFacing && yaw != null) return PlayerOrientation.fromYaw(yaw, prefs.attackingLeft)
+        if (!orientationFallbackLogged) {
+            orientationFallbackLogged = true
+            Log.i(
+                TouchTraceGate.TAG,
+                "skill: no player heading to compile against (${PlayerPitchSignals.Unavailable.REASON}); " +
+                    "the wheel uses its fallback side until the engine reports one",
+            )
+        }
+        return PlayerOrientation.assumed(prefs.attackingLeft)
+    }
+
+    /** Said once, so a missing heading is in the log without a line per press. */
+    private var orientationFallbackLogged = false
 
     /** Hands the physical pads' own state to [GamepadInput] to let go of. */
     private fun mutePhysicalPads() {
