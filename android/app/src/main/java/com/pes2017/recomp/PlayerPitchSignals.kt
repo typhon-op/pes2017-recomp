@@ -9,13 +9,14 @@ import kotlin.math.sin
 /**
  * The ball carrier's pitch-relative signals, as a pure classification layer.
  *
- * The arithmetic here is complete and tested, but **this build cannot fill it**:
- * the packaged v0.2.4 engine exposes no ball carrier, possession, ball position
- * or player heading to the app. `runtime/title.h` has all five addresses at 0
- * ("not derived for this title"), `player::Locate` therefore reads nothing, the
- * release engine compiles the reader out, and `nativeGamePhase` /
- * `nativeMatchState` carry only menus-vs-match and a pause. See
- * docs/game-state-signals.md.
+ * The packaged engine exposes the transport -- `nativePitchSignals` fills a
+ * fixed twelve floats (runtime/android/jni.cpp) -- but **every field it carries
+ * is still unfilled**: `runtime/title.h` has the client-state chain at 0 ("not
+ * derived for this title"), so `ball::Read` reports `available = 0` and the app
+ * reads UNKNOWN, and there is no address at all for the ball carrier,
+ * possession or the ball. The skill wheel therefore compiles against
+ * [PlayerOrientation.assumed] until the engine reports a heading
+ * ([orientation]); nothing here reads the camera. See docs/game-state-signals.md.
  *
  * So this file deliberately contains no guesswork: nothing reads the joystick,
  * an animation name or a camera matrix and calls it possession. [Snapshot]
@@ -268,6 +269,18 @@ object PlayerPitchSignals {
         val complete: Boolean
             get() = available && position != null && facingYawDegrees != null && ball != null &&
                 possession != Possession.UNKNOWN
+
+        /**
+         * Whether this is a body heading the wheel may compile against: a live
+         * sample, the PLAYER_FACING bit, and a value behind it.
+         *
+         * The bit is what makes the value trustworthy: the native side sets it
+         * only for a heading it actually read (runtime/ball_state.h), so a yaw
+         * without it -- an older engine's leftover word, a sample that is not
+         * live -- is not a heading, whatever the float says.
+         */
+        val hasFacing: Boolean
+            get() = available && (fields and Fields.PLAYER_FACING) != 0 && facingYawDegrees != null
     }
 
     /** The bits [Reading.fields] carries, mirroring ball::Field. */
@@ -316,6 +329,31 @@ object PlayerPitchSignals {
 
     /** How many floats `nativePitchSignals` returns. */
     const val LENGTH = 12
+
+    /**
+     * The heading the wheel compiles against, for one reading.
+     *
+     * The live case is the engine's own body yaw, snapped to the nearest of the
+     * eight sectors: not the camera, not the direction of travel, and not the
+     * team's attacking side. [SkillPlayback.start] latches it, so the move
+     * turning the body cannot change the rest of its own sequence.
+     *
+     * When there is no heading to read -- the client-state chain is underived
+     * (runtime/title.h), an engine from before `nativePitchSignals`, a JNI
+     * failure -- the answer is [PlayerOrientation.assumed]: the sheet's canonical
+     * column with the player's own team side, which is what the catalogue was
+     * written for. Nothing is simulated and no yaw is invented; the caller logs
+     * the fallback once.
+     */
+    fun orientation(reading: Reading, attackingLeft: Boolean): PlayerOrientation {
+        val yaw = reading.facingYawDegrees
+        return if (reading.hasFacing && yaw != null) PlayerOrientation.fromYaw(yaw, attackingLeft)
+        else PlayerOrientation.assumed(attackingLeft)
+    }
+
+    /** The same decision on the engine's raw answer, decoded here. */
+    fun orientation(values: FloatArray?, attackingLeft: Boolean): PlayerOrientation =
+        orientation(decode(values), attackingLeft)
 
     /**
      * The engine as the app actually reaches it, through JNI.

@@ -253,4 +253,122 @@ class SkillOrientationTest {
             )
         }
     }
+
+    // ---- the engine's own heading (nativePitchSignals) --------------------------
+
+    /**
+     * The twelve floats the engine returns, laid out as runtime/android/jni.cpp
+     * writes them: live flag, possession, carrier, team, position, yaw, ball,
+     * field bits. [fields] is what lets a test present a yaw the native side did
+     * not set the PLAYER_FACING bit for -- a value that must not be believed.
+     */
+    private fun sample(
+        yaw: Float,
+        fields: Int = ALL_FIELDS,
+        available: Float = 1f,
+    ): FloatArray = FloatArray(PlayerPitchSignals.LENGTH).also { v ->
+        v[0] = available
+        v[1] = 1f                            // possession: HOME
+        v[2] = 7f                            // the carrier's id
+        v[3] = 1f                            // its team: HOME
+        v[4] = 120f; v[5] = -40f; v[6] = 0f   // where it stands
+        v[7] = yaw
+        v[8] = 121f; v[9] = -39f; v[10] = 0f  // the ball
+        v[11] = fields.toFloat()
+    }
+
+    private val ALL_FIELDS =
+        PlayerPitchSignals.Fields.POSSESSION or PlayerPitchSignals.Fields.CARRIER or
+            PlayerPitchSignals.Fields.PLAYER_POSITION or PlayerPitchSignals.Fields.PLAYER_FACING or
+            PlayerPitchSignals.Fields.BALL_POSITION
+
+    /** PlayerOrientation has no equals: compare what the wheel actually reads. */
+    private fun assertSameOrientation(
+        what: String,
+        expected: PlayerOrientation,
+        actual: PlayerOrientation,
+    ) {
+        assertEquals("$what: sectors", expected.sectors, actual.sectors)
+        assertEquals("$what: degrees", expected.degrees, actual.degrees)
+        assertEquals("$what: team side", expected.attackingLeft, actual.attackingLeft)
+        assertEquals("$what: mirror", expected.mirrorsAcrossTheBody, actual.mirrorsAcrossTheBody)
+    }
+
+    @Test
+    fun theEnginesYawFacesTheWheelForAllEightSectors() {
+        for (sector in 0 until 8) {
+            val reading = PlayerPitchSignals.decode(sample(sector * 45f))
+            assertTrue("sector $sector is a live heading", reading.hasFacing)
+            val o = PlayerPitchSignals.orientation(reading, attackingLeft = false)
+            assertEquals("sector $sector", sector, o.sectors)
+            assertSameOrientation("sector $sector", orientation(sector * 45), o)
+            // All eight directions for each of the eight facings: 64 checks.
+            for (dir in Dir.entries) {
+                val expected = if (o.mirrorsAcrossTheBody) dir.mirror else dir
+                assertEquals("facing ${sector * 45}: $dir", expected, o.padDirection(dir, Frame.BODY))
+            }
+        }
+    }
+
+    @Test
+    fun everySkillPlaysTheSameFromALiveHeadingAsFromItsSheetColumn() {
+        for (index in 0 until SkillCatalog.COUNT) {
+            val skill = SkillCatalog.at(index)!!
+            for (sector in 0 until 8) {
+                val live = PlayerPitchSignals.orientation(
+                    PlayerPitchSignals.decode(sample(sector * 45f)),
+                    attackingLeft = false,
+                )
+                val sheet = orientation(sector * 45)
+                val played = SkillMacro.compile(skill, 60, live)
+                val authored = SkillMacro.compile(skill, 60, sheet)
+                assertEquals("${skill.id} at $sector: length", authored.size, played.size)
+                for ((a, b) in authored.zip(played)) {
+                    assertEquals("${skill.id} at $sector: RS", a.rx, b.rx, 0f)
+                    assertEquals("${skill.id} at $sector: RS y", a.ry, b.ry, 0f)
+                    assertEquals("${skill.id} at $sector: LS", a.lx, b.lx, 0f)
+                    assertEquals("${skill.id} at $sector: LS y", a.ly, b.ly, 0f)
+                    assertEquals("${skill.id} at $sector: buttons", a.buttons, b.buttons)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun aMissingHeadingIsTheAssumedColumnAndNeverAGuess() {
+        val noFacingBit = ALL_FIELDS and PlayerPitchSignals.Fields.PLAYER_FACING.inv()
+        val cases = listOf(
+            "no array from an older engine" to null,
+            "an array of the wrong shape" to FloatArray(3),
+            "not a live sample" to sample(90f, available = 0f),
+            "no PLAYER_FACING bit behind the yaw" to sample(90f, fields = noFacingBit),
+        )
+        for ((what, values) in cases) {
+            val reading = PlayerPitchSignals.decode(values)
+            assertFalse("$what: not a heading", reading.hasFacing)
+            val o = PlayerPitchSignals.orientation(reading, attackingLeft = false)
+            assertSameOrientation(what, PlayerOrientation.assumed(false), o)
+            // Never guessed into a mirror: the sheet's own column stands.
+            for (dir in Dir.entries) {
+                assertEquals("$what: $dir is as authored", dir, o.padDirection(dir, Frame.BODY))
+            }
+            // The team side still reaches the goalward inputs, and only them.
+            val left = PlayerPitchSignals.orientation(reading, attackingLeft = true)
+            val sombrero = SkillCatalog.at(SkillCatalog.indexOfId("sombrero"))!!
+            assertEquals("$what: the goal is left", Dir.LEFT, sombrero.stepsFor(left)[0].ls)
+            assertEquals("$what: the goal is right", Dir.RIGHT, sombrero.stepsFor(o)[0].ls)
+        }
+    }
+
+    @Test
+    fun theEnginesHeadingIsOnlyBelievedWhenItIsLive() {
+        // The same yaw with and without the bit the native side sets for it: the
+        // float is not trusted on its own.
+        val live = PlayerPitchSignals.decode(sample(180f))
+        val stale = PlayerPitchSignals.decode(sample(180f, available = 0f))
+        assertEquals(4, PlayerPitchSignals.orientation(live, false).sectors)
+        assertEquals(0, PlayerPitchSignals.orientation(stale, false).sectors)
+        assertTrue(PlayerPitchSignals.orientation(live, false).mirrorsAcrossTheBody)
+        assertFalse(PlayerPitchSignals.orientation(stale, false).mirrorsAcrossTheBody)
+    }
 }

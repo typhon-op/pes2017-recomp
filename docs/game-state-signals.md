@@ -198,17 +198,25 @@ What the app can and cannot do with it today:
 * `ball::Read` fills `PlayerFacing` only inside
   `#if T_DATA_ClientStates != 0 && T_CLIENT_VALID != 0 && …`
   (`runtime/player.cpp`), and all five constants in `runtime/title.h` are still
-  0, so `available` is 0 and there is no facing in the answer. Every v0.2.4
-  build behaves this way.
+  0, so `available` is 0 and there is no facing in the answer -- whatever the
+  container's tag, and the packaged engine answers this way today.
 * So the app compiles against `PlayerOrientation.assumed(side)`: the canonical
   column with the team side the player picked in the pause menu, and one log
   line per run saying the heading was missing. A fallback for an absent signal,
   not a substitute for one.
+* The decision is one pure function, `PlayerPitchSignals.orientation(reading,
+  attackingLeft)`: it reads `[7]` only when `Reading.hasFacing` is set -- a live
+  sample, the `PlayerFacing` bit, and a value behind it -- and the assumed
+  column otherwise. `TouchOverlayView.currentOrientation()` calls it once per
+  press and hands the answer to `SkillPlayback.start`, which latches it.
 * When the five addresses exist and the engine is relinked, the same press reads
   `[7]`, quantises it to 45 degrees and transforms both sticks before a single
   frame is sent; the heading is latched for the whole macro. No app change and
-  no new interface are needed. `SkillOrientationTest` already pins the
-  quantisation, the transform, the exception rows and the latch on the host.
+  no new interface are needed. `SkillOrientationTest` pins the quantisation,
+  the transform, the exception rows and the latch on the host, and now also the
+  live path: the engine's twelve floats for all eight facings (and all eight
+  directions each), every catalogue skill compiled from a live heading against
+  its sheet column, and the fallback for a missing, stale or bit-less sample.
 
 Deriving the chain is the blocked half: it is a reverse-engineering pass over
 `pes/default.xex` (the title's own `viewpos`, `sub_821237C0`, walks exactly this

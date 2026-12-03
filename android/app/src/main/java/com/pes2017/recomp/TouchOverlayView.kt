@@ -994,10 +994,10 @@ class TouchOverlayView @JvmOverloads constructor(
      */
     private fun currentOrientation(): PlayerOrientation {
         val reading = PlayerPitchSignals.LiveSource.read()
-        val yaw = reading.facingYawDegrees
-        val hasFacing = reading.fields and PlayerPitchSignals.Fields.PLAYER_FACING != 0
-        if (reading.available && hasFacing && yaw != null) return PlayerOrientation.fromYaw(yaw, prefs.attackingLeft)
-        if (!orientationFallbackLogged) {
+        // The decision itself is in PlayerPitchSignals.orientation, so the whole
+        // of it -- the live heading and the fallback -- is covered on the host by
+        // SkillOrientationTest for every one of the eight facings.
+        if (!reading.hasFacing && !orientationFallbackLogged) {
             orientationFallbackLogged = true
             Log.i(
                 TouchTraceGate.TAG,
@@ -1005,7 +1005,7 @@ class TouchOverlayView @JvmOverloads constructor(
                     "the wheel uses its fallback side until the engine reports one",
             )
         }
-        return PlayerOrientation.assumed(prefs.attackingLeft)
+        return PlayerPitchSignals.orientation(reading, prefs.attackingLeft)
     }
 
     /** Said once, so a missing heading is in the log without a line per press. */
