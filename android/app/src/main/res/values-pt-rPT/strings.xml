@@ -346,6 +346,8 @@
     <string name="switch_to_attacking_pad">Mostrar o comando de ataque</string>
     <string name="skill_side_attack_left">Orientação de reserva: esquerda</string>
     <string name="skill_side_attack_right">Orientação de reserva: direita</string>
+    <string name="skill_debug_hud_off">Mostrar HUD de depuração de habilidades</string>
+    <string name="skill_debug_hud_on">Ocultar HUD de depuração de habilidades</string>
     <string name="arrangement">Disposição</string>
     <string name="arrangement_always">Ambos os comandos</string>
     <string name="arrangement_menus">Só menus</string>

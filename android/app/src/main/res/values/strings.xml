@@ -463,6 +463,8 @@
     <string name="switch_to_attacking_pad">Bring out the attacking pad</string>
     <string name="skill_side_attack_left">Skill facing fallback: left</string>
     <string name="skill_side_attack_right">Skill facing fallback: right</string>
+    <string name="skill_debug_hud_off">Show skill debug HUD</string>
+    <string name="skill_debug_hud_on">Hide skill debug HUD</string>
     <string name="arrangement">Arrangement</string>
     <string name="arrangement_always">Both pads</string>
     <string name="arrangement_menus">Menus only</string>

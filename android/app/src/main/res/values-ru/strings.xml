@@ -346,6 +346,8 @@
     <string name="switch_to_attacking_pad">Показать панель атаки</string>
     <string name="skill_side_attack_left">Запасная ориентация: влево</string>
     <string name="skill_side_attack_right">Запасная ориентация: вправо</string>
+    <string name="skill_debug_hud_off">Показать отладочный HUD финтов</string>
+    <string name="skill_debug_hud_on">Скрыть отладочный HUD финтов</string>
     <string name="arrangement">Раскладка</string>
     <string name="arrangement_always">Обе панели</string>
     <string name="arrangement_menus">Только меню</string>

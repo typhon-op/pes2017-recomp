@@ -346,6 +346,8 @@
     <string name="switch_to_attacking_pad">Afficher le pavé offensif</string>
     <string name="skill_side_attack_left">Orientation de secours : gauche</string>
     <string name="skill_side_attack_right">Orientation de secours : droite</string>
+    <string name="skill_debug_hud_off">Afficher le HUD de débogage des gestes</string>
+    <string name="skill_debug_hud_on">Masquer le HUD de débogage des gestes</string>
     <string name="arrangement">Disposition</string>
     <string name="arrangement_always">Les deux pavés</string>
     <string name="arrangement_menus">Menus uniquement</string>

@@ -406,6 +406,8 @@
     <string name="switch_to_attacking_pad">अटैकिंग पैड सामने लाएँ</string>
     <string name="skill_side_attack_left">स्किल दिशा फ़ॉलबैक: बाएँ</string>
     <string name="skill_side_attack_right">स्किल दिशा फ़ॉलबैक: दाएँ</string>
+    <string name="skill_debug_hud_off">स्किल डीबग HUD दिखाएँ</string>
+    <string name="skill_debug_hud_on">स्किल डीबग HUD छिपाएँ</string>
     <string name="arrangement">व्यवस्था</string>
     <string name="arrangement_always">दोनों पैड</string>
     <string name="arrangement_menus">सिर्फ़ मेन्यू</string>

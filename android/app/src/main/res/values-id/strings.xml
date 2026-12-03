@@ -406,6 +406,8 @@
     <string name="switch_to_attacking_pad">Munculkan pad menyerang</string>
     <string name="skill_side_attack_left">Cadangan arah skill: kiri</string>
     <string name="skill_side_attack_right">Cadangan arah skill: kanan</string>
+    <string name="skill_debug_hud_off">Tampilkan HUD debug skill</string>
+    <string name="skill_debug_hud_on">Sembunyikan HUD debug skill</string>
     <string name="arrangement">Penataan</string>
     <string name="arrangement_always">Kedua pad</string>
     <string name="arrangement_menus">Hanya menu</string>

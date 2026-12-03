@@ -346,6 +346,8 @@
     <string name="switch_to_attacking_pad">إظهار لوحة الهجوم</string>
     <string name="skill_side_attack_left">بديل اتجاه المهارات: يسار</string>
     <string name="skill_side_attack_right">بديل اتجاه المهارات: يمين</string>
+    <string name="skill_debug_hud_off">إظهار شريط تصحيح المهارات</string>
+    <string name="skill_debug_hud_on">إخفاء شريط تصحيح المهارات</string>
     <string name="arrangement">الترتيب</string>
     <string name="arrangement_always">كلتا اللوحتين</string>
     <string name="arrangement_menus">القوائم فقط</string>

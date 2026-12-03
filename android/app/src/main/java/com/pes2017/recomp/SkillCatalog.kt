@@ -52,6 +52,20 @@ object SkillCatalog {
                 DOWN_RIGHT -> DOWN_LEFT
                 NONE -> NONE
             }
+
+        /**
+         * The same direction turned [steps] sectors counter-clockwise (the
+         * order of this enum), wrapped either way. It is what an on-device
+         * `directionDegrees` offset in [SkillTuning] applies, and 0 is the
+         * identity, so a build with no file is the sheet's own directions.
+         * NONE stays neutral: there is no direction to turn.
+         */
+        fun rotated(steps: Int): Dir {
+            if (this == NONE) return NONE
+            val turn = ((steps % 8) + 8) % 8
+            if (turn == 0) return this
+            return entries[((ordinal - 1 + turn) % 8) + 1]
+        }
     }
 
     /**
@@ -135,9 +149,16 @@ object SkillCatalog {
         val rsFrame: Frame = Frame.BODY,
         /** What [ls] is written against: the body, or the pitch. */
         val lsFrame: Frame = Frame.BODY,
+        /**
+         * Which named timing this step is: `tap`, `flick`, `leg`, `beat`,
+         * `hold`, `both`, `exit`, `run`, or empty for a step no file may
+         * override. [SkillTuning] replaces the milliseconds by this name, so
+         * the file can move one family's hold without touching the others.
+         */
+        val key: String = "",
     ) {
         /** The same step with both sticks thrown the other way round the body. */
-        fun mirrored(): Step = Step(ms, rs.mirror, ls.mirror, buttons, rt, gapMs, rsFrame, lsFrame)
+        fun mirrored(): Step = Step(ms, rs.mirror, ls.mirror, buttons, rt, gapMs, rsFrame, lsFrame, key)
 
         /**
          * The same step for the player's actual facing. Returns the same instance
@@ -147,7 +168,7 @@ object SkillCatalog {
             val px = orientation.padDirection(rs, rsFrame)
             val py = orientation.padDirection(ls, lsFrame)
             return if (px == rs && py == ls) this
-                   else Step(ms, px, py, buttons, rt, gapMs, rsFrame, lsFrame)
+                   else Step(ms, px, py, buttons, rt, gapMs, rsFrame, lsFrame, key)
         }
     }
 
@@ -196,13 +217,14 @@ object SkillCatalog {
     // ---- step builders -------------------------------------------------------
 
     /** One RS flick, then a neutral gap. */
-    private fun flick(dir: Dir) = Step(Timing.FLICK, rs = dir, gapMs = Timing.NEUTRAL)
+    private fun flick(dir: Dir) =
+        Step(Timing.FLICK, rs = dir, gapMs = Timing.NEUTRAL, key = "flick")
 
     /** One leg of a multi-part RS gesture: no gap, so it reads as one sweep. */
-    private fun leg(dir: Dir) = Step(Timing.COMBO, rs = dir)
+    private fun leg(dir: Dir) = Step(Timing.COMBO, rs = dir, key = "leg")
 
     /** An RS leg that is also a separation: the gap makes the next flick an edge. */
-    private fun legGap(dir: Dir) = Step(Timing.COMBO, rs = dir, gapMs = Timing.NEUTRAL)
+    private fun legGap(dir: Dir) = Step(Timing.COMBO, rs = dir, gapMs = Timing.NEUTRAL, key = "leg")
 
     /**
      * The legs of one rotation, as a sweep: a quarter circle through its own
@@ -215,28 +237,33 @@ object SkillCatalog {
     private fun sweep(vararg dirs: Dir): List<Step> = dirs.map { leg(it) }
 
     /** A neutral beat with nothing held, between two gestures that follow each other. */
-    private fun beat() = Step(Timing.NEUTRAL)
+    private fun beat() = Step(Timing.NEUTRAL, key = "beat")
 
     /** The LS half the player would otherwise supply: full throw, then a gap. */
-    private fun exit(dir: Dir) = Step(Timing.EXIT, ls = dir, gapMs = Timing.NEUTRAL)
+    private fun exit(dir: Dir) = Step(Timing.EXIT, ls = dir, gapMs = Timing.NEUTRAL, key = "exit")
 
     /** RS and LS held at the same time. */
-    private fun both(rs: Dir, ls: Dir) = Step(Timing.BOTH, rs = rs, ls = ls, gapMs = Timing.NEUTRAL)
+    private fun both(rs: Dir, ls: Dir) =
+        Step(Timing.BOTH, rs = rs, ls = ls, gapMs = Timing.NEUTRAL, key = "both")
 
     /** A button tap. */
-    private fun tap(bits: Int) = Step(Timing.TAP, buttons = bits, gapMs = Timing.NEUTRAL)
+    private fun tap(bits: Int) =
+        Step(Timing.TAP, buttons = bits, gapMs = Timing.NEUTRAL, key = "tap")
 
     /** A button tap that starts a pair: the gap is the double-tap window. */
-    private fun tapPair(bits: Int) = Step(Timing.TAP, buttons = bits, gapMs = Timing.DOUBLE_GAP)
+    private fun tapPair(bits: Int) =
+        Step(Timing.TAP, buttons = bits, gapMs = Timing.DOUBLE_GAP, key = "tap")
 
     /** A button held for [ms], optionally with a stick direction. */
     private fun hold(ms: Int, bits: Int = 0, rt: Boolean = false,
                      rs: Dir = Dir.NONE, ls: Dir = Dir.NONE,
                      lsFrame: Frame = Frame.BODY) =
-        Step(ms, rs = rs, ls = ls, buttons = bits, rt = rt, gapMs = Timing.NEUTRAL, lsFrame = lsFrame)
+        Step(ms, rs = rs, ls = ls, buttons = bits, rt = rt, gapMs = Timing.NEUTRAL,
+            lsFrame = lsFrame, key = "hold")
 
     /** A direction for the LS only: the player's movement, commanded by the macro. */
-    private fun run(ls: Dir, ms: Int = 220) = Step(ms, ls = ls, gapMs = Timing.NEUTRAL)
+    private fun run(ls: Dir, ms: Int = 220) =
+        Step(ms, ls = ls, gapMs = Timing.NEUTRAL, key = "run")
 
     /**
      * A 360-degree rotation: eight segments of [leg] plus a ninth that returns

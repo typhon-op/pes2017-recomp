@@ -1270,6 +1270,22 @@ class GameActivity : AppCompatActivity(), NativeListener {
             prefs.attackingLeft = !prefs.attackingLeft
             paused.refresh()
         }
+        // The skill debug HUD: the live attacking side, the player's facing
+        // and the last (RS, LS) the wheel emitted. Offered here, beside the
+        // side row it explains, so a player reporting a move can turn it on
+        // without an install: the numbers on screen are the ones the log
+        // carries, read from the same place the wheel reads them.
+        rows += PesMenu.Row(
+            getString(
+                if (prefs.skillDebugHud) R.string.skill_debug_hud_on
+                else R.string.skill_debug_hud_off,
+            ),
+            toggle = true,
+        ) { paused ->
+            prefs.skillDebugHud = !prefs.skillDebugHud
+            overlay.invalidate()
+            paused.refresh()
+        }
         // Below Edit controls, and its own screen for the same reason: the
         // match stays paused under it and closing it returns here.
         rows += PesMenu.Row(getString(R.string.left_stick_menu)) {

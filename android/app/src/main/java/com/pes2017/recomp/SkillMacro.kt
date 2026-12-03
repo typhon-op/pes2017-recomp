@@ -61,7 +61,8 @@ object SkillMacro {
         skill: SkillCatalog.Skill,
         fps: Int,
         orientation: PlayerOrientation = PlayerOrientation.CANONICAL,
-    ): Int = compile(skill, fps, orientation).size
+        tuning: SkillTuning.Values = SkillTuning.DEFAULTS,
+    ): Int = compile(skill, fps, orientation, tuning).size
 
     /** The sheet's two-column view, for the tests and the editor. */
     fun durationFrames(skill: SkillCatalog.Skill, fps: Int, facing: SkillCatalog.Facing): Int =
@@ -72,7 +73,8 @@ object SkillMacro {
         skill: SkillCatalog.Skill,
         fps: Int,
         orientation: PlayerOrientation = PlayerOrientation.CANONICAL,
-    ): Int = durationFrames(skill, fps, orientation) * 1000 / fps.coerceAtLeast(1)
+        tuning: SkillTuning.Values = SkillTuning.DEFAULTS,
+    ): Int = durationFrames(skill, fps, orientation, tuning) * 1000 / fps.coerceAtLeast(1)
 
     /**
      * The whole macro as pad states, one per guest frame. Every step is held
@@ -91,6 +93,7 @@ object SkillMacro {
         skill: SkillCatalog.Skill,
         fps: Int,
         orientation: PlayerOrientation = PlayerOrientation.CANONICAL,
+        tuning: SkillTuning.Values = SkillTuning.DEFAULTS,
     ): List<PadFrame> {
         val rate = fps.coerceAtLeast(1)
         val frames = ArrayList<PadFrame>(64)
@@ -112,10 +115,20 @@ object SkillMacro {
         }
 
         for (step in skill.stepsFor(orientation)) {
-            val rsX = step.rs.x * RS_MAGNITUDE
-            val rsY = step.rs.y * RS_MAGNITUDE
-            val lsX = step.ls.x * LS_MAGNITUDE
-            val lsY = step.ls.y * LS_MAGNITUDE
+            // The tuning file may move this step, its gap and the two throws;
+            // the step's own values are the built-in answer when it says
+            // nothing (SkillTuning.Values). The direction offset is applied
+            // after the facing transform, so the two can be reasoned about
+            // separately: the file turns both sticks, the orientation mirrors
+            // them.
+            val ms = tuning.msFor(skill.id, step.key, step.ms)
+            val gapMs = tuning.gapFor(step.gapMs)
+            val rs = tuning.direction(step.rs)
+            val ls = tuning.direction(step.ls)
+            val rsX = rs.x * tuning.rsThrow()
+            val rsY = rs.y * tuning.rsThrow()
+            val lsX = ls.x * tuning.lsThrow()
+            val lsY = ls.y * tuning.lsThrow()
             val hold = PadFrame(
                 buttons = step.buttons,
                 rt = if (step.rt) 255 else 0,
@@ -123,10 +136,10 @@ object SkillMacro {
             )
             // A hold that has any milliseconds at all is at least one frame: a
             // direction that exists for less than a poll is a lost edge.
-            repeat(take(step.ms, if (step.ms > 0) 1 else 0)) { frames.add(hold) }
-            repeat(take(step.gapMs, 0)) { frames.add(PadFrame.NEUTRAL) }
+            repeat(take(ms, if (ms > 0) 1 else 0)) { frames.add(hold) }
+            repeat(take(gapMs, 0)) { frames.add(PadFrame.NEUTRAL) }
         }
-        repeat(take(SkillCatalog.Timing.NEUTRAL, 0)) { frames.add(PadFrame.NEUTRAL) }
+        repeat(take(tuning.gapFor(SkillCatalog.Timing.NEUTRAL), 0)) { frames.add(PadFrame.NEUTRAL) }
         return frames
     }
 
@@ -165,6 +178,16 @@ object SkillPlayback {
         private set
 
     /**
+     * The last pad state the macro emitted, for the debug HUD (and the log):
+     * the exact (RS, LS) the macro is giving the title right now. It is kept
+     * after the macro finishes -- the final frame is neutral, which is what a
+     * clean handoff hands back -- and cleared by [stop].
+     */
+    @Volatile
+    var lastFrame: PadFrame? = null
+        private set
+
+    /**
      * The facing the macro was compiled for, latched when it started. It is never
      * re-read while the sequence plays, so the player turning mid-animation cannot
      * change the rest of the move.
@@ -191,9 +214,10 @@ object SkillPlayback {
         next: SkillCatalog.Skill,
         rate: Int,
         orientation: PlayerOrientation = PlayerOrientation.CANONICAL,
+        tuning: SkillTuning.Values = SkillTuning.DEFAULTS,
     ): Boolean {
         if (index < frames.size) return false
-        val compiled = SkillMacro.compile(next, rate, orientation)
+        val compiled = SkillMacro.compile(next, rate, orientation, tuning)
         if (compiled.isEmpty()) return false
         frames = compiled
         index = 0
@@ -217,6 +241,7 @@ object SkillPlayback {
     fun nextFrame(): PadFrame? {
         if (index >= frames.size) return null
         val frame = frames[index++]
+        lastFrame = frame
         if (index >= frames.size) {
             frames = emptyList()
             index = 0
@@ -234,5 +259,6 @@ object SkillPlayback {
         frames = emptyList()
         index = 0
         skill = null
+        lastFrame = null
     }
 }

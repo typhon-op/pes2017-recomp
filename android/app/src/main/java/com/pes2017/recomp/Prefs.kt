@@ -748,6 +748,20 @@ class Prefs(context: Context) {
         get() = store.getBoolean(KEY_ATTACKING_LEFT, false)
         set(value) = store.edit().putBoolean(KEY_ATTACKING_LEFT, value).apply()
 
+    /**
+     * Whether the skill debug overlay is drawn over the pad: the live attacking
+     * side, the player's facing, and the last (RS, LS) the macro emitted.
+     *
+     * Off by default, and offered in the pause menu beside the side row: it is
+     * a diagnostic, not a control, and a player who has not asked for it never
+     * sees it. What it shows is read from the same places the wheel reads
+     * ([PlayerPitchSignals], [SkillPlayback]), so the HUD cannot disagree
+     * with the move being played.
+     */
+    var skillDebugHud: Boolean
+        get() = store.getBoolean(KEY_SKILL_DEBUG_HUD, false)
+        set(value) = store.edit().putBoolean(KEY_SKILL_DEBUG_HUD, value).apply()
+
     // ---- the graphics driver ------------------------------------------------
 
     /** The folder of the driver the player picked, or "" for the system's. */
@@ -1030,6 +1044,7 @@ class Prefs(context: Context) {
         const val DEFAULT_STICK_AUTO = false
         private const val KEY_DEFENDING_PAD = "defendingPad"
         private const val KEY_ATTACKING_LEFT = "attackingLeft"
+        private const val KEY_SKILL_DEBUG_HUD = "skillDebugHud"
 
         /** The movement stick under the thumb, anywhere in its half of the screen. */
         const val STICK_MOVE = "move"

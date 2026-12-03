@@ -21,6 +21,7 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import java.util.Locale
 
 /**
  * The on-screen pad: what it looks like, what a finger on it means, and the
@@ -41,6 +42,14 @@ class TouchOverlayView @JvmOverloads constructor(
 
     /** The one path every buzz goes through (HapticsPolicy's switch lives there). */
     private val haptics by lazy { Haptics(context, prefs) }
+
+    /**
+     * The wheel's tuning file (SkillTuning, SkillConfig): read once here, so a
+     * match never reads the disk in the middle of a dribble, and on
+     * [skillConfig]'s own reload. A missing or broken file is the catalogue's
+     * timings, which is what the wheel played before the file existed.
+     */
+    private val skillConfig by lazy { SkillConfig(context) }
 
     var layout: ControlLayout = ControlLayout.defaults()
         set(value) {
@@ -935,8 +944,11 @@ class TouchOverlayView @JvmOverloads constructor(
         // the playback: the move itself turns the body, so a heading read again
         // mid-sequence would transform the rest of it. See currentOrientation.
         val orientation = currentOrientation()
-        Log.i(TouchTraceGate.TAG, "skill: ${skill.id} $orientation")
-        if (!SkillPlayback.start(skill, prefs.fpsLimit.coerceIn(30, 60), orientation)) return
+        Log.i(
+            TouchTraceGate.TAG,
+            "skill: ${skill.id} $orientation | ${skillConfig.status()}",
+        )
+        if (!SkillPlayback.start(skill, prefs.fpsLimit.coerceIn(30, 60), orientation, skillConfig.values)) return
         // Every classifier that could still be mid-gesture is reset: a wheel
         // left open, a flick half-classified or a trigger's grace would
         // otherwise ride into the macro's first frames.
@@ -2776,7 +2788,99 @@ class TouchOverlayView @JvmOverloads constructor(
         pruneSwipeTrails(effectsNow)
         if (swipeTrails.isNotEmpty()) postInvalidateOnAnimation()
         if (animateEffects(effectsNow)) postInvalidateOnAnimation()
+        // The diagnostic overlay is not part of the pad: it is drawn over it,
+        // and only when the pause menu's row has asked for it.
+        if (!editing && prefs.skillDebugHud) drawSkillHud(canvas)
         noteDrawCost(System.nanoTime() - drawStart)
+    }
+
+    // ---- the skill debug HUD -------------------------------------------------
+
+    // What the overlay last read. All of it is filled from the same sources
+    // the wheel uses -- PlayerPitchSignals for the side and the heading,
+    // SkillPlayback for the emitted sticks -- never from a second reading.
+    private var hudSampledAt = 0L
+    private var hudAttackingLeft = false
+    private var hudLive = false
+    private var hudDegrees = 0
+    private var hudSector = 0
+    private var hudRsX = 0f
+    private var hudRsY = 0f
+    private var hudLsX = 0f
+    private var hudLsY = 0f
+    private var hudEmitting = false
+
+    /**
+     * The live numbers, sampled at most once per HUD_SAMPLE_MS: the engine is
+     * asked at that rate rather than on every frame, and the overlay asks for
+     * the next frame itself while it is on.
+     */
+    private fun sampleSkillHud(now: Long) {
+        if (now - hudSampledAt < HUD_SAMPLE_MS) return
+        hudSampledAt = now
+        val reading = PlayerPitchSignals.LiveSource.read()
+        val orientation = PlayerPitchSignals.orientation(reading, prefs.attackingLeft)
+        hudAttackingLeft = prefs.attackingLeft
+        hudLive = reading.hasFacing
+        hudDegrees = reading.facingYawDegrees?.roundToInt() ?: 0
+        hudSector = orientation.sectors
+        val frame = SkillPlayback.lastFrame
+        hudEmitting = SkillPlayback.active
+        hudRsX = frame?.rx ?: 0f
+        hudRsY = frame?.ry ?: 0f
+        hudLsX = frame?.lx ?: 0f
+        hudLsY = frame?.ly ?: 0f
+    }
+
+    /** One line of the HUD, in the pad's own language rather than prose. */
+    private fun drawSkillHud(canvas: Canvas) {
+        val now = SystemClock.uptimeMillis()
+        sampleSkillHud(now)
+        val left = HUD_LEFT_DP * density
+        val top = HUD_TOP_DP * density
+        val width = HUD_WIDTH_DP * density
+        val height = HUD_HEIGHT_DP * density
+        tempRect.set(left, top, left + width, top + height)
+        fill.color = Color.argb(176, 9, 12, 18)
+        canvas.drawRoundRect(tempRect, 6f * density, 6f * density, fill)
+        stroke.color = Color.argb(200, 56, 189, 248)
+        stroke.strokeWidth = max(1f, density)
+        canvas.drawRoundRect(tempRect, 6f * density, 6f * density, stroke)
+        val previousAlign = text.textAlign
+        val previousSize = text.textSize
+        text.textAlign = Paint.Align.LEFT
+        text.textSize = 9f * density
+        text.color = Color.argb(235, 226, 232, 240)
+        val x = left + 7f * density
+        var y = top + 12f * density
+        val line = 12f * density
+        canvas.drawText("SKILL HUD", x, y, text)
+        y += line
+        canvas.drawText("ATTACK  ${if (hudAttackingLeft) "LEFT" else "RIGHT"}", x, y, text)
+        y += line
+        canvas.drawText(
+            if (hudLive) {
+                String.format(Locale.US, "FACING  %d deg (%d deg)", hudDegrees, hudSector * 45)
+            } else {
+                "FACING  no heading (fallback)"
+            },
+            x, y, text,
+        )
+        y += line
+        canvas.drawText(
+            String.format(
+                Locale.US, "RS      %+.2f, %+.2f%s",
+                hudRsX, hudRsY, if (hudEmitting) "" else " (idle)",
+            ),
+            x, y, text,
+        )
+        y += line
+        canvas.drawText(String.format(Locale.US, "LS      %+.2f, %+.2f", hudLsX, hudLsY), x, y, text)
+        text.textAlign = previousAlign
+        text.textSize = previousSize
+        // The heading changes while the player turns, so the HUD asks for its
+        // own next sample instead of waiting for a finger to move.
+        postInvalidateDelayed(HUD_SAMPLE_MS)
     }
 
     /**
@@ -2898,6 +3002,15 @@ class TouchOverlayView @JvmOverloads constructor(
 
         /** The text size a label is measured at once, so its ratio can be reused. */
         private const val FIT_SAMPLE = 100f
+
+        /** How often the skill debug HUD re-reads the heading and the sticks. */
+        private const val HUD_SAMPLE_MS = 200L
+
+        /** Where the skill debug HUD sits, and how big it is, in dp. */
+        private const val HUD_LEFT_DP = 8f
+        private const val HUD_TOP_DP = 54f
+        private const val HUD_WIDTH_DP = 186f
+        private const val HUD_HEIGHT_DP = 78f
 
         /** The word on an off control's badge, and the red the editor gives it. */
         private const val OFF_BADGE = "OFF"
