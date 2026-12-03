@@ -707,6 +707,8 @@
     <string name="language_name_es">Español</string>
     <string name="language_name_ru">Русский</string>
     <string name="language_name_pt">Português (Portugal)</string>
+    <string name="language_name_hi">हिन्दी</string>
+    <string name="language_name_id">Bahasa Indonesia</string>
     <string name="patch_import_game_files">INSTALLER UN DOSSIER SANS DPFILIST.BIN</string>
     <string name="patch_import_game_files_hint">RISQUÉ, NON RECOMMANDÉ : remplace les fichiers du jeu au lieu d’installer un pack de données. À n’utiliser que lorsqu’un patch livre des fichiers isolés.</string>
     <string name="game_files_title">Installer un dossier sans DpFileList.bin</string>

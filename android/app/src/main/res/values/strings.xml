@@ -648,6 +648,8 @@
     <string name="language_name_es">Español</string>
     <string name="language_name_ru">Русский</string>
     <string name="language_name_pt">Português (Portugal)</string>
+    <string name="language_name_hi">हिन्दी</string>
+    <string name="language_name_id">Bahasa Indonesia</string>
 
     <!-- PATCHES: the data pack and the edit save beside the game, the backups
          each operation keeps, and the game folder every one of them uses

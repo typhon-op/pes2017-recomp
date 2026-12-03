@@ -40,6 +40,8 @@ LANGUAGES = {
     "es": "es",
     "ru": "ru",
     "pt": "pt-rPT",
+    "hi": "hi",
+    "id": "id",
 }
 
 # Every name the English file defines, in file order.

@@ -84,7 +84,7 @@ class TranslationsTest {
     @Test
     fun everyLanguageIsSupported() {
         // The languages the settings page offers, in the folders that carry them.
-        val offered = setOf("ar", "es", "fr", "pt-rPT", "ru")
+        val offered = setOf("ar", "es", "fr", "hi", "id", "pt-rPT", "ru")
         assertEquals(offered, locales.map { it.name.removePrefix("values-") }.toSet())
     }
 
@@ -116,6 +116,7 @@ class TranslationsTest {
         for (key in listOf(
             "language_name_en", "language_name_ar", "language_name_fr",
             "language_name_es", "language_name_ru", "language_name_pt",
+            "language_name_hi", "language_name_id",
         )) {
             assertTrue("$key is missing from the base strings", base.containsKey(key))
         }

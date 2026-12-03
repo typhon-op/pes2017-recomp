@@ -39,9 +39,9 @@
         android:textColor="?attr/pesMuted"
         android:textSize="11sp" />
 
-    <!-- The six rows are built in LanguagePicker, one TextView each, because
+    <!-- The eight rows are built in LanguagePicker, one TextView each, because
          their band, ink and marker change with the selection and with the mode
-         the dialog was opened in. The list scrolls: six 48 dp rows plus the
+         the dialog was opened in. The list scrolls: eight 48 dp rows plus the
          header do not fit a landscape phone. -->
     <ScrollView
         android:layout_width="match_parent"

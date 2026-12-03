@@ -68,7 +68,7 @@ object LanguagePicker {
                 metrics.widthPixels - dp(activity, 32),
                 (480f * metrics.density).toInt(),
             )
-            // The list scrolls inside this height, so six rows and the header
+            // The list scrolls inside this height, so eight rows and the header
             // fit a landscape phone instead of pushing CLOSE off the window.
             dialog.window?.setLayout(
                 width.coerceAtLeast(dp(activity, 240)),

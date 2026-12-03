@@ -32,7 +32,7 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
 
-    <!-- The six languages in res/xml/locale_config.xml. Android 13+ keeps an
+    <!-- The eight languages in res/xml/locale_config.xml. Android 13+ keeps an
          app's language choice itself and drops any choice it cannot find in
          that list. With no list at all it resets the choice on every update,
          which is what the LANGUAGE screen could not survive. -->

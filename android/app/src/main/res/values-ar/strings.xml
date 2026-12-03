@@ -707,6 +707,8 @@
     <string name="language_name_es">Español</string>
     <string name="language_name_ru">Русский</string>
     <string name="language_name_pt">Português (Portugal)</string>
+    <string name="language_name_hi">हिन्दी</string>
+    <string name="language_name_id">Bahasa Indonesia</string>
     <string name="patch_import_game_files">تثبيت مجلد بلا DPFILIST.BIN</string>
     <string name="patch_import_game_files_hint">محفوف بالمخاطر وغير موصى به: يستبدل ملفات اللعبة نفسها بدلًا من تثبيت حزمة بيانات. استخدمه فقط عندما تأتي الرقعة بملفات منفصلة.</string>
     <string name="game_files_title">تثبيت مجلد بلا DpFileList.bin</string>

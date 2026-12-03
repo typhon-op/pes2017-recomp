@@ -38,7 +38,7 @@
              installer cannot use it: the row is a real button (the whole card,
              56 dp tall) and the value on the right is the language's own name.
              The label and the hint come from the same strings as the main
-             menu's LANGUAGE entry, so all six languages read here too. -->
+             menu's LANGUAGE entry, so all eight languages read here too. -->
         <LinearLayout
             android:id="@+id/language_row"
             android:layout_width="match_parent"

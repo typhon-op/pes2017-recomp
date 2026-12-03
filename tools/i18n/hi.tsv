@@ -1,0 +1,935 @@
+# Hindi (hi). Autonyms are listed too, so a rebuild keeps them.
+check_updates	अपडेट जाँचें
+quit_launcher	बाहर निकलें
+dark_mode_on	डार्क मोड · चालू
+dark_mode_off	डार्क मोड · बंद
+up_to_date	यह सबसे नया प्रकाशित संस्करण है (%1$s)।
+graphics_driver	ग्राफ़िक्स ड्राइवर
+settings	सेटिंग्स
+view_log	लॉग
+close	बंद करें
+cancel	रद्द करें
+reset	रीसेट
+qg_menu	ग्राफ़िक्स और प्रदर्शन
+qg_title	ग्राफ़िक्स और प्रदर्शन
+qg_preset	प्रीसेट
+qg_scene	सीन रिज़ॉल्यूशन
+qg_scale	आंतरिक रिज़ॉल्यूशन
+qg_fps	फ़्रेम दर सीमा
+qg_scale_value	%1$d%%
+qg_scene_value	%1$d%%
+qg_fps_value	%1$d FPS
+qg_msaa	एंटी-एलियासिंग (MSAA)
+qg_fsr	FSR अपस्केलर
+qg_heat	फ़ोन गर्म होने पर तस्वीर की गुणवत्ता घटाएँ
+qg_crowd	दर्शक
+qg_lowmem	कम मेमोरी मोड (शैडो बफ़र नहीं)
+qg_apply	लागू करें और पुनः आरंभ करें
+qg_note	तस्वीर और फ़्रेम पेसिंग की सेटिंग्स मैच शुरू होते समय पढ़ी जाती हैं, इसलिए इन्हें लागू करने से गेम फिर से शुरू होता है (लगभग उतना समय जितना इसे शुरू करने में लगता है)। पेसिंग के बदलाव अगले मैच की शुरुआत में अपने आप भी लागू हो जाते हैं। आपके सेव सुरक्षित रहते हैं।
+done	हो गया
+share	साझा करें
+status_library_missing	रनटाइम लोड नहीं हो सका:¶%1$s
+footer	%1$s     ●     ड्राइवर: %2$s     ●     बिल्ड %3$s, %4$s     ●     अनौपचारिक फ़ैन पोर्ट। कोनामी से संबद्ध नहीं। अपनी ही कॉपी लाएँ।     ●     tyohon Lhoucine
+choose_source	फ़ोन की स्टोरेज ब्राउज़ करें
+allow_all_files	सभी फ़ाइलों तक पहुँच दें
+runtime_preparing	रनटाइम तैयार हो रहा है…
+runtime_did_not_start	रनटाइम शुरू नहीं हुआ।
+begin_install	इंस्टॉल करें
+no_source	अभी कुछ चुना नहीं गया।
+chosen	यहाँ से इंस्टॉल हो रहा है:¶%1$s
+installing	%1$s  (%2$d%%)
+install_done	गेम फ़ाइलें इंस्टॉल हो गई हैं।
+install_failed	इंस्टॉल पूरा नहीं हुआ:¶%1$s
+install_language_hint	इस इंस्टॉलर और इसके बाद के हर स्क्रीन के लिए भाषा चुनें। गेम फ़ाइलें इंस्टॉल होने के बाद भी यह चुनाव बना रहता है।
+install_complete_title	इंस्टॉल पूरा हुआ
+install_complete_hint	गेम फ़ाइलें इंस्टॉल हो गई हैं। मैच शुरू करें, या यह विंडो बंद करके मेन्यू पर लौटें।
+install_cancelled	रद्द किया गया। जो कॉपी हो चुका है वह रखा जाता है, इसलिए फिर से शुरू करने पर वहीं से आगे बढ़ेगा।
+install_not_recognised	कॉपी किया गया गेम पहचाना नहीं गया
+install_running_warning	इंस्टॉल अभी चल रहा है। अभी निकलने से यह रुक जाएगा; बाद में जारी रखा जा सकता है।
+no_space	पर्याप्त खाली जगह नहीं है: %1$s उपलब्ध, लगभग 7 GB चाहिए।
+unknown_reason	कोई कारण नहीं बताया गया
+last_crash	पिछली बार ऐप बंद हो गया था
+log_empty	अभी कुछ दर्ज नहीं हुआ।
+log_none	इस रन में कोई त्रुटि या चेतावनी नहीं।
+log_counts	%1$d त्रुटियाँ, %2$d चेतावनियाँ
+log_where	यहाँ तक पहुँचा:
+log_stopped	पिछला रन यहाँ रुका:
+log_more	और %1$d, गिने गए पर दिखाए नहीं गए
+log_everything	पूरा लॉग
+log_export_report	रिपोर्ट निर्यात करें
+log_note_hint	क्या गड़बड़ हुई? (वैकल्पिक)
+log_note_label	क्या गड़बड़ हुई:
+log_share_note	साझा करने पर पूरा लॉग जाता है, यह सारांश नहीं।
+pick_with_files	Files ऐप से चुनें
+import_file	आयात करें
+copying_file	%1$s कॉपी हो रहा है (%2$d%%)
+import_explained	Files ऐप पथ के बजाय एक दस्तावेज़ सौंपता है, इसलिए फ़ाइल पहले इस ऐप में कॉपी होती है: अभी %1$s, और इंस्टॉल गेम के लिए लगभग 7 GB और। %2$s उपलब्ध है।¶¶जगह कम हो तो “फ़ोन की स्टोरेज ब्राउज़ करें” इस्तेमाल करें — यह फ़ाइल को उसकी जगह से ही पढ़ता है।
+import_explained_unknown	Files ऐप पथ के बजाय एक दस्तावेज़ सौंपता है, इसलिए फ़ाइल पहले इस ऐप में कॉपी होती है। डिस्क इमेज कई गीगाबाइट की होती है, और इंस्टॉल गेम के लिए लगभग 7 GB और चाहिए।¶¶जगह कम हो तो “फ़ोन की स्टोरेज ब्राउज़ करें” इस्तेमाल करें — यह फ़ाइल को उसकी जगह से ही पढ़ता है।
+copying	अंदर कॉपी हो रहा है: %1$s
+up_one	..  (एक स्तर ऊपर)
+driver_hint	कस्टम Vulkan ड्राइवर फ़ोन के अपने ड्राइवर से तेज़ हो सकता है, और कभी-कभी चीज़ों को गलत तरीके से रेंडर करता है। ड्राइवर की zip जैसे डाउनलोड हुई थी वैसे ही आयात करें; इसे ऐप की अपनी स्टोरेज में खोला जाता है। इस फ़ोन के GPU से मेल खाने वाला हिस्सा ही इस्तेमाल हो सकता है।
+import_driver	ड्राइवर आयात करें (.zip)
+driver_system	फ़ोन का अपना ड्राइवर
+driver_in_use	इस्तेमाल में: %1$s
+driver_imported	%1$s आयात हुआ।
+driver_bad_zip	यह आर्काइव ड्राइवर जैसा नहीं लगता: इसमें meta.json नहीं है जो अंदर की लाइब्रेरी बताए।
+driver_not_arm64	यह ड्राइवर इस फ़ोन के लिए नहीं है (arm64 चाहिए)।
+download_driver	ड्राइवर डाउनलोड करें
+driver_source_recommended	इस GPU के लिए अनुशंसित (Turnip, K11MCH1 / StevenMXZ)
+driver_source_purple	MrPurple Turnip (एकीकृत, Android 11+)
+driver_downloading	ड्राइवर डाउनलोड हो रहा है…
+driver_none_for_gpu	इस फ़ोन के GPU के लिए कोई डाउनलोड करने योग्य ड्राइवर नहीं: सिर्फ़ Adreno 6xx, 7xx और 8xx के लिए उपलब्ध है।
+driver_download_failed	डाउनलोड विफल रहा। कनेक्शन जाँचें और फिर कोशिश करें।
+driver_downloaded	%1$s डाउनलोड हुआ और ड्राइवर के रूप में सेट हो गया।
+driver_remove	हटाएँ
+driver_section_adreno	Adreno
+driver_section_mali	Mali
+driver_section_unavailable	इस डिवाइस पर उपलब्ध नहीं: इसका GPU %1$s है।
+driver_vendor_unknown	GPU विक्रेता का पता नहीं चला। आयात किए गए पैकेज फिर भी सही फ़ैमिली से जाँचे जाते हैं।
+driver_vendor_unknown_short	अज्ञात
+driver_system_active	फ़ोन का अपना ड्राइवर इस्तेमाल हो रहा है।
+driver_mali_stock	सिस्टम स्टॉक ड्राइवर
+driver_mali_stock_hint	फ़ोन का अपना Mali ड्राइवर। सुरक्षित डिफ़ॉल्ट, और हमेशा उपलब्ध।
+driver_mali_stock_active	फ़ोन का स्टॉक Mali ड्राइवर इस्तेमाल हो रहा है।
+driver_bundled_tag	साथ में · 
+driver_bundled_note	साथ में %1$s %2$s
+driver_mali_no_manifest	इस बिल्ड में कोई सत्यापित Mali ड्राइवर डाउनलोड कॉन्फ़िगर नहीं है। इसके बजाय .adpkg.zip पैकेज आयात करें।
+driver_download_short	डाउनलोड
+driver_import_short	आयात
+driver_not_android	यह पैकेज Android ड्राइवर नहीं है (एमुलेटर या डेस्कटॉप बिल्ड)।
+driver_glibc	यह ड्राइवर glibc/डेस्कटॉप बिल्ड है, Android का नहीं।
+driver_wrong_vendor	यह पैकेज किसी दूसरे GPU विक्रेता के लिए है।
+driver_unsupported_gpu	यह ड्राइवर इस फ़ोन के GPU को समर्थित के रूप में नहीं बताता।
+driver_legacy_gpu	यह ड्राइवर पुराने Mali-T7xx/T8xx (Midgard) GPU का समर्थन नहीं करता।
+driver_status_fallback	पिछली शुरुआत: %1$s विफल (%2$s)। इसके बजाय सिस्टम ड्राइवर चला।
+driver_mali_node_note	प्रारंभिक /dev/mali0 जाँच नोड नहीं पढ़ सकी (Android अक्सर इसे ऐप्स से छिपाता है)। ड्राइवर लोड होने के बाद भी सत्यापित होता है; अगर यह Vulkan शुरू नहीं कर पाए तो सिस्टम ड्राइवर अपने आप बहाल हो जाता है।
+driver_removed	हटा दिया गया।
+driver_api	Vulkan %1$s, Android API %2$d और उसके बाद के लिए
+section_storage	स्टोरेज
+storage_computing	मापा जा रहा है…
+back	◀  वापस
+saves_files	सेव
+section_saves	सेव डेटा
+saves_summary	%2$s में %1$d सेव पैकेज: %3$s
+saves_none	%1$s में अभी कोई सेव नहीं।
+backup_saves	सेव का बैकअप लें…
+restore_saves	सेव पुनर्स्थापित करें…
+saves_backup_hint	मास्टर लीग, बिकम अ लेजेंड, एडिट डेटा और सेटिंग्स, सब एक zip में जिसे आप कहीं भी रख सकते हैं (Downloads, Drive)। हर बार लॉन्चर से खेल शुरू करने पर एक कॉपी अपने आप भी बनती है; पिछली 5 रखी जाती हैं। पुनर्स्थापित करने पर आपके मौजूदा सेव उनके बगल में saves.before-restore-… के रूप में रखे जाते हैं।
+restore_from_file	बैकअप फ़ाइल से…
+restore_auto_entry	स्वचालित: %1$s
+restore_confirm_title	अपने सेव बदलें?
+restore_confirm	इस फ़ोन पर मौजूद सेव अलग रख दिए जाते हैं (मिटाए नहीं जाते) और बैकअप वाले उनकी जगह ले लेते हैं।
+restore	पुनर्स्थापित करें
+backup_done	%1$d फ़ाइलों का बैकअप लिया गया।
+restore_done	%1$d फ़ाइलें पुनर्स्थापित हुईं।
+backup_failed	बैकअप विफल: %1$s
+restore_failed	पुनर्स्थापना विफल: %1$s
+restore_game_running	पहले गेम बंद करें: चलते समय इसके सेव बदले नहीं जा सकते।
+storage_line	%1$s: %2$s
+clear_shaders	शेडर कैश साफ़ करें
+clear_logs	लॉग साफ़ करें
+shaders_cleared	शेडर कैश साफ़ हो गया। खेलते समय शेडर फिर बनेंगे।
+logs_cleared	लॉग साफ़ हो गए।
+update_title	अपडेट उपलब्ध: %1$s
+update_message	यह इंस्टॉल %1$s है। रिलीज़ %2$s है।¶¶रिलीज़ पेज खोलें और APK को इसी के ऊपर इंस्टॉल करें — अनइंस्टॉल नहीं, डेटा भी नहीं जाएगा।
+build_label	%1$s (बिल्ड %2$d)
+update_check_none	अभी कोई रिलीज़ प्रकाशित नहीं हुई।
+update_check_offline	अपडेट जाँच नहीं सका: इंटरनेट कनेक्शन नहीं।
+update_check_failed	अपडेट जाँच नहीं सका: %1$s।
+update_check_rate_limited	अपडेट जाँच नहीं सका: GitHub इस नेटवर्क को सीमित कर रहा है। बाद में कोशिश करें।
+update_download	डाउनलोड और इंस्टॉल करें
+update_download_name	PES 2017 अपडेट
+update_download_description	APK डाउनलोड हो रहा है
+update_downloading	अपडेट डाउनलोड हो रहा है…
+update_failed	डाउनलोड विफल रहा। इसके बजाय रिलीज़ पेज खोलें।
+open_page	रिलीज़ पेज
+skip_version	यह संस्करण छोड़ें
+menu	मेन्यू
+paused	रुका हुआ
+resume	जारी रखें
+edit_controls	कंट्रोल बदलें
+edit_controls_short	बदलें
+left_stick_menu	बाएँ स्टिक के बदलाव
+left_stick_title	बायाँ स्टिक
+left_stick_profile	प्रोफ़ाइल: %1$s
+left_stick_presets_hint	एक प्रीसेट पाँचों सेटिंग्स एक साथ लिखता है। बाद में इनमें से कोई भी बदलने पर प्रोफ़ाइल Custom हो जाती है।
+preset_default	डिफ़ॉल्ट (मौजूदा स्टिक)
+preset_balanced	संतुलित
+preset_tight	टाइट ड्रिबल
+preset_quick	तेज़ स्प्रिंट
+left_stick_preset_row	%1$s¶%2$s
+left_stick_values	डेडज़ोन %1$d%% · संवेदनशीलता %2$d%% · %3$s · स्मूदिंग %4$s · स्प्रिंट %5$d%%
+left_stick_preview	पूर्वावलोकन
+left_stick_preview_hint	स्टिक को उसी आकार में खोलता है जिसमें पैड उसे बनाता है, एक स्थिर पेज पर जो स्क्रॉल नहीं होता, ताकि मैच से पहले हर दिशा महसूस की जा सके। उस पेज पर कुछ भी गेम में कोई बटन नहीं दबाता।
+left_stick_preview_open	पूर्वावलोकन
+left_stick_preview_page_hint	यह मैच पैड का ही स्टिक है, उसी आकार में जो आपका लेआउट देता है। इसे आठों दिशाओं में खींचें और छोड़कर देखें कि यह फिर केंद्र में आता है। प्रतिशत और चलना/दौड़ना स्थिति ठीक वही है जो मैच को मिलती; यह पेज कभी गेम को इनपुट नहीं भेजता।
+left_stick_preview_readout	आउटपुट %1$d%% · %2$s
+left_stick_preview_run	दौड़
+left_stick_preview_walk	चलना
+left_stick_preview_thresholds	स्प्रिंट रिंग %1$d%% चालू · %2$d%% बंद (RB)
+left_stick_preview_profile	%1$s · डेडज़ोन %2$d%% · संवेदनशीलता %3$d%% · %4$s · स्प्रिंट %5$d%%
+left_stick_preview_back	सेटिंग्स पर वापस
+left_stick_preview_size	आकार: %1$d dp, वही सॉकेट जो मैच पैड बनाता है
+left_stick_state_idle	स्थिर
+left_stick_state_walk	चलना
+left_stick_state_run	दौड़ / स्प्रिंट (RB)
+left_stick_feel	स्टिक का अहसास
+left_stick_deadzone	भीतरी डेडज़ोन: %1$d%%
+left_stick_deadzone_hint	इस घेरे के भीतर आराम से रखा अंगूठा कुछ नहीं भेजता। बाकी खिंचाव किनारे से पूरी रफ़्तार तक सहजता से दोबारा स्केल होता है।
+left_stick_sensitivity	संवेदनशीलता: %1$d%%
+left_stick_sensitivity_hint	पूरी रफ़्तार तक पहुँचने के लिए अंगूठे को कितना चलना है। 100% से ऊपर जल्दी पहुँचता है; 100% से नीचे ज़्यादा खिंचाव चाहिए।
+left_stick_curve	प्रतिक्रिया वक्र
+curve_linear	रेखीय
+curve_soft	कोमल ड्रिबल
+curve_snappy	तेज़
+left_stick_curve_hint	रेखीय मूल मैपिंग है। कोमल ड्रिबल नज़दीकी नियंत्रण के लिए बीच में ज़्यादा बारीक है; तेज़ छोटे धक्के पर जल्दी जवाब देता है।
+left_stick_smoothing	दिशा स्मूदिंग
+smoothing_off	बंद
+smoothing_low	कम
+smoothing_medium	मध्यम
+left_stick_smoothing_hint	तेज़ पलटाव पर एक फ़्रेम की दिशा-उछाल को दबाता है। रफ़्तार कभी स्मूद नहीं होती, इसलिए स्टिक जवाब देता रहता है।
+left_stick_sprint	स्प्रिंट रिंग: %1$d%%
+left_stick_sprint_hint	सिर्फ़ MATCH मोड: इस रिंग से आगे धकेलने पर दौड़ शुरू होती है, और दौड़ कुछ अंक पहले छूटती है। MENU मोड कभी स्प्रिंट नहीं करता।
+left_stick_reset	डिफ़ॉल्ट पर लौटाएँ
+left_stick_reset_hint	डिफ़ॉल्ट वह स्टिक है जो इस बिल्ड के साथ आया था, संतुलित नहीं: कोई होस्ट डेडज़ोन नहीं, कोई वक्र नहीं, कोई स्मूदिंग नहीं, स्प्रिंट 92% पर।
+hide_touch_controls	स्क्रीन के कंट्रोल छिपाएँ
+show_touch_controls	स्क्रीन के कंट्रोल दिखाएँ
+disable_gamepad	फ़िज़िकल कंट्रोलर अनदेखा करें
+enable_gamepad	फ़िज़िकल कंट्रोलर इस्तेमाल करें
+quit	बाहर निकलें
+quit_explained	गेम अभी खत्म होता है। गेम ने जो सहेजा नहीं है वह चला जाएगा।
+cannot_start	गेम शुरू नहीं हो सका
+error_library	रनटाइम लाइब्रेरी लोड नहीं हुई:¶%1$s
+error_not_installed	गेम फ़ाइलें इंस्टॉल नहीं हैं। पहले लॉन्चर से इंस्टॉल करें।
+error_start	रनटाइम शुरू नहीं हुआ। विवरण लॉग में है।
+run_channel	एक गेम चल रहा है
+run_working	चल रहा है। ऐप से बाहर जाने से गेम खत्म नहीं होता।
+edit_pick_one	कंट्रोल उठाने के लिए उसे छुएँ। हिलाने के लिए खींचें, आकार बदलने के लिए पिंच करें।
+edit_selected	%1$s — हिलाने के लिए खींचें, आकार बदलने के लिए पिंच करें
+edit_hint	छिपे कंट्रोल यहाँ धुँधले दिखते हैं ताकि उन्हें फिर से चालू किया जा सके।
+size	आकार
+opacity	अपारदर्शिता
+shown	चालू/बंद
+toggle	दबा रहे
+snap	स्नैप
+reset_one	इसे रीसेट करें
+reset_all	सब रीसेट करें
+reset_all_explained	हर कंट्रोल अपनी शुरुआती जगह और मूल आकार में लौट जाता है।
+wordmark	Android के लिए PES17 रीकंपाइल्ड
+wordmark_year	2017
+disclaimer	अनौपचारिक फ़ैन पोर्ट। कोनामी से संबद्ध नहीं। अपनी ही कॉपी लाएँ।
+detail_default_title	मुख्य मेन्यू
+detail_default_text	कोई प्रविष्टि चुनें: उसका विवरण यहाँ दिखता है, और चुनते ही वह काम करती है।
+version_tag	%1$s · बिल्ड %2$d · यूरोप
+install_and_play	इंस्टॉल और शुरू करें
+play	शुरू करें
+entry_select_folder	गेम फ़ोल्डर चुनें
+entry_install	डिस्क इमेज से इंस्टॉल करें
+entry_settings	सेटिंग्स
+github_link	GitHub · typhon-op/pes2017-recomp
+github_link_failed	कोई ऐप रिपॉज़िटरी लिंक नहीं खोल सकता।
+direct_launch	ऐप खुलते ही सीधे शुरू करें
+direct_launch_on	ऐप खोलने पर मैच शुरू होता है
+direct_launch_off	ऐप खोलने पर आप इसी मेन्यू पर रहते हैं
+select_folder_hint	ऐप पहले इस फ़ोन पर गेम अपने आप ढूँढता है। अगर न मिले, तो उसे उस फ़ोल्डर पर इंगित करें जिसमें आपकी PES 2017 फ़ाइलें हैं (default.xex और .cpk आर्काइव)। अगर Android ने ऐप को स्टोरेज का वह हिस्सा पढ़ने नहीं दिया है, तो वह पहले पूछता है।
+settings_hint	इस पोर्ट के लिए तस्वीर, प्रदर्शन, कंट्रोल और गेम फ़ाइलें।
+install_game	गेम फ़ाइलें इंस्टॉल करें
+install_hint	इसे अपनी PES 2017 कॉपी की डिस्क इमेज (.iso) पर इंगित करें, या उस फ़ोल्डर पर जहाँ इसकी फ़ाइलें खोली गई थीं (default.xex और .cpk आर्काइव)। सिर्फ़ वही फ़ाइलें ऐप की अपनी स्टोरेज में कॉपी होती हैं जो गेम को चाहिए; लगभग 7 GB खाली जगह चाहिए।
+status_not_installed	अभी कोई गेम फ़ोल्डर नहीं चुना गया।¶¶इस ऐप में कोई गेम डेटा नहीं है। PES 2017 की अपनी कॉपी वाला फ़ोल्डर चुनें, या डिस्क इमेज से इंस्टॉल करें।
+status_ready	मैच के लिए तैयार।¶गेम फ़ोल्डर: %1$s
+status_ready_auto	मैच के लिए तैयार। गेम फ़ाइलें इस फ़ोन पर मिलीं:¶%1$s
+status_folder_missing	चुना गया गेम फ़ोल्डर हट गया है या पढ़ा नहीं जा सकता:¶%1$s¶¶इसे फिर चुनें।
+status_needs_access	गेम फ़ोल्डर सेट है, पर Android ने ऐप को उसे पढ़ने की अनुमति नहीं दी:¶%1$s
+source_found	गेम मिला (%1$s):¶%2$s¶%3$s
+source_more	%1$d और स्रोत मिले।
+source_plays_here	इसी फ़ोल्डर से खेला जाता है, कुछ कॉपी नहीं होता।
+source_ready_setup	एक टैप में सेटअप के लिए तैयार।
+source_kind_folder	फ़ोल्डर
+source_kind_iso	ISO
+choose_game_source	गेम स्रोत चुनें (%1$d)
+choose_another_source	दूसरा स्रोत चुनें
+pick_folder	खोला गया गेम फ़ोल्डर कॉपी करें (अनुमति नहीं चाहिए)
+folder_title	गेम फ़ोल्डर
+folder_no_xex	उस फ़ोल्डर में default.xex नहीं है। वह फ़ोल्डर चुनें जिसमें default.xex और .cpk फ़ाइलें हैं।
+folder_found_inside	गेम एक स्तर अंदर मिला:¶%1$s
+folder_wrong_game	यह default.xex वह PES 2017 (यूरोप) एक्ज़ीक्यूटेबल नहीं है जिससे यह ऐप रीकंपाइल हुआ है। यह चल भी सकता है और नहीं।
+folder_use_anyway	फिर भी इस्तेमाल करें
+folder_use_here	यह फ़ोल्डर इस्तेमाल करें
+folder_set	गेम यहाँ से चलेगा:¶%1$s¶¶सेव और कैश इसके पैरेंट फ़ोल्डर में रखे जाते हैं।
+folder_unreadable_path	Android यह फ़ोल्डर पथ के बजाय दस्तावेज़ के रूप में देता है, इसलिए गेम इसे वहीं से चलाया नहीं जा सकता।
+folder_import_explained	%1$s गेम फ़ाइलें (default.xex, .cpk आर्काइव) ऐप में कॉपी करें? %2$s उपलब्ध है।
+access_title	स्टोरेज पहुँच चाहिए
+access_explained	गेम अपनी फ़ाइलें पथ से पढ़ता है, और Android किसी ऐप को अपने फ़ोल्डर से बाहर यह तभी करने देता है जब आप “सभी फ़ाइलों तक पहुँच” दें। अगली स्क्रीन में अनुमति दें, फिर लौटें: आपका चुना फ़ोल्डर याद रखा जाएगा।¶¶या फ़ाइलें ऐप में कॉपी करें; उसमें अनुमति नहीं चाहिए पर जगह दोगुनी लगती है।
+allow_storage	स्टोरेज पहुँच दें
+copy_instead	ऐप में कॉपी करें
+storage_granted	स्टोरेज पहुँच: दी गई
+storage_not_granted	स्टोरेज पहुँच: नहीं दी गई (ऐप से बाहर के फ़ोल्डर से चलाने के लिए चाहिए)
+storage_explained	Android किसी ऐप को उसके अपने फ़ोल्डर से बाहर की फ़ाइलें पढ़ने तभी देता है जब आप अनुमति दें। उसके बिना, डिस्क इमेज को Android/data/%1$s/files में रखें और वहीं से चुनें।
+use_this_folder	यह फ़ोल्डर इस्तेमाल करें
+tab_graphics	ग्राफ़िक्स और प्रदर्शन
+tab_performance	प्रदर्शन
+tab_controls	कंट्रोल और ध्वनि
+tab_advanced	उन्नत
+tab_files	गेम फ़ाइलें
+section_preset	गुणवत्ता प्रीसेट
+section_display	डिस्प्ले
+section_image_quality	तस्वीर की गुणवत्ता
+section_frame_rate	फ़्रेम दर
+section_frame_pacing	फ़्रेम पेसिंग
+section_thermal	गर्मी और बैटरी
+section_rendering	रेंडरिंग
+section_memory	मेमोरी और लोडिंग
+section_experiments	प्रयोग (बग खोजने के लिए)
+experiments_hint	उन फ़ोन के लिए जिनमें तस्वीर का बग है, जैसे काली झलक या काले खिलाड़ी। एक बार में एक बदलें, गेम फिर शुरू करें, एक मैच खेलें, और जो दिखा उसे CAPTURE से कैप्चर करें। फ़ायदा न हो तो वापस कर दें। अगली शुरुआत में लागू होता है।
+arena_hint	फ़्रेम एरिना का आकार MB में। ज़्यादा मेमोरी वाले फ़ोन डिफ़ॉल्ट रूप से बड़ा इस्तेमाल करते हैं; छोटा वही फ़ोन इस्तेमाल करते हैं जिनमें तस्वीर सही दिखती है।
+arena_auto	स्वचालित
+exp_legacy	क्लासिक रेंडर पथ
+exp_legacy_hint	पुराने फ़ोन की तरह रेंडर पास और बेक किए गए स्टेट से चित्र बनाता है, डायनामिक रेंडरिंग के बजाय।
+exp_no_table	रंग-तालिका पास छोड़ें
+exp_no_table_hint	फ़्रेम को गेम की डिस्प्ले रंग तालिका के बिना दिखाता है।
+exp_bc_hw	Adreno पर हार्डवेयर टेक्सचर डिकोडिंग
+exp_bc_hw_hint	GPU को BC टेक्सचर खुद डिकोड करने देता है, CPU के बजाय। पुरानी झिलमिलाहट के कारण Qualcomm पर डिफ़ॉल्ट रूप से बंद।
+exp_dynamic_depth	Adreno पर प्रति-ड्रॉ डेप्थ स्टेट
+exp_dynamic_depth_hint	डेप्थ, स्टेंसिल और कलिंग को पाइपलाइन में बेक करने के बजाय हर ड्रॉ पर सेट करता है (Qualcomm का डिफ़ॉल्ट बेक किया हुआ है)।
+section_testing	परीक्षण
+section_developer	डेवलपर
+developer_tools	डेवलपर टूल
+developer_tools_hint	मैच में सिर्फ़ डीबग के टूल दिखाता है: CAPTURE बटन, मेन्यू के बगल में REC MACRO बटन, पॉज़ मेन्यू में मैक्रो प्ले, HUD का विवरण कार्ड और कंसोल, और नीचे के परीक्षण विकल्प। खेलने के लिए बंद रखें।
+section_hud	प्रदर्शन HUD
+hud_off	बंद
+hud_minimal	न्यूनतम
+hud_normal	सामान्य
+hud_complete	पूरा
+hud_level_hint	मैच के ऊपर-बाएँ कोने की रीडिंग। न्यूनतम: फ़्रेम प्रति सेकंड। सामान्य: फ़्रेम समय और तापमान जोड़ता है। पूरा: दूसरी पंक्ति में CPU, मेमोरी और टेक्सचर जोड़ता है। मैच में भी: पॉज़ करें और “प्रदर्शन HUD” चुनें।
+hud_menu	प्रदर्शन HUD
+button_style	बटन लेबल
+button_style_playstation	PlayStation (✕ ○ □ △)
+button_style_xbox	Xbox (A B X Y)
+arrange_controls	स्क्रीन के कंट्रोल व्यवस्थित करें
+arrange_controls_hint	कंट्रोल को हिलाने के लिए खींचें, आकार बदलने के लिए पिंच करें या आकार स्लाइडर इस्तेमाल करें, और जो इस्तेमाल नहीं करते उन्हें छिपाएँ। दूसरे कंट्रोल पर छोड़ा कंट्रोल हट जाता है। मैच में भी: पॉज़ करें और “कंट्रोल बदलें” चुनें।
+arrange_hint	कंट्रोल उठाने के लिए उसे छुएँ
+advanced_warning	तकनीकी बदलाव और समस्या-निवारण के लिए। डिफ़ॉल्ट ज़्यादातर फ़ोन के लिए ठीक हैं; ग्राफ़िक्स और प्रदर्शन टैब सामान्य बदलाव कवर करते हैं।
+settings_help_strip	हर बदलाव बदलते ही सहेजा जाता है, और अगला मैच शुरू होने पर लागू होता है। मेन्यू पर लौटने के लिए बैक दबाएँ।
+preset_label	प्रीसेट: %1$s
+preset_low	कम
+preset_medium	मध्यम
+preset_high	उच्च
+preset_custom	कस्टम
+preset_detected	यह फ़ोन %1$s जैसा लगता है (%2$s; %3$s, %5$d MHz पर %4$d तेज़ कोर, %6$.1f GB)। प्रीसेट रेंडर गुणवत्ता, गर्मी और GPU-लोड के नियम, मल्टीसैंपलिंग, FSR, फ़्रेम दर सीमा और कम-मेमोरी मोड सेट करता है; बाद में इनमें से कोई बदलें तो प्रीसेट कस्टम दिखता है।
+preset_gpu_unknown	GPU अज्ञात
+section_sound	ध्वनि
+section_controls	कंट्रोल
+section_files	गेम फ़ाइलें
+resolution	डिस्प्ले रिज़ॉल्यूशन: %1$d%%
+resolution_hint	स्क्रीन पर कितने पिक्सेल बनाए जाते हैं, स्क्रीन के हिस्से के रूप में। डिस्प्ले नतीजे को बड़ा करता है। PES तय 1280×720 पर बनता है, इसलिए यह मुख्यतः तीक्ष्णता और बैटरी का सौदा है।
+render_scale	आंतरिक रेंडर स्केल: %1$d%%
+render_scale_hint	मैच को कंसोल के 1280×720 के आधे से तीन गुना तक, चौथाई कदमों में बनाता है (PES17_SCALE)। 100% से नीचे दृश्य छोटा बनाकर स्क्रीन पर खींचा जाता है; 100% से ऊपर ज़्यादा बड़ा बनाकर छोटा किया जाता है। दोनों में GPU या बचत लगती है; 100% पर ही रखें जब तक फ़ोन को हल्की तस्वीर न चाहिए या तेज़ के लिए जगह न हो।
+msaa	चिकने किनारे (मल्टीसैंपलिंग)
+msaa_hint	पिच की पतली रेखाओं को टूटकर डैश बनने से रोकता है। ज़्यादातर फ़ोन पर सस्ता; मैच अटके तो बंद करें।
+prefer_60	डिस्प्ले को 60 Hz पर लॉक करें
+prefer_60_hint	कंसोल का फ़्रेम 60 Hz फ़्रेम है। लॉक करने से असमान पेसिंग नहीं होती और 90/120 Hz स्क्रीन पर बैटरी बचती है।
+scene_scale	मैच रेंडर गुणवत्ता: %1$d%%
+ball_scale	गेंद का आकार: %1$d%%
+ball_scale_hint	मैच की गेंद को इतना बड़ा बनाता है कि छोटी स्क्रीन पर पीछा करना आसान हो (PES17_BALL_SCALE)। 100% मूल आकार है।
+scene_scale_hint	फ़्रेम पर खींचने से पहले 3D दृश्य कितना बड़ा बनाया जाता है (PES17_SCENE_SCALE)। 75% डिफ़ॉल्ट है: लगभग 44% कम पिक्सेल, और ज़्यादातर खिलाड़ियों को अंतर नहीं दिखता। तगड़े फ़ोन पर 100% करें।
+heat_scale	गर्म होने पर गुणवत्ता घटाएँ
+heat_scale_hint	ऊपर की मैच रेंडर गुणवत्ता अधिकतम सीमा बन जाती है। Android जैसे-जैसे फ़ोन गर्म होने की सूचना देता है (मध्यम, गंभीर, अत्यधिक) तस्वीर 50% तक घटाई जाती है, GPU थ्रॉटल होने से पहले, और ठंडा होने पर फिर बढ़ाई जाती है (PES17_HEAT_SCALE)। बदलाव कुछ सेकंड रोके जाते हैं; एक कदम दृश्य के क्षण भर फिर बनने जैसा दिखता है।
+quality_needs_1x	सिर्फ़ 1x आंतरिक स्केल और उससे नीचे: 1x से ऊपर गुणक दृश्य का आकार तय करता है, इसलिए यह बंद है।
+qg_only_1x	सिर्फ़ 1x पर
+load_scale	GPU पीछे रह जाए तो गुणवत्ता घटाएँ
+load_scale_hint	जब रेंडर पास फ़्रेम के लिए बहुत समय लें तो तस्वीर एक कदम नीचे, और जगह हो तो वापस ऊपर करता है (PES17_LOAD_SCALE)। यह सिर्फ़ GPU पास समय देखता है, जो Snapdragon 865 पर धीमे मैच की वजह नहीं था, इसलिए वहाँ यह कम ही काम करता है। प्रयोगात्मक।
+perf_hint	सिस्टम प्रदर्शन संकेत
+perf_hint_hint	Android को बताता है कि हर फ़्रेम में कितना समय लगा, ताकि वह CPU और GPU क्लॉक बढ़ा या घटा सके (PES17_HINT)। जो फ़ोन इसे मानते नहीं, जैसे Android 13 पर Snapdragon 865, वहाँ कुछ नहीं होता; इससे फ़ोन ज़्यादा गर्म हो तो बंद करें।
+crowd	स्टेडियम के दर्शक
+crowd_hint	बंद करने पर स्टैंड खाली रहते हैं और रेंडरर व GPU को दर्शक बनाने से छुट्टी मिलती है, जिससे मैच में फ़ोन थोड़ा ठंडा रहता है। गेम उन्हें फिर भी एनिमेट करता है। गेम अगली बार शुरू होने पर लागू होता है।
+fsr	तीखा अपस्केलिंग (FSR)
+black_guard	काले फ़्रेम से बचाव (प्रयोगात्मक)
+black_guard_hint	उन फ़ोन के लिए जिनमें हर तीसरे फ़्रेम पर तस्वीर काली झलकती है: अकेला काला फ़्रेम उससे पिछले फ़्रेम से बदल दिया जाता है। हर फ़्रेम वापस पढ़ता है, इसलिए रफ़्तार कम होती है। गेम अगली बार शुरू होने पर लागू होता है।
+fsr_hint	साधारण खींचने के बजाय AMD FSR अपस्केल और शार्पन पास इस्तेमाल करता है। गर्म फ़ोन पर कुछ फ़्रेम लेता है।
+frame_gen	फ़्रेम जनरेशन (30 से 60)
+frame_gen_hint	गेम सेकंड में 30 फ़्रेम बनाता है और हर दो फ़्रेम के बीच बना एक फ़्रेम अंतर भरता है, इसलिए 60 Hz स्क्रीन लगभग आधे काम और गर्मी में चिकनी रहती है। तेज़ हरकतें नरम दिख सकती हैं। चालू रहने पर 30 fps की सीमा भी सेट करता है।
+fsr_sharp	तीक्ष्णता: %1$.1f
+widescreen	वाइडस्क्रीन (स्क्रीन भरें)
+widescreen_hint	गेम के कैमरे को फ़ोन के आकार तक चौड़ा करता है और किनारों पर काली पट्टियों के बजाय पूरी स्क्रीन भरता है (PES17_ASPECT)। मेन्यू और स्कोर बार किनारों से खिंचते हैं। अगली शुरुआत में लागू होता है।
+stretch_to_screen	स्क्रीन पर खींचें
+stretch_to_screen_hint	उन टैबलेट और फ़ोन पर पूरी स्क्रीन भरता है जिनका आकार 16:9 नहीं है, तैयार तस्वीर को खींचकर। गेम अपना 16:9 रेंडरिंग, कैमरे और गेमप्ले रखता है; सिर्फ़ अंतिम फ़्रेम दिखाने का तरीका बदलता है, और टच कंट्रोल ठीक अपनी जगह रहते हैं। बंद रखने पर वे काली पट्टियाँ रहती हैं जो तस्वीर का आकार बचाती हैं।
+fps_limit	फ़्रेम दर सीमा: %1$d FPS
+fps_limit_off	फ़्रेम दर सीमा: बंद (60 FPS)
+match_refresh	स्क्रीन को फ़्रेम सीमा पर मिलाएँ
+match_refresh_hint	डिस्प्ले से वही दर माँगता है जिस पर मैच चलता है: 30 Hz मोड पर 30 fps सीमा का मतलब हर फ़्रेम पर एक स्क्रीन टिक, इसलिए फ़ोन हर फ़्रेम दो बार दिखाना बंद कर देता है और तस्वीर थोड़ी जल्दी पहुँचती है। जिन फ़ोन में यह मोड नहीं, वे अपने मौजूदा मोड पर रहते हैं। फ़्रेम जनरेशन चालू होने पर अनदेखा किया जाता है, जिसे 60 Hz चाहिए।
+frame_pacing_mode	फ़्रेम पेसिंग मोड
+pacing_auto	स्वचालित
+pacing_smooth	चिकना (हर सीमा)
+pacing_compatibility	संगतता (मूल)
+frame_pacing_hint	स्वचालित वह चुनता है जो यह फ़ोन सबसे अच्छे से सँभाले। 60 से नीचे किसी भी सीमा पर — 30, 35, 40, 45, 50 या 55 — हर फ़्रेम सटीक फ़्रेम घड़ी से डिस्प्ले की मापी गई रिफ़्रेश सीमा पर तय होता है: ड्राइवर दे तो डिस्प्ले टाइमिंग (VK_GOOGLE_display_timing), वरना दिखाए गए फ़्रेम से मापे गए डिस्प्ले फ़ेज़ पर लॉक पेसर। जो सीमाएँ पैनल को बराबर नहीं बाँटतीं, वे बहने के बजाय पास के रिफ़्रेश अंतरालों को बारी-बारी लेती हैं। संगतता मूल प्रस्तुति लौटाती है। अगला मैच शुरू होने पर लागू होता है; फ़्रेम पेसिंग बदलने से गुणवत्ता प्रीसेट या उसकी सेटिंग्स कभी नहीं बदलतीं।
+frame_pacing_refresh	डिस्प्ले रिफ़्रेश प्राथमिकता
+pacing_refresh_system	सिस्टम डिफ़ॉल्ट
+pacing_refresh_prefer60	30 FPS गेमप्ले के लिए 60 Hz पसंद करें
+frame_pacing_refresh_hint	सिर्फ़ 30 FPS मैच पर असर डालता है। सिस्टम डिफ़ॉल्ट ऊपर के चुनाव रखता है: स्क्रीन को फ़्रेम सीमा पर मिलाना, या 60 Hz लॉक। 60 Hz पसंद करने पर 30 FPS 60 Hz स्क्रीन के हर दूसरे रिफ़्रेश पर रहता है, जिस पर डिस्प्ले-टाइमिंग पेसिंग तय होती है। फ़्रेम जनरेशन चालू होने पर बंद, जिसे 60 Hz चाहिए।
+aniso	टेक्सचर तीक्ष्णता (अनिसोट्रॉपिक): %1$dx
+aniso_label_short	टेक्सचर तीक्ष्णता (अनिसोट्रॉपिक)
+aniso_value	%1$dx
+aniso_hint	तिरछे कोण पर गेम के टेक्सचर कितना फ़िल्टर हो सकते हैं, जहाँ पिच क्षितिज तक जाती है (PES17_MAX_ANISO)। Android पहले ही इसे 4x पर सीमित करता है; चौड़े कैमरा शॉट में फ़्रेम गँवाने वाले फ़ोन पर 2x या 1x सस्ता है, जगह वाले फ़ोन पर 8x या 16x तीखा।
+fps_limit_hint	मैच को 60 Hz पेसिंग से हटाकर सेकंड में इतने फ़्रेम तक सीमित करता है (PES17_FPS_LIMIT)। कम रखने पर फ़ोन ठंडा और ज़्यादा देर चलता है। हर मान डिस्प्ले पर तय होता है: 30, 40 और 50 आम रिफ़्रेश दरों को ठीक बाँटते हैं, और 35, 45 व 55 बहने के बजाय पास के रिफ़्रेश अंतरालों को बारी-बारी लेते हैं।
+low_memory	कम-मेमोरी मोड
+low_memory_hint	बड़ा वर्टेक्स शैडो बफ़र छोड़ देता है (PES17_NO_SHADOW)। 6 GB या कम वाले फ़ोन पर इस्तेमाल करें, या अगर मैच बैकग्राउंड में बंद हो जाता है।
+texture_budget_auto	टेक्सचर मेमोरी: इस फ़ोन के लिए चुनी गई
+texture_budget	टेक्सचर मेमोरी: %1$d MB
+texture_hint	टेक्सचर कैश कितना रख सकता है, इससे पहले कि वह हाल में न बने टेक्सचर छोड़ दे। छोड़ दें तो रनटाइम इस फ़ोन की मेमोरी से आँकड़ा चुनता है।
+prewarm_all	बूट पर सभी शेडर कंपाइल करें
+prewarm_all_hint	हर दर्ज पाइपलाइन को खेलते समय के बजाय टाइटल स्क्रीन से पहले कंपाइल करता है। ठंडे कैश पर बूट में मिनट लगते हैं, पर उसके बाद किक-ऑफ़ शेडर अटकाव से मुक्त रहता है।
+show_stats	FPS काउंटर दिखाएँ
+hide_stats	फ़्रेम प्रति सेकंड छिपाएँ
+audio_on	ध्वनि
+touch_controls	स्क्रीन के कंट्रोल
+use_gamepad	फ़िज़िकल कंट्रोलर इस्तेमाल करें
+gamepad_p2	फ़िज़िकल कंट्रोलर प्लेयर 2 है (परीक्षण)
+gamepad_p2_hint	टच कंट्रोल प्लेयर 1 ही रहते हैं; पहला फ़िज़िकल कंट्रोलर प्लेयर 2 चलाता है। मैच शुरू होने पर लागू होता है।
+gamepad_hint	कंट्रोलर पूरी तरह अनदेखा करने के लिए बंद करें। कुछ फ़ोन किसी सहायक उपकरण को ऐसे गेमपैड के रूप में बताते हैं जिसका स्टिक केंद्र में नहीं होता, जिससे खिलाड़ी खुद दौड़ने लगता है।
+vibration	हैप्टिक्स (सारा फ़ीडबैक)
+dpad_auto_hide	D-Pad अपने आप छिपाएँ
+dpad_auto_hide_hint	मैच में चार सेकंड बिना छुए d-pad धुँधला हो जाता है, और जैसे ही उसकी जगह टैप करें वापस आ जाता है। टाइटल के मेन्यू में यह हमेशा दिखता है। इसे बंद करें तो हमेशा स्क्रीन पर रहेगा।
+control_fx	टच इफ़ेक्ट
+control_fx_hint	पैड पर हल्की चमक और छोटा दबाव एनिमेशन। पैड भारी लगे या फ़ोन गर्म हो तो बंद करें।
+flick_skill_stick	स्किल स्टिक झटकें
+flick_skill_stick_hint	फ़िंट को स्टिक पर उसकी स्थिति से नहीं, अंगूठे के झटके से पढ़ता है। आठ दिशाएँ, बीच में थोड़ा अंतराल, इसलिए "बाएँ, फिर दाएँ" दो हरकतें हैं, एक घेरा नहीं। अंगूठे का ठीक-ठीक पीछा करने वाले पुराने स्टिक के लिए बंद करें।
+stick_mode	मूवमेंट स्टिक
+stick_mode_move	मूव
+stick_mode_fixed	फ़िक्स्ड
+stick_mode_hint	मूव स्टिक को वहीं रखता है जहाँ स्क्रीन के बाईं ओर आपका अंगूठा पड़े और उसका पीछा करता है, जैसे eFootball में; फ़िक्स्ड उसे वहीं रखता है जहाँ लेआउट ने रखा था। दोनों में जो नॉब दिखता है वही खिंचाव है।
+defending_pad	डिफ़ेंडिंग पैड
+defending_pad_hint	हमले के बजाय बचाव के लिए सजाए गए कंट्रोल सामने लाता है। गेम नहीं बताता किसके पास गेंद है, इसलिए यह आपका अपना स्विच है।
+switch_to_defending_pad	डिफ़ेंडिंग पैड सामने लाएँ
+switch_to_attacking_pad	अटैकिंग पैड सामने लाएँ
+arrangement	व्यवस्था
+arrangement_always	दोनों पैड
+arrangement_menus	सिर्फ़ मेन्यू
+arrangement_match	दोनों मैच पैड
+arrangement_attack	सिर्फ़ अटैकिंग पैड
+arrangement_defend	सिर्फ़ डिफ़ेंडिंग पैड
+edit_controls_where	स्क्रीन का पैड मैच में बदला जाता है: पॉज़ करें और “कंट्रोल बदलें” चुनें।
+forget_install	गेम फ़ोल्डर भूल जाएँ
+forget_explained	फ़ाइलें फ़ोन पर रहती हैं; ऐप बस उन्हें इस्तेमाल करना बंद कर देता है, और नया फ़ोल्डर चुना जा सकता है। अगर फ़ाइलें अब भी किसी ऐसी जगह हैं जहाँ ऐप ढूँढता है, तो वह उन्हें खुद फिर पा लेगा।
+paths_line	गेम फ़ोल्डर:¶%1$s
+paths_none	अभी कोई गेम फ़ोल्डर नहीं चुना गया।
+backup_game_files	गेम फ़ाइलों का बैकअप लें…
+restore_game_files	गेम फ़ाइलें पुनर्स्थापित करें…
+game_backup_folder_none	बैकअप फ़ोल्डर: अभी कोई नहीं चुना। पहला बैकअप बनाते समय चुनें।
+game_backup_folder	बैकअप फ़ोल्डर: %1$s
+game_backup_choose_folder	बैकअप फ़ोल्डर चुनें…
+game_backup_no_game	बैकअप या पुनर्स्थापना के लिए कोई इंस्टॉल गेम फ़ोल्डर नहीं।
+game_backup_running	इसकी फ़ाइलों का बैकअप लेने या पुनर्स्थापित करने से पहले गेम बंद करें।
+game_backup_no_access	ऐप गेम फ़ोल्डर नहीं पढ़ सकता। ऊपर स्टोरेज पहुँच दें, फिर कोशिश करें।
+game_backup_no_folder	बैकअप फ़ोल्डर नहीं खुल सकता
+game_backup_checking	गेम फ़ाइलें जाँची जा रही हैं…
+game_backup_confirm_title	%1$d गेम फ़ाइलों का बैकअप लें?
+game_backup_confirm_body	%1$s को बैकअप फ़ोल्डर %2$s में कॉपी किया जाएगा। जाँच फ़ाइल अंत में लिखी जाती है, इसलिए बीच में रुका बैकअप पुनर्स्थापित नहीं हो सकता। फ़ोन की गेम फ़ाइलें सिर्फ़ पढ़ी जाती हैं।
+game_backup_start	बैकअप लें
+game_backup_progress	%2$d में से %1$d फ़ाइलें
+game_backup_done	%1$d फ़ाइलों का बैकअप लिया गया (%2$s)।
+game_backup_failed	बैकअप विफल: %1$s
+game_backup_missing	उस फ़ोल्डर में कोई पूरा बैकअप नहीं। पहले बैकअप बनाएँ।
+game_restore_confirm_title	%1$d गेम फ़ाइलें पुनर्स्थापित करें?
+game_restore_confirm_body	यह यहाँ की गेम फ़ाइलें बदल देगा:¶%1$s¶%2$s पर बने बैकअप से। कुछ भी लिखने से पहले हर फ़ाइल बैकअप से जाँची जाती है, और जो फ़ाइल बैकअप में नहीं है उसे छोड़ दिया जाता है।
+game_restore_done	%1$d फ़ाइलें पुनर्स्थापित हुईं (%2$s)।
+game_restore_failed	पुनर्स्थापना विफल: %1$s
+macro_record	कंट्रोलर मैक्रो रिकॉर्ड करें
+macro_stop_record	रिकॉर्डिंग रोकें
+macro_play	मैक्रो चलाएँ
+macro_stop_play	मैक्रो रोकें
+macro_recording	कंट्रोलर रिकॉर्ड हो रहा है… खत्म करने के लिए STOP REC दबाएँ।
+macro_saved	%1$d इवेंट “%2$s” के रूप में सहेजे गए।
+macro_nothing	कुछ रिकॉर्ड नहीं हुआ: पहले कंट्रोलर पर कुछ दबाएँ।
+macro_none	अभी कोई मैक्रो रिकॉर्ड नहीं हुआ।
+macro_done	मैक्रो: %1$s
+macro_name_title	इस मैक्रो का नाम रखें
+macro_name_hint	मैक्रो का नाम
+macro_existing	पहले से सहेजे गए: %1$s
+macro_save	सहेजें
+capture_started	कैप्चर शुरू: खेलें, और समस्या होने पर STOP दबाएँ।
+capture_stop_title	कैप्चर सहेजें
+capture_name_hint	नाम (जैसे flicker-kickoff)
+capture_note_hint	क्या गड़बड़ हुई?
+capture_save	सहेजें
+capture_discard	रद्द करें
+capture_saving	सहेजा जा रहा है…
+captures_title	कैप्चर
+captures_open	कैप्चर प्रबंधित करें
+captures_hint	किसी कैप्चर को साझा करने, Downloads में सहेजने या हटाने के लिए उसे टैप करें। देर तक दबाने पर हटता है। हर एक लॉग, सेटिंग्स, इंजन और डिस्प्ले रिपोर्ट, और स्क्रीन फ़्रेम का फ़ोल्डर है।
+captures_none	अभी कोई कैप्चर नहीं। सेटिंग्स > उन्नत > डेवलपर टूल चालू करें, फिर मैच में CAPTURE दबाएँ।
+captures_summary	%1$d कैप्चर, %2$s
+captures_row	%1$s, %2$d फ़ाइलें
+captures_save_folder	Downloads में सहेजें
+captures_saved_to	%1$s में सहेजा गया
+captures_save_failed	zip बन या सहेजा नहीं जा सका।
+captures_delete	हटाएँ
+captures_delete_one	यह कैप्चर फ़ोन से हटाएँ?
+captures_clear_all	सभी कैप्चर हटाएँ
+captures_clear_all_body	फ़ोन का हर कैप्चर हट जाएगा। जो आपने साझा किए या कहीं और सहेजे हैं वे नहीं छूटेंगे।
+capture_saved_title	कैप्चर सहेजा गया
+capture_saved_body	captures/%1$s के रूप में सहेजा गया। फ़ोल्डर का सब कुछ (लॉग, सेटिंग्स, इंजन व डिस्प्ले रिपोर्ट, स्क्रीन फ़्रेम) एक zip में भेजने के लिए साझा करें।
+capture_share	साझा करें
+capture_saved	सहेजा गया: captures/%1$s. Claude को इसका नाम बताएँ।
+capture_failed	कैप्चर विफल: %1$s
+swipe_bindings	स्वाइप दिशाएँ
+stance_toast_attack	अटैकिंग पैड
+stance_toast_defend	डिफ़ेंडिंग पैड
+skill_wheel	स्किल व्हील
+skill_details	स्किल विवरण
+skill_wheel_sector	%1$s: %2$s
+skill_wheel_sector_title	इस दिशा के लिए स्किल
+skill_sector_up_right	ऊपर-दाएँ
+skill_sector_up_left	ऊपर-बाएँ
+skill_sector_down_left	नीचे-बाएँ
+skill_sector_down_right	नीचे-दाएँ
+swipe_direction	यह स्वाइप क्या भेजे?
+swipe_group_none	कुछ नहीं
+swipe_group_buttons	बटन
+swipe_group_doubles	डबल टैप
+swipe_group_modifiers	मॉडिफ़ायर + बटन
+swipe_group_holds	ट्रिगर होल्ड (जब तक अंगूठा दबा रहे)
+swipe_group_sticks	स्टिक झटके
+swipe_group_modifier_sticks	मॉडिफ़ायर + स्टिक
+swipe_up	ऊपर
+swipe_center	केंद्र टैप
+swipe_down	नीचे
+swipe_left	बाएँ
+swipe_right	दाएँ
+button_none	कुछ नहीं
+edit_more	और…
+clearance_clear	स्वाइप रास्ते साफ़
+clearance_blocked	%1$s, %2$s से अवरुद्ध
+nothing_to_undo	पूर्ववत करने को कुछ नहीं
+nothing_to_redo	दोहराने को कुछ नहीं
+edit_bind	बाइंडिंग बदलें…
+edit_rename	नाम बदलें…
+edit_label	पैड का नाम
+edit_caption	गेंद के पास का कैप्शन
+edit_defend_split	डिफ़ेंडिंग पैड पर अलग
+edit_defend_merge	फिर अटैकिंग स्थिति इस्तेमाल करें
+edit_add	कंट्रोल जोड़ें…
+edit_add_none	हर कंट्रोल पहले से पैड पर है
+edit_remove	यह कंट्रोल हटाएँ
+edit_remove_required	मूवमेंट स्टिक ज़रूरी है
+edit_remove_confirm	%1$s को पैड से हटाएँ? डिफ़ॉल्ट बहाल करने पर यह वापस आएगा।
+edit_undo	पूर्ववत करें
+edit_redo	दोहराएँ
+edit_profiles	प्रोफ़ाइल…
+profile_modern	आधुनिक पैड (डिफ़ॉल्ट)
+profile_classic	क्लासिक दूरी
+profile_save_as	मौजूदा लेआउट इस रूप में सहेजें…
+profile_name	लेआउट का नाम
+profile_saved	प्रोफ़ाइल सहेजी गई
+profile_failed	वह प्रोफ़ाइल सहेजी नहीं जा सकी
+profile_load	लोड करें
+profile_delete	हटाएँ
+profile_slot	%1$s · %2$s
+profile_rename	नाम बदलें
+profile_duplicate	प्रतिलिपि
+profile_overwrite	ओवरराइट करें
+profile_overwrite_confirm	%1$s नाम का सहेजा लेआउट पहले से है। इसे बदलें?
+layout_save	लेआउट सहेजें
+slot_taken_confirm	स्लॉट पहले से भरा है। इसे ओवरराइट करें?
+yes	हाँ
+no	नहीं
+profile_full	पाँचों स्लॉट भरे हैं और वह नाम भी लिया जा चुका है।
+profile_duplicate_full	पाँचों सहेजे स्लॉट भरे हैं। %1$s को इसकी प्रतिलिपि से बदलें?
+go_back	वापस जाएँ
+profile_copy_name	%1$s प्रतिलिपि
+profile_renamed	नाम बदला गया
+profile_duplicated	प्रतिलिपि बनी
+profile_delete_confirm	%1$s हटाएँ? इसके कंट्रोल चले जाएँगे।
+layout_menu	लेआउट…
+layout_title	लेआउट
+layout_current	मौजूदा लेआउट
+layout_export_current	मौजूदा लेआउट निर्यात करें…
+layout_switched	लेआउट बदला गया
+profile_slot_empty	%1$s · खाली स्लॉट
+profile_default_name	स्लॉट %1$s
+profile_overwrite_current	मौजूदा पैड यहाँ सहेजें
+toggle_mapping	TG मैपिंग…
+toggle_mapping_title	%1$s यहाँ जाता है
+layout_import	लेआउट आयात करें…
+layout_export	लेआउट निर्यात करें…
+layout_exported	लेआउट साझा करने के लिए तैयार
+layout_export_failed	वह लेआउट निर्यात नहीं हो सका
+layout_imported	लेआउट आयात हुआ
+layout_import_failed	वह फ़ाइल पढ़ी नहीं जा सकी
+restore_defaults	डिफ़ॉल्ट कंट्रोल बहाल करें
+restore_defaults_hint	हर कंट्रोल को वहीं लौटाता है जहाँ फ़ैक्टरी पैड में है। आपका मौजूदा पैड पहले बैकअप के रूप में रखा जाता है।
+restore_defaults_done	कंट्रोल बहाल हुए
+restore_backup	पिछला बैकअप बहाल करें
+restore_backup_hint	पिछली रीसेट या बदलाव से पहले का पैड वापस लाता है।
+restore_backup_done	बैकअप बहाल हुआ
+backup_missing	अभी कोई बैकअप नहीं
+restore_controls_confirm_title	डिफ़ॉल्ट कंट्रोल बहाल करें?
+restore_confirm_text	हर कंट्रोल फ़ैक्टरी स्थिति, आकार और बाइंडिंग पर लौट जाता है। आपका मौजूदा पैड बैकअप के रूप में सहेजा जाता है, और “पिछला बैकअप बहाल करें” उसे वापस लाता है।
+language	भाषा
+language_title	भाषा
+language_hint	हर स्क्रीन इसी भाषा में दिखती है। ऐप बंद होने पर भी चुनाव रहता है और बदलते ही लागू होता है।
+language_name_en	English
+language_name_ar	العربية
+language_name_fr	Français
+language_name_es	Español
+language_name_ru	Русский
+language_name_pt	Português (Portugal)
+language_name_hi	हिन्दी
+language_name_id	Bahasa Indonesia
+patches	पैच
+patches_menu	पैच इंस्टॉल करें
+patches_hint	डेटा पैक इंस्टॉल करें और एडिट सेव संभालें। पैक गेम के बगल में dlc/SYSTEM00000000 में लिखा जाता है और अगली बार लॉन्च पर माउंट होता है; इसकी कॉपी रखने से पहले कुछ नहीं बदला जाता।
+patches_status_section	गेम और सेव डेटा
+patches_no_folder	अभी कोई गेम फ़ोल्डर नहीं। वह फ़ोल्डर चुनें जिसमें default.xex है।
+patches_folder_set	गेम फ़ोल्डर: %1$s
+patches_system_present	SYSTEM00000000: %1$s · कभी नहीं बदला गया
+patches_system_absent	SYSTEM00000000: मौजूद नहीं · कभी नहीं बदला गया
+patches_patch_section	पैच डेटा
+patches_patch_none	कोई पैच डेटा इंस्टॉल नहीं है।
+patches_patch_installed	%1$s · %2$s
+patches_installed_on	%1$s, %2$s से इंस्टॉल हुआ
+patches_install	पैच इंस्टॉल करें
+patches_restore	पिछला पैच बहाल करें
+patches_edit_section	संपादित डेटा
+patches_edit_none	सेव फ़ोल्डर में EDIT00000000 नहीं है।
+patches_edit_present	EDIT00000000 · %1$s
+patches_edit_replaced_on	%1$s, %2$s से बदला गया
+patches_edit_replace	संपादित डेटा बदलें
+patches_edit_restore	संपादित डेटा बहाल करें
+patches_backups_section	बैकअप
+patches_backups_none	अभी कोई बैकअप नहीं।
+patches_backup_line	%1$s¶%2$s¶%3$s · %4$s
+patches_files	%1$d फ़ाइलें
+patches_protection	बदलने से पहले हर फ़ाइल बैकअप में कॉपी होती है, और बहाल करने से पहले बैकअप जाँचा जाता है। SYSTEM00000000 कभी नहीं बदला जाता।
+patches_change_folder	गेम फ़ोल्डर चुनें
+patches_install_choose_message	पैच को .zip आर्काइव के रूप में चुनें, या उस फ़ोल्डर को जहाँ इसे खोला गया था।
+patches_source_folder	खोला गया फ़ोल्डर
+patches_source_zip	ZIP आर्काइव
+patches_continue	जारी रखें
+patches_edit_confirm	EDIT00000000 बदलें? मौजूदा सेव पहले बैकअप में कॉपी होता है।
+patches_restore_confirm	पिछला पैच बहाल करें? अभी इंस्टॉल पैक बैकअप के रूप में रखा जाता है।
+patches_edit_restore_confirm	पिछला EDIT00000000 बहाल करें? मौजूदा सेव बैकअप के रूप में रखा जाता है।
+patches_busy	काम चल रहा है…
+patches_installed_done	पैच इंस्टॉल हुआ।
+patches_installed_kept	पैच इंस्टॉल हुआ। पहले का पैक बैकअप के रूप में रखा गया है।
+patches_restored_done	पिछला पैच बहाल हुआ।
+patches_edit_done	EDIT00000000 बदला गया।
+patches_edit_done_kept	EDIT00000000 बदला गया। पिछला सेव बैकअप के रूप में रखा गया है।
+patches_edit_restored	EDIT00000000 बहाल हुआ।
+patches_failed	पूरा नहीं हो सका: %1$s
+patches_game_running	पहले गेम बंद करें: चलते समय इसका डेटा बदला नहीं जा सकता।
+patches_select_folder_first	पहले गेम फ़ोल्डर चुनें।
+patches_unreadable_path	वह फ़ोल्डर या फ़ाइल ऐप नहीं पढ़ सकता।
+patches_need_access	ऐप को उस फ़ोल्डर तक पहुँच चाहिए। सभी फ़ाइलों तक पहुँच दें, फिर कोशिश करें।
+patches_wrong_game	उस फ़ोल्डर में default.xex नहीं है।
+patch_import_title	पैच इंस्टॉल करें
+patch_import_heading	पैच इंस्टॉल करें
+patch_import_source_section	पैच स्रोत
+patch_import_pick_hint	पैच को जैसे डाउनलोड हुआ वैसे चुनें, या उस फ़ोल्डर को जहाँ इसे खोला गया था। कुछ लिखने से पहले स्रोत स्कैन होता है, और इसकी कॉपी रखने से पहले कुछ नहीं बदला जाता।
+patch_import_instructions	PES 2017 डेटा पैक या तो .cpk आर्काइव और DpFileList.bin है, या कम्युनिटी के Xbox 360 कंटेंट पैकेज (CON / LIVE / PIRS) हैं, टाइटल 0x4A3007D1 के लिए। इसके CPK, DpFileList और एडिट सेव पैकेज के अंदर से पढ़े जाते हैं। पैक गेम के बगल में dlc/SYSTEM00000000 में लिखा जाता है, जिसे रनटाइम लॉन्च पर माउंट करता है; गेम फ़ोल्डर खुद कभी नहीं बदला जाता। लॉक आर्काइव अपना पासवर्ड माँगता है, और पासवर्ड नहीं रखा जाता।
+patch_import_archive	पैच आर्काइव (.ZIP / .RAR / .7Z)
+patch_import_folder	खोला गया पैच फ़ोल्डर
+patch_import_multipart	मल्टी-पार्ट फ़ोल्डर (पार्ट 1)
+patch_import_multipart_hint	कई हिस्सों में बँटे पैच के लिए: वह फ़ोल्डर चुनें जिसमें सारे हिस्से हैं और पार्ट 1 चुनें। गायब हिस्सा पढ़ने से पहले ही अस्वीकार हो जाता है।
+patch_import_source_none	कोई स्रोत नहीं चुना।
+patch_import_source	स्रोत: %1$s
+patch_import_folder_default	पैच फ़ोल्डर
+patch_import_password_title	आर्काइव का पासवर्ड
+patch_import_password_hint	अगर यह आर्काइव लॉक है तो उसका पासवर्ड लिखें। यह सिर्फ़ इसी इंस्टॉल के लिए इस्तेमाल होता है और नहीं रखा जाता।
+patch_import_password_field	पासवर्ड (न हो तो खाली छोड़ें)
+patch_import_password_use	पासवर्ड इस्तेमाल करें
+patch_import_password_skip	बिना पासवर्ड
+patch_import_scanning	स्रोत स्कैन हो रहा है…
+patch_import_scanning_hint	डेटा पैक, एडिट सेव और ऐसी फ़ाइलें ढूँढ रहे हैं जो किसी में भी नहीं आतीं।
+patch_import_ready	इंस्टॉल के लिए तैयार
+patch_import_summary_source	%1$s · %2$s
+patch_import_summary_patch	पैच · %1$s CPK · %2$s · DpFileList: %3$s
+patch_import_dp_present	मौजूद
+patch_import_dp_missing	गायब
+patch_import_skipped	छोड़ी गईं · %1$d फ़ाइलें जो किसी पैच की नहीं हैं (readme.txt, preview.png)
+patch_import_skipped_none	कुछ नहीं छोड़ा गया।
+patch_import_warn_no_dpfilelist	स्रोत में DpFileList.bin नहीं है: गेम नई CPK फ़ाइलें नहीं देखेगा।
+patch_import_warn_no_cpk	स्रोत में कोई CPK फ़ाइल नहीं: इंस्टॉल करने को कुछ नहीं।
+patch_import_warn_edit	EDIT00000000 स्रोत में है और पैक के साथ इंस्टॉल होगा। अलग पड़ी सेव फ़ाइल छोड़ दी जाती है; उसके लिए PATCH पर “संपादित डेटा बदलें” इस्तेमाल करें।
+patch_import_warn_system	SYSTEM00000000 स्रोत में है। यह हर मोड के लिए साझा सेव बदलता है: इसे बदलने के लिए नीचे GLOBAL SAVE टिक करें, वरना यह छोड़ दिया जाएगा।
+patch_import_warn_empty_cpk	स्रोत का एक CPK खाली है; डाउनलोड जाँचें।
+patch_import_warn_dp_unreadable	DpFileList.bin उस प्रारूप में नहीं है जो यह ऐप पढ़ता है। इसे जैसा है वैसा इंस्टॉल किया जाता है; जाँचें कि यह CPK से मेल खाता है।
+patch_import_warn_dp_missing_cpk	DpFileList.bin ऐसे CPK का नाम लेता है जो पैक में नहीं है।
+patch_import_warn_dp_order	DpFileList.bin की प्राथमिकताएँ घटते क्रम में नहीं हैं।
+patch_import_system_toggle	GLOBAL SAVE · SYSTEM00000000
+patch_import_system_hint	हर मोड के लिए साझा सिस्टम सेव बदलता है। बंद ही रखें जब तक पैच कहे कि इसे चाहिए।
+patch_system_confirm_title	ग्लोबल सेव बदलें?
+patch_system_confirm_body	SYSTEM00000000 में हर मोड की सेटिंग्स और प्रगति रहती है। इसे इंस्टॉल करने से वे बदल जाती हैं; सेव पहले बैकअप होता है, पर प्रगति मिलाई नहीं जाती। बंद ही रखें जब तक पैच को इसकी ज़रूरत न हो।
+patch_system_confirm_positive	ग्लोबल सेव बदलें
+patch_system_confirm_negative	मेरी सेव रखें
+patch_import_peak_title	चाहिए अधिकतम जगह (अंतिम आकार नहीं)
+patch_import_peak_value	%1$s
+patch_import_peak_breakdown	निकालना %1$s + रखा जाने वाला पैक %2$s, साथ में %3$s का रिज़र्व। गेम फ़ोल्डर में कुछ नहीं लिखा जाता।
+patch_import_low_space	जगह कम है · %1$s खाली, अधिकतम %2$s चाहिए। थोड़ी जगह खाली करें, फिर लौटें।
+patch_import_backup_note	अभी इंस्टॉल पैक नया रखने से पहले patch-backups में भेजा जाता है, और विफल या रद्द इंस्टॉल इंस्टॉल पैक को जैसा था वैसा छोड़ देता है। गेम फ़ोल्डर खुद कभी नहीं लिखा जाता।
+patch_import_install	पैच इंस्टॉल करें
+patch_import_cancel	रद्द करें
+patch_import_installing	पैच इंस्टॉल हो रहा है…
+patch_import_phase_extracting	स्रोत खोला जा रहा है…
+patch_import_phase_staging	पैक dlc/SYSTEM00000000 में भेजा जा रहा है…
+patch_import_progress	%1$s %3$s में से %2$s
+patch_import_progress_unknown	%1$s %2$s
+patch_import_stopping	लिखी जा रही फ़ाइल के बाद रुक रहे हैं…
+patch_import_stop	रोकें
+patch_import_cancel_title	इंस्टॉल रोकें?
+patch_import_cancel_body	तैयार की जा रही कॉपी हटा दी जाती है। पहले से इंस्टॉल पैच जैसा था वैसा रहता है, और उसका बैकअप नहीं बदलता।
+patch_import_cancel_keep	इंस्टॉल जारी रखें
+patch_import_cancel_stop	इंस्टॉल रोकें
+patch_import_result_installed	पैच इंस्टॉल हुआ
+patch_import_result_installed_body	%1$s dlc/SYSTEM00000000 में इंस्टॉल है और गेम अगली बार शुरू होने पर माउंट होगा। पिछला डेटा “पिछला पैच बहाल करें” में है।
+patch_import_result_installed_body_nobackup	%1$s इंस्टॉल है। पहले कोई पैक नहीं था, इसलिए बैकअप की ज़रूरत नहीं पड़ी।
+patch_import_result_installed_detail	%1$s CPK फ़ाइलें · %2$s
+patch_import_result_cancelled	इंस्टॉल रद्द हुआ
+patch_import_result_cancelled_body	कुछ नहीं बदला। स्रोत वहीं है जहाँ आपने छोड़ा था।
+patch_import_result_failed	इंस्टॉल विफल
+patch_import_result_failed_body	आयात रुका: %1$s
+patch_import_result_password	पासवर्ड चाहिए
+patch_import_result_password_body	आर्काइव लॉक है और पासवर्ड से नहीं खुला। स्रोत फिर चुनें और उसका पासवर्ड लिखें।
+patch_import_result_wrong	यह PES 2017 पैच नहीं है
+patch_import_result_wrong_body	इस स्रोत में PES 2017 डेटा पैक नहीं है: कोई .cpk फ़ाइल नहीं, कोई DpFileList.bin नहीं, और टाइटल 0x4A3007D1 के लिए कोई Xbox 360 कंटेंट पैकेज नहीं। जाँचें कि आपने पैच चुना है, स्टेडियम या स्कोरबोर्ड ऐड-ऑन नहीं।
+patch_import_result_corrupt	स्रोत खराब है
+patch_import_result_corrupt_body	स्रोत पूरा नहीं पढ़ा जा सका। डाउनलोड जाँचें, या इसे फिर से फ़ोन पर कॉपी करें।
+patch_import_result_missing_part	हिस्सा गायब
+patch_import_result_missing_part_body	स्रोत फ़ोल्डर का एक हिस्सा गायब है। सारे हिस्से एक फ़ोल्डर में रखें और पार्ट 1 फिर चुनें।
+patch_import_result_unsupported	स्रोत समर्थित नहीं
+patch_import_result_unsupported_body	यह आर्काइव पढ़ा नहीं जा सकता। एक ही .zip, .rar या .7z इस्तेमाल करें, या पैच को फ़ोल्डर में खोलकर वह फ़ोल्डर चुनें।
+patch_import_result_no_game	कोई गेम फ़ोल्डर नहीं
+patch_import_result_no_game_body	पहले PATCH पर वह फ़ोल्डर चुनें जिसमें default.xex है, फिर पैच इंस्टॉल करें।
+patch_import_result_done	हो गया
+patch_import_retry	दूसरा स्रोत चुनें
+patch_import_badge_installed	इंस्टॉल
+patch_import_badge_cancelled	रद्द
+patch_import_badge_failed	विफल
+patch_import_kind_archive	आर्काइव
+patch_import_kind_folder	खोला गया फ़ोल्डर
+patch_import_kind_multipart	मल्टी-पार्ट आर्काइव
+patch_import_help_strip	पैच इंस्टॉल करने से पहले कुछ नहीं लिखा जाता · रद्द करने पर गेम जैसा था वैसा रहता है
+patch_import_game_files	DPFILELIST.BIN के बिना फ़ोल्डर इंस्टॉल करें
+patch_import_game_files_hint	जोखिम भरा, अनुशंसित नहीं: यह डेटा पैक इंस्टॉल करने के बजाय गेम की अपनी फ़ाइलें बदल देता है। सिर्फ़ तब इस्तेमाल करें जब पैच खुली फ़ाइलों के रूप में आता हो।
+game_files_title	DpFileList.bin के बिना फ़ोल्डर इंस्टॉल करें
+game_files_heading	DPFILELIST.BIN के बिना फ़ोल्डर इंस्टॉल करें
+game_files_warning	चेतावनी · जोखिम भरा और अनुशंसित नहीं। यह स्रोत डेटा पैक इंस्टॉल करने के बजाय गेम की अपनी फ़ाइलें उनकी जगह बदल देता है। जो फ़ाइल गेम में पहले से नहीं है वह कभी नहीं जोड़ी जाती, और default.xex कभी नहीं बदला जाता। हर बदली फ़ाइल patch-backups/game में रखी जाती है, और विफलता या रुकने पर सब वापस आ जाती हैं।
+game_files_section	इंस्टॉल करने का फ़ोल्डर
+game_files_source_none	कोई फ़ोल्डर नहीं चुना।
+game_files_source	फ़ोल्डर: %1$s
+game_files_pick	खोला गया फ़ोल्डर चुनें
+game_files_pick_hint	वह फ़ोल्डर चुनें जहाँ फ़ोल्डर पैच खोला गया था। कुछ लिखने से पहले इसकी फ़ाइलें गेम फ़ोल्डर से मिलाई जाती हैं, और सिर्फ़ पहले से मौजूद फ़ाइलें बदली जाती हैं।
+game_files_cancel	रद्द करें
+game_files_scanning	फ़ोल्डर स्कैन हो रहा है…
+game_files_scanning_hint	हर फ़ाइल को उसके पथ और नाम से गेम फ़ोल्डर से मिलाया जा रहा है। अभी कुछ नहीं लिखा गया।
+game_files_ready	बदलने के लिए तैयार
+game_files_summary_source	%1$s · गेम फ़ोल्डर से मिलाया गया
+game_files_summary_files	बदलें · %1$d फ़ाइलें · %2$s
+game_files_nothing_matched	बदलने को कुछ नहीं: फ़ोल्डर की कोई फ़ाइल गेम की मौजूदा फ़ाइल से नहीं मिलती।
+game_files_summary_unmatched	छोड़ी गईं · %1$d फ़ाइलें जिनका गेम में कोई मेल नहीं
+game_files_summary_ambiguous	नहीं मिलीं · %1$d फ़ाइलें जिनका नाम गेम में एक से ज़्यादा बार है, या दो बार माँगा गया
+game_files_summary_refused	कभी नहीं बदली जातीं · %1$d .xex फ़ाइलें (रनटाइम अपना एक्ज़ीक्यूटेबल चाहता है)
+game_files_backup_note	हर बदली फ़ाइल पहले patch-backups/game में भेजी जाती है। विफलता या रुकने पर हर फ़ाइल वापस आ जाती है, इसलिए गेम फ़ोल्डर जैसा था वैसा रहता है। कोई फ़ाइल नहीं जोड़ी जाती।
+game_files_install	%1$d फ़ाइलें बदलें
+game_files_install_none	फ़ाइलें बदलें
+game_files_installing	गेम फ़ाइलें बदली जा रही हैं…
+game_files_progress	%2$d में से %1$d फ़ाइलें
+game_files_stop	रोकें
+game_files_stopping	लिखी जा रही फ़ाइल के बाद रुक रहे हैं…
+game_files_confirm_title	%1$d गेम फ़ाइलें बदलें?
+game_files_confirm_body	यह गेम की अपनी %1$d फ़ाइलें (%2$s) उनकी जगह ओवरराइट करता है। इन्हें मिलाया नहीं जा सकता और अगर फ़ोल्डर इस संस्करण का नहीं है तो गेम काम करना बंद कर सकता है। हर बदली फ़ाइल पहले patch-backups/game में रखी जाती है, और default.xex कभी नहीं छुआ जाता।
+game_files_confirm_positive	पुष्टि करें
+game_files_confirm_negative	रद्द करें
+game_files_cancel_title	बदलना रोकें?
+game_files_cancel_body	पहले से बदली हर फ़ाइल वापस रख दी जाती है और बैकअप हटा दिया जाता है। गेम फ़ोल्डर जैसा था वैसा रहता है।
+game_files_cancel_keep	जारी रखें
+game_files_cancel_stop	रोकें
+game_files_ok	कार्य पूरा
+game_files_result_installed_body	गेम फ़ोल्डर में %1$d फ़ाइलें (%2$s) बदली गईं। जिन फ़ाइलों की जगह ये आईं वे patch-backups/game में हैं।
+game_files_cancelled	बदलना रद्द हुआ
+game_files_result_cancelled_body	कुछ नहीं बदला: पहले से बदली हर फ़ाइल वापस रख दी गई।
+game_files_result_failed	बदलना विफल
+game_files_result_failed_body	बदलना रुका: %1$s
+game_files_no_game	कोई गेम फ़ोल्डर नहीं
+game_files_no_game_body	पहले PATCH पर वह फ़ोल्डर चुनें जिसमें default.xex है, फिर कोशिश करें।
+game_files_unreadable	ऐप वह फ़ोल्डर पथ से नहीं पढ़ सकता। इसे फ़ोन की अपनी स्टोरेज में रखें और फिर चुनें।
+game_files_same_folder	वह गेम फ़ोल्डर ही है। इसके बजाय पैच का खोला गया फ़ोल्डर चुनें।
+game_files_running	गेम चल रहा है
+game_files_done	हो गया
+game_files_retry	दूसरा फ़ोल्डर चुनें
+game_files_badge_done	हो गया
+game_files_badge_failed	विफल
+on	चालू
+off	बंद
+qg_hint	रेंडरर इन्हें मैच शुरू होते समय पढ़ता है। 100% = 1280x720; नीचे छोटा बनाया जाता है, ऊपर ज़्यादा बड़ा बनाकर छोटा किया जाता है।
+menu_confirm	पुष्टि करें
+menu_cancel	रद्द करें
+menu_prompt_confirm	A  %1$s     B  रद्द करें
+menu_prompt_adjust	A  बदलें     B  वापस     ◀ ▶  समायोजित करें
+menu_prompt_select	A  चुनें     B  वापस     START  बंद करें
+cpu_missing_feature	इस फ़ोन के CPU में %1$s नहीं है (ARMv8.2-A ज़रूरी है)
+driver_needs_api	ड्राइवर को Android API %1$d चाहिए (डिवाइस पर %2$d है)
+battery_saver_warning	बैटरी सेवर चालू है: गेम धीमा और कम चिकना चलता है। 60 fps के लिए इसे बंद करें।
+enter_text	टेक्स्ट डालें
+renderer_notice	रेंडरर सूचना
+renderer_notice_body	%1$s¶¶आपके डिवाइस का GPU Vulkan 1.3 या VK_KHR_dynamic_rendering नहीं देता। गेम बिना वीडियो आउटपुट के हेडलेस मोड में चलेगा। विवरण लॉग में देखें।
+view_log_button	लॉग देखें
+continue_headless	हेडलेस जारी रखें
+act_shot	शॉट
+act_cross	क्रॉस
+act_pass	पास
+act_through	थ्रू बॉल
+act_double_shot	डबल शॉट
+act_low_cross	लो क्रॉस
+act_double_pass	डबल पास
+act_double_through	डबल थ्रू बॉल
+act_chip_shot	चिप शॉट
+act_finesse_shot	फ़िनेस शॉट
+act_manual_shot	मैनुअल शॉट
+act_driven_shot	ड्रिवन शॉट
+act_early_cross	अर्ली क्रॉस
+act_manual_cross	मैनुअल क्रॉस
+act_controlled_cross	कंट्रोल्ड क्रॉस
+act_driven_cross	ड्रिवन क्रॉस
+act_one_two	वन-टू
+act_manual_pass	मैनुअल पास
+act_driven_pass	ड्रिवन पास
+act_controlled_pass	कंट्रोल्ड पास
+act_chipped_through	चिप्ड थ्रू बॉल
+act_manual_through	मैनुअल थ्रू बॉल
+act_lofted_through	लॉफ़्टेड थ्रू बॉल
+act_controlled_through	कंट्रोल्ड थ्रू बॉल
+act_attack_1	अटैक 1
+act_attack_2	अटैक 2
+act_defense_2	डिफ़ेंस 2
+act_defense_1	डिफ़ेंस 1
+flick_ls_up	LS ऊपर
+flick_ls_down	LS नीचे
+flick_ls_left	LS बाएँ
+flick_ls_right	LS दाएँ
+flick_rs_up	RS ऊपर
+flick_rs_down	RS नीचे
+flick_rs_left	RS बाएँ
+flick_rs_right	RS दाएँ
+bit_start	Start
+bit_select	Select
+bit_dpad_up	D-Pad ऊपर
+bit_dpad_down	D-Pad नीचे
+bit_dpad_left	D-Pad बाएँ
+bit_dpad_right	D-Pad दाएँ
+bit_action	क्रिया
+toggle_nothing	कुछ नहीं (अनिर्धारित)
+toggle_sprint	स्प्रिंट: RT
+toggle_jockey	जॉकी: LT
+toggle_running_jockey	रनिंग जॉकी: LT + RT
+toggle_teammate_pressure	साथी का दबाव: RB
+toggle_pressure	दबाव: A
+toggle_manual_gk	मैनुअल गोलकीपर मूवमेंट: R3
+toggle_super_cancel	सुपर कैंसल: RB + RT
+toggle_shielding	गेंद ढालना: LT
+toggle_player_movement	खिलाड़ी मूवमेंट: LS
+stick_switch	स्टिक स्विच
+stick_switch_auto	स्वचालित
+stick_switch_auto_detail	किक-ऑफ़ पर MATCH, मेन्यू, पॉज़ और मैच के मेन्यू में MENU
+stick_switch_manual	मैनुअल
+stick_switch_manual_detail	आप MATCH/MENU पिल से चुनते हैं
+stick_switch_hint	MATCH स्टिक तब स्प्रिंट करता है जब अंगूठा किनारे तक पहुँचे। MENU स्टिक R1 नहीं भेजता, इसलिए उससे मेन्यू स्क्रॉल नहीं होगा। स्वचालित खुद स्विच बदलता है; पिल पर टैप अगले किक-ऑफ़, पॉज़ या मेन्यू तक उसे ओवरराइड करता है।
+hud_performance_title	PES 2017 ANDROID · प्रदर्शन
+hud_close	[▲ बंद करें]
+hud_cmd	[⚡ CMD]
+capture_button	CAPTURE
+capture_stop_button	■ रोकें %1$d:%2$02d
+macro_record_button	REC मैक्रो
+macro_stop_button	■ REC रोकें
+cpu_pinning	CPU पिनिंग
+cpu_pinning_auto	स्वचालित (अनुशंसित)
+cpu_pinning_wide	वाइड: मुख्य कोर के अलावा हर कोर
+cpu_pinning_hint	गेम के अपने थ्रेड किन कोर पर पिन हों। स्वचालित वही व्यवस्था है जिसके साथ हर माप लिया गया, और सबसे तेज़ मापी गई। वाइड उन्हें छोटे कोर भी इस्तेमाल करने देता है, उन फ़ोन के लिए जहाँ वे प्रदर्शन कोर पर कतार में लगते हैं। गेम अगली बार शुरू होने पर लागू होता है।
+preset_lowest	सबसे कम
+preset_lowest_hint	सबसे कम Helio G85 श्रेणी के फ़ोन को 30 FPS पर लक्षित करता है। डिवाइस पर अभी सत्यापित नहीं।
+mali_compat	Mali संगतता
+mali_compat_auto	स्वचालित
+mali_compat_off	बंद
+mali_compat_on	चालू
+mali_compat_hint	उन ARM Mali GPU के लिए जो कंप्रेस्ड BC टेक्सचर सैंपल नहीं कर सकते। स्वचालित गेम शुरू होने पर GPU की अपनी फ़ॉर्मेट सहायता जाँचता है और, सिर्फ़ तब जब BC उपलब्ध न हो और ASTC हो, उन टेक्सचर को बिना कंप्रेशन के RGBA के बजाय ASTC में बदल देता है। बंद मूल पथ रखता है। चालू उसे हर वहाँ लागू करता है जहाँ GPU सहायता देता है। Snapdragon/Adreno डिवाइस स्वचालित और बंद से नहीं बदलते। अगला मैच शुरू होने पर लागू होता है।
+mali_compat_status_unknown	अभी पता नहीं: यह पंक्ति बताती है कि पिछली बार गेम शुरू होने पर GPU ने क्या किया। भरने के लिए एक मैच शुरू करें।
+mali_compat_status_active	पिछली शुरुआत: सक्रिय — %1$s
+mali_compat_status_inactive	पिछली शुरुआत: सक्रिय नहीं — %1$s
+mali_compat_status_pending	सहेजा चुनाव %1$s है और अगली शुरुआत से लागू होगा।
+save_editor	सेव एडिटर
+save_editor_hint	मास्टर लीग, बिकम अ लेजेंड और EDIT00000000 सेव संपादित करें। हर लिखने से पहले एक कॉपी बनती है। ML/BAL फ़ील्ड का लेआउट सत्यापित नहीं है, इसलिए उनके लिए सिर्फ़ वैल्यू खोज और बाइट पैच दिए जाते हैं।
+save_editor_ml	मास्टर लीग
+save_editor_bal	बिकम अ लेजेंड
+save_editor_edit	EDIT फ़ाइल
+save_editor_backup	बैकअप
+save_editor_export	सेव निर्यात करें
+save_editor_import	आयात / बहाल करें
+save_editor_import_confirm	इस बैकअप की सेव बहाल करें? मौजूदा सेव उनके बगल में रखी जाती हैं।
+save_editor_no_folder	पहले अपना गेम फ़ोल्डर चुनें; सेव उसके बगल में saves/ में रहती हैं।
+save_editor_unreadable	यह सेव पढ़ी नहीं जा सकती।
+save_editor_unsupported	यह PES 2017 सेव नहीं है जिसे यह एडिटर खोल सके।
+save_editor_edit_summary	%1$d खिलाड़ी · %2$d टीमें
+save_editor_career_summary	प्रकार %1$s · %2$d KB
+save_editor_none	%1$s में कोई सेव नहीं
+save_editor_found	%2$s में %1$d सेव
+save_editor_auto_backup	स्वचालित बैकअप · %1$s · %2$d KB
+save_editor_no_backups	अभी कोई स्वचालित बैकअप नहीं। हर बार लॉन्चर से शुरू करने पर एक बनता है।
+save_editor_backups_found	%1$d स्वचालित बैकअप
+save_editor_kind	फ़ाइल प्रकार: %1$s
+save_editor_encrypted	एन्क्रिप्टेड कंटेनर: %1$s
+save_editor_yes	हाँ
+save_editor_no	नहीं
+save_editor_data_size	डेटा: %1$d KB
+save_editor_career_unverified	इस करियर सेव का डेटा लेआउट सत्यापित नहीं है। सिर्फ़ वैल्यू खोज और कच्चे बाइट पैच दिए जाते हैं; गलत बाइट करियर बिगाड़ सकती है। पहले एक कॉपी रखी जाती है।
+save_editor_find_value	वैल्यू खोजें
+save_editor_patch_offset	ऑफ़सेट पर पैच करें
+save_editor_save_changes	बदलाव सहेजें
+save_editor_restore_copy	कॉपी बहाल करें
+save_editor_value_hint	वैल्यू (दशमलव या 0x हेक्स)
+save_editor_find	खोजें
+save_editor_bad_value	कोई संख्या डालें।
+save_editor_not_found	वह वैल्यू सेव में नहीं है।
+save_editor_matches	%1$d मेल
+save_editor_offset_hint	ऑफ़सेट (दशमलव या 0x हेक्स)
+save_editor_bytes_hint	नए बाइट हेक्स में, जैसे 00 80 FF
+save_editor_patch_warning	बाइट सेव डेटा में उसी ऑफ़सेट पर लिखे जाते हैं। ऑफ़सेट जाँचें: गेम गलत ऑफ़सेट को ठीक नहीं करेगा।
+save_editor_apply	लागू करें
+save_editor_patched	मेमोरी में लिख दिया। फ़ाइल लिखने के लिए “बदलाव सहेजें” चुनें।
+save_editor_backup_failed	सेव कॉपी नहीं हो सकी, इसलिए कुछ नहीं लिखा गया।
+save_editor_saved	सहेजा गया। पिछली फ़ाइल %1$s है।
+save_editor_no_copies	इस सेव की अभी कोई कॉपी नहीं।
+save_editor_restored	बहाल हुआ। जिस फ़ाइल की जगह यह आया वह उसके बगल में रखी है।
+save_editor_restore_confirm	यह बैकअप बहाल करें? मौजूदा सेव उनके बगल में रखी जाती हैं।
+save_editor_exported	%1$d फ़ाइलें निर्यात हुईं।
+save_editor_export_failed	सेव निर्यात नहीं हो सकीं।
+save_editor_imported	%1$d फ़ाइलें बहाल हुईं।
+save_editor_import_failed	वह बैकअप बहाल नहीं हो सका।
+save_editor_no_engine	गेम इंजन लोड नहीं है, इसलिए सेव संपादित नहीं हो सकती।
+save_editor_game_running	पहले गेम बंद करें: उसने सेव खोली हुई हैं।
+save_editor_players	खिलाड़ी
+save_editor_teams	टीमें
+save_editor_search_hint	नाम या शर्ट नाम खोजें
+save_editor_load_more	और लोड करें
+save_editor_player_status	%2$d में से %1$d खिलाड़ी
+save_editor_team_status	%1$d टीमें
+save_editor_unsaved	बिना सहेजे बदलाव
+save_editor_name	नाम
+save_editor_shirt	शर्ट नाम
+save_editor_edit_player	खिलाड़ी %1$d
+save_editor_team_name	टीम का नाम
+save_editor_team_short	छोटा नाम
+save_editor_edit_team	टीम संपादित करें
+save_editor_nothing_changed	कुछ नहीं बदला।
+save_editor_discard	रद्द करें
+save_pos_gk	GK
+save_pos_cb	CB
+save_pos_lb	LB
+save_pos_rb	RB
+save_pos_dmf	DMF
+save_pos_cmf	CMF
+save_pos_lmf	LMF
+save_pos_rmf	RMF
+save_pos_amf	AMF
+save_pos_lwf	LWF
+save_pos_rwf	RWF
+save_pos_ss	SS
+save_pos_cf	CF
