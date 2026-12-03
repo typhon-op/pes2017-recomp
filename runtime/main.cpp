@@ -13,6 +13,7 @@
 #include "crash.h"
 #include "online/service.h"
 #include "engine.h"
+#include "guest_dump.h"
 #include "pacing_trace.h"
 #include "player.h"
 #include "watchpoint.h"
@@ -242,6 +243,7 @@ int pes17::Run(int argc, char** argv)
     crash::RegisterThread("main thread");
     platform::SetThreadAffinity(platform::ThreadAffinityRole::PrimeCore);
     player::Record();
+    guest_dump::Start();
     kernel::Initialise(launch.gameRoot);
     gpu::Initialise();
     apu::xma::Initialise();

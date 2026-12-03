@@ -215,6 +215,34 @@ Deriving the chain is the blocked half: it is a reverse-engineering pass over
 chain), and the runtime then has to be rebuilt -- the released library has no
 such reader, and this worktree has neither the image nor the `ppc/` tree.
 
+### Capturing it instead: PES17_DUMP_GUEST
+
+Since the campaign image compiles its console and debug strings out, the chain
+can be found by subtraction instead of by symbol. `runtime/guest_dump.cpp`
+writes guest memory to disk on a timer, behind `PES17_DUMP_GUEST=<path>`
+(diagnostic builds only; the switches are in `switches.md`).
+
+A snapshot is the image (`0x82000000` to `0x84100000`) followed by the memory its
+aligned words point into, `PES17_DUMP_GUEST_CHASE` bytes per pointer, zeroed
+chunks dropped: `<path>.NN` is the image, `<path>.NN.chase` the chunks,
+`<path>.NN.ptrs` one `<guest address> <n>` line per chunk (chunk n at `n*CHASE`),
+and `<path>.index` the timestamp and sizes of each snapshot.
+
+What to do with them:
+
+1. Start a match, stand the carrier still facing one way, take a snapshot; turn
+   the body 90 and 180 degrees without moving, take two more.
+2. In the image, a float whose value steps by ~180 (or ~90) between snapshots
+   while the words around it hold still is the heading; the three floats before it
+   at a fixed distance are the origin. A `ptrs` line whose chunk contains them is
+   the pointer the title uses, and the image offset that held it is the global.
+3. That gives `T_DATA_ClientStates` (the global), `T_CLIENT_ORIGIN` and
+   `T_CLIENT_ANGLES`; the word `viewpos` checks -- nonzero once a player exists,
+   zero in the menus -- is `T_CLIENT_VALID`, and it sits just before the fields
+   the same chunk shows.
+4. Confirm on a fourth snapshot taken mid-turn, and by `player::Locate` logging
+   the same numbers as the dump.
+
 ## Checks
 
 `tests/match_state_test.cpp` (ctest `match-state`) pins the classification, the
