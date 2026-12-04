@@ -442,6 +442,42 @@ object NativeBridge {
     /** Fills [out] with { frames per second, texture MB, width, height, frame time ms, presented frames }. */
     external fun nativeStats(out: FloatArray)
 
+    /**
+     * { requested %, applied %, frame width, frame height, device image limit, 1 when supported }.
+     * The engine decides the applied scale after the device's image-dimension
+     * check, so this is the only honest answer to "what is being drawn": the
+     * request is what the player chose and is kept, the applied is what the app
+     * must show ([scaleLabel] of it).
+     */
+    external fun nativeScaleReport(): FloatArray
+
+    /** The internal resolution the running engine draws, or null before it starts. */
+    data class ScaleReport(val requested: Int, val applied: Int, val width: Int, val height: Int) {
+        val supported: Boolean get() = applied == requested
+    }
+
+    /** [nativeScaleReport] as the app reads it; null when the engine has not started. */
+    fun scaleReport(): ScaleReport? {
+        if (!isLoaded() || !isInitialized()) return null
+        return try {
+            val report = nativeScaleReport()
+            if (report.size < 4) null
+            else ScaleReport(report[0].toInt(), report[1].toInt(), report[2].toInt(), report[3].toInt())
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    /**
+     * The scale the engine is drawing for [requestedPercent], or 0 when it is not
+     * running or was started with another request: a step-down is reported as the
+     * scale in use, and a run of a different request says nothing about this one.
+     */
+    fun appliedRenderScale(requestedPercent: Int): Int {
+        val report = scaleReport() ?: return 0
+        return if (report.requested == requestedPercent) report.applied else 0
+    }
+
     /** Returns formatted "Device|RendererMode|TextureCompression" */
     external fun nativeRendererInfo(): String
 

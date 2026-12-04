@@ -97,6 +97,23 @@ object QuickGraphics {
             prefs.renderScaleBeforePin = shift.pinnedBefore
         }
 
+        /**
+         * "1.75x", or "1.75x → 1.5x" when the device's image limit made the run
+         * that is going draw less. The row names what is in use; the saved
+         * preference is left alone, so a device that holds the request offers it
+         * again next time.
+         */
+        private fun scaleDetail(): String {
+            val asked = prefs.renderScale
+            val applied = NativeBridge.appliedRenderScale(asked)
+            return if (applied > 0 && applied != asked)
+                activity.getString(
+                    R.string.qg_scale_value_applied,
+                    GraphicsOptions.scaleLabel(asked), GraphicsOptions.scaleLabel(applied),
+                )
+            else activity.getString(R.string.qg_scale_value, GraphicsOptions.scaleLabel(v.scale))
+        }
+
         fun screen(menu: PesMenu): PesMenu.Screen {
             val rows = ArrayList<PesMenu.Row>()
 
@@ -115,9 +132,7 @@ object QuickGraphics {
             // three placeholders read "150%", "75%" and "45 FPS".
             rows += PesMenu.Row(
                 activity.getString(R.string.qg_scale),
-                detail = activity.getString(
-                    R.string.qg_scale_value, GraphicsOptions.scaleLabel(v.scale),
-                ),
+                detail = scaleDetail(),
                 onAdjust = { m, d ->
                     v.scale = GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, v.scale, d)
                     touched()

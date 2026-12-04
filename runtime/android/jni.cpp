@@ -1182,6 +1182,23 @@ PES17_NATIVE(void, nativeStats)(JNIEnv* env, jobject, jfloatArray out)
     env->SetFloatArrayRegion(out, 0, len, values.data());
 }
 
+// What the internal resolution actually is: { requested %, applied %, frame
+// width, frame height, the device's image limit, 1 when the request was
+// applied }. The overlay, the settings pages and a capture read this, so none of
+// them can show the request as though the engine had drawn it.
+PES17_NATIVE(jfloatArray, nativeScaleReport)(JNIEnv* env, jobject)
+{
+    const auto scale = vk::renderer::detail::GetScaleInfo();
+    const jfloat values[6] = {
+        jfloat(scale.requested * 100.0f), jfloat(scale.applied * 100.0f),
+        jfloat(scale.width), jfloat(scale.height),
+        jfloat(scale.maxImageDimension), scale.supported ? 1.0f : 0.0f,
+    };
+    jfloatArray out = env->NewFloatArray(6);
+    if (out) env->SetFloatArrayRegion(out, 0, 6, values);
+    return out;
+}
+
 PES17_NATIVE(jstring, nativeRendererInfo)(JNIEnv* env, jobject)
 {
     std::string info;
@@ -1201,7 +1218,16 @@ extern char** environ;
 // the app's folder, and the window thread's state (vk::PresenterReport).
 PES17_NATIVE(jstring, nativeEngineReport)(JNIEnv* env, jobject)
 {
-    std::string text = "options set in the engine (PES17_*):\n";
+    // The internal resolution first: what was asked, what is drawn, and the
+    // device's image limit that decided between them.
+    const auto scale = vk::renderer::detail::GetScaleInfo();
+    char scaleLine[256];
+    std::snprintf(scaleLine, sizeof scaleLine,
+                  "internal resolution: asked %.2fx, drawing %.2fx, frame %ux%u, device image limit %u%s\n",
+                  double(scale.requested), double(scale.applied), scale.width, scale.height,
+                  scale.maxImageDimension, scale.supported ? "" : " (stepped down)");
+    std::string text = scaleLine;
+    text += "options set in the engine (PES17_*):\n";
     std::vector<std::string> options;
     for (char** entry = environ; entry && *entry; ++entry)
         if (strncmp(*entry, "PES17_", 6) == 0) options.emplace_back(*entry);

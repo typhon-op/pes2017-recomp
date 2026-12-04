@@ -338,6 +338,13 @@ class CaptureSession(private val activity: Activity, private val prefs: Prefs) {
             "load scale ${prefs.loadScale}, performance hint ${prefs.perfHint}\n")
         info.append("  display resolution ${(prefs.resolutionScale * 100).toInt()}%, internal scale ${prefs.renderScale}%, " +
             "scene ${prefs.sceneScalePercent}%\n")
+        // What the engine decided after the device's image-dimension check: the
+        // saved preference and the scale actually drawn, reported apart.
+        NativeBridge.scaleReport()?.let { scale ->
+            info.append("  engine scale: asked ${scale.requested}%, drawing ${scale.applied}% " +
+                "(${scale.width}x${scale.height})" +
+                (if (scale.supported) "\n" else " -- stepped down by the device's image limit\n"))
+        }
         info.append("  msaa ${prefs.multisampling}, 60 Hz lock ${prefs.prefer60Hz}, fsr ${prefs.fsr} (sharpness ${prefs.fsrSharpness}), " +
             "fps limit ${prefs.fpsLimit}, low memory ${prefs.lowMemory}\n")
         info.append("  texture memory ${if (prefs.textureBudgetMB > 0) "${prefs.textureBudgetMB} MB" else "auto"}, " +

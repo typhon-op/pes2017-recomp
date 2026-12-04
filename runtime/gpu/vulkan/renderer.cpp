@@ -26,6 +26,7 @@ bool vk::renderer::DumpingDraws() { return false; }
 #else
 
 #include "renderer_state.h"
+#include "scale_selection.h"
 #include "../../frame_rate.h"
 #ifdef PES17_ANDROID
 #include "../../android/android.h"
@@ -43,6 +44,21 @@ bool vk::renderer::DumpingDraws() { return false; }
 namespace vk::renderer::detail
 {
     State g;
+
+    // The app is told the applied scale, not the one it asked for: a screen that
+    // named the request after a step-down would be claiming a resolution the
+    // engine is not drawing.
+    ScaleInfo GetScaleInfo()
+    {
+        ScaleInfo info;
+        info.requested = g.requestedScale;
+        info.applied = g.scale;
+        info.width = g.presentWidth;
+        info.height = g.presentHeight;
+        info.maxImageDimension = g.maxImageDimension;
+        info.supported = info.applied == info.requested;
+        return info;
+    }
 }
 
 using namespace vk::renderer::detail;
@@ -208,23 +224,25 @@ bool vk::renderer::Initialise()
     // PES17_SCALE=0.5 to 3 draws everything that many times wider and taller,
     // in steps of a quarter -- not only whole multiples. A surface is at most 4096
     // of the title's pixels either way, and the scale is lowered until that fits
-    // an image of the device's.
+    // an image of the device's (scale_selection.h, which the host test drives).
     {
         VkPhysicalDeviceProperties properties{};
         vkGetPhysicalDeviceProperties(g.physical, &properties);
-        // Rounded to a quarter, so the title's even frame lands on whole pixels
-        // at every step (960x540, 1600x900 and 1920x1080 included).
-        const double asked = std::clamp(env::Real("PES17_SCALE", 1.0), 0.5, 3.0);
-        const double wanted = std::round(asked * 4.0) / 4.0;
-        float scale = float(wanted);
-        while (scale > 1.0f && 4096.0 * double(scale) > double(properties.limits.maxImageDimension2D))
-            scale -= 0.25f;
-        g.scale = std::max(scale, 0.5f);
-        g.presentWidth = uint32_t(std::lround(1280.0 * double(g.scale)));
-        g.presentHeight = uint32_t(std::lround(720.0 * double(g.scale)));
-        if (g.scale != float(wanted))
-            LOGW("renderer: PES17_SCALE=%g is more than the device's %u-pixel images hold",
-                 asked, properties.limits.maxImageDimension2D);
+        // The request is the player's and stays theirs: only `applied` is lowered,
+        // and it is what the app is told and shows, so no screen can go on naming
+        // a scale the engine stepped down from.
+        const double asked = env::Real("PES17_SCALE", 1.0);
+        const vk::scale::Selection chosen = vk::scale::Select(asked, properties.limits.maxImageDimension2D);
+        g.requestedScale = chosen.requested;
+        g.scale = chosen.applied;
+        g.maxImageDimension = properties.limits.maxImageDimension2D;
+        g.presentWidth = chosen.width;
+        g.presentHeight = chosen.height;
+        if (!chosen.supported)
+            LOGW("renderer: PES17_SCALE=%g asks for %.2fx, which the device's %u-pixel images do not hold:"
+                 " drawing at %.2fx, a %ux%u frame",
+                 asked, chosen.requested, properties.limits.maxImageDimension2D,
+                 chosen.applied, chosen.width, chosen.height);
         if (g.scale != 1.0f)
             LOGI("renderer: drawing at %.2fx the title's sizes, a %ux%u frame", g.scale,
                  g.presentWidth, g.presentHeight);

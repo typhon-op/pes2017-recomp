@@ -201,6 +201,16 @@ add_executable(dynamic-scale-test
 target_include_directories(dynamic-scale-test PRIVATE "${PES17_RUNTIME}")
 add_test(NAME dynamic-scale COMMAND dynamic-scale-test)
 
+# ---- the internal resolution's selection ------------------------------------
+# The arithmetic renderer.cpp runs to turn PES17_SCALE into the scale it draws
+# (runtime/gpu/vulkan/scale_selection.h): every offered request, the quarter-step
+# fallback a device's maxImageDimension2D forces, and the scale the app is told
+# -- which is the applied one, never the request as though it had been applied.
+add_executable(scale-selection-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/scale_selection_test.cpp")
+target_include_directories(scale-selection-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME scale-selection COMMAND scale-selection-test)
+
 # ---- the look area's saturation --------------------------------------------
 # The app's slider is a feel multiplier while the input layer integrates pixels
 # a second (runtime/look_scale.h): 1.0 has to stay the value the touch pad was

@@ -245,7 +245,7 @@ class SettingsActivity : AppCompatActivity() {
         // stops on exactly those values, and the value it prints is the one saved.
         bar(R.id.render_scale, R.id.render_scale_label, GraphicsOptions.INTERNAL_SCALE.size - 1,
             GraphicsOptions.INTERNAL_SCALE.indexOf(prefs.renderScale),
-            { getString(R.string.render_scale, GraphicsOptions.scaleLabel(GraphicsOptions.INTERNAL_SCALE[it])) }) {
+            { scaleLabel(GraphicsOptions.INTERNAL_SCALE[it]) }) {
             prefs.renderScale = GraphicsOptions.INTERNAL_SCALE[it]
             // The scene size is read at every scale now, but the hint under the
             // rows still names the default, so keep the page in step with the
@@ -799,6 +799,24 @@ class SettingsActivity : AppCompatActivity() {
                 button.setTextColor(getColor(R.color.pes_on_dark))
             }
         }
+    }
+
+    /**
+     * "Internal render scale: 1.75x", with the scale this run draws when the
+     * device's image limit stepped the request down. The page never names a scale
+     * the engine is not drawing; the saved preference is untouched, so a device
+     * that holds 1.75x gets it again.
+     */
+    private fun scaleLabel(percent: Int): String {
+        // The engine answers for the run it was started with, so a different
+        // slider position says nothing about it.
+        val applied = if (percent == prefs.renderScale) NativeBridge.appliedRenderScale(percent) else 0
+        return if (applied > 0 && applied != percent)
+            getString(
+                R.string.render_scale_applied,
+                GraphicsOptions.scaleLabel(percent), GraphicsOptions.scaleLabel(applied),
+            )
+        else getString(R.string.render_scale, GraphicsOptions.scaleLabel(percent))
     }
 
     /** A slider whose label follows it; `onChange` only for the player's own touches. */

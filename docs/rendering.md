@@ -213,13 +213,25 @@ A resolve does not end the submission unless the slot's arena share is half used
 `PES17_SCALE`, from 0.5 to 3 and read once at start-up, makes every EDRAM
 surface, every resolve copy and the present images that many times wider and
 taller. It need not be a whole number: it is rounded to a quarter, so 0.75 draws
-the match at three quarters of the console's frame (960x540) and 1.25 at a quarter
-over it (1600x900). The title is not told. A `Target`'s and a `Resolved`'s sizes,
+the match at three quarters of the console's frame (960x540), 1.25 at a quarter
+over it (1600x900) and 1.75 at three quarters over it (2240x1260). The title is
+not told. A `Target`'s and a `Resolved`'s sizes,
 the keys, and every rectangle worked out from the registers stay in the title's
 pixels, and are multiplied where they are handed to Vulkan: image extents, render
 areas, viewport and scissor, and the regions of resolves, copies and blits. So the
 frame is still "a colour resolve of 1280x720". The scale is lowered until
 4096 of the title's pixels fit one of the device's images.
+
+The scale asked for and the scale drawn are kept apart (scale_selection.h, and
+the host test `tests/scale_selection_test.cpp` that drives the same arithmetic).
+`PES17_SCALE` is the request, rounded to a quarter; the applied scale is what the
+device's `maxImageDimension2D` allows, one quarter step at a time. They are equal
+unless a step-down happened, and the engine tells the app which one it drew
+(`nativeScaleReport`): the settings page, the in-match page, the overlay and a
+capture name the applied scale, with the request beside it when they differ. A
+step-down never rewrites the saved preference, so the device that holds 1.75x
+offers it again. 1.75x needs 7168 of the title's pixels and 2x needs 8192, so a
+device that draws 2x always draws 1.75x: the selection cannot reject 1.75x alone.
 
 Below 1 the frame is drawn smaller and the present stretches it into the window;
 above 1 it is drawn larger (supersampled) and the present shrinks it back down.

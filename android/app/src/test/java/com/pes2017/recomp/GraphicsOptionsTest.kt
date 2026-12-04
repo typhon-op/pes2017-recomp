@@ -15,7 +15,7 @@ class GraphicsOptionsTest {
     @Test
     fun internalResolutionKeepsItsQuarterSteps() {
         assertArrayEquals(
-            intArrayOf(50, 75, 100, 125, 150, 200, 300),
+            intArrayOf(50, 75, 100, 125, 150, 175, 200, 300),
             GraphicsOptions.INTERNAL_SCALE,
         )
     }
@@ -24,6 +24,7 @@ class GraphicsOptionsTest {
     fun internalResolutionCyclesBackToHalf() {
         assertEquals(75, GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, 50, 1))
         assertEquals(100, GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, 75, 1))
+        assertEquals(175, GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, 150, 1))
         // The press after 300% is 50%: the one the page used to swallow.
         assertEquals(50, GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, 300, 1))
         // And the press before 50% is 300%.
@@ -48,6 +49,7 @@ class GraphicsOptionsTest {
         assertEquals("1x", GraphicsOptions.scaleLabel(100))
         assertEquals("1.25x", GraphicsOptions.scaleLabel(125))
         assertEquals("1.5x", GraphicsOptions.scaleLabel(150))
+        assertEquals("1.75x", GraphicsOptions.scaleLabel(175))
         assertEquals("2x", GraphicsOptions.scaleLabel(200))
         assertEquals("3x", GraphicsOptions.scaleLabel(300))
     }

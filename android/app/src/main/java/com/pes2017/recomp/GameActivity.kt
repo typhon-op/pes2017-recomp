@@ -351,6 +351,13 @@ class GameActivity : AppCompatActivity(), NativeListener {
                 val warmupCompleted = if (statsValues.size >= 8) statsValues[7].toInt() else 0
                 val warmupLastMs = if (statsValues.size >= 9) statsValues[8].toInt() else 0
 
+                // What the engine is actually drawing (renderer.cpp's scale
+                // selection): a request the device's image limit stepped down is
+                // named by the scale in use, never by the one asked for.
+                val scaleReport = NativeBridge.scaleReport()
+                val scaleDownPart = if (scaleReport != null && !scaleReport.supported)
+                    "  ·  " + GraphicsOptions.scaleLabel(scaleReport.applied) else ""
+
                 val tempPart = if (temp > 0f) String.format(Locale.US, " · %.0f°C", temp) else ""
                 val ramPart = if (appMb > 0) String.format(Locale.US, " · RAM %dM", appMb) else ""
                 val ftPart = if (frameTimeMs > 0f) String.format(Locale.US, " · %.1fms", frameTimeMs) else ""
@@ -365,10 +372,10 @@ class GameActivity : AppCompatActivity(), NativeListener {
                 val expand = if (prefs.developerTools) "  [▼]" else ""
                 statsText.text = when (level) {
                     Prefs.HUD_MINIMAL -> String.format(Locale.US, "%d FPS%s", fps, expand)
-                    Prefs.HUD_NORMAL -> String.format(Locale.US, "%d FPS%s%s%s", fps, ftPart, tempPart, expand)
+                    Prefs.HUD_NORMAL -> String.format(Locale.US, "%d FPS%s%s%s%s", fps, ftPart, tempPart, expand, scaleDownPart)
                     else -> String.format(
-                        Locale.US, "%d FPS%s%s%s\nCPU %s%s · Tex %dMB%s",
-                        fps, ftPart, tempPart, expand, cpuStr, ramPart, texMb, warmupPart,
+                        Locale.US, "%d FPS%s%s%s\nCPU %s%s · Tex %dMB%s%s",
+                        fps, ftPart, tempPart, expand, cpuStr, ramPart, texMb, scaleDownPart, warmupPart,
                     )
                 }
 
@@ -399,6 +406,13 @@ class GameActivity : AppCompatActivity(), NativeListener {
                         append("GPU & VULKAN\n")
                         append("  Device: $devName\n")
                         append("  Backend: $renderMode\n")
+                        if (scaleReport != null) {
+                            append("  Frame: ${scaleReport.width}×${scaleReport.height} at " +
+                                GraphicsOptions.scaleLabel(scaleReport.applied))
+                            if (!scaleReport.supported)
+                                append(" (asked ${GraphicsOptions.scaleLabel(scaleReport.requested)})")
+                            append("\n")
+                        }
                         append("  Textures: $texMb MB  ·  $tcMode\n")
                         if (warmupQueued > 0) {
                             val pct = (warmupCompleted * 100) / warmupQueued

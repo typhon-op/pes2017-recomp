@@ -63,7 +63,7 @@ class Prefs(context: Context) {
     /**
      * Internal Vulkan render scale (PES17_SCALE), in percent: 50 is half the console's
      * frame each way, 100 native, 300 three times it (GraphicsOptions.INTERNAL_SCALE).
-     * One of the seven options, so what the page shows is what the runtime is given.
+     * One of the eight options, so what the page shows is what the runtime is given.
      */
     var renderScale: Int
         get() {

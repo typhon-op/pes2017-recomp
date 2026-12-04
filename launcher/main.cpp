@@ -443,9 +443,9 @@ namespace
             {
                 // The choice after the one kept, wrapping: a value written by hand
                 // that is none of them goes back to the first.
-                static constexpr float kScales[] = { 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f, 3.0f };
-                const float* const kept = std::find(kScales, kScales + 7, settings::Scale());
-                settings::SetScale(kept == kScales + 7 || kept + 1 == kScales + 7
+                static constexpr float kScales[] = { 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 3.0f };
+                const float* const kept = std::find(kScales, kScales + 8, settings::Scale());
+                settings::SetScale(kept == kScales + 8 || kept + 1 == kScales + 8
                                        ? kScales[0] : kept[1]);
                 break;
             }

@@ -15,11 +15,11 @@ object GraphicsOptions {
 
     /**
      * Internal resolution, PES17_SCALE, in percent: half the console's frame to three
-     * times it, in quarter steps -- 0.5x, 0.75x, 1x, 1.25x, 1.5x, 2x and 3x. Below
-     * 100% the match is drawn smaller and stretched into the window; above it it is
-     * drawn larger (supersampled) and shrunk back into the window.
+     * times it, in quarter steps -- 0.5x, 0.75x, 1x, 1.25x, 1.5x, 1.75x, 2x and 3x.
+     * Below 100% the match is drawn smaller and stretched into the window; above it
+     * it is drawn larger (supersampled) and shrunk back into the window.
      */
-    val INTERNAL_SCALE = intArrayOf(50, 75, 100, 125, 150, 200, 300)
+    val INTERNAL_SCALE = intArrayOf(50, 75, 100, 125, 150, 175, 200, 300)
 
     /** Scene resolution, PES17_SCENE_SCALE: the four sizes Build 24 offered. */
     val SCENE_PERCENT = intArrayOf(50, 60, 75, 100)
@@ -50,8 +50,8 @@ object GraphicsOptions {
 
     /**
      * How the internal scale reads in a menu: 100% is 1x, 200% is 2x, 125% is
-     * 1.25x. The stored value stays a percentage because that is what the
-     * runtime is handed (PES17_SCALE); only the label changes.
+     * 1.25x, 175% is 1.75x. The stored value stays a percentage because that is
+     * what the runtime is handed (PES17_SCALE); only the label changes.
      */
     fun scaleLabel(percent: Int): String {
         if (percent % 100 == 0) return "${percent / 100}x"

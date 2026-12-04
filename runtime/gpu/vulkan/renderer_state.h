@@ -276,6 +276,12 @@ namespace vk::renderer::detail
         // rectangle worked out from the registers, stay the title's, and are
         // multiplied where they are handed to Vulkan (Scaled).
         float scale = 1.0f;
+        // PES17_SCALE as the player asked for it and as the device's image limit
+        // allows (scale_selection.h). They are the same unless the limit stepped
+        // the request down; `scale` above is what is drawn, `requestedScale` is
+        // the preference the app keeps and offers again on a device that holds it.
+        float requestedScale = 1.0f;
+        uint32_t maxImageDimension = 0;
         // PES17_SCENE_SCALE (0.5-1): the full-frame surfaces are drawn this much
         // smaller each way and everything that reads them follows; the present
         // stretches the frame back. Only with scale 1.
@@ -871,6 +877,19 @@ namespace vk::renderer::detail
         bool cutsceneActive = false;
     };
     WarmupStats GetWarmupStats();
+
+    // The internal resolution the device was asked for and the one it draws
+    // (renderer.cpp's scale selection). The app shows `applied`, never
+    // `requested` as though the step-down had not happened.
+    struct ScaleInfo
+    {
+        float requested = 1.0f;            // PES17_SCALE, quarter-rounded
+        float applied = 1.0f;              // after the device's image limit
+        uint32_t width = 0, height = 0;    // the applied frame
+        uint32_t maxImageDimension = 0;    // the device's maxImageDimension2D
+        bool supported = true;             // applied == requested
+    };
+    ScaleInfo GetScaleInfo();
     void SetCutsceneActive(bool active);
     void StartWarmupScheduler();
     void StopWarmupScheduler();
