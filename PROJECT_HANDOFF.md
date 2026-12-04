@@ -1861,11 +1861,14 @@ by keeping every step inside memory and disk budgets:
 
 ## tfix11 (2026-12-04): the engine that is *not* built yet -- resume here
 
-`tfix11` tip `6d47986` carries the Android side of the round: fake shot and RT
-hold, 1x/2x labels, the four developer rows gone, the two-card installer, the
-extra overlay/install strings in all eight locales, and the native sources for
-two changes that are **not in any binary** yet. Read this section before you
-touch `runtime/`; everything else in it is already shipped in the debug APK.
+`tfix11` has three commits on top of `89aca0e`: `6d47986` carries the Android
+side of the round (fake shot and RT hold, 1x/2x labels, the four developer rows
+gone, the two-card installer, the extra overlay/install strings in all eight
+locales, and the native sources for two changes that are **not in any binary**
+yet), `aa68cb6` adds this section and `tools/find_lse_instructions.py`, and
+`0adb9a2` brings two stale `DeviceProfileTest` expectations up to the stored
+percentage. Read this section before you touch `runtime/`; everything else in it
+is already in the debug APK.
 
 ### Where the engine stands
 
@@ -1980,6 +1983,12 @@ commit removes that gate; it has to be compiled in to take effect.
   and `GameActivity` sends `100` until `Prefs.sceneScaleExplicit`, and the v8a
   library is only ever loaded on a CPU that cannot run the optimized one. Measure
   FPS, frame times, 1% lows, memory and heat on hardware before claiming parity.
-- The two `DeviceProfileTest` failures (`lowestKeepsASceneBigEnoughToStayReadable`,
-  `lowestWithNoStoredChoiceLeavesNothingToRestore`) pre-date this round: they
-  assert the old 1x/percent representation of `Preset.renderScale`/`scaleShift`.
+- The unit suite is green: `:app:testDebugUnitTest` is **619 tests, 0 failures**
+  on `0adb9a2`. The two failures that shipped with `6d47986`
+  (`lowestKeepsASceneBigEnoughToStayReadable`,
+  `lowestWithNoStoredChoiceLeavesNothingToRestore`) were stale expectations from
+  the old 1x/percent representation of `Preset.renderScale`/`scaleShift`, fixed
+  in the tests only -- `DeviceProfile.kt` was not touched, so Low and Lowest
+  write the same values they did, and the other Lowest checks (which already
+  expected 100) still pass. That is arithmetic and a table, not a run of the
+  game.
