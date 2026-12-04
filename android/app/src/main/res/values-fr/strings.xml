@@ -274,7 +274,7 @@
     <string name="section_files">Fichiers du jeu</string>
     <string name="resolution">Résolution d’affichage : %1$d %%</string>
     <string name="resolution_hint">Nombre de pixels dessinés à l’écran, en proportion de celui-ci. L’affichage agrandit le résultat. PES dessine en 1280×720 fixe : ce réglage échange surtout de la netteté contre de la batterie.</string>
-    <string name="render_scale">Multiplicateur de rendu interne : %1$dx</string>
+    <string name="render_scale">Multiplicateur de rendu interne : %1$s</string>
     <string name="render_scale_hint">Dessine le match à 2x ou 3x le 1280×720 de la console (PES17_SCALE). Très gourmand en GPU ; laissez à 1x sauf si le téléphone a de la marge.</string>
     <string name="msaa">Bords lissés (multisampling)</string>
     <string name="msaa_hint">Empêche les fines lignes du terrain de se briser en pointillés. Peu coûteux sur la plupart des téléphones ; désactivez-le si le match saccade.</string>
@@ -647,7 +647,7 @@
     <string name="stick_switch_manual">Manuel</string>
     <string name="stick_switch_manual_detail">Vous choisissez avec la pastille MATCH/MENU</string>
     <string name="stick_switch_hint">Le stick MATCH sprinte quand le pouce atteint le bord. Le stick MENU n’envoie jamais R1 : un menu ne peut donc pas défiler par erreur. En auto, la bascule se fait seule ; un appui sur la pastille la force jusqu’au prochain coup d’envoi, à la pause ou au menu suivant.</string>
-    <string name="qg_scale_value">%1$dx</string>
+    <string name="qg_scale_value">%1$s</string>
     <string name="qg_scene_value">%1$d%%</string>
     <string name="qg_fps_value">%1$d FPS</string>
     <string name="allow_all_files">Autoriser l’accès à tous les fichiers</string>
@@ -870,4 +870,15 @@
     <string name="save_pos_rwf">RWF</string>
     <string name="save_pos_ss">SS</string>
     <string name="save_pos_cf">CF</string>
+    <string name="install_choose_heading">Choisir le mode d’installation</string>
+    <string name="install_iso_title">Image disque (.iso)</string>
+    <string name="install_iso_hint">Choisissez votre fichier .iso de PES 2017 avec le sélecteur du système, ou parcourez le stockage du téléphone. Seuls les fichiers dont le jeu a besoin sont copiés.</string>
+    <string name="install_folder_title">Dossier de jeu extrait</string>
+    <string name="install_folder_hint">Choisissez le dossier qui contient default.xex et les archives .cpk. Copier un dossier dans l’application ne nécessite aucune autorisation de stockage.</string>
+    <string name="act_fake_shot">Tir feinté</string>
+    <string name="act_rt_hold">Maintenir RT</string>
+    <string name="act_lt_hold">Maintenir LT</string>
+    <string name="act_lb_hold">Maintenir LB</string>
+    <string name="act_rb_hold">Maintenir RB</string>
+    <string name="cpu_legacy_engine_missing">Le processeur de ce téléphone n’a pas d’atomics LSE. Cette compilation n’inclut pas de moteur ARMv8.0 (libpes17_v8a.so), le jeu ne peut donc pas démarrer ; installez une compilation qui l’inclut.</string>
 </resources>

@@ -113,6 +113,18 @@ class Prefs(context: Context) {
         set(value) = store.edit().putBoolean(KEY_HEAT_SCALE, value).apply()
 
     /**
+     * Whether the player has moved Match render quality themselves, rather than
+     * taken it from a preset or never touched it. Above 1x the scene size is
+     * applied on top of the multiplier, and a preset's percentage is calibrated
+     * at 1x; so that a default 2x keeps rendering exactly the 2x it always did,
+     * the app only sends a scene scale above 1x once this is true. The heat rule
+     * is independent: it may always lower the scene, including above 1x.
+     */
+    var sceneScaleExplicit: Boolean
+        get() = store.getBoolean(KEY_SCENE_SCALE_EXPLICIT, false)
+        set(value) = store.edit().putBoolean(KEY_SCENE_SCALE_EXPLICIT, value).apply()
+
+    /**
      * Lower the picture when the GPU runs over the frame (PES17_LOAD_SCALE): the render passes'
      * GPU time is held under a share of the frame by stepping the scale down, and raised again
      * when there is room. It reacts to GPU pass time only, which on the Snapdragon 865 was not what made
@@ -961,6 +973,7 @@ class Prefs(context: Context) {
     companion object {
         private const val KEY_RESOLUTION = "resolutionScale"
         private const val KEY_SCENE_SCALE = "sceneScale"
+        private const val KEY_SCENE_SCALE_EXPLICIT = "sceneScaleExplicit"
         private const val KEY_BALL_SCALE = "ballScale"
         private const val KEY_FSR = "fsr"
         private const val KEY_FRAMEGEN = "frameGeneration"

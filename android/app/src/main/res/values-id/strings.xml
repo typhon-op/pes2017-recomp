@@ -9,7 +9,7 @@
     <string name="up_to_date">Ini versi terbaru yang sudah dirilis (%1$s).</string>
     <string name="graphics_driver">Driver grafis</string>
     <string name="settings">Pengaturan</string>
-    <string name="view_log">Log</string>
+    <string name="view_log">Catatan log</string>
     <string name="close">Tutup</string>
     <string name="cancel">Batal</string>
     <string name="reset">Atur ulang</string>
@@ -19,10 +19,10 @@
     <string name="qg_scene">Resolusi adegan</string>
     <string name="qg_scale">Resolusi internal</string>
     <string name="qg_fps">Batas laju frame</string>
-    <string name="qg_scale_value">%1$d%%</string>
+    <string name="qg_scale_value">%1$s</string>
     <string name="qg_scene_value">%1$d%%</string>
     <string name="qg_fps_value">%1$d FPS</string>
-    <string name="qg_msaa">Anti-aliasing (MSAA)</string>
+    <string name="qg_msaa">Penghalusan tepi (MSAA)</string>
     <string name="qg_fsr">Penskala FSR</string>
     <string name="qg_heat">Turunkan kualitas gambar saat ponsel memanas</string>
     <string name="qg_crowd">Penonton</string>
@@ -182,7 +182,7 @@
     <string name="left_stick_sensitivity">Sensitivitas: %1$d%%</string>
     <string name="left_stick_sensitivity_hint" formatted="false">Seberapa jauh gerakan ibu jari untuk mencapai kecepatan penuh. Di atas 100% lebih cepat; di bawah 100% perlu gerakan lebih jauh.</string>
     <string name="left_stick_curve">Kurva respons</string>
-    <string name="curve_linear">Linear</string>
+    <string name="curve_linear">Linier</string>
     <string name="curve_soft">Dribel Halus</string>
     <string name="curve_snappy">Responsif</string>
     <string name="left_stick_curve_hint">Linear adalah pemetaan asli. Dribel Halus lebih halus di sekitar tengah untuk kontrol dekat; Responsif menjawab lebih cepat pada dorongan kecil.</string>
@@ -317,7 +317,7 @@
     <string name="preset_low">Rendah</string>
     <string name="preset_medium">Sedang</string>
     <string name="preset_high">Tinggi</string>
-    <string name="preset_custom">Custom</string>
+    <string name="preset_custom">Kustom</string>
     <string name="preset_detected">Ponsel ini tampaknya %1$s (%2$s; %3$s, %4$d core cepat pada %5$d MHz, %6$.1f GB). Preset mengatur kualitas render, aturan panas dan beban GPU, multisampling, FSR, batas laju frame, dan mode memori rendah; ubah salah satunya sesudahnya dan preset terbaca Custom.</string>
     <string name="preset_gpu_unknown">GPU tidak diketahui</string>
     <string name="section_sound">Suara</string>
@@ -325,7 +325,7 @@
     <string name="section_files">File game</string>
     <string name="resolution">Resolusi layar: %1$d%%</string>
     <string name="resolution_hint">Berapa piksel yang digambar di layar, sebagai bagian dari layar itu. Layar memperbesar hasilnya. PES menggambar pada 1280×720 tetap, jadi ini terutama menukar ketajaman dengan baterai.</string>
-    <string name="render_scale">Skala render internal: %1$d%%</string>
+    <string name="render_scale">Skala render internal: %1$s</string>
     <string name="render_scale_hint" formatted="false">Menggambar pertandingan dari setengah 1280×720 konsol sampai tiga kali lipatnya, dalam langkah seperempat (PES17_SCALE). Di bawah 100% adegan digambar lebih kecil lalu direntangkan ke layar; di atas 100% digambar berlebih lalu diperkecil kembali. Keduanya membebani GPU atau menghematnya; biarkan 100% kecuali ponsel butuh gambar lebih ringan atau punya ruang untuk yang lebih tajam.</string>
     <string name="msaa">Tepi halus (multisampling)</string>
     <string name="msaa_hint">Menjaga garis lapangan yang tipis agar tidak terputus-putus. Ringan di sebagian besar ponsel; matikan jika pertandingan tersendat.</string>
@@ -821,8 +821,8 @@
     <string name="flick_rs_down">RS bawah</string>
     <string name="flick_rs_left">RS kiri</string>
     <string name="flick_rs_right">RS kanan</string>
-    <string name="bit_start">Start</string>
-    <string name="bit_select">Select</string>
+    <string name="bit_start">Mulai</string>
+    <string name="bit_select">Pilih</string>
     <string name="bit_dpad_up">D-Pad atas</string>
     <string name="bit_dpad_down">D-Pad bawah</string>
     <string name="bit_dpad_left">D-Pad kiri</string>
@@ -944,4 +944,15 @@
     <string name="save_pos_rwf">RWF</string>
     <string name="save_pos_ss">SS</string>
     <string name="save_pos_cf">CF</string>
+    <string name="install_choose_heading">Pilih cara memasang</string>
+    <string name="install_iso_title">Berkas image disk (.iso)</string>
+    <string name="install_iso_hint">Pilih berkas .iso PES 2017 Anda dengan pemilih sistem, atau telusuri penyimpanan ponsel. Hanya berkas yang dibutuhkan game yang disalin.</string>
+    <string name="install_folder_title">Folder game hasil ekstrak</string>
+    <string name="install_folder_hint">Pilih folder yang berisi default.xex dan arsip .cpk. Menyalin folder ke dalam aplikasi tidak memerlukan izin penyimpanan.</string>
+    <string name="act_fake_shot">Tembakan Palsu</string>
+    <string name="act_rt_hold">Tahan RT</string>
+    <string name="act_lt_hold">Tahan LT</string>
+    <string name="act_lb_hold">Tahan LB</string>
+    <string name="act_rb_hold">Tahan RB</string>
+    <string name="cpu_legacy_engine_missing">CPU ponsel ini tidak memiliki atomics LSE. Build ini tidak menyertakan mesin ARMv8.0 (libpes17_v8a.so), sehingga game tidak dapat dimulai; pasang build yang menyertakannya.</string>
 </resources>

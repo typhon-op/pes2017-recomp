@@ -96,6 +96,15 @@ data class SwipeAction(
     val holdMs: Long = SwipeSequence.HOLD_MS,
     /** A real trigger/bumper hold for the life of the gesture, not a pulse. */
     val holdThrough: Boolean = false,
+    /**
+     * The fake shot: shoot, then pass while the movement stick still points
+     * where the thumb had it. The sequence is fixed (SwipeSequence), and the
+     * stick direction is the one live at the moment the swipe was read.
+     */
+    val fakeShot: Boolean = false,
+    /** The movement stick's throw captured for [fakeShot], in the guest's axes. */
+    val shotX: Float = 0f,
+    val shotY: Float = 0f,
 ) {
     /**
      * Whether the direction sends anything. A modifier on its own counts: the
@@ -103,7 +112,7 @@ data class SwipeAction(
      * one bumper is a command even though it holds no face button.
      */
     val bound: Boolean
-        get() = bit != 0 || flick != SwipeFlick.NONE ||
+        get() = fakeShot || bit != 0 || flick != SwipeFlick.NONE ||
             (modifier != SwipeModifier.NONE && !doubleTap)
 
     /**
@@ -112,7 +121,7 @@ data class SwipeAction(
      * because a pass and a switch at once is a pass.
      */
     val switchPlayer: Boolean
-        get() = bit == 0 && modifier == SwipeModifier.LB && !doubleTap &&
+        get() = bit == 0 && modifier == SwipeModifier.LB && !doubleTap && !fakeShot &&
             flick == SwipeFlick.NONE && !holdThrough
 
     companion object {
@@ -142,6 +151,14 @@ data class SwipeAction(
         /** A full throw of one stick while [modifier] is held. */
         fun heldFlick(modifier: SwipeModifier, target: SwipeFlick): SwipeAction =
             SwipeAction(modifier = modifier, flick = target)
+
+        /**
+         * The fake shot, with the movement stick's throw at the moment the
+         * swipe was read. The direction is copied rather than read later,
+         * because the macro runs after the thumb has let go.
+         */
+        fun fakeShot(x: Float, y: Float): SwipeAction =
+            SwipeAction(fakeShot = true, shotX = x, shotY = y)
     }
 }
 
@@ -153,6 +170,9 @@ data class SwipeStep(
     val rightTrigger: Boolean = false,
     /** A stick this step holds at full deflection, or [SwipeFlick.NONE]. */
     val flick: SwipeFlick = SwipeFlick.NONE,
+    /** An arbitrary left-stick throw this step holds, or null for none. */
+    val leftX: Float? = null,
+    val leftY: Float? = null,
 )
 
 /**
@@ -187,12 +207,38 @@ object SwipeSequence {
     const val MIN_HOLD_MS = 30L
     const val MAX_HOLD_MS = 600L
 
+    // The fake shot's timeline, in milliseconds from the swipe: shoot down,
+    // shoot up, pass down with the stick still thrown, pass up, stick free.
+    // The gaps are the ones the move needs -- the title reads the shot before
+    // the pass, and the pass before the stick returns -- so they are not the
+    // generic MODIFIER_LEAD/HOLD beats.
+    const val FAKE_SHOT_RELEASE_MS = 35L
+    const val FAKE_SHOT_PASS_MS = 70L
+    const val FAKE_SHOT_PASS_UP_MS = 130L
+    const val FAKE_SHOT_STICK_FREE_MS = 220L
+
     fun steps(action: SwipeAction): List<SwipeStep> {
         if (!action.bound) return emptyList()
         // A hold-through binding is not a sequence: the finger owns the hold
         // (TouchOverlayView.applyLiveSwipe) and the lift is what ends it.
         // Scheduling steps for it would be exactly the repeated tap it is not.
         if (action.holdThrough) return emptyList()
+
+        // The fake shot is a fixed sequence, not a modifier plus a button: the
+        // shot is released before the pass goes down, and the stick stays
+        // thrown until the pass is up. Its dwell is its own, so holdMs does
+        // not move it.
+        if (action.fakeShot) {
+            val x = action.shotX
+            val y = action.shotY
+            return listOf(
+                SwipeStep(0L, NativeBridge.X),
+                SwipeStep(FAKE_SHOT_RELEASE_MS, 0),
+                SwipeStep(FAKE_SHOT_PASS_MS, NativeBridge.A, leftX = x, leftY = y),
+                SwipeStep(FAKE_SHOT_PASS_UP_MS, 0, leftX = x, leftY = y),
+                SwipeStep(FAKE_SHOT_STICK_FREE_MS, 0),
+            )
+        }
 
         val hold = action.holdMs.coerceIn(MIN_HOLD_MS, MAX_HOLD_MS)
 
@@ -263,14 +309,22 @@ class ComboHold {
     /** The stick a flick step is holding at full deflection, or NONE. */
     var flick = SwipeFlick.NONE
         private set
+    /** An arbitrary left-stick throw a step is holding, or null. */
+    var leftX: Float? = null
+        private set
+    var leftY: Float? = null
+        private set
 
-    val any: Boolean get() = buttons != 0 || leftTrigger || rightTrigger || flick != SwipeFlick.NONE
+    val any: Boolean get() = buttons != 0 || leftTrigger || rightTrigger ||
+        flick != SwipeFlick.NONE || leftX != null
 
     fun apply(step: SwipeStep) {
         buttons = step.buttons
         leftTrigger = step.leftTrigger
         rightTrigger = step.rightTrigger
         flick = step.flick
+        leftX = step.leftX
+        leftY = step.leftY
     }
 
     fun clear() {
@@ -278,6 +332,8 @@ class ComboHold {
         leftTrigger = false
         rightTrigger = false
         flick = SwipeFlick.NONE
+        leftX = null
+        leftY = null
     }
 }
 

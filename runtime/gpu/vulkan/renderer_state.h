@@ -645,12 +645,15 @@ namespace vk::renderer::detail
     }
     // The scene render scale for a surface this wide: full-frame surfaces only
     // (1152 and up -- the console's 1280-wide frame), so the shadow maps,
-    // effect buffers and kit compositions keep their sizes. Above 1x the multiplier
-    // is the player's own choice of size, so the quality slider and the heat rule
-    // are inert there (GraphicsOptions.sceneScaleApplies).
+    // effect buffers and kit compositions keep their sizes. It applies at every
+    // internal scale: at 1x and below it sizes the console's frame, and above 1x
+    // it sizes the scene the multiplier drew, on top of it. sceneScale is 1 by
+    // default above 1x (the app only sends a value there once the player has
+    // moved Match render quality themselves), so the same code leaves a default
+    // 2x untouched.
     inline float SceneScaleFor(uint32_t width)
     {
-        return (g.scale <= 1.0f && width >= 1152) ? g.sceneScale : 1.0f;
+        return (width >= 1152) ? g.sceneScale : 1.0f;
     }
 
     inline uint32_t FindMemory(uint32_t allowed, VkMemoryPropertyFlags want)

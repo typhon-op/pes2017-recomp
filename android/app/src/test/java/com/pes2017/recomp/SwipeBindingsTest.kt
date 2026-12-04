@@ -80,18 +80,19 @@ class SwipeBindingsTest {
         assertEquals(SwipeAction.held(SwipeModifier.RB, NativeBridge.Y), action("y", Swipe.LEFT))
         assertEquals(SwipeAction.held(SwipeModifier.RT, NativeBridge.Y), action("y", Swipe.RIGHT))
 
-        // Cross: early/deep, low (double tap), manual, controlled curl.
+        // Cross: early/deep, the R2 hold, manual, controlled curl. The down
+        // swipe is a real hold rather than the old low cross: R2 stays down for
+        // the whole gesture and no cross bit rides along with it.
         assertEquals(SwipeAction.held(SwipeModifier.LB, NativeBridge.B), action("b", Swipe.UP))
-        assertEquals(SwipeAction.double(NativeBridge.B), action("b", Swipe.DOWN))
+        assertEquals(SwipeAction.hold(SwipeModifier.RT), action("b", Swipe.DOWN))
         assertEquals(SwipeAction.held(SwipeModifier.LT, NativeBridge.B), action("b", Swipe.LEFT))
         assertEquals(SwipeAction.held(SwipeModifier.RT, NativeBridge.B), action("b", Swipe.RIGHT))
 
-        // Shoot: chip, finesse, the R2 hold, driven. The left swipe is the one
-        // direction that is a real hold rather than a tapped pair: R2 stays
-        // down for the whole gesture and no shoot bit rides along with it.
+        // Shoot: chip, finesse, the fake shot, driven. The left swipe plays the
+        // fixed X-then-A sequence with the movement stick still thrown.
         assertEquals(SwipeAction.held(SwipeModifier.LB, NativeBridge.X), action("x", Swipe.UP))
         assertEquals(SwipeAction.held(SwipeModifier.RT, NativeBridge.X), action("x", Swipe.DOWN))
-        assertEquals(SwipeAction.hold(SwipeModifier.RT), action("x", Swipe.LEFT))
+        assertEquals(SwipeAction.fakeShot(0f, 0f), action("x", Swipe.LEFT))
         assertEquals(SwipeAction.held(SwipeModifier.RB, NativeBridge.X), action("x", Swipe.RIGHT))
     }
 

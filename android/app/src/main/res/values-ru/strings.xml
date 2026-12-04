@@ -274,7 +274,7 @@
     <string name="section_files">Файлы игры</string>
     <string name="resolution">Разрешение экрана: %1$d %%</string>
     <string name="resolution_hint">Сколько пикселей рисуется на экране, как доля от него. Экран растягивает результат. PES рисует фиксированно в 1280×720, поэтому это в основном обмен чёткости на батарею.</string>
-    <string name="render_scale">Внутренний множитель рендеринга: %1$dx</string>
+    <string name="render_scale">Внутренний множитель рендеринга: %1$s</string>
     <string name="render_scale_hint">Рисует матч в 2x или 3x от консольных 1280×720 (PES17_SCALE). Требует много GPU; оставьте 1x, если у телефона нет запаса.</string>
     <string name="msaa">Сглаживание краёв (мультисэмплинг)</string>
     <string name="msaa_hint">Не даёт тонким линиям поля рассыпаться в пунктир. На большинстве телефонов дёшево; выключите, если матч подтормаживает.</string>
@@ -647,7 +647,7 @@
     <string name="stick_switch_manual">Вручную</string>
     <string name="stick_switch_manual_detail">Выбираете кнопкой MATCH/MENU</string>
     <string name="stick_switch_hint">Стик MATCH ускоряется, когда палец доходит до края. Стик MENU никогда не шлёт R1, поэтому меню не может поехать. В режиме «авто» переключатель двигается сам; нажатие на кнопку переопределяет его до следующего старта матча, паузы или меню.</string>
-    <string name="qg_scale_value">%1$dx</string>
+    <string name="qg_scale_value">%1$s</string>
     <string name="qg_scene_value">%1$d%%</string>
     <string name="qg_fps_value">%1$d FPS</string>
     <string name="allow_all_files">Разрешить доступ ко всем файлам</string>
@@ -870,4 +870,15 @@
     <string name="save_pos_rwf">RWF</string>
     <string name="save_pos_ss">SS</string>
     <string name="save_pos_cf">CF</string>
+    <string name="install_choose_heading">Как установить</string>
+    <string name="install_iso_title">Образ диска (.iso)</string>
+    <string name="install_iso_hint">Выберите свой файл .iso PES 2017 через системный выбор или найдите его в памяти телефона. Копируются только нужные игре файлы.</string>
+    <string name="install_folder_title">Распакованная папка игры</string>
+    <string name="install_folder_hint">Выберите папку с default.xex и архивами .cpk. Копирование папки в приложение не требует разрешения на доступ к памяти.</string>
+    <string name="act_fake_shot">Финт ударом</string>
+    <string name="act_rt_hold">Удержание RT</string>
+    <string name="act_lt_hold">Удержание LT</string>
+    <string name="act_lb_hold">Удержание LB</string>
+    <string name="act_rb_hold">Удержание RB</string>
+    <string name="cpu_legacy_engine_missing">В процессоре этого телефона нет LSE-атомиков. В этой сборке нет движка ARMv8.0 (libpes17_v8a.so), поэтому игра не запустится; установите сборку с ним.</string>
 </resources>

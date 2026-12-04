@@ -153,6 +153,10 @@ object DeviceProfile {
 
     fun apply(prefs: Prefs, tier: Tier) {
         val p = preset(tier)
+        // A preset's scene percentage is calibrated at 1x. Above 1x it is not
+        // sent until the player moves the control themselves, so choosing a
+        // preset cannot quietly shrink a 2x picture.
+        prefs.sceneScaleExplicit = false
         prefs.sceneScalePercent = p.sceneScalePercent
         prefs.multisampling = p.multisampling
         prefs.fsr = p.fsr

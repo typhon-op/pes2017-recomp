@@ -341,6 +341,36 @@ class TouchTraceGateTest {
         assertTrue(trace.state(1_050L, 0, 0, 0, 0f, 0f, 0f, 0f) != null)
     }
 
+    // ---- the fake shot -------------------------------------------------------
+
+    @Test
+    fun theFakeShotKeepsTheExactTimeline() {
+        val steps = SwipeSequence.steps(SwipeAction.fakeShot(-0.3f, 0.8f))
+        assertEquals(listOf(0L, 35L, 70L, 130L, 220L), steps.map { it.delayMs })
+        assertEquals(listOf(NativeBridge.X, 0, NativeBridge.A, 0, 0), steps.map { it.buttons })
+        // The stick is thrown with the pass and held until the pass is up; the
+        // last step puts it back.
+        assertEquals(listOf(null, null, -0.3f, -0.3f, null), steps.map { it.leftX })
+        assertEquals(listOf(null, null, 0.8f, 0.8f, null), steps.map { it.leftY })
+    }
+
+    @Test
+    fun theFakeShotOwnsItsGesture() {
+        val shot = SwipeAction.fakeShot(0f, 1f)
+        assertTrue(shot.bound)
+        assertFalse("a fake shot is not the player switch", shot.switchPlayer)
+        assertFalse("it is not a hold-through", shot.holdThrough)
+    }
+
+    @Test
+    fun aTriggerHoldSchedulesNothingAndPressesNoButton() {
+        val hold = SwipeAction.hold(SwipeModifier.RT)
+        assertTrue(hold.bound)
+        assertTrue(hold.holdThrough)
+        assertTrue(SwipeSequence.steps(hold).isEmpty())
+        assertEquals(0, hold.bit)
+    }
+
     @Test
     fun aSwipeLineNamesTheBitsItSends() {
         val held = TouchTraceGate.swipe(

@@ -181,6 +181,14 @@ class TouchOverlayView @JvmOverloads constructor(
     // are two commands the title hears in order, never two timers overwriting
     // each other on the same d-pad.
     private val combo = ComboHold()
+
+    /**
+     * A fake shot is playing: the sequence owns the pad's buttons and movement
+     * stick until its last step, so a thumb on another control cannot land in
+     * the middle of the shot-then-pass pair. Cleared by the pump that empties
+     * the queue and by every cancellation.
+     */
+    private var fakeShotActive = false
     private val macro = MacroSequencer()
     private val macroPump = Runnable { pumpMacro() }
     // Every source that wants a virtual button down, merged instead of written
@@ -1160,6 +1168,24 @@ class TouchOverlayView @JvmOverloads constructor(
             if (NativeBridge.skillStick) NativeBridge.nativeSkillEnd()
             return
         }
+        // The fake shot's sequence is the whole input for its 220 ms. Other
+        // thumbs are not heard and the presses they made while it played are
+        // dropped, so the shot, the pass and the stick are exactly the ones the
+        // binding asked for. Nothing is held afterwards: the last step clears
+        // everything. The next push after the queue empties is ordinary again.
+        if (fakeShotActive) {
+            pendingSwipes = 0
+            buttons = combo.buttons
+            leftTrigger = if (combo.leftTrigger) 255 else 0
+            rightTrigger = if (combo.rightTrigger) 255 else 0
+            if (NativeBridge.isLoaded()) {
+                NativeBridge.nativeTouchState(
+                    buttons, leftTrigger, rightTrigger,
+                    combo.leftX ?: 0f, combo.leftY ?: 0f, 0f, 0f,
+                )
+            }
+            return
+        }
         val rawLx = leftX.coerceIn(-1f, 1f); val rawLy = leftY.coerceIn(-1f, 1f)
         var lx = rawLx; var ly = rawLy
         var rx = rightStick.rightX(); var ry = rightStick.rightY()
@@ -1208,6 +1234,12 @@ class TouchOverlayView @JvmOverloads constructor(
                 ry = combo.flick.y
             }
         }
+        // The fake shot's stick: an arbitrary throw held across the pass, on the
+        // left stick only. It replaces the thumb's value for as long as the
+        // step says so, and the step that clears it puts the thumb back in
+        // charge.
+        combo.leftX?.let { lx = it }
+        combo.leftY?.let { ly = it }
         // Sprint from the MATCH stick's rim: a thumb all the way out runs until
         // it comes back inside the latch's release point. The switch above the
         // socket is the authority, not a guess at what the title is doing -- the
@@ -1955,6 +1987,15 @@ class TouchOverlayView @JvmOverloads constructor(
      */
     private fun emitSwipe(action: SwipeAction) {
         if (!action.bound) return
+        // The fake shot is the one binding that needs the movement stick's
+        // throw, and it has to be read now: by the time the sequence reaches
+        // the pass the thumb may have let go of the stick it was aiming with.
+        val shot = if (action.fakeShot) {
+            val stick = stickPositions[MOVE_STICK]
+            action.copy(shotX = stick?.get(0) ?: 0f, shotY = stick?.get(1) ?: 0f)
+        } else {
+            action
+        }
         // A hold-through binding has no steps to schedule: the modifier went
         // down as soon as the direction was recognised, and the lift releases
         // it. Emitting a sequence here would be the repeated tap it is not.
@@ -1963,14 +2004,18 @@ class TouchOverlayView @JvmOverloads constructor(
         // it -- a held modifier, a double tap, a stick throw, or a dwell the
         // binding asked for -- is a sequence of held states.
         if (action.modifier == SwipeModifier.NONE && !action.doubleTap &&
-            action.flick == SwipeFlick.NONE && action.holdMs == SwipeSequence.HOLD_MS
+            action.flick == SwipeFlick.NONE && action.holdMs == SwipeSequence.HOLD_MS &&
+            !action.fakeShot
         ) {
             pendingSwipes = pendingSwipes or action.bit
             return
         }
+        // The fake shot owns the pad for its 220 ms: its whole point is that the
+        // shot, then the pass, arrive in that order and nothing between them.
+        if (shot.fakeShot) fakeShotActive = true
         // Queued behind whatever is still playing, with a beat between the two,
         // so the tail of one sequence and the head of the next cannot interleave.
-        macro.enqueue(action, SystemClock.uptimeMillis())
+        macro.enqueue(shot, SystemClock.uptimeMillis())
         scheduleMacro()
     }
 
@@ -1998,8 +2043,11 @@ class TouchOverlayView @JvmOverloads constructor(
             scheduleMacro()
         } else if (combo.any) {
             combo.clear()
+            fakeShotActive = false
             if (NativeBridge.isLoaded()) pushState()
             invalidate()
+        } else {
+            fakeShotActive = false
         }
     }
 
@@ -2013,6 +2061,7 @@ class TouchOverlayView @JvmOverloads constructor(
         removeCallbacks(macroPump)
         macro.clear()
         combo.clear()
+        fakeShotActive = false
     }
 
     /** The arms every finger on this d-pad is holding. */
@@ -2790,7 +2839,7 @@ class TouchOverlayView @JvmOverloads constructor(
         if (animateEffects(effectsNow)) postInvalidateOnAnimation()
         // The diagnostic overlay is not part of the pad: it is drawn over it,
         // and only when the pause menu's row has asked for it.
-        if (!editing && prefs.skillDebugHud) drawSkillHud(canvas)
+
         noteDrawCost(System.nanoTime() - drawStart)
     }
 

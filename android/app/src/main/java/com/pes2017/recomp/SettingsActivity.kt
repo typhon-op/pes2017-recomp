@@ -107,7 +107,9 @@ class SettingsActivity : AppCompatActivity() {
         bar(R.id.scene_scale, R.id.scene_scale_label, GraphicsOptions.SCENE_PERCENT.size - 1,
             GraphicsOptions.SCENE_PERCENT.indexOf(prefs.sceneScalePercent),
             { getString(R.string.scene_scale, GraphicsOptions.SCENE_PERCENT[it]) }) {
-            prefs.sceneScalePercent = GraphicsOptions.SCENE_PERCENT[it]; presetTouched()
+            prefs.sceneScalePercent = GraphicsOptions.SCENE_PERCENT[it]
+            prefs.sceneScaleExplicit = true
+            presetTouched()
         }
         switch(R.id.msaa, prefs.multisampling) { prefs.multisampling = it; presetTouched() }
         switch(R.id.fsr, prefs.fsr) { prefs.fsr = it; presetTouched() }
@@ -243,10 +245,11 @@ class SettingsActivity : AppCompatActivity() {
         // stops on exactly those values, and the value it prints is the one saved.
         bar(R.id.render_scale, R.id.render_scale_label, GraphicsOptions.INTERNAL_SCALE.size - 1,
             GraphicsOptions.INTERNAL_SCALE.indexOf(prefs.renderScale),
-            { getString(R.string.render_scale, GraphicsOptions.INTERNAL_SCALE[it]) }) {
+            { getString(R.string.render_scale, GraphicsOptions.scaleLabel(GraphicsOptions.INTERNAL_SCALE[it])) }) {
             prefs.renderScale = GraphicsOptions.INTERNAL_SCALE[it]
-            // Above 1x the multiplier sets the scene's size itself, so the two controls
-            // that move it follow the multiplier rather than look live while ignored.
+            // The scene size is read at every scale now, but the hint under the
+            // rows still names the default, so keep the page in step with the
+            // saved value.
             showSceneScaleOptions()
         }
         switch(R.id.load_scale, prefs.loadScale) { prefs.loadScale = it; presetTouched() }
@@ -890,10 +893,9 @@ class SettingsActivity : AppCompatActivity() {
 
     /**
      * Match render quality and Lower quality when hot both move the scene's drawn size
-     * (PES17_SCENE_SCALE, PES17_HEAT_SCALE), which the runtime reads only at 1x internal
-     * resolution and below: above 1x the multiplier sets that size itself. They stay on the page
-     * -- dimmed, with the reason under them -- rather than vanish or look live while ignored,
-     * as the 30 FPS refresh choice does while frame generation owns 60 Hz.
+     * (PES17_SCENE_SCALE, PES17_HEAT_SCALE). The runtime reads both at every internal scale
+     * now: above 1x the scene size is applied on top of the multiplier. They stay live on the
+     * page; at the default 100% the scene scale changes nothing.
      */
     private fun showSceneScaleOptions() {
         val applies = GraphicsOptions.sceneScaleApplies(prefs.renderScale)

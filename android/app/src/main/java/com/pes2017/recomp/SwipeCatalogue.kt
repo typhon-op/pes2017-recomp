@@ -66,6 +66,14 @@ object SwipeCatalogue {
         SwipeAction.hold(SwipeModifier.LT),
     )
 
+    /**
+     * The fake shot, as a bindable command of its own. It is a fixed sequence
+     * rather than a button pair, so it gets its own heading rather than sitting
+     * among the modifiers; the stick direction is read when the gesture
+     * happens, never stored in the binding.
+     */
+    val fakeShots: List<SwipeAction> = listOf(SwipeAction.fakeShot(0f, 0f))
+
     /** A full throw of either stick, on its own. */
     val flicks: List<SwipeAction> = STICK_FLICKS.map { SwipeAction.flick(it) }
 
@@ -84,6 +92,7 @@ object SwipeCatalogue {
         Group(R.string.swipe_group_doubles, doubles),
         Group(R.string.swipe_group_modifiers, modifiers),
         Group(R.string.swipe_group_holds, holds),
+        Group(R.string.act_fake_shot, fakeShots),
         Group(R.string.swipe_group_sticks, flicks),
         Group(R.string.swipe_group_modifier_sticks, modifierFlicks),
     )

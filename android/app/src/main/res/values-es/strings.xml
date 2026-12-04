@@ -274,7 +274,7 @@
     <string name="section_files">Archivos del juego</string>
     <string name="resolution">Resolución de pantalla: %1$d %%</string>
     <string name="resolution_hint">Cuántos píxeles se dibujan en pantalla, como parte de ella. La pantalla escala el resultado. PES dibuja a 1280×720 fijos, así que esto cambia sobre todo nitidez por batería.</string>
-    <string name="render_scale">Multiplicador de renderizado interno: %1$dx</string>
+    <string name="render_scale">Multiplicador de renderizado interno: %1$s</string>
     <string name="render_scale_hint">Dibuja el partido a 2x o 3x el 1280×720 de la consola (PES17_SCALE). Necesita mucha GPU; déjalo en 1x salvo que el móvil vaya sobrado.</string>
     <string name="msaa">Bordes suaves (multisampling)</string>
     <string name="msaa_hint">Evita que las líneas finas del campo se rompan en guiones. Barato en la mayoría de móviles; desactívalo si el partido da tirones.</string>
@@ -647,7 +647,7 @@
     <string name="stick_switch_manual">Manual</string>
     <string name="stick_switch_manual_detail">Lo eliges con el botón MATCH/MENU</string>
     <string name="stick_switch_hint">El stick MATCH esprinta cuando el pulgar llega al borde. El stick MENU no envía R1, así que no puede desplazar un menú. En automático el cambio se mueve solo; un toque en el botón lo anula hasta el próximo saque de centro, pausa o menú.</string>
-    <string name="qg_scale_value">%1$dx</string>
+    <string name="qg_scale_value">%1$s</string>
     <string name="qg_scene_value">%1$d%%</string>
     <string name="qg_fps_value">%1$d FPS</string>
     <string name="allow_all_files">Permitir el acceso a todos los archivos</string>
@@ -870,4 +870,15 @@
     <string name="save_pos_rwf">RWF</string>
     <string name="save_pos_ss">SS</string>
     <string name="save_pos_cf">CF</string>
+    <string name="install_choose_heading">Elige cómo instalar</string>
+    <string name="install_iso_title">Imagen de disco (.iso)</string>
+    <string name="install_iso_hint">Elige tu archivo .iso de PES 2017 con el selector del sistema o búscalo en el almacenamiento del teléfono. Solo se copian los archivos que el juego necesita.</string>
+    <string name="install_folder_title">Carpeta del juego extraída</string>
+    <string name="install_folder_hint">Elige la carpeta que contiene default.xex y los archivos .cpk. Copiar una carpeta en la aplicación no necesita permiso de almacenamiento.</string>
+    <string name="act_fake_shot">Tiro falso</string>
+    <string name="act_rt_hold">Mantener RT</string>
+    <string name="act_lt_hold">Mantener LT</string>
+    <string name="act_lb_hold">Mantener LB</string>
+    <string name="act_rb_hold">Mantener RB</string>
+    <string name="cpu_legacy_engine_missing">La CPU de este teléfono no tiene atomics LSE. Esta compilación no incluye el motor ARMv8.0 (libpes17_v8a.so), así que el juego no puede iniciarse; instala una compilación que lo incluya.</string>
 </resources>

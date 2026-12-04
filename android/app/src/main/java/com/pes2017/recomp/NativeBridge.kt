@@ -26,15 +26,15 @@ object NativeBridge {
     @Synchronized
     fun load(context: Context? = null): Boolean {
         if (loaded) return true
-        // The library is built for ARMv8.2-A (inline LSE atomics for the guest's
-        // lwarx/stwcx., fp16, dot product). On an older core the first such
-        // instruction is SIGILL inside loadLibrary, which no catch below sees, so
-        // the CPU is checked first and the launcher says why.
-        missingCpuFeature()?.let { feature ->
-            loadError = context?.getString(R.string.cpu_missing_feature, feature)
-                ?: "This phone's CPU lacks $feature (ARMv8.2-A is required)"
-            return false
-        }
+        // Two engines, one decision. The optimized library is built for
+        // ARMv8.2-A (LSE atomics for the guest's lwarx/stwcx., fp16, dot
+        // product); on a CPU whose /proc/cpuinfo lacks those the first such
+        // instruction is SIGILL inside loadLibrary, which no catch below sees,
+        // so the ARMv8.0-A build (libpes17_v8a.so) is loaded instead. It is
+        // the same sources, built without LSE, and only older cores ever load
+        // it: the Snapdragon path is still the optimized library, untouched.
+        val missing = missingCpuFeature()
+        val library = if (missing == null) "pes17" else "pes17_v8a"
         // The pause menu's find-a-game-state tool reads the write watch's fault
         // lines back out of game.log (StateCapture). A log line that repeats is
         // written once and then counted (runtime/log.h, Repeat), and every fault
@@ -43,11 +43,20 @@ object NativeBridge {
         // first log line, so this is the only moment it can be set.
         runCatching { android.system.Os.setenv("PES17_LOG_ALL", "1", true) }
         return try {
-            System.loadLibrary("pes17")
+            System.loadLibrary(library)
             loaded = true
             true
         } catch (error: Throwable) {
-            loadError = error.message ?: error.toString()
+            // A missing pes17_v8a is the one failure this can meet that the
+            // player can act on: the apk carries no ARMv8.0 build, so this
+            // phone cannot run the optimized one. Say that, rather than a
+            // linker error that names a file nobody can install.
+            loadError = if (missing != null) {
+                context?.getString(R.string.cpu_legacy_engine_missing)
+                    ?: "This phone's CPU has no LSE atomics, and this build has no ARMv8.0 engine."
+            } else {
+                error.message ?: error.toString()
+            }
             false
         }
     }

@@ -45,6 +45,13 @@ object ControlVocabulary {
         "manual through ball" -> R.string.act_manual_through
         "lofted through ball" -> R.string.act_lofted_through
         "controlled through ball" -> R.string.act_controlled_through
+        // The fake shot and a real trigger/bumper hold: names of their own, not
+        // a button pair, and translated whole so the word order can differ.
+        "fake shot" -> R.string.act_fake_shot
+        "rt hold" -> R.string.act_rt_hold
+        "lt hold" -> R.string.act_lt_hold
+        "lb hold" -> R.string.act_lb_hold
+        "rb hold" -> R.string.act_rb_hold
         // The tactical button's four arms.
         "attack 1" -> R.string.act_attack_1
         "attack 2" -> R.string.act_attack_2

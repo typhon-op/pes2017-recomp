@@ -274,7 +274,7 @@
     <string name="section_files">ملفات اللعبة</string>
     <string name="resolution">دقة العرض: %1$d %%</string>
     <string name="resolution_hint">عدد البكسلات المرسومة على الشاشة كنسبة منها. تكبّر الشاشة النتيجة. يرسم PES بدقة ثابتة 1280×720، لذا يقايض هذا الحدة بالبطارية غالبًا.</string>
-    <string name="render_scale">مضاعف العرض الداخلي: %1$dx</string>
+    <string name="render_scale">مضاعف العرض الداخلي: %1$s</string>
     <string name="render_scale_hint">يرسم المباراة بدقة 2x أو 3x من 1280×720 الخاصة بالمنصة (PES17_SCALE). يحتاج بطاقة قوية؛ اتركه 1x إلا إذا كان الهاتف يملك فائضًا.</string>
     <string name="msaa">حواف ناعمة (مضاعفة العينات)</string>
     <string name="msaa_hint">يمنع خطوط الملعب الرفيعة من التقطّع إلى شُرط. غير مكلف على معظم الهواتف؛ أوقفه إذا تعثّرت المباراة.</string>
@@ -647,7 +647,7 @@
     <string name="stick_switch_manual">يدوي</string>
     <string name="stick_switch_manual_detail">تختارها بزر MATCH/MENU</string>
     <string name="stick_switch_hint">عصا MATCH تركض عندما يبلغ الإبهام الحافة. وعصا MENU لا ترسل R1 أبدًا، فلا يمكن أن تُمرَّر قائمة بها. في الوضع التلقائي يتحرك المفتاح وحده؛ ولمسة على الزر تجاوز ذلك حتى بداية المباراة التالية أو الإيقاف التالي أو القائمة التالية.</string>
-    <string name="qg_scale_value">%1$dx</string>
+    <string name="qg_scale_value">%1$s</string>
     <string name="qg_scene_value">%1$d%%</string>
     <string name="qg_fps_value">%1$d FPS</string>
     <string name="allow_all_files">السماح بالوصول إلى جميع الملفات</string>
@@ -870,4 +870,15 @@
     <string name="save_pos_rwf">RWF</string>
     <string name="save_pos_ss">SS</string>
     <string name="save_pos_cf">CF</string>
+    <string name="install_choose_heading">اختر طريقة التثبيت</string>
+    <string name="install_iso_title">صورة القرص (.iso)</string>
+    <string name="install_iso_hint">اختر ملف .iso الخاص بـ PES 2017 عبر منتقي النظام، أو تصفّح ذاكرة الهاتف للعثور عليه. لا تُنسخ إلا الملفات التي تحتاجها اللعبة.</string>
+    <string name="install_folder_title">مجلد اللعبة المستخرج</string>
+    <string name="install_folder_hint">اختر المجلد الذي يحتوي على default.xex وأرشيفات .cpk. نسخ مجلد إلى التطبيق لا يحتاج إلى إذن التخزين.</string>
+    <string name="act_fake_shot">تسديدة خادعة</string>
+    <string name="act_rt_hold">استمرار RT</string>
+    <string name="act_lt_hold">استمرار LT</string>
+    <string name="act_lb_hold">استمرار LB</string>
+    <string name="act_rb_hold">استمرار RB</string>
+    <string name="cpu_legacy_engine_missing">لا يدعم معالج هذا الهاتف عمليات LSE الذرية. لا تتضمن هذه النسخة محرك ARMv8.0 (libpes17_v8a.so)، لذا لا يمكن تشغيل اللعبة؛ ثبّت نسخة تتضمنه.</string>
 </resources>

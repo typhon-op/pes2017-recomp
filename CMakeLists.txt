@@ -7,7 +7,20 @@ project(pes2017recomp CXX)
 # the app checks /proc/cpuinfo before loading (NativeBridge.kt). Turn off for a
 # build that must run on ARMv8.0 cores.
 option(PES_ARMV82 "Build for ARMv8.2-A (LSE atomics, fp16, dotprod) on Android" ON)
-if(ANDROID AND PES_ARMV82)
+# The compatibility build: ARMv8.0-A, no LSE. On a pre-LSE core (Helio/Mali
+# phones before ARMv8.2) every guest lwarx/stwcx. would otherwise be an LSE
+# instruction the CPU cannot execute. The same sources build into a second
+# library named pes17_v8a, which the app loads only on a CPU /proc/cpuinfo says
+# has no atomics; the optimized library is what every other phone loads, so
+# nothing about the Snapdragon path changes. Build it with
+#   -DPES17_ARMV80=ON -DPES17_LIB_NAME=pes17_v8a
+# (build.sh does this in a second build directory: PES17_LEGACY_VARIANT=1).
+option(PES17_ARMV80 "Build for ARMv8.0-A (no LSE/fp16/dotprod), for pre-ARMv8.2 cores" OFF)
+set(PES17_LIB_NAME "pes17" CACHE STRING "Output name of the Android library (pes17, or pes17_v8a for the ARMv8.0 build)")
+if(ANDROID AND PES17_ARMV80)
+    string(APPEND CMAKE_C_FLAGS " -march=armv8-a")
+    string(APPEND CMAKE_CXX_FLAGS " -march=armv8-a")
+elseif(ANDROID AND PES_ARMV82)
     string(APPEND CMAKE_C_FLAGS " -march=armv8.2-a+fp16+dotprod")
     string(APPEND CMAKE_CXX_FLAGS " -march=armv8.2-a+fp16+dotprod")
 endif()
@@ -168,6 +181,12 @@ else()
         "${CMAKE_SOURCE_DIR}/runtime/online/service.cpp"
         ${PES17_ONLINE_SOURCES}
         "${PES17_PPC_DIR}/stubs_generated.cpp")
+endif()
+# The output name alone changes: every target, definition and include below
+# still belongs to `pes17`, so the ARMv8.0 build is the same target in another
+# build directory, written as libpes17_v8a.so.
+if(ANDROID)
+    set_target_properties(pes17 PROPERTIES OUTPUT_NAME "${PES17_LIB_NAME}")
 endif()
 target_link_libraries(pes17 PRIVATE ppc_recomp)
 # ppc_recomp_shared.h declares a function taking uint8_t before every includer has <cstdint>.

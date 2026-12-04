@@ -31,13 +31,25 @@ class GraphicsOptionsTest {
     }
 
     @Test
-    fun sceneQualityOnlyAppliesAtOneXOrBelow() {
-        // PES17_SCENE_SCALE and PES17_HEAT_SCALE are read only up to PES17_SCALE=1: above
-        // 1x the multiplier sets the scene's size, so both pages disable those controls.
-        assertTrue(GraphicsOptions.sceneScaleApplies(50))
-        assertTrue(GraphicsOptions.sceneScaleApplies(100))
-        assertFalse(GraphicsOptions.sceneScaleApplies(125))
-        assertFalse(GraphicsOptions.sceneScaleApplies(150))
+    fun sceneQualityAppliesAtEveryScale() {
+        // PES17_SCENE_SCALE and PES17_HEAT_SCALE are read at every PES17_SCALE now:
+        // at 1x and below they size the console's frame, above 1x the scene on
+        // top of the multiplier. So neither page disables those controls.
+        for (scale in GraphicsOptions.INTERNAL_SCALE) {
+            assertTrue("scene scale must apply at $scale%", GraphicsOptions.sceneScaleApplies(scale))
+        }
+    }
+
+    @Test
+    fun internalScaleReadsAsMultipliers() {
+        // Appearance only: the stored percentages do not change, the label does.
+        assertEquals("0.5x", GraphicsOptions.scaleLabel(50))
+        assertEquals("0.75x", GraphicsOptions.scaleLabel(75))
+        assertEquals("1x", GraphicsOptions.scaleLabel(100))
+        assertEquals("1.25x", GraphicsOptions.scaleLabel(125))
+        assertEquals("1.5x", GraphicsOptions.scaleLabel(150))
+        assertEquals("2x", GraphicsOptions.scaleLabel(200))
+        assertEquals("3x", GraphicsOptions.scaleLabel(300))
     }
 
     @Test

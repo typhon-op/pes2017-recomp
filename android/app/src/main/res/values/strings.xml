@@ -24,7 +24,7 @@
     <!-- The value column of the three rows above. They are format strings on
          purpose, and a name is never one, so "%1$DX", "%1$D%%" and "%1$D"
          cannot reach the player as text; they read "150%", "75%" and "45 FPS". -->
-    <string name="qg_scale_value">%1$d%%</string>
+    <string name="qg_scale_value">%1$s</string>
     <string name="qg_scene_value">%1$d%%</string>
     <string name="qg_fps_value">%1$d FPS</string>
     <string name="qg_msaa">Anti-aliasing (MSAA)</string>
@@ -382,7 +382,7 @@
     <string name="section_files">Game files</string>
     <string name="resolution">Display resolution: %1$d%%</string>
     <string name="resolution_hint">How many pixels are drawn on the screen, as a share of it. The display scales the result up. PES draws at a fixed 1280\u00d7720, so this mostly trades sharpness for battery.</string>
-    <string name="render_scale">Internal render scale: %1$d%%</string>
+    <string name="render_scale">Internal render scale: %1$s</string>
     <string name="render_scale_hint">Draws the match at half the console\u2019s 1280\u00d7720 up to three times it, in quarter steps (PES17_SCALE). Below 100% the scene is drawn smaller and stretched to the screen; above 100% it is supersampled and shrunk back. Both need GPU or save it; leave at 100% unless the phone needs the lighter picture or has room for the sharper one.</string>
     <string name="msaa">Smooth edges (multisampling)</string>
     <string name="msaa_hint">Keeps thin pitch lines from breaking into dashes. Cheap on most phones; turn it off if the match stutters.</string>
@@ -1115,4 +1115,15 @@
     <string name="save_pos_rwf">RWF</string>
     <string name="save_pos_ss">SS</string>
     <string name="save_pos_cf">CF</string>
+    <string name="install_choose_heading">Choose how to install</string>
+    <string name="install_iso_title">Disc image (.iso)</string>
+    <string name="install_iso_hint">Pick your PES 2017 .iso with the system picker, or browse the phone’s storage for it. Only the files the game needs are copied.</string>
+    <string name="install_folder_title">Extracted game folder</string>
+    <string name="install_folder_hint">Pick the folder that holds default.xex and the .cpk archives. Copying a folder into the app needs no storage permission.</string>
+    <string name="act_fake_shot">Fake Shot</string>
+    <string name="act_rt_hold">RT Hold</string>
+    <string name="act_lt_hold">LT Hold</string>
+    <string name="act_lb_hold">LB Hold</string>
+    <string name="act_rb_hold">RB Hold</string>
+    <string name="cpu_legacy_engine_missing">This phone\'s CPU has no LSE atomics. This build has no ARMv8.0 engine (libpes17_v8a.so), so the game cannot start; install a build that includes it.</string>
 </resources>

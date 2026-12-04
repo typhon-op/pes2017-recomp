@@ -10,6 +10,10 @@
 #       reservation, cr). aggressive adds skip_lr/skip_msr and non-volatile/argument
 #       locals (-31%) and is only for a build whose guest code has been validated.
 #   RECOMPILE_ONLY=1   stop once ppc/ is generated and checked (step 7)
+#   PES17_LEGACY_VARIANT=1  also build the ARMv8.0-A engine as libpes17_v8a.so,
+#       for phones without LSE atomics (Helio/Mali, pre-ARMv8.2). The optimized
+#       libpes17.so is still built; the app loads the baseline one only when
+#       /proc/cpuinfo says the CPU has no atomics.
 #   JOBS=<n>           parallel compile jobs;  CCACHE=1 uses ccache when installed
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")" && pwd); cd "$ROOT"
@@ -104,4 +108,21 @@ cmake -S . -B build-android -G Ninja -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/an
     || { tail -15 logs-cmake.txt; echo "cmake failed (logs-cmake.txt)"; exit 1; }
 ninja -C build-android -j"$JOBS" pes17
 ls -la build-android/libpes17.so
+
+# The compatibility engine: the same sources, ARMv8.0-A, no LSE. It is a second
+# build directory so the optimized objects are never reconfigured; the app
+# loads this library only on a CPU without atomics. Packaged side by side with
+# libpes17.so, it costs run time nothing on a phone that never loads it.
+if [ "${PES17_LEGACY_VARIANT:-0}" = 1 ]; then
+    echo "==> 9. ARMv8.0-A engine for pre-LSE CPUs (libpes17_v8a.so)"
+    cmake -S . -B build-android-v8a -G Ninja -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
+          -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DANDROID_STL=c++_shared \
+          -DPES17_DIAGNOSTICS=OFF -DPES17_USE_SDL=OFF -DCMAKE_BUILD_TYPE=Release \
+          -DPES17_ARMV80=ON -DPES17_LIB_NAME=pes17_v8a \
+          -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG" $LAUNCH >logs-cmake-v8a.txt 2>&1 \
+        || { tail -15 logs-cmake-v8a.txt; echo "cmake failed (logs-cmake-v8a.txt)"; exit 1; }
+    ninja -C build-android-v8a -j"$JOBS" pes17
+    ls -la build-android-v8a/libpes17_v8a.so
+fi
 tools/verify_android_libs.sh build-android/libpes17.so
+tools/verify_android_libs.sh build-android-v8a/libpes17_v8a.so 2>/dev/null || true

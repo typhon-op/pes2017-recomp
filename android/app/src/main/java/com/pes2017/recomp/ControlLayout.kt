@@ -317,6 +317,15 @@ data class ControlElement(
     var swipeLeftHoldThrough: Boolean = false,
     var swipeRightHoldThrough: Boolean = false,
     /**
+     * A direction bound to the fake shot, written as `"fs": true`. The stick
+     * direction is not part of the binding: it is read from the movement stick
+     * at the moment the swipe happens, so a saved pad cannot pin one.
+     */
+    var swipeUpFakeShot: Boolean = false,
+    var swipeDownFakeShot: Boolean = false,
+    var swipeLeftFakeShot: Boolean = false,
+    var swipeRightFakeShot: Boolean = false,
+    /**
      * What a skill button plays in each sector, as an index into [SkillCatalog],
      * or -1 for a sector with no move. The order is the wheel's: 0 right, then
      * anticlockwise (up, left, down). Every skill button has its own array, so
@@ -471,13 +480,13 @@ data class ControlElement(
     /** Everything one swipe direction sends: its bit, its modifier, its tap count. */
     internal fun swipeAction(direction: Swipe): SwipeAction = when (direction) {
         Swipe.UP -> SwipeAction(swipeUp, swipeUpMod, swipeUpDouble, swipeUpFlick,
-            holdThrough = swipeUpHoldThrough)
+            holdThrough = swipeUpHoldThrough, fakeShot = swipeUpFakeShot)
         Swipe.DOWN -> SwipeAction(swipeDown, swipeDownMod, swipeDownDouble, swipeDownFlick,
-            holdThrough = swipeDownHoldThrough)
+            holdThrough = swipeDownHoldThrough, fakeShot = swipeDownFakeShot)
         Swipe.LEFT -> SwipeAction(swipeLeft, swipeLeftMod, swipeLeftDouble, swipeLeftFlick,
-            holdThrough = swipeLeftHoldThrough)
+            holdThrough = swipeLeftHoldThrough, fakeShot = swipeLeftFakeShot)
         Swipe.RIGHT -> SwipeAction(swipeRight, swipeRightMod, swipeRightDouble, swipeRightFlick,
-            holdThrough = swipeRightHoldThrough)
+            holdThrough = swipeRightHoldThrough, fakeShot = swipeRightFakeShot)
         Swipe.NONE -> SwipeAction(swipeTap)
     }
 
@@ -487,17 +496,17 @@ data class ControlElement(
             Swipe.UP -> {
                 swipeUp = action.bit; swipeUpMod = action.modifier
                 swipeUpDouble = action.doubleTap; swipeUpFlick = action.flick
-                swipeUpHoldThrough = action.holdThrough
+                swipeUpHoldThrough = action.holdThrough; swipeUpFakeShot = action.fakeShot
             }
             Swipe.DOWN -> {
                 swipeDown = action.bit; swipeDownMod = action.modifier
                 swipeDownDouble = action.doubleTap; swipeDownFlick = action.flick
-                swipeDownHoldThrough = action.holdThrough
+                swipeDownHoldThrough = action.holdThrough; swipeDownFakeShot = action.fakeShot
             }
             Swipe.LEFT -> {
                 swipeLeft = action.bit; swipeLeftMod = action.modifier
                 swipeLeftDouble = action.doubleTap; swipeLeftFlick = action.flick
-                swipeLeftHoldThrough = action.holdThrough
+                swipeLeftHoldThrough = action.holdThrough; swipeLeftFakeShot = action.fakeShot
             }
             Swipe.RIGHT -> {
                 swipeRight = action.bit; swipeRightMod = action.modifier
@@ -657,6 +666,7 @@ class ControlLayout private constructor(
                     if (action.doubleTap) entry.put("d", true)
                     if (action.flick != SwipeFlick.NONE) entry.put("s", action.flick.name)
                     if (action.holdThrough) entry.put("h", true)
+                    if (action.fakeShot) entry.put("fs", true)
                     actions.put(entry)
                 }
                 item.put("swipeActions", actions)
@@ -968,7 +978,8 @@ class ControlLayout private constructor(
                             DIRECTIONS[index],
                             SwipeAction(entry.optInt("b", element.swipeBit(DIRECTIONS[index])),
                                 modifier, entry.optBoolean("d", false), flick,
-                                holdThrough = entry.optBoolean("h", false)),
+                                holdThrough = entry.optBoolean("h", false),
+                                fakeShot = entry.optBoolean("fs", false)),
                         )
                     }
                 }
@@ -1480,27 +1491,32 @@ class ControlLayout private constructor(
                 SwipeAction.held(SwipeModifier.RB, NativeBridge.Y),
                 SwipeAction.held(SwipeModifier.RT, NativeBridge.Y),
             )
-            // Cross: early/deep, low (double tap), manual, controlled curl.
+            // Cross: early/deep, R2 held for the whole gesture, manual,
+            // controlled curl.
+            //
+            // The down swipe used to send the title's low cross (a double tap
+            // of cross). It is now a real RT hold: the trigger goes down as
+            // soon as the drag is read and stays down until the thumb lifts,
+            // and the cross's own bit is suppressed for that gesture. A quick
+            // cross tap is untouched.
             bind(
                 "b",
                 SwipeAction.held(SwipeModifier.LB, NativeBridge.B),
-                SwipeAction.double(NativeBridge.B),
+                SwipeAction.hold(SwipeModifier.RT),
                 SwipeAction.held(SwipeModifier.LT, NativeBridge.B),
                 SwipeAction.held(SwipeModifier.RT, NativeBridge.B),
             )
-            // Shoot: chip, finesse, R2 held for the whole gesture, driven.
+            // Shoot: chip, finesse, the fake shot, driven.
             //
-            // The left swipe is a real hold, not a tapped pair: pressing left
-            // holds R2 from the moment the gesture is recognised until the
-            // finger lifts, and sends no button of its own (the thumb is
-            // already on shoot, and a quick X tap still shoots). It used to be
-            // LT + shoot, which is the manual shot any direction can reach; the
-            // hold is what the request asked for in its place.
+            // The left swipe is the fake shot: X down, X up, then A with the
+            // movement stick still thrown, on the fixed timeline in
+            // SwipeSequence. It used to be a bare RT hold, which is still one
+            // editor press away. A quick X tap still shoots.
             bind(
                 "x",
                 SwipeAction.held(SwipeModifier.LB, NativeBridge.X),
                 SwipeAction.held(SwipeModifier.RT, NativeBridge.X),
-                SwipeAction.hold(SwipeModifier.RT),
+                SwipeAction.fakeShot(0f, 0f),
                 SwipeAction.held(SwipeModifier.RB, NativeBridge.X),
             )
         }

@@ -30,9 +30,14 @@ object SwipeLabels {
         // button is involved and the role table would call it by a command the
         // gesture does not send.
         if (action.switchPlayer) return translate("Switch Player")
+        // The fake shot is a fixed sequence, not the two buttons it presses, so
+        // the pill says what the thumb asked for rather than "X, A".
+        if (action.fakeShot) return translate("Fake Shot")
         // A hold-through binding is not "RT + X": nothing of the button's own is
-        // sent, and the modifier is held for as long as the thumb is down.
-        if (action.holdThrough) return modifierName(action.modifier) + " " + translate("Hold")
+        // sent, and the modifier is held for as long as the thumb is down. The
+        // whole name is translated, because "RT" and the word for a hold come
+        // in a different order in some languages ("Tahan RT").
+        if (action.holdThrough) return translate(modifierName(action.modifier) + " Hold")
         // A stick throw is its own vocabulary: "LS Up", "LB + RS Left". It has
         // no button to name and no PES command to resolve to, so it is read the
         // same way on every control.

@@ -115,16 +115,18 @@ object QuickGraphics {
             // three placeholders read "150%", "75%" and "45 FPS".
             rows += PesMenu.Row(
                 activity.getString(R.string.qg_scale),
-                detail = activity.getString(R.string.qg_scale_value, v.scale),
+                detail = activity.getString(
+                    R.string.qg_scale_value, GraphicsOptions.scaleLabel(v.scale),
+                ),
                 onAdjust = { m, d ->
                     v.scale = GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, v.scale, d)
                     touched()
                     m.refresh()
                 },
             )
-            // The scene size the heat rule moves is read only up to 1x internal resolution
-            // (GraphicsOptions.sceneScaleApplies), so the two rows that set it say so and
-            // take no press above 1x. A disabled row ignores its onAdjust (PesMenu).
+            // The scene size and the heat rule are read at every internal scale
+            // (GraphicsOptions.sceneScaleApplies), so these rows stay live above
+            // 1x; at the default 100% the scene scale is a no-op.
             val sceneApplies = GraphicsOptions.sceneScaleApplies(v.scale)
             rows += PesMenu.Row(
                 activity.getString(R.string.qg_scene),
@@ -133,6 +135,9 @@ object QuickGraphics {
                 enabled = sceneApplies,
                 onAdjust = { m, d ->
                     v.scene = GraphicsOptions.step(GraphicsOptions.SCENE_PERCENT, v.scene, d)
+                    // Moved by the player: above 1x this is now sent on top of
+                    // the multiplier instead of being held back.
+                    prefs.sceneScaleExplicit = true
                     touched()
                     m.refresh()
                 },

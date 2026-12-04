@@ -244,10 +244,11 @@ bool vk::renderer::Initialise()
         // PES17_SCENE_SCALE: the full-frame surfaces drawn smaller (renderer_state.h
         // SceneScaleFor). Rounded to a sixteenth, so 1280 lands on whole pixels.
         g.sceneScale = 1.0f;
-        // The scene's own size on top of the multiplier: only at 1x or below, where
-        // the multiplier is a stretch of the console's frame rather than a size of
-        // its own.
-        if (g.scale <= 1.0f)
+        // The scene's own size on top of the multiplier: at 1x or below it sizes
+        // the console's frame, and above 1x it sizes the scene the multiplier
+        // drew, on top of it. Above 1x the app sends 1.0 until the player has
+        // moved Match render quality themselves, so a default 2x is unchanged
+        // and the heat rule has somewhere to give ground.
         {
             double asked = env::Real("PES17_SCENE_SCALE", 1.0);
 #ifdef PES17_ANDROID

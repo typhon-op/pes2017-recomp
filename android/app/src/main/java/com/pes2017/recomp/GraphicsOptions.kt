@@ -49,13 +49,27 @@ object GraphicsOptions {
         options.firstOrNull { it >= value } ?: options.last()
 
     /**
-     * Whether the scene's drawn size can be chosen at all: the runtime reads PES17_SCENE_SCALE
-     * and PES17_HEAT_SCALE only up to 1x internal resolution. Above 1x the multiplier sets the
-     * scene's size itself (runtime/gpu/vulkan/renderer_state.h, SceneScaleFor), so the quality
-     * slider and the heat rule are inert there and both pages disable them rather than let them
-     * look live.
+     * How the internal scale reads in a menu: 100% is 1x, 200% is 2x, 125% is
+     * 1.25x. The stored value stays a percentage because that is what the
+     * runtime is handed (PES17_SCALE); only the label changes.
      */
-    fun sceneScaleApplies(renderScale: Int): Boolean = renderScale <= 100
+    fun scaleLabel(percent: Int): String {
+        if (percent % 100 == 0) return "${percent / 100}x"
+        val whole = percent / 100
+        val fraction = percent % 100
+        val digits = if (fraction % 10 == 0) "${fraction / 10}" else "%02d".format(fraction)
+        return "$whole.$digits" + "x"
+    }
+
+    /**
+     * Whether the scene's drawn size can be chosen. The runtime reads
+     * PES17_SCENE_SCALE and PES17_HEAT_SCALE at every internal scale now: at 1x
+     * and below it sizes the console's frame, and above 1x it sizes the scene
+     * on top of the multiplier (runtime/gpu/vulkan/renderer_state.h,
+     * SceneScaleFor). At the default 100% it is a no-op, so nothing changes for
+     * a player who leaves it alone.
+     */
+    fun sceneScaleApplies(renderScale: Int): Boolean = renderScale > 0
 
     /**
      * One press further along [options], wrapping at both ends: a step of 1 from

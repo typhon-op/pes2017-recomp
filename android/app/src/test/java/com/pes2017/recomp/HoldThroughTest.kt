@@ -7,19 +7,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The X button's left swipe is a real R2 hold, not a repeated tap.
+ * The cross button's down swipe is a real R2 hold, not a repeated tap.
  *
  * What is pinned here is the whole contract the request names, in the layers
  * that can be checked without a phone:
  *
  *  * a hold-through binding holds a modifier and no button of its own, so the
- *    press the thumb already made is not also sent (a plain X tap is untouched
- *    because an ordinary tap has no such binding on it);
+ *    press the thumb already made is not also sent (a plain cross tap is
+ *    untouched because an ordinary tap has no such binding on it);
  *  * it schedules no steps at all, which is what stops "tap R2, tap R2" from
  *    being what a swipe produces;
- *  * the shipped X button's left swipe is that binding, and it survives a save
- *    and reload -- a hold that turned back into a tap after a restart would be
- *    the same defect one launch later;
+ *  * the shipped cross button's down swipe is that binding, and it survives a
+ *    save and reload -- a hold that turned back into a tap after a restart
+ *    would be the same defect one launch later;
  *  * the ordinary modifier binding beside it is unchanged, so a chip shot on
  *    another direction still plays as the pulse it always was.
  *
@@ -76,14 +76,23 @@ class HoldThroughTest {
     }
 
     @Test
-    fun theShippedXLeftSwipeIsARealR2Hold() {
+    fun theShippedCrossDownSwipeIsARealR2Hold() {
         val pad = ControlLayout.defaults(800f, 360f)
-        val x = pad.find("x")
-        assertNotNull("the shipped pad has the X button", x)
-        val left = x!!.swipeAction(Swipe.LEFT)
-        assertTrue("X's left swipe is a hold-through binding", left.holdThrough)
-        assertEquals(SwipeModifier.RT, left.modifier)
-        assertEquals("it does not also send X", 0, left.bit)
+        val cross = pad.find("b")
+        assertNotNull("the shipped pad has the cross button", cross)
+        val down = cross!!.swipeAction(Swipe.DOWN)
+        assertTrue("cross's down swipe is a hold-through binding", down.holdThrough)
+        assertEquals(SwipeModifier.RT, down.modifier)
+        assertEquals("it does not also send cross", 0, down.bit)
+        assertTrue(down.bound)
+    }
+
+    @Test
+    fun theShippedShootLeftSwipeIsTheFakeShot() {
+        val pad = ControlLayout.defaults(800f, 360f)
+        val left = pad.find("x")!!.swipeAction(Swipe.LEFT)
+        assertTrue("X's left swipe is the fake shot", left.fakeShot)
+        assertFalse("it is not the old trigger hold", left.holdThrough)
         assertTrue(left.bound)
     }
 
@@ -95,10 +104,22 @@ class HoldThroughTest {
             || text.contains("\"h\":true"))
         val reloaded = ControlLayout.parse(text, 800f, 360f)
         assertNotNull("the pad reloads", reloaded)
-        val left = reloaded!!.find("x")!!.swipeAction(Swipe.LEFT)
-        assertTrue("a restart does not turn the hold back into a tap", left.holdThrough)
-        assertEquals(SwipeModifier.RT, left.modifier)
-        assertEquals(0, left.bit)
+        val down = reloaded!!.find("b")!!.swipeAction(Swipe.DOWN)
+        assertTrue("a restart does not turn the hold back into a tap", down.holdThrough)
+        assertEquals(SwipeModifier.RT, down.modifier)
+        assertEquals(0, down.bit)
+    }
+
+    @Test
+    fun aSavedPadKeepsTheFakeShotBinding() {
+        val pad = ControlLayout.defaults(800f, 360f)
+        val text = pad.toJson()
+        assertTrue("the fake shot is written as its own field", text.contains("\"fs\": true")
+            || text.contains("\"fs\":true"))
+        val reloaded = ControlLayout.parse(text, 800f, 360f)
+        assertNotNull("the pad reloads", reloaded)
+        assertTrue("a restart does not turn the fake shot back into a tap",
+            reloaded!!.find("x")!!.swipeAction(Swipe.LEFT).fakeShot)
     }
 
     @Test

@@ -956,7 +956,13 @@ class GameActivity : AppCompatActivity(), NativeListener {
         NativeBridge.nativeSetOption("PES17_DYNAMIC_DEPTH_STATE", if (prefs.expDynamicDepth) "1" else "")
         // The port's own switches, from Settings > Performance. Always given,
         // so a player's choice wins over the runtime's per-device defaults.
-        NativeBridge.nativeSetOption("PES17_SCENE_SCALE", String.format(Locale.US, "%.4f", prefs.sceneScalePercent / 100.0))
+        // Above 1x the scene size is applied on top of the multiplier. A preset's
+        // percentage is calibrated at 1x and the default 2x must keep rendering
+        // the same picture it always did, so only an explicit choice is sent
+        // there; the heat rule is still free to lower it.
+        val scenePercent = if (prefs.renderScale > 100 && !prefs.sceneScaleExplicit) 100
+                           else prefs.sceneScalePercent
+        NativeBridge.nativeSetOption("PES17_SCENE_SCALE", String.format(Locale.US, "%.4f", scenePercent / 100.0))
         NativeBridge.nativeSetOption("PES17_BALL_SCALE", String.format(Locale.US, "%.2f", prefs.ballScalePercent / 100.0))
         NativeBridge.nativeSetOption("PES17_HEAT_SCALE", if (prefs.heatScale) "1" else "")
         NativeBridge.nativeSetOption("PES17_LOAD_SCALE", if (prefs.loadScale) "1" else "")
@@ -1259,48 +1265,11 @@ class GameActivity : AppCompatActivity(), NativeListener {
         val rows = ArrayList<PesMenu.Row>()
         rows += PesMenu.Row(getString(R.string.resume)) { it.closeMenu() }
         rows += PesMenu.Row(getString(R.string.edit_controls)) { editControls() }
-        // Directly under Edit controls, and its own row rather than a page:
-        // a dump is a debug action on the running title, not something the pad
-        // editor owns. Nothing is paused for it -- the menu is already open --
-        // so the numbers it captures are of the match the player paused.
-        rows += PesMenu.Row(getString(R.string.dump_guest_memory)) { dumpGuestMemory() }
-        // Below the dump row, and its own page: a dump shows that a value is
-        // there, the write watch says what puts it there. The page arms the
-        // watch, resumes the match, and on the way back ranks what was written
-        // and reads the values -- the whole flow, without a log or a hex box.
-        rows += PesMenu.Row(getString(R.string.capture_menu)) { paused ->
-            paused.push { captureScreen() }
-        }
-        // The team side the skill wheel needs for its goalward inputs, and the
-        // fallback it uses while the engine reports no body heading (see
-        // PlayerOrientation). The label says "fallback" so it is not mistaken for
-        // the wheel's normal facing, which comes from the title itself. It names
-        // what tapping it does, like the rows below.
-        rows += PesMenu.Row(
-            getString(
-                if (prefs.attackingLeft) R.string.skill_side_attack_right
-                else R.string.skill_side_attack_left,
-            ),
-        ) { paused ->
-            prefs.attackingLeft = !prefs.attackingLeft
-            paused.refresh()
-        }
-        // The skill debug HUD: the live attacking side, the player's facing
-        // and the last (RS, LS) the wheel emitted. Offered here, beside the
-        // side row it explains, so a player reporting a move can turn it on
-        // without an install: the numbers on screen are the ones the log
-        // carries, read from the same place the wheel reads them.
-        rows += PesMenu.Row(
-            getString(
-                if (prefs.skillDebugHud) R.string.skill_debug_hud_on
-                else R.string.skill_debug_hud_off,
-            ),
-            toggle = true,
-        ) { paused ->
-            prefs.skillDebugHud = !prefs.skillDebugHud
-            overlay.invalidate()
-            paused.refresh()
-        }
+        // The developer rows that used to sit here -- the guest-memory dump,
+        // the game-state capture page, the skill facing fallback and the skill
+        // debug HUD -- are gone from the player's menu. The tooling behind them
+        // stays in the runtime and in the host tests; nothing on screen offers
+        // it.
         // Below Edit controls, and its own screen for the same reason: the
         // match stays paused under it and closing it returns here.
         rows += PesMenu.Row(getString(R.string.left_stick_menu)) {
