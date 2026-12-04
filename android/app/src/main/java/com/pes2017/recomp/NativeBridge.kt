@@ -456,14 +456,35 @@ object NativeBridge {
         val supported: Boolean get() = applied == requested
     }
 
-    /** [nativeScaleReport] as the app reads it; null when the engine has not started. */
+    /**
+     * Whether the packaged engine answers [nativeScaleReport]; null until asked.
+     *
+     * The Android build ships a libpes17.so built elsewhere, so an engine older
+     * than this call does not export it. The answer is remembered, in the same
+     * way as [probeDpadSynthesis]: the overlay and the settings screen ask on
+     * every refresh, and re-throwing a missing symbol on each of those is work
+     * the player pays for. "No" is a supported state -- the app then shows the
+     * scale that was requested, which is all an engine without the call knows.
+     */
+    @Volatile
+    private var scaleReportState: Boolean? = null
+
+    /** [nativeScaleReport] as the app reads it; null when the engine cannot answer it. */
     fun scaleReport(): ScaleReport? {
         if (!isLoaded() || !isInitialized()) return null
+        if (scaleReportState == false) return null
         return try {
             val report = nativeScaleReport()
+            scaleReportState = true
             if (report.size < 4) null
             else ScaleReport(report[0].toInt(), report[1].toInt(), report[2].toInt(), report[3].toInt())
-        } catch (_: Throwable) {
+        } catch (missing: Throwable) {
+            scaleReportState = false
+            Log.i(
+                "PES17",
+                "runtime has no nativeScaleReport (${missing.javaClass.simpleName}): " +
+                    "the applied scale is not reported",
+            )
             null
         }
     }
