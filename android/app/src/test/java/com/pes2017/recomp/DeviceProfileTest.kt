@@ -126,9 +126,14 @@ class DeviceProfileTest {
         // The floor of the scene slider, not below it: the picture is the console's
         // frame at half scale, which is what the page already offers and the smallest
         // size the renderer has been exercised at.
-        assertEquals(GraphicsOptions.SCENE_PERCENT.first(), preset(DeviceProfile.Tier.LOWEST).sceneScalePercent)
-        assertEquals(GraphicsOptions.INTERNAL_SCALE.first(), preset(DeviceProfile.Tier.LOWEST).renderScale)
-        assertEquals(GraphicsOptions.MAX_ANISO.first(), preset(DeviceProfile.Tier.LOWEST).maxAniso)
+        val lowest = preset(DeviceProfile.Tier.LOWEST)
+        assertEquals(GraphicsOptions.SCENE_PERCENT.first(), lowest.sceneScalePercent)
+        // The multiplier is pinned at 1x, the console's own frame -- the smallest
+        // option that is not a downscale. Lowest already halves the picture through
+        // the scene slider; pinning 0.5x as well would scale it twice.
+        assertEquals(100, lowest.renderScale)
+        assertEquals(GraphicsOptions.INTERNAL_SCALE.first { it >= 100 }, lowest.renderScale)
+        assertEquals(GraphicsOptions.MAX_ANISO.first(), lowest.maxAniso)
     }
 
     @Test
@@ -298,7 +303,9 @@ class DeviceProfileTest {
         val pinned = DeviceProfile.scaleShift(preset(DeviceProfile.Tier.LOWEST), 100, 0)
         assertEquals(100, pinned.scale)
         assertEquals(0, pinned.pinnedBefore)
-        assertEquals(1, DeviceProfile.scaleShift(preset(DeviceProfile.Tier.MEDIUM), pinned.scale, pinned.pinnedBefore).scale)
+        // 100 is the stored percentage (the menu reads it as 1x); the value handed on is
+        // not a fraction, so nothing is invented on the way to Medium.
+        assertEquals(100, DeviceProfile.scaleShift(preset(DeviceProfile.Tier.MEDIUM), pinned.scale, pinned.pinnedBefore).scale)
     }
 
     @Test
