@@ -1992,3 +1992,53 @@ commit removes that gate; it has to be compiled in to take effect.
   write the same values they did, and the other Lowest checks (which already
   expected 100) still pass. That is arithmetic and a table, not a run of the
   game.
+
+## The reference apk, checked (2026-12-04, this chat): it is the engine already pinned
+
+The round's brief named this apk as "the latest successfully built engine" and
+asked for it to be extracted and hashed. Downloaded, it is byte-identical to the
+engine `tools/engine_pin.sh` already names, so there is **no newer build** to
+borrow fixes from:
+
+| Thing | Value |
+|---|---|
+| URL | `raw.githubusercontent.com/.../freebuff/38989c48.../android/app/build/outputs/apk/debug/app-debug.apk` |
+| apk | 57,798,392 B, SHA-256 `337ca754089d69835e8d2ac02eba10146e15322f6d03a159f6419fcbfa5c083c` = `ENGINE_APK_SHA256` |
+| `lib/arm64-v8a/libpes17.so` | 139,500,240 B, SHA-256 `391a7aede47211e91aa0dc387836278946db3286a919ef400239d43e92abd31c` = `ENGINE_SO_SHA256` |
+| build | `9ba9876`'s sources; `.note.android.ident` says NDK r28c (13676358), build-id `bf8e935f99dafde18a178454f3f9a857035eda88` |
+| ELF | AArch64 `DYN`; NEEDED `libaaudio libandroid liblog libdl libm libc++_shared libc`; SONAME `libpes17.so` |
+
+What the binary says about the source that is not in it:
+
+- **No `nativeScaleReport`.** The dynamic symbol table has
+  `Java_com_pes2017_recomp_NativeBridge_nativeEngineReport` and 40-odd other
+  entry points, and zero hits for `nativeScaleReport`, so the JNI answer
+  `760ee11` added does not exist on a phone until an engine is rebuilt. The app
+  survives it (`NativeBridge.scaleReport()` catches, and now remembers the
+  "no"), but every screen that asks gets `null` and shows the requested scale.
+- **The old warning text.** `renderer: PES17_SCALE=%g is more than the device's
+  %u-pixel images hold` is still in `.rodata`; `760ee11` replaced it with the
+  requested/applied wording. So the engine predates that commit, as expected.
+- **LSE, re-measured on these exact bytes:** 18,638,156 instructions scanned,
+  4,973 LSE (`casal` 4375, `ldaddal` 496, `ldadd` 83, `swpal` 11, `swp` 4,
+  `cas` 2, `ldaddl` 2). That reproduces the count above from the shipped
+  artefact rather than from memory: the ARMv8.0 build has to reach 0
+  (`--expect-none`) before a pre-LSE core can run it.
+
+`engine_pin.sh` said the commits after `9ba9876` "change no native code". That
+was wrong -- `6d47986` is later and edits `renderer.cpp` (the scene-scale gate),
+and `760ee11` edits `jni.cpp` -- which is exactly why the packaged engine keeps
+the scene at 100% above 1x and answers no scale report. The pin's comment now
+says so; the engine is unchanged.
+
+Also in this round, and independent of the engine: the translation tables were
+behind the resources they generate. Regenerating them (as `build_strings.py`
+instructs) dropped 354 real Arabic/Spanish/French/Portuguese/Russian strings and
+17 Hindi ones; the tables have been brought up to the resources (checked key by
+key, text unchanged) and Indonesian is completed at 1011/1011. Host suite
+re-run on this state: **27/27 ctest, `scale-selection` 40,652 checks / 0
+failures**.
+
+Still blocked, unchanged: this host is 2 vCPU / 4096 MB / 7.8 GB free with no
+JDK, NDK or SDK and no `ppc/`, so nothing was compiled and no apk was packaged.
+The rebuild steps above still need the floor they name.

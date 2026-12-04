@@ -27,7 +27,12 @@ ENGINE_REPO=typhon-op/pes2017-recomp
 ENGINE_TAG=V0.2.5-native
 # Built here, from the tree: 9ba9876 is the commit whose sources produced the
 # library -- it makes the fractional internal scale fixes and records that
-# rebuild, and the later commits change no native code. (d7177f8 was the
+# rebuild. Later commits DO change native code, so they are NOT in this library:
+# 6d47986 reads PES17_SCENE_SCALE above 1x (the heat rule at 1.5x and up), and
+# 760ee11 adds nativeScaleReport and the requested-versus-applied warning. A run
+# of this engine therefore keeps the scene at 100% at every internal scale above
+# 1x, and the app reports the requested scale because the engine answers nothing.
+# Both reach a phone only after a rebuild from those sources. (d7177f8 was the
 # previous rebuild, on 2026-12-01: rebuilding from that commit reproduces the
 # older library, without the fractional scale fixes, so it is not the engine
 # named below.) The library was recompiled from the player's own default.xex --
