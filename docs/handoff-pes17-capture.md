@@ -51,6 +51,18 @@ Everything else lives on that secondary page; the root menu is untouched.
   value delta, verdict), `VALUE HISTORY`, counts, top functions/addresses with
   float windows, `WHAT TO DO NEXT`, file path.
 
+## Latest build
+
+`V0.2.7-capture`, versionCode 65, signed with the build VM's debug key.
+The tracked `android/app/build/outputs/apk/debug/app-debug.apk` is this build.
+
+- sha256 `906d8afca4c13ed05eb43fcb1336f3101b90665bf0b3cb3cfcf2a8ae7e932884`
+- md5 `e4d13b2ce25bece817bcf417bbed8b4c`
+- Gofile copy: <https://gofile.io/d/5lfHxMKu> (temporary host; rebuild from this
+  commit if the link is gone). A fresh chat has no build toolchain: install a
+  JDK 17, the Android SDK (platform 35, build-tools 35.0.0) and extract the
+  three native libraries from a shipped APK before running the commands below.
+
 ## Build and test
 
 Toolchain used on the build VM (not in the repo): Temurin JDK 17 in
