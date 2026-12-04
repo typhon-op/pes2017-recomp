@@ -21,6 +21,8 @@
     <string name="qg_fps">Batas laju frame</string>
     <string name="qg_scale_value">%1$s</string>
     <string name="qg_scale_value_applied">%1$s → %2$s</string>
+    <string name="qg_scale_value_confirmed">%1$s — diterapkan</string>
+    <string name="qg_scale_value_unavailable">%1$s diminta — skala yang diterapkan tidak tersedia</string>
     <string name="qg_scene_value">%1$d%%</string>
     <string name="qg_fps_value">%1$d FPS</string>
     <string name="qg_msaa">Penghalusan tepi (MSAA)</string>
@@ -328,6 +330,8 @@
     <string name="resolution_hint">Berapa piksel yang digambar di layar, sebagai bagian dari layar itu. Layar memperbesar hasilnya. PES menggambar pada 1280×720 tetap, jadi ini terutama menukar ketajaman dengan baterai.</string>
     <string name="render_scale">Skala render internal: %1$s</string>
     <string name="render_scale_applied">Skala render internal: %1$s (jalankan ini menggambar %2$s)</string>
+    <string name="render_scale_confirmed">Skala render internal: %1$s — diterapkan</string>
+    <string name="render_scale_unavailable">Skala render internal: %1$s diminta — skala yang diterapkan tidak tersedia</string>
     <string name="render_scale_hint" formatted="false">Menggambar pertandingan dari setengah 1280×720 konsol sampai tiga kali lipatnya, dalam langkah seperempat (PES17_SCALE). Di bawah 100% adegan digambar lebih kecil lalu direntangkan ke layar; di atas 100% digambar berlebih lalu diperkecil kembali. Keduanya membebani GPU atau menghematnya; biarkan 100% kecuali ponsel butuh gambar lebih ringan atau punya ruang untuk yang lebih tajam.</string>
     <string name="msaa">Tepi halus (multisampling)</string>
     <string name="msaa_hint">Menjaga garis lapangan yang tipis agar tidak terputus-putus. Ringan di sebagian besar ponsel; matikan jika pertandingan tersendat.</string>

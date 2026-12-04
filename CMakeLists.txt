@@ -1,11 +1,14 @@
 cmake_minimum_required(VERSION 3.20)
 project(pes2017recomp CXX)
 
-# ARMv8.2-A baseline for the phone build: without it the NDK emits calls to the
-# outline-atomics helpers for every guest lwarx/stwcx. (std::atomic CAS) instead
-# of one LSE instruction. Every phone since the Snapdragon 845 / Cortex-A75 has it;
-# the app checks /proc/cpuinfo before loading (NativeBridge.kt). Turn off for a
-# build that must run on ARMv8.0 cores.
+# ARMv8.2-A baseline for the phone build: with it the guest's lwarx/stwcx.
+# (std::atomic CAS) become one LSE instruction (casal/ldaddal) instead of the
+# ldaxr/stlxr pair, and fp16/dotprod are available. Every phone since the
+# Snapdragon 845 / Cortex-A75 has it; the app checks /proc/cpuinfo before loading
+# (NativeBridge.kt) and loads the ARMv8.0 build below on the ones that do not.
+# This option is what puts LSE in the optimized library, and that is the point of
+# it -- 4,973 LSE instructions in the 2026-12-04 engine, measured with
+# tools/find_lse_instructions.py.
 option(PES_ARMV82 "Build for ARMv8.2-A (LSE atomics, fp16, dotprod) on Android" ON)
 # The compatibility build: ARMv8.0-A, no LSE. On a pre-LSE core (Helio/Mali
 # phones before ARMv8.2) every guest lwarx/stwcx. would otherwise be an LSE
@@ -18,8 +21,15 @@ option(PES_ARMV82 "Build for ARMv8.2-A (LSE atomics, fp16, dotprod) on Android" 
 option(PES17_ARMV80 "Build for ARMv8.0-A (no LSE/fp16/dotprod), for pre-ARMv8.2 cores" OFF)
 set(PES17_LIB_NAME "pes17" CACHE STRING "Output name of the Android library (pes17, or pes17_v8a for the ARMv8.0 build)")
 if(ANDROID AND PES17_ARMV80)
-    string(APPEND CMAKE_C_FLAGS " -march=armv8-a")
-    string(APPEND CMAKE_CXX_FLAGS " -march=armv8-a")
+    # -march=armv8-a is the baseline that has no LSE, and -mno-outline-atomics keeps
+    # clang from replacing each atomic with a call to the NDK's __aarch64_* helpers
+    # (whose LSE-bodied variants are LSE inside this library, even if the core never
+    # reaches them). Both are needed: the first alone still permits the helpers.
+    # What is left is the plain ldaxr/stlxr pair. The build is not trusted on this
+    # flag alone -- build.sh runs the scanner on the library and stops if it finds
+    # one LSE instruction (tools/find_lse_instructions.py --expect-none).
+    string(APPEND CMAKE_C_FLAGS " -march=armv8-a -mno-outline-atomics")
+    string(APPEND CMAKE_CXX_FLAGS " -march=armv8-a -mno-outline-atomics")
 elseif(ANDROID AND PES_ARMV82)
     string(APPEND CMAKE_C_FLAGS " -march=armv8.2-a+fp16+dotprod")
     string(APPEND CMAKE_CXX_FLAGS " -march=armv8.2-a+fp16+dotprod")

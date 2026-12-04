@@ -408,3 +408,7 @@ act_lt_hold	Maintenir LT
 act_lb_hold	Maintenir LB
 act_rb_hold	Maintenir RB
 cpu_legacy_engine_missing	Le processeur de ce téléphone n’a pas d’atomics LSE. Cette compilation n’inclut pas de moteur ARMv8.0 (libpes17_v8a.so), le jeu ne peut donc pas démarrer ; installez une compilation qui l’inclut.
+qg_scale_value_confirmed	%1$s — appliqué
+qg_scale_value_unavailable	%1$s demandé — échelle appliquée indisponible
+render_scale_confirmed	Échelle de rendu interne : %1$s — appliqué
+render_scale_unavailable	Échelle de rendu interne : %1$s demandée — échelle appliquée indisponible

@@ -137,6 +137,20 @@ android {
                     "unpack the engine apk's lib/arm64-v8a/libpes17.so beside it, or build it with ./build.sh."
             )
         }
+        // The compatibility engine is a second file beside it (libpes17_v8a.so,
+        // built with PES17_LEGACY_VARIANT=1). An apk without it still installs,
+        // but a CPU with no LSE atomics -- Helio/Mali before ARMv8.2, the phones
+        // this library exists for -- stops at NativeBridge's
+        // cpu_legacy_engine_missing instead of running the game, so say it here
+        // rather than leaving it to the phone.
+        if (!abiDir.resolve("libpes17_v8a.so").isFile) {
+            logger.warn(
+                "prebuiltNative=$prebuiltNative has no arm64-v8a/libpes17_v8a.so: this apk carries only " +
+                    "the ARMv8.2 engine, so a pre-ARMv8.2 CPU (Mali/Helio) will stop at " +
+                    "cpu_legacy_engine_missing. Build it with PES17_LEGACY_VARIANT=1 ./build.sh " +
+                    "(verified LSE-free by the scanner) and copy it beside libpes17.so."
+            )
+        }
         val stl = abiDir.resolve("libc++_shared.so")
         if (!stl.isFile) {
             val fromNdk = ndkDirectory.toPath()

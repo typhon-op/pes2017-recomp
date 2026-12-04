@@ -408,3 +408,7 @@ act_lt_hold	Manter LT
 act_lb_hold	Manter LB
 act_rb_hold	Manter RB
 cpu_legacy_engine_missing	O CPU deste telemóvel não tem atomics LSE. Esta compilação não inclui o motor ARMv8.0 (libpes17_v8a.so), por isso o jogo não pode arrancar; instale uma compilação que o inclua.
+qg_scale_value_confirmed	%1$s — aplicado
+qg_scale_value_unavailable	%1$s pedido — escala aplicada indisponível
+render_scale_confirmed	Escala de renderização interna: %1$s — aplicado
+render_scale_unavailable	Escala de renderização interna: %1$s pedida — escala aplicada indisponível

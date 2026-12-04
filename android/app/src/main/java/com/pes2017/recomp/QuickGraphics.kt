@@ -98,20 +98,29 @@ object QuickGraphics {
         }
 
         /**
-         * "1.75x", or "1.75x → 1.5x" when the device's image limit made the run
-         * that is going draw less. The row names what is in use; the saved
+         * "1.75x — Applied" when the engine says it draws the request, "1.75x →
+         * 1.5x" when the device's image limit made the run that is going draw
+         * less, and "1.75x requested — Applied scale unavailable" when it cannot
+         * answer: a request is never shown here as the scale in use. The saved
          * preference is left alone, so a device that holds the request offers it
          * again next time.
          */
         private fun scaleDetail(): String {
             val asked = prefs.renderScale
-            val applied = NativeBridge.appliedRenderScale(asked)
-            return if (applied > 0 && applied != asked)
-                activity.getString(
-                    R.string.qg_scale_value_applied,
-                    GraphicsOptions.scaleLabel(asked), GraphicsOptions.scaleLabel(applied),
-                )
-            else activity.getString(R.string.qg_scale_value, GraphicsOptions.scaleLabel(v.scale))
+            val shown = GraphicsOptions.scaleLabel(v.scale)
+            return when (val reading = NativeBridge.scaleReading(asked)) {
+                is NativeBridge.ScaleReading.Confirmed ->
+                    activity.getString(R.string.qg_scale_value_confirmed, shown)
+                is NativeBridge.ScaleReading.SteppedDown ->
+                    activity.getString(
+                        R.string.qg_scale_value_applied,
+                        GraphicsOptions.scaleLabel(asked), GraphicsOptions.scaleLabel(reading.applied),
+                    )
+                NativeBridge.ScaleReading.Unsupported ->
+                    activity.getString(R.string.qg_scale_value_unavailable, shown)
+                NativeBridge.ScaleReading.Unreported ->
+                    activity.getString(R.string.qg_scale_value, shown)
+            }
         }
 
         fun screen(menu: PesMenu): PesMenu.Screen {

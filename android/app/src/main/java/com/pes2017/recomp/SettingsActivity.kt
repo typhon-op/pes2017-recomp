@@ -802,21 +802,28 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     /**
-     * "Internal render scale: 1.75x", with the scale this run draws when the
-     * device's image limit stepped the request down. The page never names a scale
-     * the engine is not drawing; the saved preference is untouched, so a device
-     * that holds 1.75x gets it again.
+     * "Internal render scale: 1.75x — Applied" when the engine says it draws the
+     * request, both numbers when the device's image limit stepped it down, and
+     * "1.75x requested — Applied scale unavailable" when the packaged engine has
+     * no scale report to give. The saved preference is untouched either way, so a
+     * device that holds 1.75x gets it again.
      */
     private fun scaleLabel(percent: Int): String {
-        // The engine answers for the run it was started with, so a different
-        // slider position says nothing about it.
-        val applied = if (percent == prefs.renderScale) NativeBridge.appliedRenderScale(percent) else 0
-        return if (applied > 0 && applied != percent)
-            getString(
-                R.string.render_scale_applied,
-                GraphicsOptions.scaleLabel(percent), GraphicsOptions.scaleLabel(applied),
-            )
-        else getString(R.string.render_scale, GraphicsOptions.scaleLabel(percent))
+        // The engine answers for the run it was started with, and only for that
+        // one: NativeBridge.scaleReading decides which of the four answers this is.
+        val requested = GraphicsOptions.scaleLabel(percent)
+        return when (val reading = NativeBridge.scaleReading(percent)) {
+            is NativeBridge.ScaleReading.Confirmed ->
+                getString(R.string.render_scale_confirmed, requested)
+            is NativeBridge.ScaleReading.SteppedDown ->
+                getString(
+                    R.string.render_scale_applied,
+                    requested, GraphicsOptions.scaleLabel(reading.applied),
+                )
+            NativeBridge.ScaleReading.Unsupported ->
+                getString(R.string.render_scale_unavailable, requested)
+            NativeBridge.ScaleReading.Unreported -> getString(R.string.render_scale, requested)
+        }
     }
 
     /** A slider whose label follows it; `onChange` only for the player's own touches. */

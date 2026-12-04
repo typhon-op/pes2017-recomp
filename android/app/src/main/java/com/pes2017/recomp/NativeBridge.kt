@@ -463,8 +463,9 @@ object NativeBridge {
      * than this call does not export it. The answer is remembered, in the same
      * way as [probeDpadSynthesis]: the overlay and the settings screen ask on
      * every refresh, and re-throwing a missing symbol on each of those is work
-     * the player pays for. "No" is a supported state -- the app then shows the
-     * scale that was requested, which is all an engine without the call knows.
+     * the player pays for. "No" is a supported state, and [scaleReading] answers
+     * it as [ScaleReading.Unsupported]: the app then names the request as a
+     * request rather than showing it as the scale the engine drew.
      */
     @Volatile
     private var scaleReportState: Boolean? = null
@@ -490,13 +491,34 @@ object NativeBridge {
     }
 
     /**
-     * The scale the engine is drawing for [requestedPercent], or 0 when it is not
-     * running or was started with another request: a step-down is reported as the
-     * scale in use, and a run of a different request says nothing about this one.
+     * What the app may say about the scale [requestedPercent] asks for. The four
+     * answers are four different sentences on screen, so a screen can never print
+     * the request as though the engine had drawn it:
+     *
+     * - [Confirmed]: the engine answers for this request and draws it.
+     * - [SteppedDown]: it answers, and the device's image limit lowered it -- both
+     *   numbers are then shown, never the request alone.
+     * - [Unsupported]: the packaged engine has no [nativeScaleReport], so the
+     *   applied scale is not known and is reported as unavailable.
+     * - [Unreported]: no engine is running for this request (nothing has started,
+     *   or it is drawing a different one), so there is nothing to confirm yet and
+     *   the page keeps to the setting the player chose.
      */
-    fun appliedRenderScale(requestedPercent: Int): Int {
-        val report = scaleReport() ?: return 0
-        return if (report.requested == requestedPercent) report.applied else 0
+    sealed interface ScaleReading {
+        data class Confirmed(val applied: Int) : ScaleReading
+        data class SteppedDown(val applied: Int) : ScaleReading
+        data object Unsupported : ScaleReading
+        data object Unreported : ScaleReading
+    }
+
+    fun scaleReading(requestedPercent: Int): ScaleReading {
+        if (!isLoaded() || !isInitialized()) return ScaleReading.Unreported
+        // null here is the engine saying it has no such call (scaleReportState is
+        // then false for good), which is exactly "the applied scale is unknown".
+        val report = scaleReport() ?: return ScaleReading.Unsupported
+        if (report.requested != requestedPercent) return ScaleReading.Unreported
+        return if (report.supported) ScaleReading.Confirmed(report.applied)
+        else ScaleReading.SteppedDown(report.applied)
     }
 
     /** Returns formatted "Device|RendererMode|TextureCompression" */

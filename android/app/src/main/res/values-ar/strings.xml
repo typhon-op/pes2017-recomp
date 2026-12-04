@@ -21,6 +21,8 @@
     <string name="qg_fps">حد معدل الإطارات</string>
     <string name="qg_scale_value">%1$s</string>
     <string name="qg_scale_value_applied">%1$s → %2$s</string>
+    <string name="qg_scale_value_confirmed">%1$s — مُطبَّق</string>
+    <string name="qg_scale_value_unavailable">%1$s مطلوب — المقياس المطبَّق غير متاح</string>
     <string name="qg_scene_value">%1$d%%</string>
     <string name="qg_fps_value">%1$d FPS</string>
     <string name="qg_msaa">إزالة التعرجات (MSAA)</string>
@@ -328,6 +330,8 @@
     <string name="resolution_hint">عدد البكسلات المرسومة على الشاشة كنسبة منها. تكبّر الشاشة النتيجة. يرسم PES بدقة ثابتة 1280×720، لذا يقايض هذا الحدة بالبطارية غالبًا.</string>
     <string name="render_scale">مضاعف العرض الداخلي: %1$s</string>
     <string name="render_scale_applied">مقياس العرض الداخلي: %1$s (هذا التشغيل يرسم %2$s)</string>
+    <string name="render_scale_confirmed">مقياس العرض الداخلي: %1$s — مُطبَّق</string>
+    <string name="render_scale_unavailable">مقياس العرض الداخلي: %1$s مطلوب — المقياس المطبَّق غير متاح</string>
     <string name="render_scale_hint">يرسم المباراة بدقة 2x أو 3x من 1280×720 الخاصة بالمنصة (PES17_SCALE). يحتاج بطاقة قوية؛ اتركه 1x إلا إذا كان الهاتف يملك فائضًا.</string>
     <string name="msaa">حواف ناعمة (مضاعفة العينات)</string>
     <string name="msaa_hint">يمنع خطوط الملعب الرفيعة من التقطّع إلى شُرط. غير مكلف على معظم الهواتف؛ أوقفه إذا تعثّرت المباراة.</string>

@@ -187,6 +187,92 @@ namespace
         Check(!n.Frame() && n.Current() == 12, "with both off the scale stays");
     }
 
+    // The rules against the internal multiplier (PES17_SCALE). The renderer
+    // configures this controller from the *scene* scale and the frame rate --
+    // `g.dynScale.Configure(sceneScale * 16, 8, 0.78 * one frame)` in
+    // renderer.cpp -- and nothing in the policy reads the internal scale, so a
+    // picture above 1x is lowered by heat exactly as it is at 1x. That holds only
+    // while the call site is not gated on the multiplier, which is why this walks
+    // every scale the settings offer rather than one.
+    //
+    // The loop is the one the renderer closes: a frame's pass time grows with the
+    // pixels the scene covers -- the internal scale times the sixteenths the
+    // controller chose -- so a correct controller settles where the passes fit the
+    // budget, never below the floor, and then holds still.
+    void EveryInternalScale()
+    {
+        // GraphicsOptions.INTERNAL_SCALE (50..300) as multipliers.
+        const double internals[] = { 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 3.0 };
+        // GraphicsOptions.SCENE_PERCENT (50, 60, 75, 100), rounded to sixteenths
+        // as renderer.cpp rounds it.
+        const int ceilings[] = { 8, 10, 12, 16 };
+        const double budget = 13.0;    // a 60 Hz frame less what is not GPU pass time
+        for (double internal : internals)
+        {
+            for (int ceiling : ceilings)
+            {
+                char where[80];
+                std::snprintf(where, sizeof where, "at %.2fx, scene %d/16", internal, ceiling);
+                // 16 ms a frame at 1x is a phone that cannot hold 60 at full size;
+                // the same picture at 1.75x costs three times as much.
+                const double base = 16.0 * internal * internal;
+                auto cost = [&](int sixteenths)
+                {
+                    const double r = double(sixteenths) / double(ceiling);
+                    return base * r * r;
+                };
+                Controller c;
+                c.Configure(ceiling, 8, budget);
+                for (int frame = 0; frame < 1200; frame++) c.Note(cost(c.Current()));
+                int settled = 0;
+                for (int frame = 0; frame < 300; frame++)
+                    if (c.Note(cost(c.Current()))) settled++;
+                Check(settled == 0, std::string(where) + ": the scale stops moving once it fits");
+                Check(c.Current() >= c.Floor(), std::string(where) + ": never below the floor");
+                Check(c.Current() <= c.Ceiling(), std::string(where) + ": never above the player's scale");
+                if (ceiling == c.Floor())
+                {
+                    // A scene already at the floor has nothing to give, however hot.
+                    Check(c.Current() == 8, std::string(where) + ": a scene at the floor stays there");
+                }
+                else if (cost(ceiling) > budget)
+                {
+                    Check(c.Current() < ceiling, std::string(where) + ": an over-budget scene is lowered");
+                    // Either it fits the budget, or the floor is still over it and there
+                    // is nothing left to give -- which is the floor, not a guess.
+                    Check(cost(c.Current()) <= budget * 1.02 || c.Current() == c.Floor(),
+                          std::string(where) + ": settles where the passes fit, or at the floor");
+                }
+                else
+                {
+                    Check(c.Current() == ceiling, std::string(where) + ": a scene inside the budget stays");
+                }
+            }
+        }
+    }
+
+    // Heat above 1x. What the renderer passes there is ceiling 16, floor 8 (the
+    // app sends the scene at 1.0 until the player moves it), so the phone's status
+    // alone has to lower a 1.75x or 2x picture and give it back when it cools. This
+    // is the case the removed `if (g.scale <= 1.0f)` gate took away.
+    void HeatAboveOne()
+    {
+        Controller c;
+        c.Configure(16, 8, 13.0);
+        c.SetRules(true, false);          // the status alone: no frame time involved
+        Check(c.Current() == 16, "above 1x it starts at the scene size the app sent");
+        c.SetThermal(3);                  // THERMAL_STATUS_SEVERE: half of the room
+        Check(c.Frame(), "at 2x SEVERE heat still moves the picture");
+        Check(c.Current() == 12, "to half of the room between 16 and the floor");
+        c.SetThermal(4);                  // CRITICAL: all of it
+        Check(c.Frame() && c.Current() == 8, "and CRITICAL takes it to the floor, above 1x too");
+        c.SetThermal(0);
+        int frames = 0;
+        while (c.Current() < 16 && frames < 5000) { c.Frame(); frames++; }
+        Check(c.Current() == 16, "a cooled phone gets the scene size back above 1x");
+        Check(frames >= 2 * Controller::kWindow, "not faster than a step every couple of seconds");
+    }
+
     void Bounds()
     {
         Controller c;
@@ -210,6 +296,8 @@ int main()
     NoFlapping();
     Heat();
     Rules();
+    EveryInternalScale();
+    HeatAboveOne();
     Bounds();
     std::printf("%d checks, %d failures\n", g_checks, g_failures);
     return g_failures ? 1 : 0;

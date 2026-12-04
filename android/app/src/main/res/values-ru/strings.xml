@@ -21,6 +21,8 @@
     <string name="qg_fps">Ограничение частоты кадров</string>
     <string name="qg_scale_value">%1$s</string>
     <string name="qg_scale_value_applied">%1$s → %2$s</string>
+    <string name="qg_scale_value_confirmed">%1$s — применено</string>
+    <string name="qg_scale_value_unavailable">%1$s запрошено — применённый масштаб неизвестен</string>
     <string name="qg_scene_value">%1$d%%</string>
     <string name="qg_fps_value">%1$d FPS</string>
     <string name="qg_msaa">Сглаживание (MSAA)</string>
@@ -328,6 +330,8 @@
     <string name="resolution_hint">Сколько пикселей рисуется на экране, как доля от него. Экран растягивает результат. PES рисует фиксированно в 1280×720, поэтому это в основном обмен чёткости на батарею.</string>
     <string name="render_scale">Внутренний множитель рендеринга: %1$s</string>
     <string name="render_scale_applied">Внутренний масштаб рендеринга: %1$s (этот запуск рисует %2$s)</string>
+    <string name="render_scale_confirmed">Внутренний масштаб рендеринга: %1$s — применено</string>
+    <string name="render_scale_unavailable">Внутренний масштаб рендеринга: %1$s запрошено — применённый масштаб неизвестен</string>
     <string name="render_scale_hint">Рисует матч в 2x или 3x от консольных 1280×720 (PES17_SCALE). Требует много GPU; оставьте 1x, если у телефона нет запаса.</string>
     <string name="msaa">Сглаживание краёв (мультисэмплинг)</string>
     <string name="msaa_hint">Не даёт тонким линиям поля рассыпаться в пунктир. На большинстве телефонов дёшево; выключите, если матч подтормаживает.</string>

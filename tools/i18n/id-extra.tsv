@@ -15,3 +15,7 @@ act_lt_hold	Tahan LT
 act_lb_hold	Tahan LB
 act_rb_hold	Tahan RB
 cpu_legacy_engine_missing	CPU ponsel ini tidak memiliki atomics LSE. Build ini tidak menyertakan mesin ARMv8.0 (libpes17_v8a.so), sehingga game tidak dapat dimulai; pasang build yang menyertakannya.
+qg_scale_value_confirmed	%1$s — diterapkan
+qg_scale_value_unavailable	%1$s diminta — skala yang diterapkan tidak tersedia
+render_scale_confirmed	Skala render internal: %1$s — diterapkan
+render_scale_unavailable	Skala render internal: %1$s diminta — skala yang diterapkan tidak tersedia

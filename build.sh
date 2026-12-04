@@ -123,6 +123,25 @@ if [ "${PES17_LEGACY_VARIANT:-0}" = 1 ]; then
         || { tail -15 logs-cmake-v8a.txt; echo "cmake failed (logs-cmake-v8a.txt)"; exit 1; }
     ninja -C build-android-v8a -j"$JOBS" pes17
     ls -la build-android-v8a/libpes17_v8a.so
+    # This library exists for cores without LSE, so one LSE instruction left in it
+    # is the whole point missed: the phone would SIGILL on the first guest
+    # lwarx. Measured, not assumed -- the scan reads the built file, and the build
+    # stops here rather than packaging it.
+    python3 -c "import capstone, elftools" 2>/dev/null || {
+        echo "FAIL: the LSE scanner needs capstone and pyelftools:"
+        echo "      python3 -m venv /tmp/cs && /tmp/cs/bin/pip install capstone pyelftools"
+        echo "      then rerun with PYTHONPATH=/tmp/cs/lib/python3.11/site-packages"
+        echo "      libpes17_v8a.so cannot be checked for LSE, so it is not packaged."
+        exit 1
+    }
+    python3 tools/find_lse_instructions.py --expect-none build-android-v8a/libpes17_v8a.so \
+        || { echo "FAIL: libpes17_v8a.so contains ARMv8.2 LSE instructions (count above)."; exit 1; }
 fi
 tools/verify_android_libs.sh build-android/libpes17.so
-tools/verify_android_libs.sh build-android-v8a/libpes17_v8a.so 2>/dev/null || true
+if [ -f build-android-v8a/libpes17_v8a.so ]; then
+    tools/verify_android_libs.sh build-android-v8a/libpes17_v8a.so
+else
+    echo "note: this build has no libpes17_v8a.so, so the apk it makes stops on a"
+    echo "      phone without LSE atomics (cpu_legacy_engine_missing). Rerun with"
+    echo "      PES17_LEGACY_VARIANT=1 (and -PprebuiltNative) to package both engines."
+fi

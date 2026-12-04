@@ -408,3 +408,7 @@ act_lt_hold	استمرار LT
 act_lb_hold	استمرار LB
 act_rb_hold	استمرار RB
 cpu_legacy_engine_missing	لا يدعم معالج هذا الهاتف عمليات LSE الذرية. لا تتضمن هذه النسخة محرك ARMv8.0 (libpes17_v8a.so)، لذا لا يمكن تشغيل اللعبة؛ ثبّت نسخة تتضمنه.
+qg_scale_value_confirmed	%1$s — مُطبَّق
+qg_scale_value_unavailable	%1$s مطلوب — المقياس المطبَّق غير متاح
+render_scale_confirmed	مقياس العرض الداخلي: %1$s — مُطبَّق
+render_scale_unavailable	مقياس العرض الداخلي: %1$s مطلوب — المقياس المطبَّق غير متاح

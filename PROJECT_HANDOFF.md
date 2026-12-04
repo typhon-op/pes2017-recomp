@@ -2042,3 +2042,67 @@ failures**.
 Still blocked, unchanged: this host is 2 vCPU / 4096 MB / 7.8 GB free with no
 JDK, NDK or SDK and no `ppc/`, so nothing was compiled and no apk was packaged.
 The rebuild steps above still need the floor they name.
+
+## The third scale state, and the ARMv8.0 build's gate (2026-12-04, this chat)
+
+Started from `9254232`, clean tree, `tfix11`. Source and host work only: this
+host is still 2 vCPU / 4096 MB / 7.8 GB free with no JDK, NDK, SDK, cmake or
+ninja preinstalled and no `ppc/`, so no engine, no JNI and no apk were produced
+here -- the build floor in the section above is unchanged and still not met.
+
+- **A request is no longer shown as the applied scale.** `NativeBridge` had
+  `appliedRenderScale()`, which answered `0` for three different things: no
+  engine running, the engine drawing another request, and an engine without
+  `nativeScaleReport`. All three read as "draws what you asked", so on the
+  shipped engine (which has no such symbol) Settings and the match menu printed
+  `1.75x` as though it were confirmed. It is replaced by
+  `scaleReading(percent)`, which answers one of four things and each screen
+  prints its own sentence: `Confirmed` -> "1.75x — Applied", `SteppedDown` ->
+  "1.75x (this run draws 1.5x)" / "1.75x → 1.5x", `Unsupported` ->
+  "1.75x requested — Applied scale unavailable", and `Unreported` (nothing
+  running yet, or another request) -> the plain setting. Four new strings
+  (`render_scale_confirmed`, `render_scale_unavailable`,
+  `qg_scale_value_confirmed`, `qg_scale_value_unavailable`) are in the tables
+  and all seven generated `values-*` files, with the same single `%1$s` as the
+  English.
+- **The ARMv8.0 build now refuses to be one that is not.** `PES17_ARMV80` adds
+  `-mno-outline-atomics` beside `-march=armv8-a`: the second alone still lets
+  clang replace each atomic with a call to the NDK's `__aarch64_*` helpers,
+  whose LSE-bodied variants are LSE inside the library. `build.sh` then runs
+  `tools/find_lse_instructions.py --expect-none` on the built
+  `libpes17_v8a.so` and stops the build on a single hit, instead of packaging
+  it behind a `|| true` as before. The same `|| true` also hid the 16 KB
+  alignment check for the v8a library; both now run only when the file exists.
+  The root cause of the 4,973 LSE is now stated in `CMakeLists.txt`: they come
+  from `PES_ARMV82`'s `-march=armv8.2-a+fp16+dotprod`, which is the optimized
+  Snapdragon path working as designed.
+- **An apk that lacks the compatibility engine now says so.** The
+  `-PprebuiltNative` path required only `libpes17.so`, so a packaged build could
+  silently carry one engine and stop on a pre-ARMv8.2 phone at
+  `cpu_legacy_engine_missing`. It warns at build time when
+  `libpes17_v8a.so` is not beside it.
+- **Two host checks for the thermal rules.** `dynamic_scale_test` gains
+  `EveryInternalScale` (the closed loop the renderer closes: pass time follows
+  the pixels, the internal scale times the sixteenths, at all eight
+  `INTERNAL_SCALE` values and the four `SCENE_PERCENT` ceilings -- it must lower
+  an over-budget scene, never go below the floor, and then stand still) and
+  `HeatAboveOne` (ceiling 16 / floor 8, which is what the renderer is given
+  above 1x, steps down on SEVERE and CRITICAL and comes back when the phone
+  cools -- the case the removed `if (g.scale <= 1.0f)` gate took away). The
+  policy itself is unchanged; it never read the internal scale, so what the
+  tests pin is the behaviour the call site must keep.
+- **The scale table, from `vk::scale::Select` itself** (`scale_selection.h`,
+  compiled on this host): 1.75x needs `maxImageDimension2D` 7168 and 2x needs
+  8192, as claimed -- 5760 gives 1.25x, 7168 gives 1.75x, 8192 gives 2x. Every
+  device that reaches 2x therefore reaches 1.75x, and 1.25x is the last step
+  that fits 4096.
+
+Host suite on this state: **27/27 ctest**, `scale-selection` 40,652 checks / 0
+failures, `dynamic-scale` 202 checks / 0 failures. Translation tables still
+regenerate the resources with no diff on a second run; Indonesian 1015/1015,
+the other five 868/1015, Hindi 948/1015 (`build_strings.py` exits 1 while any
+locale has a gap, as before).
+
+Not done here, and not claimed: the engine rebuild, the ARMv8.0 library and its
+scan, the Kotlin/JNI compile, the apk and its hashes, any device run, the
+black-texture captures, and any frame-pacing measurement.

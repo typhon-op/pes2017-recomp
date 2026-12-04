@@ -21,6 +21,8 @@
     <string name="qg_fps">Límite de fotogramas</string>
     <string name="qg_scale_value">%1$s</string>
     <string name="qg_scale_value_applied">%1$s → %2$s</string>
+    <string name="qg_scale_value_confirmed">%1$s — aplicado</string>
+    <string name="qg_scale_value_unavailable">%1$s solicitado — escala aplicada no disponible</string>
     <string name="qg_scene_value">%1$d%%</string>
     <string name="qg_fps_value">%1$d FPS</string>
     <string name="qg_msaa">Antialiasing (MSAA)</string>
@@ -328,6 +330,8 @@
     <string name="resolution_hint">Cuántos píxeles se dibujan en pantalla, como parte de ella. La pantalla escala el resultado. PES dibuja a 1280×720 fijos, así que esto cambia sobre todo nitidez por batería.</string>
     <string name="render_scale">Multiplicador de renderizado interno: %1$s</string>
     <string name="render_scale_applied">Escala de renderizado interna: %1$s (esta sesión dibuja %2$s)</string>
+    <string name="render_scale_confirmed">Escala de renderizado interna: %1$s — aplicado</string>
+    <string name="render_scale_unavailable">Escala de renderizado interna: %1$s solicitada — escala aplicada no disponible</string>
     <string name="render_scale_hint">Dibuja el partido a 2x o 3x el 1280×720 de la consola (PES17_SCALE). Necesita mucha GPU; déjalo en 1x salvo que el móvil vaya sobrado.</string>
     <string name="msaa">Bordes suaves (multisampling)</string>
     <string name="msaa_hint">Evita que las líneas finas del campo se rompan en guiones. Barato en la mayoría de móviles; desactívalo si el partido da tirones.</string>

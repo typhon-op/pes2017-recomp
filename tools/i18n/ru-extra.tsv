@@ -408,3 +408,7 @@ act_lt_hold	Удержание LT
 act_lb_hold	Удержание LB
 act_rb_hold	Удержание RB
 cpu_legacy_engine_missing	В процессоре этого телефона нет LSE-атомиков. В этой сборке нет движка ARMv8.0 (libpes17_v8a.so), поэтому игра не запустится; установите сборку с ним.
+qg_scale_value_confirmed	%1$s — применено
+qg_scale_value_unavailable	%1$s запрошено — применённый масштаб неизвестен
+render_scale_confirmed	Внутренний масштаб рендеринга: %1$s — применено
+render_scale_unavailable	Внутренний масштаб рендеринга: %1$s запрошено — применённый масштаб неизвестен

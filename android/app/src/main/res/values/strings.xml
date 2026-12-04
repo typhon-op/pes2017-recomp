@@ -26,6 +26,8 @@
          cannot reach the player as text; they read "150%", "75%" and "45 FPS". -->
     <string name="qg_scale_value">%1$s</string>
     <string name="qg_scale_value_applied">%1$s → %2$s</string>
+    <string name="qg_scale_value_confirmed">%1$s — Applied</string>
+    <string name="qg_scale_value_unavailable">%1$s requested — Applied scale unavailable</string>
     <string name="qg_scene_value">%1$d%%</string>
     <string name="qg_fps_value">%1$d FPS</string>
     <string name="qg_msaa">Anti-aliasing (MSAA)</string>
@@ -385,6 +387,8 @@
     <string name="resolution_hint">How many pixels are drawn on the screen, as a share of it. The display scales the result up. PES draws at a fixed 1280\u00d7720, so this mostly trades sharpness for battery.</string>
     <string name="render_scale">Internal render scale: %1$s</string>
     <string name="render_scale_applied">Internal render scale: %1$s (this run draws %2$s)</string>
+    <string name="render_scale_confirmed">Internal render scale: %1$s — Applied</string>
+    <string name="render_scale_unavailable">Internal render scale: %1$s requested — Applied scale unavailable</string>
     <string name="render_scale_hint">Draws the match at half the console\u2019s 1280\u00d7720 up to three times it, in quarter steps (PES17_SCALE). Below 100% the scene is drawn smaller and stretched to the screen; above 100% it is supersampled and shrunk back. Both need GPU or save it; leave at 100% unless the phone needs the lighter picture or has room for the sharper one.</string>
     <string name="msaa">Smooth edges (multisampling)</string>
     <string name="msaa_hint">Keeps thin pitch lines from breaking into dashes. Cheap on most phones; turn it off if the match stutters.</string>
