@@ -54,3 +54,357 @@ toggle_player_movement	Movimiento del jugador: LS
 install_language_hint	Elige el idioma de este instalador y de todas las pantallas siguientes. La elección se conserva al instalar los archivos del juego.
 install_complete_title	INSTALACIÓN COMPLETADA
 install_complete_hint	Los archivos del juego están instalados. Da el saque inicial, o cierra esta ventana y vuelve al menú.
+log_export_report	Exportar informe
+log_note_hint	¿Qué fue mal? (opcional)
+log_note_label	Qué fue mal:
+driver_section_adreno	Adreno
+driver_section_mali	Mali
+driver_section_unavailable	No disponible en este dispositivo: su GPU es %1$s.
+driver_vendor_unknown	Proveedor de GPU no detectado. Los paquetes importados se comprueban igualmente.
+driver_vendor_unknown_short	desconocido
+driver_system_active	Usando el controlador del teléfono.
+driver_mali_stock	Controlador del sistema
+driver_mali_stock_hint	El controlador Mali del teléfono. Opción segura y siempre disponible.
+driver_mali_stock_active	Usando el controlador Mali del sistema.
+driver_bundled_tag	Incluido · 
+driver_bundled_note	incluido %1$s %2$s
+driver_mali_no_manifest	Esta versión no tiene ninguna descarga verificada de controladores Mali configurada. Importa un paquete .adpkg.zip.
+driver_download_short	Descargar
+driver_import_short	Importar
+driver_not_android	Ese paquete no es un controlador Android (compilación de emulador o escritorio).
+driver_glibc	Ese controlador es una compilación glibc/escritorio, no Android.
+driver_wrong_vendor	Ese paquete es para otro proveedor de GPU.
+driver_unsupported_gpu	Este controlador no indica que la GPU de este teléfono sea compatible.
+driver_legacy_gpu	Este controlador no admite GPU Mali-T7xx/T8xx (Midgard) antiguas.
+driver_status_fallback	Último inicio: %1$s falló (%2$s). Se usó el controlador del sistema.
+driver_mali_node_note	La comprobación preliminar de /dev/mali0 no pudo leer el nodo (Android suele ocultarlo a las aplicaciones). El controlador se verifica igualmente tras cargarse; si no puede iniciar Vulkan, se restaura el controlador del sistema.
+stretch_to_screen	Estirar a la pantalla
+stretch_to_screen_hint	Llena toda la pantalla en tabletas y móviles cuya forma no es 16:9 estirando la imagen final. El juego conserva su renderizado 16:9, sus cámaras y su jugabilidad; solo cambia cómo se muestra el último fotograma, y los controles táctiles se quedan donde están. Desactivado mantiene las franjas negras que conservan la forma de la imagen.
+match_refresh	Ajustar la pantalla al límite de fotogramas
+match_refresh_hint	Pide a la pantalla la frecuencia a la que va el partido: con un límite de 30 fps en un modo de 30 Hz hay un refresco por fotograma, así que el teléfono deja de mostrar cada fotograma dos veces y la imagen llega algo antes. Los teléfonos sin ese modo conservan el suyo. Se ignora con la generación de fotogramas, que necesita 60 Hz.
+aniso	Nitidez de texturas (anisótropo): %1$dx
+aniso_label_short	Nitidez de texturas (anisótropo)
+aniso_value	%1$dx
+aniso_hint	Cuánto filtrado pueden usar las texturas del juego en ángulo rasante, donde el campo se pierde en el horizonte (PES17_MAX_ANISO). Android ya lo limita a 4x; 2x o 1x cuesta menos en un teléfono que pierde fotogramas en planos amplios, y 8x o 16x se ve más nítido si sobra potencia.
+skill_side_attack_left	Orientación de reserva: izquierda
+skill_side_attack_right	Orientación de reserva: derecha
+skill_debug_hud_off	Mostrar HUD de depuración de habilidades
+skill_debug_hud_on	Ocultar HUD de depuración de habilidades
+dump_guest_memory	Volcar la memoria del juego
+dump_guest_done	Memoria del juego: escribiendo todo el banco (480 MB) en %1$s
+dump_guest_failed	Memoria del juego: no se pudo escribir la petición en %1$s
+dump_guest_absent	Memoria del juego: el runtime no está cargado, no hay nada que volcar
+backup_game_files	Copia de seguridad de los archivos del juego…
+restore_game_files	Restaurar los archivos del juego…
+game_backup_folder_none	Carpeta de copias: ninguna elegida todavía. Elígela al hacer la primera copia.
+game_backup_folder	Carpeta de copias: %1$s
+game_backup_choose_folder	Elegir carpeta de copia…
+game_backup_no_game	No hay una carpeta del juego instalada para copiar o restaurar.
+game_backup_running	Cierra el juego antes de copiar o restaurar sus archivos.
+game_backup_no_access	La app no puede leer la carpeta del juego. Permite el acceso al almacenamiento arriba e inténtalo de nuevo.
+game_backup_no_folder	no se puede abrir la carpeta de copias
+game_backup_checking	Comprobando los archivos del juego…
+game_backup_confirm_title	¿Copiar %1$d archivos del juego?
+game_backup_confirm_body	Se copiarán %1$s a la carpeta de copias %2$s. El archivo de comprobación se escribe al final, así que una copia interrumpida no se puede restaurar. Los archivos del teléfono solo se leen.
+game_backup_start	COPIAR
+game_backup_progress	%1$d de %2$d archivos
+game_backup_done	Se copiaron %1$d archivos (%2$s).
+game_backup_failed	La copia falló: %1$s
+game_backup_missing	No hay una copia completa en esa carpeta. Haz primero una copia.
+game_restore_confirm_title	¿Restaurar %1$d archivos del juego?
+game_restore_confirm_body	Esto sustituye los archivos del juego en:¶%1$s¶por la copia hecha el %2$s. Cada archivo se comprueba contra la copia antes de escribir nada, y un archivo que la copia no contiene se deja intacto.
+game_restore_done	Se restauraron %1$d archivos (%2$s).
+game_restore_failed	La restauración falló: %1$s
+skill_details	Detalles del recurso
+swipe_group_holds	Mantener gatillo (pulsado mientras el pulgar sigue abajo)
+patches	PARCHES
+patches_hint	Instala un paquete de datos junto al juego y gestiona la edición guardada. Nada se modifica antes de guardar una copia.
+patches_status_section	DATOS DEL JUEGO Y GUARDADOS
+patches_no_folder	Aún no hay carpeta del juego. Elige la carpeta que contiene default.xex.
+patches_folder_set	Carpeta del juego: %1$s
+patches_system_present	SYSTEM00000000: %1$s · nunca se modifica
+patches_system_absent	SYSTEM00000000: no presente · nunca se modifica
+patches_patch_section	DATOS DEL PARCHE
+patches_patch_none	No hay datos de parche instalados.
+patches_patch_installed	%1$s · %2$s
+patches_installed_on	Instalado el %1$s desde %2$s
+patches_install	INSTALAR PARCHE
+patches_restore	RESTAURAR PARCHE ANTERIOR
+patches_edit_section	DATOS EDITADOS
+patches_edit_none	No hay EDIT00000000 en la carpeta de guardados.
+patches_edit_present	EDIT00000000 · %1$s
+patches_edit_replaced_on	Reemplazado el %1$s desde %2$s
+patches_edit_replace	REEMPLAZAR DATOS EDITADOS
+patches_edit_restore	RESTAURAR DATOS EDITADOS
+patches_backups_section	COPIAS DE SEGURIDAD
+patches_backups_none	Aún no hay copias de seguridad.
+patches_backup_line	%1$s¶%2$s¶%3$s · %4$s
+patches_files	%1$d archivos
+patches_protection	Cada archivo se copia a una copia de seguridad antes de reemplazarlo, y una copia se comprueba antes de restaurarla. SYSTEM00000000 nunca se modifica.
+patches_change_folder	ELEGIR CARPETA DEL JUEGO
+patches_install_choose_message	Elige el parche como archivo .zip, o la carpeta donde se extrajo.
+patches_source_folder	CARPETA EXTRAÍDA
+patches_source_zip	ARCHIVO ZIP
+patches_continue	CONTINUAR
+patches_edit_confirm	¿Reemplazar EDIT00000000? El guardado actual se copia antes a una copia de seguridad.
+patches_restore_confirm	¿Restaurar el parche anterior? El paquete instalado ahora se guarda como copia de seguridad.
+patches_edit_restore_confirm	¿Restaurar el EDIT00000000 anterior? El guardado actual se guarda como copia de seguridad.
+patches_busy	Trabajando…
+patches_installed_done	Parche instalado.
+patches_installed_kept	Parche instalado. El paquete anterior se guarda como copia de seguridad.
+patches_restored_done	Parche anterior restaurado.
+patches_edit_done	EDIT00000000 reemplazado.
+patches_edit_done_kept	EDIT00000000 reemplazado. El guardado anterior se guarda como copia de seguridad.
+patches_edit_restored	EDIT00000000 restaurado.
+patches_failed	No se pudo terminar: %1$s
+patches_game_running	Cierra el juego primero: sus datos no se pueden reemplazar mientras se ejecuta.
+patches_select_folder_first	Elige primero la carpeta del juego.
+patches_unreadable_path	La aplicación no puede leer esa carpeta o archivo.
+patches_need_access	La aplicación necesita acceso a esa carpeta. Permite el acceso a todos los archivos y vuelve a intentarlo.
+patches_wrong_game	Esa carpeta no contiene default.xex.
+patches_menu	INSTALAR PARCHES
+patch_import_system_toggle	GUARDADO GLOBAL · SYSTEM00000000
+patch_import_system_hint	Cambia el guardado del sistema compartido por todos los modos. Déjalo desactivado salvo que el parche lo exija.
+patch_system_confirm_title	¿Reemplazar el guardado global?
+patch_system_confirm_body	SYSTEM00000000 contiene los ajustes y el progreso de todos los modos. Instalarlo los reemplaza; se guarda una copia, pero el progreso no se fusiona. Déjalo desactivado salvo que el parche lo exija.
+patch_system_confirm_positive	REEMPLAZAR GUARDADO
+patch_system_confirm_negative	CONSERVAR MI GUARDADO
+patch_import_warn_dp_unreadable	DpFileList.bin no tiene el formato que lee la aplicación. Se instala tal cual; comprueba que coincide con los CPK.
+patch_import_warn_dp_missing_cpk	DpFileList.bin nombra un CPK que el paquete no incluye.
+patch_import_warn_dp_order	Las prioridades de DpFileList.bin no son descendentes.
+stick_switch	Cambio de stick
+stick_switch_auto	Automático
+stick_switch_auto_detail	MATCH al sacar de centro, MENU en menús, pausa y el menú del partido
+stick_switch_manual	Manual
+stick_switch_manual_detail	Lo eliges con el botón MATCH/MENU
+stick_switch_hint	El stick MATCH esprinta cuando el pulgar llega al borde. El stick MENU no envía R1, así que no puede desplazar un menú. En automático el cambio se mueve solo; un toque en el botón lo anula hasta el próximo saque de centro, pausa o menú.
+qg_scale_value	%1$s
+qg_scene_value	%1$d%%
+qg_fps_value	%1$d FPS
+allow_all_files	Permitir el acceso a todos los archivos
+runtime_preparing	Preparando el entorno de ejecución…
+runtime_did_not_start	El entorno de ejecución no se inició.
+left_stick_menu	Ajustes del stick izquierdo
+left_stick_title	Stick izquierdo
+left_stick_profile	Perfil: %1$s
+left_stick_presets_hint	Un preajuste escribe los cinco ajustes a la vez. Si después cambias cualquiera de ellos, el perfil pasa a ser Personalizado.
+preset_default	Predeterminado (stick actual)
+preset_balanced	Equilibrado
+preset_tight	Regate corto
+preset_quick	Sprint rápido
+left_stick_preset_row	%1$s¶%2$s
+left_stick_values	%1$d%% de zona muerta · %2$d%% de sensibilidad · %3$s · suavizado %4$s · sprint %5$d%%
+left_stick_preview	Vista previa
+left_stick_preview_hint	Abre el stick con el mismo tamaño con el que lo dibuja el mando, en una página fija donde nada se desplaza, para probar todas las direcciones antes de un partido. Nada en esa página pulsa nada en el juego.
+left_stick_preview_open	Vista previa
+left_stick_preview_page_hint	Este es el stick del propio mando, con el tamaño que le da tu diseño. Arrástralo por las ocho direcciones y suéltalo para verlo volver al centro. El porcentaje y el estado caminar/correr son exactamente lo que recibiría el partido; esta página nunca envía entrada al juego.
+left_stick_preview_readout	Salida %1$d%% · %2$s
+left_stick_preview_run	correr
+left_stick_preview_walk	caminar
+left_stick_preview_thresholds	Anillo de sprint: se activa al %1$d%% · se suelta al %2$d%% (RB)
+left_stick_preview_profile	%1$s · zona muerta %2$d%% · sensibilidad %3$d%% · %4$s · sprint %5$d%%
+left_stick_preview_back	Volver a los ajustes
+left_stick_preview_size	Tamaño: %1$d dp, el mismo socket que dibuja el mando del partido
+left_stick_state_idle	reposo
+left_stick_state_walk	caminar
+left_stick_state_run	correr / sprint (RB)
+left_stick_feel	Tacto del stick
+left_stick_deadzone	Zona muerta interior: %1$d%%
+left_stick_deadzone_hint	Un pulgar en reposo dentro de este círculo no envía nada. El resto del recorrido se reescala de forma suave desde el borde hasta la velocidad máxima.
+left_stick_sensitivity	Sensibilidad: %1$d%%
+left_stick_sensitivity_hint	Cuánto recorrido del pulgar hace falta para llegar a la velocidad máxima. Por encima del 100% se llega antes; por debajo del 100% hace falta más recorrido.
+left_stick_curve	Curva de respuesta
+curve_linear	Lineal
+curve_soft	Regate suave
+curve_snappy	Reactiva
+left_stick_curve_hint	Lineal es la asignación original. Regate suave es más fino cerca del centro para el control cercano; Reactiva responde antes a un empuje pequeño.
+left_stick_smoothing	Suavizado de ángulo
+smoothing_off	Desactivado
+smoothing_low	Bajo
+smoothing_medium	Medio
+left_stick_smoothing_hint	Amortigua un pico de dirección de un solo fotograma en un cambio brusco. La velocidad nunca se suaviza, así que el stick sigue respondiendo.
+left_stick_sprint	Anillo de sprint: %1$d%%
+left_stick_sprint_hint	Solo en modo MATCH: empujar más allá de este anillo hace correr, y la carrera se suelta unos puntos antes. El modo MENU nunca corre.
+left_stick_reset	Restablecer el predeterminado
+left_stick_reset_hint	El predeterminado es el stick con el que se lanzó esta versión, no Equilibrado: sin zona muerta del host, sin curva, sin suavizado y sprint al 92%.
+github_link	GitHub · typhon-op/pes2017-recomp
+github_link_failed	Ninguna aplicación puede abrir el enlace del repositorio.
+section_frame_pacing	Ritmo de fotogramas
+frame_pacing_mode	Modo de ritmo de fotogramas
+pacing_auto	Automático
+pacing_smooth	Suave (todos los límites)
+pacing_compatibility	Compatibilidad (original)
+frame_pacing_hint	Automático elige lo mejor que permite este teléfono. Con cualquier límite por debajo de 60 —30, 35, 40, 45, 50 o 55— cada fotograma se programa desde un reloj de fotogramas exacto hasta el límite de refresco medido de la pantalla: temporización de pantalla (VK_GOOGLE_display_timing) donde el controlador lo ofrece y, si no, un sincronizador anclado a la fase de pantalla medida a partir de los fotogramas presentados. Los límites que no dividen la pantalla de forma exacta alternan los huecos de refresco adyacentes en lugar de acumular desfase. Compatibilidad restaura la presentación original. Se aplica cuando empieza el siguiente partido; un cambio de ritmo de fotogramas nunca altera el preajuste de calidad ni sus ajustes.
+frame_pacing_refresh	Preferencia de refresco de pantalla
+pacing_refresh_system	Predeterminado del sistema
+pacing_refresh_prefer60	Preferir 60 Hz para jugar a 30 FPS
+frame_pacing_refresh_hint	Solo afecta a un partido a 30 FPS. El predeterminado del sistema mantiene las opciones de arriba: ajustar la pantalla al límite de fotogramas o el bloqueo a 60 Hz. Preferir 60 Hz mantiene los 30 FPS en uno de cada dos refrescos de una pantalla de 60 Hz, que es lo que programa el ritmo por temporización de pantalla. Se desactiva con la generación de fotogramas activada, que necesita 60 Hz.
+language_name_en	English
+language_name_ar	العربية
+language_name_fr	Français
+language_name_es	Español
+language_name_ru	Русский
+language_name_pt	Português (Portugal)
+language_name_hi	हिन्दी
+language_name_id	Bahasa Indonesia
+patch_import_game_files	INSTALAR CARPETA SIN DPFILIST.BIN
+patch_import_game_files_hint	ARRIESGADO Y NO RECOMENDADO: sustituye los propios archivos del juego en lugar de instalar un paquete de datos. Úsalo solo cuando un parche traiga archivos sueltos.
+game_files_title	Instalar carpeta sin DpFileList.bin
+game_files_heading	INSTALAR CARPETA SIN DPFILIST.BIN
+game_files_warning	AVISO · ARRIESGADO Y NO RECOMENDADO. Este origen sustituye en el sitio los propios archivos del juego en lugar de instalar un paquete de datos. Un archivo que el juego no tenga no se añade nunca, y default.xex nunca se sustituye. Cada archivo sustituido se guarda en patch-backups/game, y un fallo o una parada los devuelve todos.
+game_files_section	CARPETA A INSTALAR
+game_files_source_none	No se ha elegido ninguna carpeta.
+game_files_source	Carpeta: %1$s
+game_files_pick	ELEGIR LA CARPETA EXTRAÍDA
+game_files_pick_hint	Elige la carpeta a la que se extrajo un parche de carpeta. Sus archivos se comparan con la carpeta del juego antes de escribir nada, y solo se sustituyen los archivos que ya existen.
+game_files_cancel	CANCELAR
+game_files_scanning	ANALIZANDO LA CARPETA…
+game_files_scanning_hint	Comparando cada archivo por su ruta y su nombre con la carpeta del juego. Todavía no se escribe nada.
+game_files_ready	LISTO PARA SUSTITUIR
+game_files_summary_source	%1$s · comparado con la carpeta del juego
+game_files_summary_files	SUSTITUIR · %1$d archivos · %2$s
+game_files_nothing_matched	Nada que sustituir: ningún archivo de la carpeta coincide con un archivo que el juego ya tenga.
+game_files_summary_unmatched	SIN TOCAR · %1$d archivos sin coincidencia en el juego
+game_files_summary_ambiguous	NO EMPAREJADOS · %1$d archivos cuyo nombre aparece más de una vez en el juego, o reclamados dos veces
+game_files_summary_refused	NUNCA SE SUSTITUYEN · %1$d archivos .xex (el entorno espera su propio ejecutable)
+game_files_backup_note	Cada archivo sustituido se mueve antes a patch-backups/game. Un fallo o una parada devuelve cada archivo, así que la carpeta del juego queda como estaba. No se añade ningún archivo.
+game_files_install	SUSTITUIR %1$d ARCHIVOS
+game_files_install_none	SUSTITUIR ARCHIVOS
+game_files_installing	SUSTITUYENDO ARCHIVOS DEL JUEGO…
+game_files_progress	%1$d de %2$d archivos
+game_files_stop	DETENER
+game_files_stopping	Deteniéndose tras el archivo que se está escribiendo…
+game_files_confirm_title	¿Sustituir %1$d archivos del juego?
+game_files_confirm_body	Esto sobrescribe en el sitio %1$d de los propios archivos del juego (%2$s). No se pueden combinar y el juego puede dejar de funcionar si la carpeta no es de esta versión. Cada archivo sustituido se guarda antes en patch-backups/game, y default.xex nunca se toca.
+game_files_confirm_positive	CONFIRMAR
+game_files_confirm_negative	CANCELAR
+game_files_cancel_title	¿Detener la sustitución?
+game_files_cancel_body	Cada archivo ya sustituido se devuelve y se elimina la copia de seguridad. La carpeta del juego queda como estaba.
+game_files_cancel_keep	SEGUIR
+game_files_cancel_stop	DETENER
+game_files_ok	Operación completada
+game_files_result_installed_body	Se sustituyeron %1$d archivos (%2$s) en la carpeta del juego. Los archivos que sustituyeron están en patch-backups/game.
+game_files_cancelled	SUSTITUCIÓN CANCELADA
+game_files_result_cancelled_body	No se cambió nada: cada archivo ya sustituido se devolvió.
+game_files_result_failed	LA SUSTITUCIÓN FALLÓ
+game_files_result_failed_body	La sustitución se detuvo: %1$s
+game_files_no_game	SIN CARPETA DE JUEGO
+game_files_no_game_body	Elige primero en PARCHE la carpeta que contiene default.xex y vuelve a intentarlo.
+game_files_unreadable	La aplicación no puede leer esa carpeta por su ruta. Ponla en el almacenamiento propio del teléfono y vuelve a elegirla.
+game_files_same_folder	Esa es la propia carpeta del juego. Elige la carpeta extraída del parche.
+game_files_running	JUEGO EN EJECUCIÓN
+game_files_done	HECHO
+game_files_retry	ELEGIR OTRA CARPETA
+game_files_badge_done	HECHO
+game_files_badge_failed	FALLÓ
+hud_performance_title	PES 2017 ANDROID · RENDIMIENTO
+hud_close	[▲ Cerrar]
+hud_cmd	[⚡ CMD]
+capture_button	CAPTURAR
+capture_stop_button	■ PARAR %1$d:%2$02d
+macro_record_button	GRABAR MACRO
+macro_stop_button	■ PARAR GRAB.
+cpu_pinning	Anclaje de CPU
+cpu_pinning_auto	Automático (recomendado)
+cpu_pinning_wide	Amplio: todos los núcleos menos el principal
+cpu_pinning_hint	A qué núcleos se anclan los hilos del propio juego. Automático es la disposición con la que se hicieron todas las mediciones y la más rápida medida. Amplio les permite usar también los núcleos pequeños, para teléfonos donde se acumulan en los núcleos de rendimiento. Se aplica la próxima vez que se inicie el juego.
+preset_lowest	Mínimo
+preset_lowest_hint	Mínimo apunta a teléfonos de la clase Helio G85 a 30 FPS. Aún sin verificar en un dispositivo.
+mali_compat	Compatibilidad Mali
+mali_compat_auto	Automático
+mali_compat_off	Desactivado
+mali_compat_on	Activado
+mali_compat_hint	Para GPU ARM Mali que no pueden muestrear texturas BC comprimidas. Automático consulta el soporte de formatos de la GPU al iniciar el juego y, solo cuando BC no está disponible y ASTC sí, convierte esas texturas a ASTC en lugar de RGBA sin comprimir. Desactivado mantiene la ruta original. Activado lo fuerza donde la GPU lo admite. Los dispositivos Snapdragon/Adreno no cambian con Automático ni Desactivado. Se aplica al comenzar el siguiente partido.
+mali_compat_status_unknown	Aún no se sabe: esta línea indica lo que hizo la GPU en el último inicio del juego. Inicia un partido para rellenarla.
+mali_compat_status_active	Último inicio: activo — %1$s
+mali_compat_status_inactive	Último inicio: inactivo — %1$s
+mali_compat_status_pending	La opción guardada es %1$s y se aplicará en el próximo inicio.
+save_editor	EDITOR DE GUARDADOS
+save_editor_hint	Edita guardados de Master League, Become a Legend y EDIT00000000. Se copia el archivo antes de cada escritura. El formato interno de ML/BAL no está verificado: solo se ofrecen búsqueda de valores y parches de bytes.
+save_editor_ml	MASTER LEAGUE
+save_editor_bal	BECOME A LEGEND
+save_editor_edit	ARCHIVO EDIT
+save_editor_backup	COPIA
+save_editor_export	EXPORTAR GUARDADOS
+save_editor_import	IMPORTAR / RESTAURAR
+save_editor_import_confirm	¿Restaurar los guardados de esta copia? Los actuales se conservan al lado.
+save_editor_no_folder	Elige primero la carpeta del juego; los guardados están a su lado, en saves/.
+save_editor_unreadable	No se puede leer este guardado.
+save_editor_unsupported	No es un guardado de PES 2017 que este editor pueda abrir.
+save_editor_edit_summary	%1$d jugadores · %2$d equipos
+save_editor_career_summary	tipo %1$s · %2$d KB
+save_editor_none	No hay guardados en %1$s
+save_editor_found	%1$d guardados en %2$s
+save_editor_auto_backup	Copia automática · %1$s · %2$d KB
+save_editor_no_backups	Aún no hay copias automáticas. Se hace una al iniciar desde el menú.
+save_editor_backups_found	%1$d copias automáticas
+save_editor_kind	Tipo de archivo: %1$s
+save_editor_encrypted	Contenedor cifrado: %1$s
+save_editor_yes	sí
+save_editor_no	no
+save_editor_data_size	Datos: %1$d KB
+save_editor_career_unverified	El formato de este guardado de carrera no está verificado. Solo se ofrecen búsqueda de valores y parches de bytes; un byte incorrecto puede romper la carrera. Primero se guarda una copia.
+save_editor_find_value	Buscar un valor
+save_editor_patch_offset	Parchear en un desplazamiento
+save_editor_save_changes	Guardar cambios
+save_editor_restore_copy	Restaurar una copia
+save_editor_value_hint	Valor (decimal o hex 0x)
+save_editor_find	Buscar
+save_editor_bad_value	Escribe un número.
+save_editor_not_found	Ese valor no está en el guardado.
+save_editor_matches	%1$d coincidencias
+save_editor_offset_hint	Desplazamiento (decimal o hex 0x)
+save_editor_bytes_hint	Bytes nuevos en hex, p. ej. 00 80 FF
+save_editor_patch_warning	Los bytes se escriben en ese desplazamiento. Comprueba el desplazamiento: el juego no reparará uno incorrecto.
+save_editor_apply	Aplicar
+save_editor_patched	Escrito en memoria. Elige Guardar cambios para escribir el archivo.
+save_editor_backup_failed	No se pudo copiar el guardado, así que no se escribió nada.
+save_editor_saved	Guardado. El archivo anterior es %1$s.
+save_editor_no_copies	Aún no hay copias de este guardado.
+save_editor_restored	Restaurado. El archivo reemplazado se conserva al lado.
+save_editor_restore_confirm	¿Restaurar esta copia? Los guardados actuales se conservan al lado.
+save_editor_exported	%1$d archivos exportados.
+save_editor_export_failed	No se pudieron exportar los guardados.
+save_editor_imported	%1$d archivos restaurados.
+save_editor_import_failed	No se pudo restaurar esa copia.
+save_editor_no_engine	El motor no está cargado; no se pueden editar guardados.
+save_editor_game_running	Cierra el juego primero: tiene los guardados abiertos.
+save_editor_players	JUGADORES
+save_editor_teams	EQUIPOS
+save_editor_search_hint	Buscar nombre o nombre de camiseta
+save_editor_load_more	CARGAR MÁS
+save_editor_player_status	%1$d de %2$d jugadores
+save_editor_team_status	%1$d equipos
+save_editor_unsaved	Cambios sin guardar
+save_editor_name	Nombre
+save_editor_shirt	Nombre de camiseta
+save_editor_edit_player	Jugador %1$d
+save_editor_team_name	Nombre del equipo
+save_editor_team_short	Nombre corto
+save_editor_edit_team	Editar equipo
+save_editor_nothing_changed	No hay cambios.
+save_editor_discard	DESCARTAR
+save_pos_gk	GK
+save_pos_cb	CB
+save_pos_lb	LB
+save_pos_rb	RB
+save_pos_dmf	DMF
+save_pos_cmf	CMF
+save_pos_lmf	LMF
+save_pos_rmf	RMF
+save_pos_amf	AMF
+save_pos_lwf	LWF
+save_pos_rwf	RWF
+save_pos_ss	SS
+save_pos_cf	CF
+install_choose_heading	Elige cómo instalar
+install_iso_title	Imagen de disco (.iso)
+install_iso_hint	Elige tu archivo .iso de PES 2017 con el selector del sistema o búscalo en el almacenamiento del teléfono. Solo se copian los archivos que el juego necesita.
+install_folder_title	Carpeta del juego extraída
+install_folder_hint	Elige la carpeta que contiene default.xex y los archivos .cpk. Copiar una carpeta en la aplicación no necesita permiso de almacenamiento.
+act_fake_shot	Tiro falso
+act_rt_hold	Mantener RT
+act_lt_hold	Mantener LT
+act_lb_hold	Mantener LB
+act_rb_hold	Mantener RB
+cpu_legacy_engine_missing	La CPU de este teléfono no tiene atomics LSE. Esta compilación no incluye el motor ARMv8.0 (libpes17_v8a.so), así que el juego no puede iniciarse; instala una compilación que lo incluya.

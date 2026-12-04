@@ -54,3 +54,357 @@ toggle_player_movement	حركة اللاعب: LS
 install_language_hint	اختر لغة هذا المثبّت وكل الشاشات التالية. يُحفظ الاختيار بعد تثبيت ملفات اللعبة.
 install_complete_title	اكتمل التثبيت
 install_complete_hint	تم تثبيت ملفات اللعبة. ابدأ المباراة، أو أغلق هذه النافذة وعُد إلى القائمة.
+log_export_report	تصدير التقرير
+log_note_hint	ما الذي حدث؟ (اختياري)
+log_note_label	ما الذي حدث:
+driver_section_adreno	Adreno
+driver_section_mali	Mali
+driver_section_unavailable	غير متاح على هذا الجهاز: وحدة GPU فيه هي %1$s.
+driver_vendor_unknown	لم يتم التعرف على بائع GPU. لا تزال الحزم المستوردة تُفحص.
+driver_vendor_unknown_short	غير معروف
+driver_system_active	يُستخدم مشغل الهاتف.
+driver_mali_stock	مشغل النظام الأصلي
+driver_mali_stock_hint	مشغل Mali الأصلي للهاتف. الخيار الآمن والمتوفر دائمًا.
+driver_mali_stock_active	يُستخدم مشغل Mali الأصلي.
+driver_bundled_tag	مضمّن · 
+driver_bundled_note	مضمّن %1$s %2$s
+driver_mali_no_manifest	لا يوجد تنزيل موثّق لمشغل Mali مهيأ في هذه النسخة. استورد حزمة .adpkg.zip بدلًا من ذلك.
+driver_download_short	تنزيل
+driver_import_short	استيراد
+driver_not_android	هذه الحزمة ليست مشغل Android (نسخة محاكي أو سطح مكتب).
+driver_glibc	هذا المشغل نسخة glibc/سطح مكتب وليس Android.
+driver_wrong_vendor	هذه الحزمة مخصصة لبائع GPU آخر.
+driver_unsupported_gpu	هذا المشغل لا يذكر أن GPU هذا الهاتف مدعومة.
+driver_legacy_gpu	هذا المشغل لا يدعم وحدات Mali-T7xx/T8xx (Midgard) القديمة.
+driver_status_fallback	آخر تشغيل: فشل %1$s (%2$s). تم استخدام مشغل النظام.
+driver_mali_node_note	تعذّر على فحص /dev/mali0 الأولي قراءة العقدة (كثيرًا ما يخفيها Android عن التطبيقات). لا يزال المشغل يُتحقق منه بعد تحميله؛ وإذا تعذّر بدء Vulkan فسيُستعاد مشغل النظام تلقائيًا.
+stretch_to_screen	تمديد إلى الشاشة
+stretch_to_screen_hint	يملأ الشاشة كلها على الأجهزة اللوحية والهواتف التي لا يكون شكلها 16:9 بتمديد الصورة النهائية. تحافظ اللعبة على رسمها بنسبة 16:9 وكاميراتها وطريقة لعبها؛ لا يتغير سوى طريقة عرض الإطار الأخير، وتبقى أدوات اللمس في مكانها تمامًا. عند الإيقاف تبقى الأشرطة السوداء التي تحافظ على شكل الصورة.
+match_refresh	مطابقة الشاشة لحد الإطارات
+match_refresh_hint	يطلب من الشاشة التردد الذي تسير به المباراة: حد 30 إطارًا على وضع 30 هرتز يعني نبضة شاشة واحدة لكل إطار، فيتوقف الهاتف عن عرض كل إطار مرتين ويصل المشهد أبكر قليلًا. الهواتف التي لا تملك هذا الوضع تحتفظ بوضعها. يُتجاهل عند تشغيل توليد الإطارات الذي يحتاج 60 هرتز.
+aniso	حِدّة الملامس (الترشيح الاتجاهي): %1$dx
+aniso_label_short	حِدّة الملامس (الترشيح الاتجاهي)
+aniso_value	%1$dx
+aniso_hint	مقدار الترشيح المسموح لملامس اللعبة عند النظر المائل حيث يمتد الملعب إلى الأفق (PES17_MAX_ANISO). أندرويد يحدّه أصلًا عند 4x؛ 2x أو 1x أرخص على هاتف يفقد إطارات في اللقطات الواسعة، و8x أو 16x أحدّ على هاتف لديه فسحة.
+skill_side_attack_left	بديل اتجاه المهارات: يسار
+skill_side_attack_right	بديل اتجاه المهارات: يمين
+skill_debug_hud_off	إظهار شريط تصحيح المهارات
+skill_debug_hud_on	إخفاء شريط تصحيح المهارات
+dump_guest_memory	تفريغ ذاكرة اللعبة
+dump_guest_done	ذاكرة اللعبة: كتابة المصرف كله (480 م.ب) إلى %1$s
+dump_guest_failed	ذاكرة اللعبة: تعذّرت كتابة الطلب إلى %1$s
+dump_guest_absent	ذاكرة اللعبة: وقت التشغيل غير محمّل، لا شيء لتفريغه
+backup_game_files	نسخ ملفات اللعبة احتياطيًا…
+restore_game_files	استعادة ملفات اللعبة…
+game_backup_folder_none	مجلد النسخ الاحتياطي: لم يُختر بعد. اختر واحدًا عند إنشاء أول نسخة.
+game_backup_folder	مجلد النسخ الاحتياطي: %1$s
+game_backup_choose_folder	اختيار مجلد النسخ الاحتياطي…
+game_backup_no_game	لا يوجد مجلد لعبة مثبّت لنسخه أو استعادته.
+game_backup_running	أغلق اللعبة قبل نسخ ملفاتها أو استعادتها.
+game_backup_no_access	لا يستطيع التطبيق قراءة مجلد اللعبة. اسمح بالوصول إلى التخزين أعلاه ثم حاول مجددًا.
+game_backup_no_folder	تعذّر فتح مجلد النسخ الاحتياطي
+game_backup_checking	جارٍ فحص ملفات اللعبة…
+game_backup_confirm_title	نسخ %1$d من ملفات اللعبة احتياطيًا؟
+game_backup_confirm_body	سيُنسخ %1$s إلى مجلد النسخ الاحتياطي %2$s. يُكتب ملف التحقق أخيرًا، لذا لا يمكن استعادة نسخة انقطعت. تُقرأ ملفات الهاتف فقط.
+game_backup_start	نسخ احتياطي
+game_backup_progress	%1$d من %2$d ملفات
+game_backup_done	تم نسخ %1$d ملفات (%2$s) احتياطيًا.
+game_backup_failed	فشل النسخ الاحتياطي: %1$s
+game_backup_missing	لا توجد نسخة كاملة في ذلك المجلد. أنشئ نسخة أولًا.
+game_restore_confirm_title	استعادة %1$d من ملفات اللعبة؟
+game_restore_confirm_body	يستبدل هذا ملفات اللعبة في:¶%1$s¶بالنسخة المأخوذة في %2$s. يُفحص كل ملف مقابل النسخة قبل كتابة أي شيء، ويُترك أي ملف غير موجود في النسخة كما هو.
+game_restore_done	تمت استعادة %1$d ملفات (%2$s).
+game_restore_failed	فشلت الاستعادة: %1$s
+skill_details	تفاصيل المهارة
+swipe_group_holds	تثبيت الزناد (يبقى مضغوطًا ما دام الإبهام أسفل)
+patches	الباتشات
+patches_hint	ثبّت حزمة بيانات بجانب اللعبة وأدر ملف البيانات المعدّل. لا يُغيَّر أي ملف قبل حفظ نسخة منه.
+patches_status_section	بيانات اللعبة والحفظ
+patches_no_folder	لا يوجد مجلد للعبة بعد. اختر المجلد الذي يحتوي على default.xex.
+patches_folder_set	مجلد اللعبة: %1$s
+patches_system_present	SYSTEM00000000: %1$s · لا يُعدّل أبدًا
+patches_system_absent	SYSTEM00000000: غير موجود · لا يُعدّل أبدًا
+patches_patch_section	بيانات الباتش
+patches_patch_none	لا توجد بيانات الباتش مثبتة.
+patches_patch_installed	%1$s · %2$s
+patches_installed_on	ثُبّت في %1$s من %2$s
+patches_install	تثبيت الباتش
+patches_restore	استعادة الباتش السابق
+patches_edit_section	البيانات المعدّلة
+patches_edit_none	لا يوجد EDIT00000000 في مجلد الحفظ.
+patches_edit_present	EDIT00000000 · %1$s
+patches_edit_replaced_on	استُبدل في %1$s من %2$s
+patches_edit_replace	استبدال البيانات المعدّلة
+patches_edit_restore	استعادة البيانات المعدّلة
+patches_backups_section	النسخ الاحتياطية
+patches_backups_none	لا توجد نسخ احتياطية بعد.
+patches_backup_line	%1$s¶%2$s¶%3$s · %4$s
+patches_files	%1$d ملفًا
+patches_protection	تُنسخ كل الملفات قبل استبدالها، وتُفحص النسخة الاحتياطية قبل استعادتها. لا يُعدّل SYSTEM00000000 أبدًا.
+patches_change_folder	اختيار مجلد اللعبة
+patches_install_choose_message	اختر الباتش كملف .zip أو المجلد الذي فُكّ ضغطه إليه.
+patches_source_folder	مجلد مفكوك
+patches_source_zip	أرشيف ZIP
+patches_continue	متابعة
+patches_edit_confirm	استبدال EDIT00000000؟ تُنسخ النسخة الحالية إلى نسخة احتياطية أولًا.
+patches_restore_confirm	استعادة الباتش السابق؟ تُحفظ الحزمة المثبتة الآن كنسخة احتياطية.
+patches_edit_restore_confirm	استعادة EDIT00000000 السابق؟ تُحفظ النسخة الحالية كنسخة احتياطية.
+patches_busy	جارٍ العمل…
+patches_installed_done	تم تثبيت الباتش.
+patches_installed_kept	تم تثبيت الباتش. حُفظت الحزمة السابقة كنسخة احتياطية.
+patches_restored_done	تم استعادة الباتش السابق.
+patches_edit_done	تم استبدال EDIT00000000.
+patches_edit_done_kept	تم استبدال EDIT00000000. حُفظت النسخة السابقة كنسخة احتياطية.
+patches_edit_restored	تم استعادة EDIT00000000.
+patches_failed	تعذّر الإكمال: %1$s
+patches_game_running	أغلق اللعبة أولًا: لا يمكن استبدال بياناتها وهي تعمل.
+patches_select_folder_first	اختر مجلد اللعبة أولًا.
+patches_unreadable_path	لا يستطيع التطبيق قراءة هذا المجلد أو الملف.
+patches_need_access	يحتاج التطبيق إلى الوصول إلى هذا المجلد. اسمح بالوصول إلى كل الملفات ثم أعد المحاولة.
+patches_wrong_game	هذا المجلد لا يحتوي على default.xex.
+patches_menu	تثبيت الباتشات
+patch_import_system_toggle	الحفظ العام · SYSTEM00000000
+patch_import_system_hint	يغيّر ملف الحفظ المشترك لكل الأطوار. اتركه متوقفًا إلا إذا طلب الباتش ذلك.
+patch_system_confirm_title	استبدال الحفظ العام؟
+patch_system_confirm_body	يحتوي SYSTEM00000000 على الإعدادات والتقدم لكل الأطوار. تثبيته يستبدلها، وتُحفظ نسخة أولًا لكن التقدم لا يُدمج. اتركه متوقفًا إلا إذا تطلبه الباتش.
+patch_system_confirm_positive	استبدال الحفظ العام
+patch_system_confirm_negative	الإبقاء على حفظي
+patch_import_warn_dp_unreadable	ملف DpFileList.bin ليس بالصيغة التي يقرأها التطبيق. سيُثبَّت كما هو؛ تحقق من مطابقته للملفات.
+patch_import_warn_dp_missing_cpk	يشير DpFileList.bin إلى ملف CPK غير موجود في الحزمة.
+patch_import_warn_dp_order	أولويات DpFileList.bin ليست تنازلية.
+stick_switch	مفتاح العصا
+stick_switch_auto	تلقائي
+stick_switch_auto_detail	MATCH عند بداية المباراة، وMENU في القوائم والإيقاف وقائمة المباراة
+stick_switch_manual	يدوي
+stick_switch_manual_detail	تختارها بزر MATCH/MENU
+stick_switch_hint	عصا MATCH تركض عندما يبلغ الإبهام الحافة. وعصا MENU لا ترسل R1 أبدًا، فلا يمكن أن تُمرَّر قائمة بها. في الوضع التلقائي يتحرك المفتاح وحده؛ ولمسة على الزر تجاوز ذلك حتى بداية المباراة التالية أو الإيقاف التالي أو القائمة التالية.
+qg_scale_value	%1$s
+qg_scene_value	%1$d%%
+qg_fps_value	%1$d FPS
+allow_all_files	السماح بالوصول إلى جميع الملفات
+runtime_preparing	جارٍ تحضير بيئة التشغيل…
+runtime_did_not_start	لم تبدأ بيئة التشغيل.
+left_stick_menu	تخصيص العصا اليسرى
+left_stick_title	العصا اليسرى
+left_stick_profile	الملف: %1$s
+left_stick_presets_hint	الإعداد المسبق يكتب الإعدادات الخمسة كلها دفعة واحدة. تغيير أي منها بعد ذلك يجعل الملف مخصصًا.
+preset_default	الافتراضي (العصا الحالية)
+preset_balanced	متوازن
+preset_tight	مراوغة قريبة
+preset_quick	انطلاق سريع
+left_stick_preset_row	%1$s¶%2$s
+left_stick_values	%1$d%% منطقة ميتة · %2$d%% حساسية · %3$s · تنعيم %4$s · انطلاق %5$d%%
+left_stick_preview	معاينة
+left_stick_preview_hint	تفتح العصا بالحجم الذي ترسمها به لوحة اللعب، في صفحة ثابتة لا تمرّر شيئًا، لتجربة كل الاتجاهات قبل المباراة. لا شيء في تلك الصفحة يضغط أي شيء في اللعبة.
+left_stick_preview_open	معاينة
+left_stick_preview_page_hint	هذه عصا لوحة المباراة نفسها، بالحجم الذي يحدده تخطيطك. اسحبها في الاتجاهات الثمانية ثم اتركها لتراها تعود إلى المركز. النسبة وحالة السير/الجري هي بالضبط ما ستستقبله المباراة؛ وهذه الصفحة لا ترسل أي إدخال إلى اللعبة.
+left_stick_preview_readout	الخرج %1$d%% · %2$s
+left_stick_preview_run	جري
+left_stick_preview_walk	سير
+left_stick_preview_thresholds	حلقة الانطلاق: تعمل عند %1$d%% · وتُترك عند %2$d%% (RB)
+left_stick_preview_profile	%1$s · منطقة ميتة %2$d%% · حساسية %3$d%% · %4$s · انطلاق %5$d%%
+left_stick_preview_back	العودة إلى الإعدادات
+left_stick_preview_size	الحجم: %1$d dp، نفس الدائرة التي ترسمها لوحة المباراة
+left_stick_state_idle	سكون
+left_stick_state_walk	سير
+left_stick_state_run	جري / انطلاق (RB)
+left_stick_feel	إحساس العصا
+left_stick_deadzone	المنطقة الميتة الداخلية: %1$d%%
+left_stick_deadzone_hint	الإبهام الساكن داخل هذه الدائرة لا يرسل شيئًا. يُعاد قياس بقية المدى بسلاسة من الحافة إلى أقصى سرعة.
+left_stick_sensitivity	الحساسية: %1$d%%
+left_stick_sensitivity_hint	مقدار حركة الإبهام اللازمة للوصول إلى أقصى سرعة. فوق 100% تصل أسرع؛ وتحته تحتاج حركة أكبر.
+left_stick_curve	منحنى الاستجابة
+curve_linear	خطي
+curve_soft	مراوغة ناعمة
+curve_snappy	سريعة الاستجابة
+left_stick_curve_hint	خطي هو التعيين الأصلي. مراوغة ناعمة أدق قرب المركز للتحكم القريب؛ وسريعة الاستجابة ترد أسرع على دفعة صغيرة.
+left_stick_smoothing	تنعيم الزاوية
+smoothing_off	إيقاف
+smoothing_low	منخفض
+smoothing_medium	متوسط
+left_stick_smoothing_hint	يخفف قفزة اتجاه بإطار واحد عند الانعطاف الحاد. السرعة لا تُنعَّم أبدًا، لذا تبقى العصا تستجيب.
+left_stick_sprint	حلقة الانطلاق: %1$d%%
+left_stick_sprint_hint	وضع MATCH فقط: الدفع بعد هذه الحلقة يجري، ويُترك الجري قبلها بنقاط قليلة. وضع MENU لا يجري أبدًا.
+left_stick_reset	إعادة إلى الافتراضي
+left_stick_reset_hint	الافتراضي هو العصا التي شُحنت بها هذه النسخة، وليس «متوازن»: بلا منطقة ميتة من المضيف، وبلا منحنى، وبلا تنعيم، والانطلاق عند 92%.
+github_link	GitHub · typhon-op/pes2017-recomp
+github_link_failed	لا يوجد تطبيق يستطيع فتح رابط المستودع.
+section_frame_pacing	إيقاع الإطارات
+frame_pacing_mode	وضع إيقاع الإطارات
+pacing_auto	تلقائي
+pacing_smooth	سلس (كل الحدود)
+pacing_compatibility	توافق (الأصلي)
+frame_pacing_hint	يختار «تلقائي» الأفضل الذي يدعمه هذا الهاتف. عند أي حد أقل من 60 — 30 أو 35 أو 40 أو 45 أو 50 أو 55 — يُجدول كل إطار من ساعة إطارات دقيقة إلى حد تحديث الشاشة المقيس: توقيت العرض (VK_GOOGLE_display_timing) حيث يوفره المشغّل، وإلا فمنظّم مثبّت على طور الشاشة المقيس من الإطارات المعروضة. الحدود التي لا تقسم الشاشة بالتساوي تبدّل فواصل التحديث المتجاورة بدلًا من التراكم في الانحراف. يعيد «توافق» العرض الأصلي. يُطبَّق عند بدء المباراة التالية؛ وتغيير إيقاع الإطارات لا يغيّر أبدًا إعداد الجودة أو إعداداته.
+frame_pacing_refresh	تفضيل تحديث الشاشة
+pacing_refresh_system	افتراضي النظام
+pacing_refresh_prefer60	تفضيل 60 هرتز للعب عند 30 إطارًا
+frame_pacing_refresh_hint	يؤثر فقط في مباراة عند 30 إطارًا. «افتراضي النظام» يحفظ الخيارات أعلاه: مطابقة الشاشة لحد الإطارات أو التثبيت عند 60 هرتز. «تفضيل 60 هرتز» يبقي 30 إطارًا على تحديث واحد من كل اثنين في شاشة 60 هرتز، وهو ما يجدوله إيقاع توقيت العرض. يُعطَّل عند تشغيل توليد الإطارات الذي يحتاج 60 هرتز.
+language_name_en	English
+language_name_ar	العربية
+language_name_fr	Français
+language_name_es	Español
+language_name_ru	Русский
+language_name_pt	Português (Portugal)
+language_name_hi	हिन्दी
+language_name_id	Bahasa Indonesia
+patch_import_game_files	تثبيت مجلد بلا DPFILIST.BIN
+patch_import_game_files_hint	محفوف بالمخاطر وغير موصى به: يستبدل ملفات اللعبة نفسها بدلًا من تثبيت حزمة بيانات. استخدمه فقط عندما تأتي الرقعة بملفات منفصلة.
+game_files_title	تثبيت مجلد بلا DpFileList.bin
+game_files_heading	تثبيت مجلد بلا DPFILIST.BIN
+game_files_warning	تحذير · محفوف بالمخاطر وغير موصى به. هذا المصدر يستبدل ملفات اللعبة نفسها في مكانها بدلًا من تثبيت حزمة بيانات. لا يُضاف ملف لا تملكه اللعبة أبدًا، ولا يُستبدل default.xex أبدًا. كل ملف مستبدل يُحفظ في patch-backups/game، والفشل أو الإيقاف يعيدها كلها.
+game_files_section	المجلد المراد تثبيته
+game_files_source_none	لم يُختر أي مجلد.
+game_files_source	المجلد: %1$s
+game_files_pick	اختيار المجلد المفكوك
+game_files_pick_hint	اختر المجلد الذي فُكّت إليه رقعة مجلدية. تُقارن ملفاته بمجلد اللعبة قبل كتابة أي شيء، ولا تُستبدل إلا الملفات الموجودة فعلًا.
+game_files_cancel	إلغاء
+game_files_scanning	جارٍ فحص المجلد…
+game_files_scanning_hint	مقارنة كل ملف بمساره واسمه مع مجلد اللعبة. لم يُكتب شيء بعد.
+game_files_ready	جاهز للاستبدال
+game_files_summary_source	%1$s · مقارن بمجلد اللعبة
+game_files_summary_files	استبدال · %1$d ملفات · %2$s
+game_files_nothing_matched	لا شيء للاستبدال: لا ملف في المجلد يطابق ملفًا تملكه اللعبة.
+game_files_summary_unmatched	متروك · %1$d ملفات بلا مطابقة في اللعبة
+game_files_summary_ambiguous	غير مطابق · %1$d ملفات تملك اللعبة اسمها أكثر من مرة، أو طُوبق مرتين
+game_files_summary_refused	لا يُستبدل أبدًا · %1$d ملفات .xex (بيئة التشغيل تتوقع ملفها التنفيذي)
+game_files_backup_note	كل ملف يُستبدل يُنقل أولًا إلى patch-backups/game. والفشل أو الإيقاف يعيد كل ملف، فيبقى مجلد اللعبة كما كان. ولا يُضاف أي ملف.
+game_files_install	استبدال %1$d ملفات
+game_files_install_none	استبدال الملفات
+game_files_installing	جارٍ استبدال ملفات اللعبة…
+game_files_progress	%1$d من %2$d ملفات
+game_files_stop	إيقاف
+game_files_stopping	التوقف بعد الملف الجاري كتابته…
+game_files_confirm_title	استبدال %1$d ملفات من اللعبة؟
+game_files_confirm_body	سيؤدي هذا إلى الكتابة فوق %1$d من ملفات اللعبة نفسها (%2$s) في مكانها. لا يمكن دمجها وقد تتوقف اللعبة عن العمل إن لم يكن المجلد لهذه النسخة. كل ملف يُستبدل يُحفظ أولًا في patch-backups/game، ولا يُمس default.xex أبدًا.
+game_files_confirm_positive	تأكيد
+game_files_confirm_negative	إلغاء
+game_files_cancel_title	إيقاف الاستبدال؟
+game_files_cancel_body	كل ملف استُبدل يُعاد، وتُحذف النسخة الاحتياطية. يبقى مجلد اللعبة كما كان.
+game_files_cancel_keep	متابعة
+game_files_cancel_stop	إيقاف
+game_files_ok	اكتملت العملية
+game_files_result_installed_body	استُبدل %1$d ملفات (%2$s) في مجلد اللعبة. الملفات التي استُبدلت موجودة في patch-backups/game.
+game_files_cancelled	أُلغي الاستبدال
+game_files_result_cancelled_body	لم يتغير شيء: أُعيد كل ملف استُبدل.
+game_files_result_failed	فشل الاستبدال
+game_files_result_failed_body	توقف الاستبدال: %1$s
+game_files_no_game	لا يوجد مجلد لعبة
+game_files_no_game_body	اختر أولًا في «الرقع» المجلد الذي يحوي default.xex ثم حاول مرة أخرى.
+game_files_unreadable	لا يستطيع التطبيق قراءة ذلك المجلد بمساره. ضعه في تخزين الهاتف الداخلي واختره مرة أخرى.
+game_files_same_folder	هذا مجلد اللعبة نفسه. اختر مجلد الرقعة المفكوك بدلًا منه.
+game_files_running	اللعبة تعمل
+game_files_done	تم
+game_files_retry	اختيار مجلد آخر
+game_files_badge_done	تم
+game_files_badge_failed	فشل
+hud_performance_title	PES 2017 ANDROID · الأداء
+hud_close	[▲ إغلاق]
+hud_cmd	[⚡ CMD]
+capture_button	التقاط
+capture_stop_button	■ إيقاف %1$d:%2$02d
+macro_record_button	تسجيل ماكرو
+macro_stop_button	■ إيقاف التسجيل
+cpu_pinning	تثبيت المعالج
+cpu_pinning_auto	تلقائي (موصى به)
+cpu_pinning_wide	واسع: كل الأنوية عدا الرئيسي
+cpu_pinning_hint	إلى أي أنوية تُثبَّت خيوط اللعبة نفسها. «تلقائي» هو الترتيب الذي أُجريت به كل القياسات وهو الأسرع بينها. «واسع» يتيح لها استخدام الأنوية الصغيرة أيضًا، للهواتف التي تتراكم فيها على أنوية الأداء. يُطبَّق في المرة القادمة التي تبدأ فيها اللعبة.
+preset_lowest	الأدنى
+preset_lowest_hint	«الأدنى» موجّه لهواتف فئة Helio G85 بسرعة 30 إطارًا في الثانية، ولم يُتحقّق منه على جهاز بعد.
+mali_compat	توافق Mali
+mali_compat_auto	تلقائي
+mali_compat_off	إيقاف
+mali_compat_on	تشغيل
+mali_compat_hint	لوحدات رسوميات ARM Mali التي لا تستطيع قراءة قوام BC المضغوطة. يفحص الوضع التلقائي دعم الصيغ في وحدة الرسوميات عند بدء اللعبة، وفقط عندما تكون BC غير متاحة وASTC متاحة يحوّل تلك القوام إلى ASTC بدلاً من RGBA غير المضغوط. الإيقاف يبقي المسار الأصلي. التشغيل يفرضه حيث تدعمه الوحدة. أجهزة Snapdragon/Adreno لا تتغير في التلقائي والإيقاف. يُطبَّق عند بدء المباراة التالية.
+mali_compat_status_unknown	غير معروف بعد: يعرض هذا السطر ما فعلته وحدة الرسوميات عند آخر بدء للعبة. ابدأ مباراة واحدة لملئه.
+mali_compat_status_active	آخر بدء: مُفعَّل — %1$s
+mali_compat_status_inactive	آخر بدء: غير مُفعَّل — %1$s
+mali_compat_status_pending	الخيار المحفوظ هو %1$s ويُطبَّق عند البدء التالي.
+save_editor	محرر الحفظ
+save_editor_hint	حرّر حفظ Master League وBecome a Legend وEDIT00000000. تُنسخ النسخة قبل كل كتابة. تنسيق ML/BAL غير مُتحقق منه، لذا يُتاح البحث عن القيم وتعديل البايتات فقط.
+save_editor_ml	MASTER LEAGUE
+save_editor_bal	BECOME A LEGEND
+save_editor_edit	ملف EDIT
+save_editor_backup	نسخة احتياطية
+save_editor_export	تصدير الحفظ
+save_editor_import	استيراد / استعادة
+save_editor_import_confirm	استعادة الحفظ من هذه النسخة؟ تبقى الحفظ الحالية بجانبها.
+save_editor_no_folder	اختر مجلد اللعبة أولًا؛ الحفظ بجانبه في saves/.
+save_editor_unreadable	تعذّرت قراءة هذا الحفظ.
+save_editor_unsupported	ليس حفظ PES 2017 يمكن لهذا المحرر فتحه.
+save_editor_edit_summary	%1$d لاعبًا · %2$d فريقًا
+save_editor_career_summary	النوع %1$s · %2$d كيلوبايت
+save_editor_none	لا حفظ في %1$s
+save_editor_found	%1$d حفظ في %2$s
+save_editor_auto_backup	نسخة تلقائية · %1$s · %2$d كيلوبايت
+save_editor_no_backups	لا نسخ تلقائية بعد. تُؤخذ نسخة عند كل بدء من القائمة.
+save_editor_backups_found	%1$d نسخ تلقائية
+save_editor_kind	نوع الملف: %1$s
+save_editor_encrypted	حاوية مشفّرة: %1$s
+save_editor_yes	نعم
+save_editor_no	لا
+save_editor_data_size	البيانات: %1$d كيلوبايت
+save_editor_career_unverified	تنسيق بيانات حفظ المسيرة هذا غير مُتحقق منه. يُتاح البحث عن القيم وتعديل البايتات فقط؛ بايت خاطئ قد يُفسد المسيرة. تُحفظ نسخة أولًا.
+save_editor_find_value	ابحث عن قيمة
+save_editor_patch_offset	تعديل عند إزاحة
+save_editor_save_changes	حفظ التغييرات
+save_editor_restore_copy	استعادة نسخة
+save_editor_value_hint	القيمة (عشري أو 0x)
+save_editor_find	بحث
+save_editor_bad_value	أدخل رقمًا.
+save_editor_not_found	هذه القيمة غير موجودة في الحفظ.
+save_editor_matches	%1$d تطابق
+save_editor_offset_hint	الإزاحة (عشري أو 0x)
+save_editor_bytes_hint	بايتات جديدة بصيغة hex، مثل 00 80 FF
+save_editor_patch_warning	تُكتب البايتات عند هذه الإزاحة. تحقق منها: اللعبة لن تصلح إزاحة خاطئة.
+save_editor_apply	تطبيق
+save_editor_patched	كُتب في الذاكرة. اختر حفظ التغييرات لكتابة الملف.
+save_editor_backup_failed	تعذّر نسخ الحفظ، لذلك لم يُكتب شيء.
+save_editor_saved	حُفظ. الملف السابق هو %1$s.
+save_editor_no_copies	لا نسخ لهذا الحفظ بعد.
+save_editor_restored	استُعيد. الملف المستبدل محفوظ بجانبه.
+save_editor_restore_confirm	استعادة هذه النسخة؟ تبقى الحفظ الحالية بجانبها.
+save_editor_exported	صُدّر %1$d ملفًا.
+save_editor_export_failed	تعذّر تصدير الحفظ.
+save_editor_imported	استُعيد %1$d ملفًا.
+save_editor_import_failed	تعذّرت استعادة هذه النسخة.
+save_editor_no_engine	المحرّك غير محمّل، لذا لا يمكن تحرير الحفظ.
+save_editor_game_running	أغلق اللعبة أولًا: الحفظ مفتوح لديها.
+save_editor_players	اللاعبون
+save_editor_teams	الفرق
+save_editor_search_hint	ابحث عن الاسم أو اسم القميص
+save_editor_load_more	تحميل المزيد
+save_editor_player_status	%1$d من %2$d لاعبًا
+save_editor_team_status	%1$d فريقًا
+save_editor_unsaved	تغييرات غير محفوظة
+save_editor_name	الاسم
+save_editor_shirt	اسم القميص
+save_editor_edit_player	اللاعب %1$d
+save_editor_team_name	اسم الفريق
+save_editor_team_short	الاسم المختصر
+save_editor_edit_team	تحرير الفريق
+save_editor_nothing_changed	لا تغييرات.
+save_editor_discard	تجاهل
+save_pos_gk	GK
+save_pos_cb	CB
+save_pos_lb	LB
+save_pos_rb	RB
+save_pos_dmf	DMF
+save_pos_cmf	CMF
+save_pos_lmf	LMF
+save_pos_rmf	RMF
+save_pos_amf	AMF
+save_pos_lwf	LWF
+save_pos_rwf	RWF
+save_pos_ss	SS
+save_pos_cf	CF
+install_choose_heading	اختر طريقة التثبيت
+install_iso_title	صورة القرص (.iso)
+install_iso_hint	اختر ملف .iso الخاص بـ PES 2017 عبر منتقي النظام، أو تصفّح ذاكرة الهاتف للعثور عليه. لا تُنسخ إلا الملفات التي تحتاجها اللعبة.
+install_folder_title	مجلد اللعبة المستخرج
+install_folder_hint	اختر المجلد الذي يحتوي على default.xex وأرشيفات .cpk. نسخ مجلد إلى التطبيق لا يحتاج إلى إذن التخزين.
+act_fake_shot	تسديدة خادعة
+act_rt_hold	استمرار RT
+act_lt_hold	استمرار LT
+act_lb_hold	استمرار LB
+act_rb_hold	استمرار RB
+cpu_legacy_engine_missing	لا يدعم معالج هذا الهاتف عمليات LSE الذرية. لا تتضمن هذه النسخة محرك ARMv8.0 (libpes17_v8a.so)، لذا لا يمكن تشغيل اللعبة؛ ثبّت نسخة تتضمنه.

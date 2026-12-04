@@ -25,7 +25,7 @@ qg_note	Los ajustes de imagen se leen al empezar un partido, así que aplicarlos
 done	Listo
 share	Compartir
 status_library_missing	No se pudo cargar el motor:¶%1$s
-footer	%1$s     ●     Controlador: %2$s     ●     Versión %3$s, %4$s     ●     PORT NO OFICIAL HECHO POR AFICIONADOS. SIN RELACIÓN CON KONAMI. USA TU PROPIA COPIA.
+footer	%1$s     ●     Controlador: %2$s     ●     Versión %3$s, %4$s     ●     PORT NO OFICIAL HECHO POR AFICIONADOS. SIN RELACIÓN CON KONAMI. USA TU PROPIA COPIA.     ●     tyohon Lhoucine
 choose_source	Explorar el almacenamiento del móvil
 begin_install	Instalar
 no_source	Aún no has elegido nada.
@@ -53,7 +53,7 @@ import_explained	La aplicación Archivos entrega un documento en lugar de una ru
 import_explained_unknown	La aplicación Archivos entrega un documento en lugar de una ruta, así que el archivo se copia primero dentro de esta aplicación. Una imagen de disco ocupa varios gigabytes y el juego instalado necesita unos 7 GB más.¶¶Si va justo de espacio, usa «Explorar el almacenamiento del móvil»: lee el archivo donde está.
 copying	Copiando: %1$s
 up_one	..  (subir un nivel)
-driver_hint	Los móviles Adreno pueden usar el controlador Turnip de Mesa, a menudo mucho más rápido que el que trae el teléfono y que a veces dibuja bien lo que el original hace mal. Importa el zip del controlador tal como lo descargaste; se descomprime en el almacenamiento propio de la aplicación.
+driver_hint	Un controlador Vulkan personalizado puede ser más rápido que el del teléfono y corregir fallos de renderizado. Importa el zip del controlador tal como se descargó; se descomprime en el almacenamiento de la aplicación. Solo se puede usar la sección que coincide con la GPU de este teléfono.
 import_driver	Importar un controlador (.zip)
 driver_system	El controlador del propio teléfono
 driver_in_use	En uso: %1$s
@@ -231,7 +231,7 @@ section_controls	Controles
 section_files	Archivos del juego
 resolution	Resolución de pantalla: %1$d %%
 resolution_hint	Cuántos píxeles se dibujan en pantalla, como parte de ella. La pantalla escala el resultado. PES dibuja a 1280×720 fijos, así que esto cambia sobre todo nitidez por batería.
-render_scale	Multiplicador de renderizado interno: %1$dx
+render_scale	Multiplicador de renderizado interno: %1$s
 render_scale_hint	Dibuja el partido a 2x o 3x el 1280×720 de la consola (PES17_SCALE). Necesita mucha GPU; déjalo en 1x salvo que el móvil vaya sobrado.
 msaa	Bordes suaves (multisampling)
 msaa_hint	Evita que las líneas finas del campo se rompan en guiones. Barato en la mayoría de móviles; desactívalo si el partido da tirones.
@@ -462,3 +462,5 @@ update_download_description	Descargando el APK
 install_not_recognised	el juego copiado no se ha reconocido
 quality_needs_1x	Solo con resolución interna 1x: con 2x y 3x el multiplicador fija el tamaño de dibujo de la escena, así que esto está desactivado.
 qg_only_1x	Solo 1x
+qg_scale_value_applied	%1$s → %2$s
+render_scale_applied	Escala de renderizado interna: %1$s (esta sesión dibuja %2$s)

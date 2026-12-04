@@ -85,7 +85,9 @@ def read_table(tag: str) -> dict[str, str]:
             name = name.strip()
             if name in table:
                 raise SystemExit(f"{path.name}:{number}: {name} is given twice")
-            table[name] = text.strip()
+            # Kept as written: a label concatenated in front of another
+            # (`driver_bundled_tag`, "Included · ") ends in a space on purpose.
+            table[name] = text.rstrip("\r")
     return table
 
 

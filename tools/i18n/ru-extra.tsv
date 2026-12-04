@@ -54,3 +54,357 @@ toggle_player_movement	Движение игрока: LS
 install_language_hint	Выберите язык этого установщика и всех следующих экранов. Выбор сохраняется после установки файлов игры.
 install_complete_title	УСТАНОВКА ЗАВЕРШЕНА
 install_complete_hint	Файлы игры установлены. Начните матч или закройте это окно и вернитесь в меню.
+log_export_report	Экспорт отчёта
+log_note_hint	Что пошло не так? (необязательно)
+log_note_label	Что пошло не так:
+driver_section_adreno	Adreno
+driver_section_mali	Mali
+driver_section_unavailable	Недоступно на этом устройстве: его GPU — %1$s.
+driver_vendor_unknown	Производитель GPU не определён. Импортированные пакеты всё равно проверяются.
+driver_vendor_unknown_short	неизвестно
+driver_system_active	Используется драйвер телефона.
+driver_mali_stock	Системный драйвер
+driver_mali_stock_hint	Собственный драйвер Mali телефона. Безопасный вариант, доступен всегда.
+driver_mali_stock_active	Используется системный драйвер Mali.
+driver_bundled_tag	Встроенный · 
+driver_bundled_note	встроенный %1$s %2$s
+driver_mali_no_manifest	В этой сборке не настроена проверенная загрузка драйверов Mali. Импортируйте пакет .adpkg.zip.
+driver_download_short	Скачать
+driver_import_short	Импорт
+driver_not_android	Этот пакет не является драйвером Android (сборка для эмулятора или ПК).
+driver_glibc	Этот драйвер собран для glibc/ПК, а не для Android.
+driver_wrong_vendor	Этот пакет предназначен для другого производителя GPU.
+driver_unsupported_gpu	В этом драйвере GPU телефона не указан как поддерживаемый.
+driver_legacy_gpu	Этот драйвер не поддерживает старые GPU Mali-T7xx/T8xx (Midgard).
+driver_status_fallback	Последний запуск: %1$s не удался (%2$s). Использован системный драйвер.
+driver_mali_node_note	Предварительная проверка /dev/mali0 не смогла прочитать узел (Android часто скрывает его от приложений). Драйвер всё равно проверяется после загрузки; если Vulkan не запустится, системный драйвер будет восстановлен автоматически.
+stretch_to_screen	Растянуть на экран
+stretch_to_screen_hint	Заполняет весь экран на планшетах и телефонах с формой, отличной от 16:9, растягивая готовое изображение. Игра сохраняет рендеринг 16:9, камеры и геймплей; меняется только показ последнего кадра, а сенсорные элементы управления остаются на своих местах. Выключено — остаются чёрные полосы, сохраняющие форму изображения.
+match_refresh	Подстроить экран под лимит кадров
+match_refresh_hint	Просит у экрана ту частоту, в ритме которой идёт матч: лимит 30 кадров/с на режиме 30 Гц — это одно обновление на кадр, поэтому телефон перестаёт показывать каждый кадр дважды и картинка приходит чуть раньше. Телефоны без такого режима остаются на своём. Не действует при генерации кадров, которой нужны 60 Гц.
+aniso	Резкость текстур (анизотропная): %1$dx
+aniso_label_short	Резкость текстур (анизотропная)
+aniso_value	%1$dx
+aniso_hint	Насколько сильно текстуры игры могут фильтроваться под углом, где поле уходит к горизонту (PES17_MAX_ANISO). Android и так ограничивает это 4x; 2x или 1x дешевле на телефоне, теряющем кадры в общих планах, 8x или 16x резче, если есть запас.
+skill_side_attack_left	Запасная ориентация: влево
+skill_side_attack_right	Запасная ориентация: вправо
+skill_debug_hud_off	Показать отладочный HUD финтов
+skill_debug_hud_on	Скрыть отладочный HUD финтов
+dump_guest_memory	Дамп памяти игры
+dump_guest_done	Память игры: запись всего банка (480 МБ) в %1$s
+dump_guest_failed	Память игры: не удалось записать запрос в %1$s
+dump_guest_absent	Память игры: среда выполнения не загружена, дампить нечего
+backup_game_files	Резервная копия файлов игры…
+restore_game_files	Восстановить файлы игры…
+game_backup_folder_none	Папка резервных копий: ещё не выбрана. Выберите её при создании первой копии.
+game_backup_folder	Папка резервных копий: %1$s
+game_backup_choose_folder	Выбрать папку резервных копий…
+game_backup_no_game	Нет установленной папки игры для копирования или восстановления.
+game_backup_running	Закройте игру перед копированием или восстановлением её файлов.
+game_backup_no_access	Приложение не может прочитать папку игры. Разрешите доступ к хранилищу выше и повторите попытку.
+game_backup_no_folder	не удаётся открыть папку резервных копий
+game_backup_checking	Проверка файлов игры…
+game_backup_confirm_title	Создать резервную копию %1$d файлов игры?
+game_backup_confirm_body	Файлы %1$s будут скопированы в папку резервных копий %2$s. Проверочный файл записывается последним, поэтому прерванную копию нельзя восстановить. Файлы на телефоне только читаются.
+game_backup_start	КОПИРОВАТЬ
+game_backup_progress	%1$d из %2$d файлов
+game_backup_done	Скопировано %1$d файлов (%2$s).
+game_backup_failed	Не удалось создать копию: %1$s
+game_backup_missing	В этой папке нет полной резервной копии. Сначала создайте копию.
+game_restore_confirm_title	Восстановить %1$d файлов игры?
+game_restore_confirm_body	Это заменит файлы игры в:¶%1$s¶копией, созданной %2$s. Каждый файл проверяется по копии до записи, а файл, которого нет в копии, остаётся нетронутым.
+game_restore_done	Восстановлено %1$d файлов (%2$s).
+game_restore_failed	Не удалось восстановить: %1$s
+skill_details	Подробности финта
+swipe_group_holds	Удержание триггера (нажат, пока палец на экране)
+patches	ПАТЧИ
+patches_hint	Установите пакет данных рядом с игрой и управляйте изменённым сохранением. Ни один файл не меняется, пока не сохранена копия.
+patches_status_section	ДАННЫЕ ИГРЫ И СОХРАНЕНИЯ
+patches_no_folder	Папки игры пока нет. Выберите папку, в которой находится default.xex.
+patches_folder_set	Папка игры: %1$s
+patches_system_present	SYSTEM00000000: %1$s · никогда не изменяется
+patches_system_absent	SYSTEM00000000: отсутствует · никогда не изменяется
+patches_patch_section	ДАННЫЕ ПАТЧА
+patches_patch_none	Данные патча не установлены.
+patches_patch_installed	%1$s · %2$s
+patches_installed_on	Установлено %1$s из %2$s
+patches_install	УСТАНОВИТЬ ПАТЧ
+patches_restore	ВОССТАНОВИТЬ ПРЕДЫДУЩИЙ ПАТЧ
+patches_edit_section	ИЗМЕНЁННЫЕ ДАННЫЕ
+patches_edit_none	В папке сохранений нет EDIT00000000.
+patches_edit_present	EDIT00000000 · %1$s
+patches_edit_replaced_on	Заменено %1$s из %2$s
+patches_edit_replace	ЗАМЕНИТЬ ИЗМЕНЁННЫЕ ДАННЫЕ
+patches_edit_restore	ВОССТАНОВИТЬ ИЗМЕНЁННЫЕ ДАННЫЕ
+patches_backups_section	РЕЗЕРВНЫЕ КОПИИ
+patches_backups_none	Резервных копий пока нет.
+patches_backup_line	%1$s¶%2$s¶%3$s · %4$s
+patches_files	файлов: %1$d
+patches_protection	Каждый файл копируется в резервную копию перед заменой, и копия проверяется перед восстановлением. SYSTEM00000000 никогда не изменяется.
+patches_change_folder	ВЫБРАТЬ ПАПКУ ИГРЫ
+patches_install_choose_message	Выберите патч как архив .zip или папку, в которую он был распакован.
+patches_source_folder	РАСПАКОВАННАЯ ПАПКА
+patches_source_zip	АРХИВ ZIP
+patches_continue	ПРОДОЛЖИТЬ
+patches_edit_confirm	Заменить EDIT00000000? Текущее сохранение сначала копируется в резервную копию.
+patches_restore_confirm	Восстановить предыдущий патч? Установленный сейчас пакет сохраняется как резервная копия.
+patches_edit_restore_confirm	Восстановить предыдущий EDIT00000000? Текущее сохранение сохраняется как резервная копия.
+patches_busy	Выполняется…
+patches_installed_done	Патч установлен.
+patches_installed_kept	Патч установлен. Прежний пакет сохранён как резервная копия.
+patches_restored_done	Предыдущий патч восстановлен.
+patches_edit_done	EDIT00000000 заменён.
+patches_edit_done_kept	EDIT00000000 заменён. Прежнее сохранение сохранено как резервная копия.
+patches_edit_restored	EDIT00000000 восстановлен.
+patches_failed	Не удалось завершить: %1$s
+patches_game_running	Сначала закройте игру: её данные нельзя заменять, пока она запущена.
+patches_select_folder_first	Сначала выберите папку игры.
+patches_unreadable_path	Приложение не может прочитать эту папку или файл.
+patches_need_access	Приложению нужен доступ к этой папке. Разрешите доступ ко всем файлам и повторите попытку.
+patches_wrong_game	В этой папке нет default.xex.
+patches_menu	УСТАНОВИТЬ ПАТЧИ
+patch_import_system_toggle	ОБЩЕЕ СОХРАНЕНИЕ · SYSTEM00000000
+patch_import_system_hint	Меняет общее системное сохранение для всех режимов. Оставьте выключенным, если патч этого не требует.
+patch_system_confirm_title	Заменить общее сохранение?
+patch_system_confirm_body	SYSTEM00000000 хранит настройки и прогресс всех режимов. Установка заменит их; копия сохраняется, но прогресс не объединяется. Оставьте выключенным, если патч этого не требует.
+patch_system_confirm_positive	ЗАМЕНИТЬ СОХРАНЕНИЕ
+patch_system_confirm_negative	ОСТАВИТЬ МОЁ
+patch_import_warn_dp_unreadable	DpFileList.bin не в том формате, который читает приложение. Он устанавливается как есть; проверьте соответствие CPK.
+patch_import_warn_dp_missing_cpk	DpFileList.bin ссылается на CPK, которого нет в наборе.
+patch_import_warn_dp_order	Приоритеты DpFileList.bin не по убыванию.
+stick_switch	Переключатель стика
+stick_switch_auto	Авто
+stick_switch_auto_detail	MATCH на старте матча, MENU в меню, на паузе и в меню матча
+stick_switch_manual	Вручную
+stick_switch_manual_detail	Выбираете кнопкой MATCH/MENU
+stick_switch_hint	Стик MATCH ускоряется, когда палец доходит до края. Стик MENU никогда не шлёт R1, поэтому меню не может поехать. В режиме «авто» переключатель двигается сам; нажатие на кнопку переопределяет его до следующего старта матча, паузы или меню.
+qg_scale_value	%1$s
+qg_scene_value	%1$d%%
+qg_fps_value	%1$d FPS
+allow_all_files	Разрешить доступ ко всем файлам
+runtime_preparing	Подготовка среды выполнения…
+runtime_did_not_start	Среда выполнения не запустилась.
+left_stick_menu	Настройки левого стика
+left_stick_title	Левый стик
+left_stick_profile	Профиль: %1$s
+left_stick_presets_hint	Пресет записывает все пять настроек сразу. Если после этого изменить любую из них, профиль станет «Свой».
+preset_default	По умолчанию (текущий стик)
+preset_balanced	Сбалансированный
+preset_tight	Короткий дриблинг
+preset_quick	Быстрый спринт
+left_stick_preset_row	%1$s¶%2$s
+left_stick_values	%1$d%% мёртвая зона · %2$d%% чувствительность · %3$s · сглаживание %4$s · спринт %5$d%%
+left_stick_preview	Предпросмотр
+left_stick_preview_hint	Открывает стик того же размера, что рисует панель, на отдельной странице без прокрутки, чтобы попробовать все направления перед матчем. Ничто на этой странице не нажимает ничего в игре.
+left_stick_preview_open	Предпросмотр
+left_stick_preview_page_hint	Это стик самой панели матча, того размера, который задаёт ваша раскладка. Проведите им во все восемь сторон и отпустите, чтобы увидеть возврат в центр. Процент и состояние «шаг/бег» — ровно то, что получил бы матч; эта страница никогда не отправляет ввод в игру.
+left_stick_preview_readout	Отдача %1$d%% · %2$s
+left_stick_preview_run	бег
+left_stick_preview_walk	шаг
+left_stick_preview_thresholds	Кольцо спринта: включается на %1$d%% · отпускает на %2$d%% (RB)
+left_stick_preview_profile	%1$s · мёртвая зона %2$d%% · чувствительность %3$d%% · %4$s · спринт %5$d%%
+left_stick_preview_back	Назад к настройкам
+left_stick_preview_size	Размер: %1$d dp — тот же круг, что рисует панель матча
+left_stick_state_idle	покой
+left_stick_state_walk	шаг
+left_stick_state_run	бег / спринт (RB)
+left_stick_feel	Отклик стика
+left_stick_deadzone	Внутренняя мёртвая зона: %1$d%%
+left_stick_deadzone_hint	Покойный палец внутри этого круга ничего не отправляет. Остальной ход плавно пересчитывается от края до полной скорости.
+left_stick_sensitivity	Чувствительность: %1$d%%
+left_stick_sensitivity_hint	Какой ход пальца даёт полную скорость. Выше 100% — быстрее; ниже 100% — нужен больший ход.
+left_stick_curve	Кривая отклика
+curve_linear	Линейная
+curve_soft	Мягкий дриблинг
+curve_snappy	Резкая
+left_stick_curve_hint	Линейная — исходное соответствие. Мягкий дриблинг тоньше у центра для ближнего контроля; Резкая отвечает раньше на слабое нажатие.
+left_stick_smoothing	Сглаживание угла
+smoothing_off	Выкл.
+smoothing_low	Низкое
+smoothing_medium	Среднее
+left_stick_smoothing_hint	Гасит однокадровый скачок направления при резкой смене. Скорость не сглаживается, поэтому стик продолжает отвечать.
+left_stick_sprint	Кольцо спринта: %1$d%%
+left_stick_sprint_hint	Только в режиме MATCH: толчок за это кольцо включает бег, а отпускает он на несколько пунктов раньше. Режим MENU никогда не бежит.
+left_stick_reset	Сбросить к значению по умолчанию
+left_stick_reset_hint	По умолчанию — стик, с которым вышла эта сборка, а не «Сбалансированный»: без мёртвой зоны хоста, без кривой, без сглаживания, спринт на 92%.
+github_link	GitHub · typhon-op/pes2017-recomp
+github_link_failed	Ни одно приложение не может открыть ссылку на репозиторий.
+section_frame_pacing	Ритм кадров
+frame_pacing_mode	Режим ритма кадров
+pacing_auto	Авто
+pacing_smooth	Плавно (все пределы)
+pacing_compatibility	Совместимость (исходный)
+frame_pacing_hint	Авто выбирает лучшее, что позволяет этот телефон. При любом пределе ниже 60 — 30, 35, 40, 45, 50 или 55 — каждый кадр планируется по точным часам кадров на измеренную границу обновления экрана: синхронизация с дисплеем (VK_GOOGLE_display_timing), где драйвер её предлагает, иначе планировщик, привязанный к фазе экрана, измеренной по показанным кадрам. Пределы, которые не делят экран нацело, чередуют соседние интервалы обновления вместо накопления расхождения. Совместимость возвращает исходную подачу. Применяется со следующего матча; смена ритма кадров никогда не меняет пресет качества и его настройки.
+frame_pacing_refresh	Предпочтение частоты обновления экрана
+pacing_refresh_system	По умолчанию системы
+pacing_refresh_prefer60	Предпочитать 60 Гц для игры в 30 FPS
+frame_pacing_refresh_hint	Влияет только на матч в 30 FPS. «По умолчанию системы» сохраняет выбор выше: подстроить экран под предел кадров или закрепить 60 Гц. «Предпочитать 60 Гц» оставляет 30 FPS на каждом втором обновлении экрана 60 Гц — именно это и планирует синхронизация с дисплеем. Отключается при генерации кадров, которой нужны 60 Гц.
+language_name_en	English
+language_name_ar	العربية
+language_name_fr	Français
+language_name_es	Español
+language_name_ru	Русский
+language_name_pt	Português (Portugal)
+language_name_hi	हिन्दी
+language_name_id	Bahasa Indonesia
+patch_import_game_files	УСТАНОВИТЬ ПАПКУ БЕЗ DPFILIST.BIN
+patch_import_game_files_hint	РИСКОВАННО, НЕ РЕКОМЕНДУЕТСЯ: заменяет собственные файлы игры вместо установки пакета данных. Используйте только если патч поставляется отдельными файлами.
+game_files_title	Установить папку без DpFileList.bin
+game_files_heading	УСТАНОВИТЬ ПАПКУ БЕЗ DPFILIST.BIN
+game_files_warning	ВНИМАНИЕ · РИСКОВАННО И НЕ РЕКОМЕНДУЕТСЯ. Этот источник заменяет собственные файлы игры на месте вместо установки пакета данных. Файл, которого у игры нет, никогда не добавляется, а default.xex никогда не заменяется. Каждый заменённый файл сохраняется в patch-backups/game, а сбой или остановка возвращают их все.
+game_files_section	ПАПКА ДЛЯ УСТАНОВКИ
+game_files_source_none	Папка не выбрана.
+game_files_source	Папка: %1$s
+game_files_pick	ВЫБРАТЬ РАСПАКОВАННУЮ ПАПКУ
+game_files_pick_hint	Выберите папку, куда распакован папочный патч. Его файлы сопоставляются с папкой игры до записи, и заменяются только уже существующие файлы.
+game_files_cancel	ОТМЕНА
+game_files_scanning	ПРОВЕРКА ПАПКИ…
+game_files_scanning_hint	Каждый файл сопоставляется по пути и имени с папкой игры. Пока ничего не записывается.
+game_files_ready	ГОТОВО К ЗАМЕНЕ
+game_files_summary_source	%1$s · сопоставлено с папкой игры
+game_files_summary_files	ЗАМЕНИТЬ · %1$d файлов · %2$s
+game_files_nothing_matched	Нечего заменять: ни один файл папки не совпадает с файлом, который уже есть в игре.
+game_files_summary_unmatched	НЕ ТРОНУТО · %1$d файлов без совпадений в игре
+game_files_summary_ambiguous	НЕ СОПОСТАВЛЕНО · %1$d файлов, чьё имя встречается в игре более одного раза, или заявлено дважды
+game_files_summary_refused	НИКОГДА НЕ ЗАМЕНЯЮТСЯ · %1$d файлов .xex (среда ожидает собственный исполняемый файл)
+game_files_backup_note	Каждый заменяемый файл сначала перемещается в patch-backups/game. Сбой или остановка возвращают каждый файл, поэтому папка игры остаётся как была. Ни один файл не добавляется.
+game_files_install	ЗАМЕНИТЬ %1$d ФАЙЛОВ
+game_files_install_none	ЗАМЕНИТЬ ФАЙЛЫ
+game_files_installing	ЗАМЕНА ФАЙЛОВ ИГРЫ…
+game_files_progress	%1$d из %2$d файлов
+game_files_stop	ОСТАНОВИТЬ
+game_files_stopping	Остановка после записываемого файла…
+game_files_confirm_title	Заменить %1$d файлов игры?
+game_files_confirm_body	Это перезапишет на месте %1$d собственных файлов игры (%2$s). Их нельзя объединить, и игра может перестать работать, если папка не от этой версии. Каждый заменяемый файл сначала сохраняется в patch-backups/game, а default.xex никогда не затрагивается.
+game_files_confirm_positive	ПОДТВЕРДИТЬ
+game_files_confirm_negative	ОТМЕНА
+game_files_cancel_title	Остановить замену?
+game_files_cancel_body	Каждый уже заменённый файл возвращается, а резервная копия удаляется. Папка игры остаётся как была.
+game_files_cancel_keep	ПРОДОЛЖИТЬ
+game_files_cancel_stop	ОСТАНОВИТЬ
+game_files_ok	Операция завершена
+game_files_result_installed_body	%1$d файлов (%2$s) заменены в папке игры. Файлы, которые они заменили, лежат в patch-backups/game.
+game_files_cancelled	ЗАМЕНА ОТМЕНЕНА
+game_files_result_cancelled_body	Ничего не изменено: каждый уже заменённый файл возвращён.
+game_files_result_failed	ЗАМЕНА НЕ УДАЛАСЬ
+game_files_result_failed_body	Замена остановлена: %1$s
+game_files_no_game	НЕТ ПАПКИ ИГРЫ
+game_files_no_game_body	Сначала выберите в разделе ПАТЧ папку с default.xex и повторите.
+game_files_unreadable	Приложение не может прочитать эту папку по пути. Положите её во внутреннее хранилище телефона и выберите снова.
+game_files_same_folder	Это сама папка игры. Выберите распакованную папку патча.
+game_files_running	ИГРА ЗАПУЩЕНА
+game_files_done	ГОТОВО
+game_files_retry	ВЫБРАТЬ ДРУГУЮ ПАПКУ
+game_files_badge_done	ГОТОВО
+game_files_badge_failed	СБОЙ
+hud_performance_title	PES 2017 ANDROID · ПРОИЗВОДИТЕЛЬНОСТЬ
+hud_close	[▲ Закрыть]
+hud_cmd	[⚡ CMD]
+capture_button	ЗАПИСЬ
+capture_stop_button	■ СТОП %1$d:%2$02d
+macro_record_button	ЗАПИСЬ МАКРОСА
+macro_stop_button	■ СТОП ЗАПИСИ
+cpu_pinning	Закрепление ЦП
+cpu_pinning_auto	Авто (рекомендуется)
+cpu_pinning_wide	Широко: все ядра, кроме главного
+cpu_pinning_hint	К каким ядрам привязаны потоки самой игры. «Авто» — это раскладка, на которой снимались все измерения, и самая быстрая из измеренных. «Широко» разрешает им также малые ядра — для телефонов, где они скапливаются на производительных. Применяется при следующем запуске игры.
+preset_lowest	Минимум
+preset_lowest_hint	«Минимум» рассчитан на телефоны класса Helio G85 при 30 кадрах/с. На устройстве ещё не проверялся.
+mali_compat	Совместимость Mali
+mali_compat_auto	Авто
+mali_compat_off	Выкл.
+mali_compat_on	Вкл.
+mali_compat_hint	Для графических процессоров ARM Mali, которые не поддерживают выборку сжатых текстур BC. Режим «Авто» проверяет поддержку форматов при запуске игры и, только если BC недоступен, а ASTC доступен, преобразует такие текстуры в ASTC вместо несжатого RGBA. «Выкл.» сохраняет исходный путь. «Вкл.» включает его везде, где это поддерживает GPU. Устройства Snapdragon/Adreno в режимах «Авто» и «Выкл.» не меняются. Применяется при старте следующего матча.
+mali_compat_status_unknown	Пока неизвестно: эта строка показывает, что GPU сделал при последнем запуске игры. Начните матч, чтобы её заполнить.
+mali_compat_status_active	Последний запуск: активно — %1$s
+mali_compat_status_inactive	Последний запуск: неактивно — %1$s
+mali_compat_status_pending	Сохранённый вариант — %1$s, он применится при следующем запуске.
+save_editor	РЕДАКТОР СОХРАНЕНИЙ
+save_editor_hint	Правка сохранений Master League, Become a Legend и EDIT00000000. Перед каждой записью создаётся копия. Структура ML/BAL не проверена: доступны только поиск значений и правка байтов.
+save_editor_ml	MASTER LEAGUE
+save_editor_bal	BECOME A LEGEND
+save_editor_edit	ФАЙЛ EDIT
+save_editor_backup	РЕЗЕРВНАЯ КОПИЯ
+save_editor_export	ЭКСПОРТ СОХРАНЕНИЙ
+save_editor_import	ИМПОРТ / ВОССТАНОВЛЕНИЕ
+save_editor_import_confirm	Восстановить сохранения из этой копии? Текущие останутся рядом.
+save_editor_no_folder	Сначала выберите папку игры; сохранения лежат рядом, в saves/.
+save_editor_unreadable	Не удалось прочитать сохранение.
+save_editor_unsupported	Это не сохранение PES 2017, которое может открыть редактор.
+save_editor_edit_summary	%1$d игроков · %2$d команд
+save_editor_career_summary	тип %1$s · %2$d КБ
+save_editor_none	Нет сохранений в %1$s
+save_editor_found	%1$d сохранений в %2$s
+save_editor_auto_backup	Автокопия · %1$s · %2$d КБ
+save_editor_no_backups	Автокопий пока нет. Копия создаётся при каждом запуске из меню.
+save_editor_backups_found	Автокопий: %1$d
+save_editor_kind	Тип файла: %1$s
+save_editor_encrypted	Зашифрованный контейнер: %1$s
+save_editor_yes	да
+save_editor_no	нет
+save_editor_data_size	Данные: %1$d КБ
+save_editor_career_unverified	Структура этого сохранения карьеры не проверена. Доступны только поиск значений и правка байтов; неверный байт может сломать карьеру. Сначала создаётся копия.
+save_editor_find_value	Найти значение
+save_editor_patch_offset	Правка по смещению
+save_editor_save_changes	Сохранить изменения
+save_editor_restore_copy	Восстановить копию
+save_editor_value_hint	Значение (десятичное или 0x)
+save_editor_find	Найти
+save_editor_bad_value	Введите число.
+save_editor_not_found	Этого значения нет в сохранении.
+save_editor_matches	Совпадений: %1$d
+save_editor_offset_hint	Смещение (десятичное или 0x)
+save_editor_bytes_hint	Новые байты в hex, напр. 00 80 FF
+save_editor_patch_warning	Байты записываются по этому смещению. Проверьте его: игра не исправит неверное.
+save_editor_apply	Применить
+save_editor_patched	Записано в память. Нажмите «Сохранить изменения».
+save_editor_backup_failed	Не удалось скопировать сохранение, поэтому ничего не записано.
+save_editor_saved	Сохранено. Предыдущий файл: %1$s.
+save_editor_no_copies	Копий этого сохранения пока нет.
+save_editor_restored	Восстановлено. Заменённый файл остался рядом.
+save_editor_restore_confirm	Восстановить эту копию? Текущие сохранения останутся рядом.
+save_editor_exported	Экспортировано файлов: %1$d.
+save_editor_export_failed	Не удалось экспортировать сохранения.
+save_editor_imported	Восстановлено файлов: %1$d.
+save_editor_import_failed	Не удалось восстановить эту копию.
+save_editor_no_engine	Движок не загружен, правка невозможна.
+save_editor_game_running	Сначала закройте игру: она держит сохранения открытыми.
+save_editor_players	ИГРОКИ
+save_editor_teams	КОМАНДЫ
+save_editor_search_hint	Поиск имени или имени на футболке
+save_editor_load_more	ЗАГРУЗИТЬ ЕЩЁ
+save_editor_player_status	%1$d из %2$d игроков
+save_editor_team_status	Команд: %1$d
+save_editor_unsaved	Несохранённые изменения
+save_editor_name	Имя
+save_editor_shirt	Имя на футболке
+save_editor_edit_player	Игрок %1$d
+save_editor_team_name	Название команды
+save_editor_team_short	Короткое имя
+save_editor_edit_team	Изменить команду
+save_editor_nothing_changed	Изменений нет.
+save_editor_discard	ОТМЕНИТЬ
+save_pos_gk	GK
+save_pos_cb	CB
+save_pos_lb	LB
+save_pos_rb	RB
+save_pos_dmf	DMF
+save_pos_cmf	CMF
+save_pos_lmf	LMF
+save_pos_rmf	RMF
+save_pos_amf	AMF
+save_pos_lwf	LWF
+save_pos_rwf	RWF
+save_pos_ss	SS
+save_pos_cf	CF
+install_choose_heading	Как установить
+install_iso_title	Образ диска (.iso)
+install_iso_hint	Выберите свой файл .iso PES 2017 через системный выбор или найдите его в памяти телефона. Копируются только нужные игре файлы.
+install_folder_title	Распакованная папка игры
+install_folder_hint	Выберите папку с default.xex и архивами .cpk. Копирование папки в приложение не требует разрешения на доступ к памяти.
+act_fake_shot	Финт ударом
+act_rt_hold	Удержание RT
+act_lt_hold	Удержание LT
+act_lb_hold	Удержание LB
+act_rb_hold	Удержание RB
+cpu_legacy_engine_missing	В процессоре этого телефона нет LSE-атомиков. В этой сборке нет движка ARMv8.0 (libpes17_v8a.so), поэтому игра не запустится; установите сборку с ним.

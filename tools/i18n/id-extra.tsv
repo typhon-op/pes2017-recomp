@@ -1,0 +1,17 @@
+skill_debug_hud_off	Tampilkan HUD debug skill
+skill_debug_hud_on	Sembunyikan HUD debug skill
+dump_guest_memory	Buang memori game
+dump_guest_done	Memori game: menulis seluruh bank (480 MB) ke %1$s
+dump_guest_failed	Memori game: tidak bisa menulis permintaan ke %1$s
+dump_guest_absent	Memori game: runtime belum dimuat, tidak ada yang bisa dibuang
+install_choose_heading	Pilih cara memasang
+install_iso_title	Berkas image disk (.iso)
+install_iso_hint	Pilih berkas .iso PES 2017 Anda dengan pemilih sistem, atau telusuri penyimpanan ponsel. Hanya berkas yang dibutuhkan game yang disalin.
+install_folder_title	Folder game hasil ekstrak
+install_folder_hint	Pilih folder yang berisi default.xex dan arsip .cpk. Menyalin folder ke dalam aplikasi tidak memerlukan izin penyimpanan.
+act_fake_shot	Tembakan Palsu
+act_rt_hold	Tahan RT
+act_lt_hold	Tahan LT
+act_lb_hold	Tahan LB
+act_rb_hold	Tahan RB
+cpu_legacy_engine_missing	CPU ponsel ini tidak memiliki atomics LSE. Build ini tidak menyertakan mesin ARMv8.0 (libpes17_v8a.so), sehingga game tidak dapat dimulai; pasang build yang menyertakannya.

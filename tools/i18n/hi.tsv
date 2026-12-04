@@ -16,7 +16,7 @@ qg_preset	प्रीसेट
 qg_scene	सीन रिज़ॉल्यूशन
 qg_scale	आंतरिक रिज़ॉल्यूशन
 qg_fps	फ़्रेम दर सीमा
-qg_scale_value	%1$d%%
+qg_scale_value	%1$s
 qg_scene_value	%1$d%%
 qg_fps_value	%1$d FPS
 qg_msaa	एंटी-एलियासिंग (MSAA)
@@ -91,7 +91,7 @@ driver_system_active	फ़ोन का अपना ड्राइवर इ�
 driver_mali_stock	सिस्टम स्टॉक ड्राइवर
 driver_mali_stock_hint	फ़ोन का अपना Mali ड्राइवर। सुरक्षित डिफ़ॉल्ट, और हमेशा उपलब्ध।
 driver_mali_stock_active	फ़ोन का स्टॉक Mali ड्राइवर इस्तेमाल हो रहा है।
-driver_bundled_tag	साथ में · 
+driver_bundled_tag	साथ में ·
 driver_bundled_note	साथ में %1$s %2$s
 driver_mali_no_manifest	इस बिल्ड में कोई सत्यापित Mali ड्राइवर डाउनलोड कॉन्फ़िगर नहीं है। इसके बजाय .adpkg.zip पैकेज आयात करें।
 driver_download_short	डाउनलोड
@@ -322,7 +322,7 @@ section_controls	कंट्रोल
 section_files	गेम फ़ाइलें
 resolution	डिस्प्ले रिज़ॉल्यूशन: %1$d%%
 resolution_hint	स्क्रीन पर कितने पिक्सेल बनाए जाते हैं, स्क्रीन के हिस्से के रूप में। डिस्प्ले नतीजे को बड़ा करता है। PES तय 1280×720 पर बनता है, इसलिए यह मुख्यतः तीक्ष्णता और बैटरी का सौदा है।
-render_scale	आंतरिक रेंडर स्केल: %1$d%%
+render_scale	आंतरिक रेंडर स्केल: %1$s
 render_scale_hint	मैच को कंसोल के 1280×720 के आधे से तीन गुना तक, चौथाई कदमों में बनाता है (PES17_SCALE)। 100% से नीचे दृश्य छोटा बनाकर स्क्रीन पर खींचा जाता है; 100% से ऊपर ज़्यादा बड़ा बनाकर छोटा किया जाता है। दोनों में GPU या बचत लगती है; 100% पर ही रखें जब तक फ़ोन को हल्की तस्वीर न चाहिए या तेज़ के लिए जगह न हो।
 msaa	चिकने किनारे (मल्टीसैंपलिंग)
 msaa_hint	पिच की पतली रेखाओं को टूटकर डैश बनने से रोकता है। ज़्यादातर फ़ोन पर सस्ता; मैच अटके तो बंद करें।
@@ -935,3 +935,5 @@ save_pos_ss	SS
 save_pos_cf	CF
 skill_side_attack_left	स्किल दिशा फ़ॉलबैक: बाएँ
 skill_side_attack_right	स्किल दिशा फ़ॉलबैक: दाएँ
+qg_scale_value_applied	%1$s → %2$s
+render_scale_applied	आंतरिक रेंडर स्केल: %1$s (यह रन %2$s बनाता है)

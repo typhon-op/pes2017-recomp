@@ -6,7 +6,7 @@ dark_mode_off	Mode gelap · nonaktif
 up_to_date	Ini versi terbaru yang sudah dirilis (%1$s).
 graphics_driver	Driver grafis
 settings	Pengaturan
-view_log	Log
+view_log	Catatan log
 close	Tutup
 cancel	Batal
 reset	Atur ulang
@@ -16,10 +16,10 @@ qg_preset	Preset
 qg_scene	Resolusi adegan
 qg_scale	Resolusi internal
 qg_fps	Batas laju frame
-qg_scale_value	%1$d%%
+qg_scale_value	%1$s
 qg_scene_value	%1$d%%
 qg_fps_value	%1$d FPS
-qg_msaa	Anti-aliasing (MSAA)
+qg_msaa	Penghalusan tepi (MSAA)
 qg_fsr	Penskala FSR
 qg_heat	Turunkan kualitas gambar saat ponsel memanas
 qg_crowd	Penonton
@@ -91,7 +91,7 @@ driver_system_active	Memakai driver bawaan ponsel.
 driver_mali_stock	Driver Stok Sistem
 driver_mali_stock_hint	Driver Mali bawaan ponsel. Default yang aman, dan selalu tersedia.
 driver_mali_stock_active	Memakai driver Mali stok ponsel.
-driver_bundled_tag	Bawaan · 
+driver_bundled_tag	Bawaan ·
 driver_bundled_note	bawaan %1$s %2$s
 driver_mali_no_manifest	Tidak ada unduhan driver Mali terverifikasi yang dikonfigurasi di build ini. Impor paket .adpkg.zip sebagai gantinya.
 driver_download_short	Unduh
@@ -179,7 +179,7 @@ left_stick_deadzone_hint	Ibu jari yang diam di dalam lingkaran ini tidak mengiri
 left_stick_sensitivity	Sensitivitas: %1$d%%
 left_stick_sensitivity_hint	Seberapa jauh gerakan ibu jari untuk mencapai kecepatan penuh. Di atas 100% lebih cepat; di bawah 100% perlu gerakan lebih jauh.
 left_stick_curve	Kurva respons
-curve_linear	Linear
+curve_linear	Linier
 curve_soft	Dribel Halus
 curve_snappy	Responsif
 left_stick_curve_hint	Linear adalah pemetaan asli. Dribel Halus lebih halus di sekitar tengah untuk kontrol dekat; Responsif menjawab lebih cepat pada dorongan kecil.
@@ -314,7 +314,7 @@ preset_label	Preset: %1$s
 preset_low	Rendah
 preset_medium	Sedang
 preset_high	Tinggi
-preset_custom	Custom
+preset_custom	Kustom
 preset_detected	Ponsel ini tampaknya %1$s (%2$s; %3$s, %4$d core cepat pada %5$d MHz, %6$.1f GB). Preset mengatur kualitas render, aturan panas dan beban GPU, multisampling, FSR, batas laju frame, dan mode memori rendah; ubah salah satunya sesudahnya dan preset terbaca Custom.
 preset_gpu_unknown	GPU tidak diketahui
 section_sound	Suara
@@ -322,7 +322,7 @@ section_controls	Kontrol
 section_files	File game
 resolution	Resolusi layar: %1$d%%
 resolution_hint	Berapa piksel yang digambar di layar, sebagai bagian dari layar itu. Layar memperbesar hasilnya. PES menggambar pada 1280×720 tetap, jadi ini terutama menukar ketajaman dengan baterai.
-render_scale	Skala render internal: %1$d%%
+render_scale	Skala render internal: %1$s
 render_scale_hint	Menggambar pertandingan dari setengah 1280×720 konsol sampai tiga kali lipatnya, dalam langkah seperempat (PES17_SCALE). Di bawah 100% adegan digambar lebih kecil lalu direntangkan ke layar; di atas 100% digambar berlebih lalu diperkecil kembali. Keduanya membebani GPU atau menghematnya; biarkan 100% kecuali ponsel butuh gambar lebih ringan atau punya ruang untuk yang lebih tajam.
 msaa	Tepi halus (multisampling)
 msaa_hint	Menjaga garis lapangan yang tipis agar tidak terputus-putus. Ringan di sebagian besar ponsel; matikan jika pertandingan tersendat.
@@ -810,8 +810,8 @@ flick_rs_up	RS atas
 flick_rs_down	RS bawah
 flick_rs_left	RS kiri
 flick_rs_right	RS kanan
-bit_start	Start
-bit_select	Select
+bit_start	Mulai
+bit_select	Pilih
 bit_dpad_up	D-Pad atas
 bit_dpad_down	D-Pad bawah
 bit_dpad_left	D-Pad kiri
@@ -935,3 +935,72 @@ save_pos_ss	SS
 save_pos_cf	CF
 skill_side_attack_left	Cadangan arah skill: kiri
 skill_side_attack_right	Cadangan arah skill: kanan
+qg_scale_value_applied	%1$s → %2$s
+render_scale_applied	Skala render internal: %1$s (jalankan ini menggambar %2$s)
+capture_menu	Cari status permainan
+capture_title	Cari status permainan
+capture_help	Memantau satu rentang memori permainan untuk penulisan, lalu memeringkat apa yang menulis di mana dan membaca nilai di sekitarnya. Jalankan dua kali dengan pemain menghadap arah berlawanan: float yang bergerak setengah putaran adalah arah badan.
+capture_armed_help	Pantauan sudah aktif dan pertandingan berjalan di bawahnya. Putar pemain, lalu jeda dan hentikan.
+capture_preset_heading	Kandidat arah · 256 KB
+capture_preset_player	Area pemain · 4 MB
+capture_preset_heap	Awal heap · 1 MB
+capture_preset_custom	Rentang khusus
+capture_start	Mulai memantau
+capture_stop	Hentikan dan analisis
+capture_watching	Memantau %1$s
+capture_writes	%1$d penulisan
+capture_seconds	%1$d dtk
+capture_busy	Bekerja…
+capture_preparing	Menyiapkan pantauan…
+capture_analysing	Membaca tangkapan…
+capture_custom	Rentang khusus…
+capture_custom_title	Rentang khusus
+capture_custom_help	Alamat awal di memori permainan (0x80000000 sampai 0xA0000000) dan berapa kilobyte yang dipantau.
+capture_custom_address	Alamat awal (hex)
+capture_custom_size	Ukuran dalam KB
+capture_custom_invalid	Rentang itu tidak bisa dipantau: periksa alamat dan ukurannya.
+capture_show_last	Tampilkan hasil terakhir
+capture_show_all	Tampilkan seluruh laporan
+capture_results_title	Hasil tangkapan
+capture_report_title	Laporan
+capture_results_empty	Belum ada tangkapan: siapkan satu dan hentikan dulu.
+capture_armed_toast	Memantau %1$s — mainkan, lalu jeda dan hentikan
+capture_stopped_toast	%1$d penulisan diperingkat — disimpan ke %2$s
+capture_report_failed	Laporan tidak dapat ditulis: %1$s
+capture_report_saved	Disimpan ke %1$s
+capture_auto	Mulai tangkapan otomatis
+capture_auto_detail	Mulai pada %1$s — rentang melebar sendiri bila tidak ada yang ditulis
+capture_armed_toast_auto	Memantau %1$s (otomatis) — mainkan, lalu jeda dan hentikan
+capture_mode	Mencari: %1$s
+capture_mode_orientation	arah hadap pemain
+capture_mode_possession	penguasaan bola
+capture_mode_detail	Ketuk untuk berganti antara arah hadap dan penguasaan bola
+capture_help_orientation	Satu ketukan memulai pantauan dan menutup menu ini agar pertandingan berjalan. Mainkan, putar pemain, lalu jeda dan ketuk Hentikan dan analisis: PILIHAN UTAMA menyebut kandidat arah. Bila tidak ada yang ditulis, rentang melebar sendiri.
+capture_help_possession	Satu ketukan memulai pantauan dan menutup menu ini agar pertandingan berjalan. Mainkan saat pemain Anda membawa bola, jeda dan hentikan, lalu tangkap lagi saat lawan membawanya: PILIHAN UTAMA menyebut nilai yang berubah di antara keduanya.
+capture_second	Tangkap kasus sebaliknya sekarang
+capture_second_orientation	Putar pemain ke arah berlawanan, lalu mulai
+capture_second_possession	Berikan bola ke tim lain, lalu mulai
+capture_second_generic	Lakukan hal berbeda, lalu mulai lagi
+capture_profile	Profil: %1$s
+capture_profiles_title	Profil investigasi
+capture_profiles_help	Setiap profil adalah investigasi tersimpan: memori yang dipantau dan jenis perubahan mana yang diperingkat lebih dulu. Pilih satu, atau buat sendiri; profil tersimpan dipakai ulang tanpa membangun ulang aplikasi.
+capture_profile_new	Profil investigasi baru…
+capture_profile_delete	Hapus profil ini
+capture_profile_deleted	Profil dihapus
+capture_profile_saved	Profil %1$s disimpan
+capture_new_title	Profil investigasi baru
+capture_new_help	Beri nama nilai yang Anda cari, pilih perilakunya, dan berikan alamat untuk dipantau. Tangkapan melebar melaluinya sendiri, dan laporan memeringkat apa yang berubah.
+capture_new_name	Nama
+capture_new_name_hint	stamina, kamera, pemilik bola…
+capture_new_ranges	Rentang (alamat:KB, dipisahkan ;)
+capture_new_invalid	Profil itu tidak dapat disimpan: periksa nama dan rentangnya.
+capture_save_profile	Simpan profil
+capture_mode_generic	perubahan apa pun
+capture_help_generic	Satu ketukan memulai pantauan pada profil Anda dan menutup menu ini. Mainkan, lakukan hal yang ingin diamati, lalu jeda dan ketuk Hentikan dan analisis: PILIHAN UTAMA menyebut nilai yang berubah. Jalankan dua kali dengan tindakan berbeda lalu bandingkan.
+capture_action	Yang Anda lakukan: %1$s
+capture_action_none	tidak dijelaskan
+capture_action_title	Apa yang Anda lakukan?
+capture_action_help	Opsional: sebutkan apa yang terjadi selama pantauan berjalan (berbalik, lawan mendapat bola). Ini ditulis ke laporan dan riwayat agar tangkapan berikutnya bisa dibandingkan.
+capture_action_label	Yang Anda lakukan
+capture_action_hint	berbalik…
+capture_action_save	Simpan

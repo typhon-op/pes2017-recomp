@@ -25,7 +25,7 @@ qg_note	Les réglages d’image sont lus au début d’un match : les appliquer 
 done	Terminé
 share	Partager
 status_library_missing	Le moteur n’a pas pu être chargé :¶%1$s
-footer	%1$s     ●     Pilote : %2$s     ●     Version %3$s, %4$s     ●     PORT FAN NON OFFICIEL. SANS LIEN AVEC KONAMI. FOURNISSEZ VOTRE PROPRE COPIE.
+footer	%1$s     ●     Pilote : %2$s     ●     Version %3$s, %4$s     ●     PORT FAN NON OFFICIEL. SANS LIEN AVEC KONAMI. FOURNISSEZ VOTRE PROPRE COPIE.     ●     tyohon Lhoucine
 choose_source	Parcourir le stockage du téléphone
 begin_install	Installer
 no_source	Rien de sélectionné pour l’instant.
@@ -53,7 +53,7 @@ import_explained	L’application Fichiers transmet un document et non un chemin 
 import_explained_unknown	L’application Fichiers transmet un document et non un chemin : le fichier est donc d’abord copié dans l’application. Une image de disque fait plusieurs gigaoctets, et le jeu installé en demande environ 7 Go de plus.¶¶Si l’espace manque, utilisez plutôt « Parcourir le stockage du téléphone » : le fichier est lu là où il se trouve.
 copying	Copie de : %1$s
 up_one	..  (dossier parent)
-driver_hint	Les téléphones Adreno peuvent utiliser le pilote Turnip de Mesa, souvent bien plus rapide que celui fourni avec le téléphone, et qui corrige parfois des erreurs d’affichage du pilote d’origine. Importez l’archive zip du pilote telle que téléchargée ; elle est décompressée dans le stockage propre de l’application.
+driver_hint	Un pilote Vulkan personnalisé peut être plus rapide que celui du téléphone, et corriger certains défauts d'affichage. Importez l'archive zip du pilote telle que téléchargée ; elle est décompressée dans le stockage de l'application. Seule la section correspondant au GPU de ce téléphone est utilisable.
 import_driver	Importer un pilote (.zip)
 driver_system	Le pilote d’origine du téléphone
 driver_in_use	Utilisé : %1$s
@@ -231,7 +231,7 @@ section_controls	Contrôles
 section_files	Fichiers du jeu
 resolution	Résolution d’affichage : %1$d %%
 resolution_hint	Nombre de pixels dessinés à l’écran, en proportion de celui-ci. L’affichage agrandit le résultat. PES dessine en 1280×720 fixe : ce réglage échange surtout de la netteté contre de la batterie.
-render_scale	Multiplicateur de rendu interne : %1$dx
+render_scale	Multiplicateur de rendu interne : %1$s
 render_scale_hint	Dessine le match à 2x ou 3x le 1280×720 de la console (PES17_SCALE). Très gourmand en GPU ; laissez à 1x sauf si le téléphone a de la marge.
 msaa	Bords lissés (multisampling)
 msaa_hint	Empêche les fines lignes du terrain de se briser en pointillés. Peu coûteux sur la plupart des téléphones ; désactivez-le si le match saccade.
@@ -462,3 +462,5 @@ update_download_description	Téléchargement de l’APK
 install_not_recognised	le jeu copié n’a pas été reconnu
 quality_needs_1x	Uniquement en résolution interne 1x : en 2x et 3x le multiplicateur fixe la taille de dessin de la scène, donc ceci est désactivé.
 qg_only_1x	1x seulement
+qg_scale_value_applied	%1$s → %2$s
+render_scale_applied	Échelle de rendu interne : %1$s (cette session dessine %2$s)
