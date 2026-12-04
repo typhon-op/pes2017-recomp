@@ -1858,3 +1858,128 @@ by keeping every step inside memory and disk budgets:
 - Still device-only: an actual GPU run of the 0.75x write-back, the scratch-reuse
   barrier under the validation layers, and 0.5/0.75/1.25/1.5 rendering on a phone.
   QEMU has no Vulkan here, so none of those three was done.
+
+## tfix11 (2026-12-04): the engine that is *not* built yet -- resume here
+
+`tfix11` tip `6d47986` carries the Android side of the round: fake shot and RT
+hold, 1x/2x labels, the four developer rows gone, the two-card installer, the
+extra overlay/install strings in all eight locales, and the native sources for
+two changes that are **not in any binary** yet. Read this section before you
+touch `runtime/`; everything else in it is already shipped in the debug APK.
+
+### Where the engine stands
+
+| Thing | State |
+|---|---|
+| Engine packaged in the app | `391a7aed…d43e92abd31c`, 139,500,240 B, built **before** this round |
+| `libpes17_v8a.so` (ARMv8.0) | **does not exist** -- not in the tree, not in the APK |
+| `SceneScaleFor` gate removal | source only (this commit), needs a compile |
+| `ppc/` | absent; regenerable from `default.xex` `b914ec9a…832779e6` |
+| `libc++_shared.so` | `cd617628…e6d9f0c`, 1,253,544 B |
+
+The APK therefore behaves on a Mali phone exactly as before: `NativeBridge`
+sees no `atomics` in `/proc/cpuinfo`, asks for `libpes17_v8a.so`, cannot load it,
+and shows `cpu_legacy_engine_missing`. That is the honest state, not a fix.
+
+### Why the rebuild is mandatory (measured, not assumed)
+
+`tools/find_lse_instructions.py` (added in this commit) disassembles every
+executable section:
+
+```bash
+python3 -m venv /tmp/cs && /tmp/cs/bin/pip install capstone pyelftools
+/tmp/cs/bin/python tools/find_lse_instructions.py /tmp/prebuilt/arm64-v8a/libpes17.so
+# 4,973 LSE instructions: casal 4375, ldaddal 496, ldadd 83, swpal 11,
+# swp 4, cas 2, ldaddl 2  (18,638,156 instructions scanned)
+```
+
+There are no `__aarch64_cas*`/`__aarch64_ldadd*` outline-atomic symbols, so these
+are inline instructions, not helper calls: on a pre-LSE core the first guest
+`lwarx`/`stwcx.` raises SIGILL. Only `-march=armv8-a` (the `PES17_ARMV80` path in
+`CMakeLists.txt`, `build.sh` step 9) removes them.
+
+The second, independent reason is `runtime/gpu/vulkan/renderer_state.h`
+`SceneScaleFor`: the packaged engine still has
+
+```cpp
+return (g.scale <= 1.0f && width >= 1152) ? g.sceneScale : 1.0f;
+```
+
+and `renderer.cpp::Initialise` reads `PES17_SCENE_SCALE` only inside
+`if (g.scale <= 1.0f)`. So above 1x the binary ignores both the slider and
+`PES17_HEAT_SCALE`, whatever the app sends (`GameActivity.kt:963-967`). This
+commit removes that gate; it has to be compiled in to take effect.
+
+### What the next session must do
+
+1. **Environment.** This host had 4 cores / 8 GB (meets the floor) and 19 GB free,
+   but no `cmake`, `ninja`, `clang`, `ccache` and no NDK. Install cmake+ninja
+   (`pip install cmake ninja` works without root) and **NDK r28c**; export
+   `ANDROID_NDK_ROOT`. Keep the JDK/SDK staging of the previous session
+   (`JAVA_HOME=/tmp/tc/jdk`, `ANDROID_HOME=/tmp/tc/sdk`) or rebuild it.
+2. **`ppc/`.** `GAME=/tmp` (holding `default.xex`, hash above) plus
+   `PROFILE=balanced RECOMPILE_ONLY=1 ./build.sh` regenerates the 1,420 files
+   (~478 MB). `tools/` and `third_party/XenonRecomp` are vendored; nothing else
+   is needed. Expect a convergence pass with 0 jump-table errors.
+3. **Build the ARMv8.0 library first** -- it is the whole Mali fix and needs no
+   change to the optimized engine:
+   ```bash
+   JOBS=4 ./build.sh                    # step 8: optimized libpes17.so
+   ```
+   then, if you want to avoid a second full compile, the equivalent single
+   variant by hand:
+   ```bash
+   cmake -S . -B build-android-v8a -G Ninja \
+     -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake \
+     -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DANDROID_STL=c++_shared \
+     -DPES17_DIAGNOSTICS=OFF -DPES17_USE_SDL=OFF -DCMAKE_BUILD_TYPE=Release \
+     -DPES17_ARMV80=ON -DPES17_LIB_NAME=pes17_v8a \
+     -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG"
+   ninja -C build-android-v8a -j4 pes17      # target name stays `pes17`; OUTPUT_NAME is the variant
+   ```
+   One build was ~1 h on 2 cores per the tfix8 session, so budget ~50 min per
+   variant on 4, and expect to resume `ninja` in slices (agent shells cap at
+   5 minutes; ninja picks up where it stopped).
+4. **Verify before packaging.**
+   - `tools/find_lse_instructions.py --expect-none build-android-v8a/libpes17_v8a.so`
+     must report **0** LSE instructions; run it on the optimized library too and
+     confirm it still reports ~5k (the optimized build must **not** change).
+   - `tools/verify_android_libs.sh build-android-v8a/libpes17_v8a.so` (16 KB LOAD
+     alignment; a 4 KB-aligned library fails at install on Android 15).
+   - `readelf -A` / `llvm-readelf -n` for the arch attributes; the build must not
+     carry `Tag_CPU_arch` v8.2.
+5. **The optimized engine also needs the scene-scale recompile** if you want the
+   slider live above 1x on Snapdragons. Rebuilding it changes `391a7aed…`; the
+   old binary is the performance baseline and the fallback, so keep a copy and
+   compare. If you only ship the v8a build, Snapdragon phones keep the old gate.
+6. **Package.** `-PprebuiltNative` wants a directory with
+   `arm64-v8a/{libpes17.so,libc++_shared.so,libpes17_v8a.so}`; Gradle copies the
+   whole `arm64-v8a` directory, so dropping the third file in is enough. Then
+   `:app:testDebugUnitTest :app:assembleDebug`, and confirm the library is inside
+   the built APK (`unzip -l … | grep pes17_v8a`) and that its hash is the one you
+   just built.
+7. **Loading paths.** `NativeBridge` picks `pes17_v8a` when `/proc/cpuinfo` lacks
+   `atomics`, `asimddp` or `fphp` (the optimized library is `+fp16+dotprod`),
+   otherwise `pes17`. Both branches need a real device: a Helio/Mali phone for
+   the first, any 845+ phone for the second. `adb shell` can fake the decision by
+   running the app under a CPU-feature mask only if the ROM allows it; do not
+   report the fallback as verified from a Snapdragon.
+
+### What was never established
+
+- The supplied APK `https://gofile.io/d/5lfHxMKu` could **not** be downloaded on
+  2026-12-04: GoFile's API answers `error-notPremium` for a freshly created guest
+  token and `error-token` without one; `api.gofile.io/getContent` is gone
+  (`error-notFound`); `store*.gofile.io/contents/<id>` answers `404`; the `/d/`
+  page is a JS shell with no metadata. So **no hash from that APK exists here**,
+  and nothing in this tree was compared against it. It was *not* replaced by the
+  pinned engine under a pretence of equality -- the pinned engine is simply the
+  one already in the app.
+- No performance numbers. No phone, no Vulkan-capable emulator. The claim that the
+  default path is unchanged rests on code: `sceneScale` defaults to 1.0 above 1x
+  and `GameActivity` sends `100` until `Prefs.sceneScaleExplicit`, and the v8a
+  library is only ever loaded on a CPU that cannot run the optimized one. Measure
+  FPS, frame times, 1% lows, memory and heat on hardware before claiming parity.
+- The two `DeviceProfileTest` failures (`lowestKeepsASceneBigEnoughToStayReadable`,
+  `lowestWithNoStoredChoiceLeavesNothingToRestore`) pre-date this round: they
+  assert the old 1x/percent representation of `Preset.renderScale`/`scaleShift`.
