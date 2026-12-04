@@ -236,6 +236,19 @@ chunks dropped: `<path>.NN` is the image, `<path>.NN.chase` the chunks,
 `<path>.NN.ptrs` one `<guest address> <n>` line per chunk (chunk n at `n*CHASE`),
 and `<path>.index` the timestamp and sizes of each snapshot.
 
+That writer is what a diagnostics build adds; the engine the debug apk ships
+is a release one, and the timer is compiled out of it (`PES17_DIAGNOSTICS=0`,
+`runtime/guest_dump.cpp`), so the switch cannot start it there. The pause
+menu's **Dump guest memory** row, directly under Edit controls, asks for the
+runtime's other dump instead -- the one `runtime/gpu/debug_watch.cpp` has in
+every engine. It writes `<external>/dump_guest` as `82000000 1E000000`, and the
+watcher writes the whole bank, the image and the heap, to
+`<external>/guest_dump.bin` -- about 480 MB, at
+`/storage/emulated/0/Android/data/com.pes2017.recomp/files/guest_dump.bin` on
+the phone. `tools/guest_dump_scan.py --raw first.bin second.bin` then sweeps
+two of those the same way, reading the pointer that leads to a candidate back
+out of the image's own words, since a whole-bank dump has no `.ptrs` list.
+
 What to do with them:
 
 1. Start a match, stand the carrier still facing one way, take a snapshot; turn

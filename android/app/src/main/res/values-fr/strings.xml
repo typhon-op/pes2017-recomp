@@ -355,6 +355,10 @@
     <string name="arrangement_attack">Pavé offensif uniquement</string>
     <string name="arrangement_defend">Pavé défensif uniquement</string>
     <string name="edit_controls_where">Le pavé à l’écran se modifie pendant un match : pause puis « Modifier les contrôles ».</string>
+    <string name="dump_guest_memory">Vider la mémoire du jeu</string>
+    <string name="dump_guest_done">Mémoire du jeu : écriture de toute la banque (480 Mo) dans %1$s</string>
+    <string name="dump_guest_failed">Mémoire du jeu : impossible d’écrire la demande dans %1$s</string>
+    <string name="dump_guest_absent">Mémoire du jeu : le runtime n’est pas chargé, il n’y a rien à vider</string>
     <string name="forget_install">Oublier le dossier du jeu</string>
     <string name="forget_explained">Les fichiers restent sur le téléphone ; l’application cesse simplement de les utiliser, et un nouveau dossier peut être choisi. Si les fichiers sont encore dans un emplacement que l’application parcourt, elle les retrouvera d’elle-même.</string>
     <string name="paths_line">Dossier du jeu :\n%1$s</string>

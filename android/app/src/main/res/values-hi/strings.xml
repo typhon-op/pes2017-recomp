@@ -415,6 +415,10 @@
     <string name="arrangement_attack">सिर्फ़ अटैकिंग पैड</string>
     <string name="arrangement_defend">सिर्फ़ डिफ़ेंडिंग पैड</string>
     <string name="edit_controls_where">स्क्रीन का पैड मैच में बदला जाता है: पॉज़ करें और “कंट्रोल बदलें” चुनें।</string>
+    <string name="dump_guest_memory">गेम मेमोरी डंप करें</string>
+    <string name="dump_guest_done">गेम मेमोरी: पूरा बैंक (480 MB) %1$s में लिखा जा रहा है</string>
+    <string name="dump_guest_failed">गेम मेमोरी: %1$s में अनुरोध नहीं लिखा जा सका</string>
+    <string name="dump_guest_absent">गेम मेमोरी: रनटाइम लोड नहीं है, डंप करने को कुछ नहीं</string>
     <string name="forget_install">गेम फ़ोल्डर भूल जाएँ</string>
     <string name="forget_explained">फ़ाइलें फ़ोन पर रहती हैं; ऐप बस उन्हें इस्तेमाल करना बंद कर देता है, और नया फ़ोल्डर चुना जा सकता है। अगर फ़ाइलें अब भी किसी ऐसी जगह हैं जहाँ ऐप ढूँढता है, तो वह उन्हें खुद फिर पा लेगा।</string>
     <string name="paths_line">गेम फ़ोल्डर:\n%1$s</string>

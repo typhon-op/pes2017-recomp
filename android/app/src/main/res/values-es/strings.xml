@@ -355,6 +355,10 @@
     <string name="arrangement_attack">Solo mando de ataque</string>
     <string name="arrangement_defend">Solo mando defensivo</string>
     <string name="edit_controls_where">El mando en pantalla se edita durante el partido: pausa y elige «Editar controles».</string>
+    <string name="dump_guest_memory">Volcar la memoria del juego</string>
+    <string name="dump_guest_done">Memoria del juego: escribiendo todo el banco (480 MB) en %1$s</string>
+    <string name="dump_guest_failed">Memoria del juego: no se pudo escribir la petición en %1$s</string>
+    <string name="dump_guest_absent">Memoria del juego: el runtime no está cargado, no hay nada que volcar</string>
     <string name="forget_install">Olvidar la carpeta del juego</string>
     <string name="forget_explained">Los archivos se quedan en el teléfono; la aplicación simplemente deja de usarlos y se puede elegir otra carpeta. Si los archivos siguen en un lugar que la aplicación busca, los encontrará sola.</string>
     <string name="paths_line">Carpeta del juego:\n%1$s</string>

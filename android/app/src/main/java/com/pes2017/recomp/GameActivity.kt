@@ -77,6 +77,9 @@ class GameActivity : AppCompatActivity(), NativeListener {
     private var hudIsExpanded = false
     private lateinit var menuButton: View
     private lateinit var captureButton: Button
+
+    /** The mode picked on the New profile page; survives that page's re-renders. */
+    private var pendingMode = WatchReport.Mode.GENERIC
     private lateinit var macroButton: Button
     private var editPanel: ControlEditPanel? = null
 
@@ -1256,6 +1259,18 @@ class GameActivity : AppCompatActivity(), NativeListener {
         val rows = ArrayList<PesMenu.Row>()
         rows += PesMenu.Row(getString(R.string.resume)) { it.closeMenu() }
         rows += PesMenu.Row(getString(R.string.edit_controls)) { editControls() }
+        // Directly under Edit controls, and its own row rather than a page:
+        // a dump is a debug action on the running title, not something the pad
+        // editor owns. Nothing is paused for it -- the menu is already open --
+        // so the numbers it captures are of the match the player paused.
+        rows += PesMenu.Row(getString(R.string.dump_guest_memory)) { dumpGuestMemory() }
+        // Below the dump row, and its own page: a dump shows that a value is
+        // there, the write watch says what puts it there. The page arms the
+        // watch, resumes the match, and on the way back ranks what was written
+        // and reads the values -- the whole flow, without a log or a hex box.
+        rows += PesMenu.Row(getString(R.string.capture_menu)) { paused ->
+            paused.push { captureScreen() }
+        }
         // The team side the skill wheel needs for its goalward inputs, and the
         // fallback it uses while the engine reports no body heading (see
         // PlayerOrientation). The label says "fallback" so it is not mistaken for
@@ -1341,6 +1356,356 @@ class GameActivity : AppCompatActivity(), NativeListener {
         menu?.dismissNow()
         menu = null
         beginEditing()
+    }
+
+    /**
+     * Asks the runtime for a copy of the guest's own memory: the whole bank,
+     * the image and the heap both, in one file.
+     *
+     * The request is the file the runtime's debug watcher polls for
+     * `dump_guest` (runtime/gpu/debug_watch.cpp): two hexadecimal numbers, a
+     * guest address and a length, and it writes those bytes to
+     * `guest_dump.bin` beside the request -- the app's external files folder,
+     * beside the macros and the camera captures. Two dumps of the same player
+     * facing different ways then differ in the one float that is the body angle
+     * (docs/game-state-signals.md), so a structure is found by subtraction
+     * (`tools/guest_dump_scan.py --raw`).
+     *
+     * This is the watcher every engine build has. The timed
+     * `PES17_DUMP_GUEST` snapshots are not: they exist only in a build with
+     * diagnostics (runtime/guest_dump.cpp), and the engine this apk packages
+     * is a release one, so the row does not pretend to start them.
+     */
+    private fun dumpGuestMemory() {
+        if (!NativeBridge.isLoaded()) {
+            toast(getString(R.string.dump_guest_absent))
+            return
+        }
+        val folder = getExternalFilesDir(null) ?: filesDir
+        val request = File(folder, "dump_guest")
+        try {
+            // The whole bank: the image starts at 0x82000000 and the heap ends
+            // at 0xA0000000 (runtime/guest_memory.h), which is every place a
+            // structure can sit. One line, so a leftover request cannot be
+            // read as two.
+            request.writeText(String.format(Locale.US, "%08X %08X\n", 0x82000000, 0x1E000000))
+            toast(getString(R.string.dump_guest_done, File(folder, "guest_dump.bin").absolutePath))
+        } catch (_: Exception) {
+            toast(getString(R.string.dump_guest_failed, request.absolutePath))
+        }
+    }
+
+    /**
+     * The state-capture tool: which range to watch, arm, resume, and the report.
+     *
+     * One page rather than three dialogs: a preset (or the custom page) arms the
+     * runtime's write watch (`files/watch_guest`, `runtime/gpu/debug_watch.cpp`)
+     * and closes the menu, because the watch only sees a match that is running.
+     * Opening the menu again shows how long it has been armed and how many
+     * writes it has caught, and stopping it is what writes the report.
+     */
+    private fun captureScreen(): PesMenu.Screen {
+        StateCapture.refreshProfiles(this)
+        val rows = ArrayList<PesMenu.Row>()
+        when (StateCapture.phase) {
+            StateCapture.Phase.ARMED -> {
+                rows += PesMenu.Row(
+                    getString(R.string.capture_stop),
+                    detail = getString(R.string.capture_writes, StateCapture.progressWrites(this)),
+                    toggle = true,
+                ) { stopCapture() }
+                rows += PesMenu.Row(
+                    getString(
+                        R.string.capture_watching,
+                        String.format(Locale.US, "0x%08X", StateCapture.armedAddress),
+                    ),
+                    detail = getString(R.string.capture_seconds, StateCapture.secondsArmed()),
+                    enabled = false,
+                )
+                // Optional, and the only thing the player may want to add: what
+                // was done while the watch ran. It is written into the report
+                // and the history; left alone, the capture is still complete.
+                rows += PesMenu.Row(
+                    getString(
+                        R.string.capture_action,
+                        StateCapture.action.ifBlank { getString(R.string.capture_action_none) },
+                    ),
+                ) { paused -> paused.push { captureActionScreen() } }
+            }
+            StateCapture.Phase.ARMING, StateCapture.Phase.ANALYSING ->
+                rows += PesMenu.Row(getString(R.string.capture_busy), enabled = false)
+            StateCapture.Phase.IDLE -> {
+                // The one tap a beginner needs: one range, and a watchdog that
+                // moves on to the next preset if that range stays silent.
+                rows += PesMenu.Row(
+                    getString(R.string.capture_auto),
+                    detail = getString(R.string.capture_auto_detail, StateCapture.profile.ranges.first().detail()),
+                ) { startCapture(StateCapture.profile, automatic = true) }
+                rows += PesMenu.Row(
+                    getString(R.string.capture_profile, StateCapture.profile.name),
+                    detail = StateCapture.profile.summary(),
+                ) { paused -> paused.push { captureProfilesScreen() } }
+                for (preset in StateCapture.PRESETS) {
+                    rows += PesMenu.Row(getString(preset.nameRes), detail = preset.detail()) {
+                        startCapture(preset)
+                    }
+                }
+                rows += PesMenu.Row(getString(R.string.capture_custom)) { paused ->
+                    paused.push { captureCustomScreen() }
+                }
+                if (StateCapture.lastText.isNotEmpty()) {
+                    rows += PesMenu.Row(getString(R.string.capture_show_last)) { paused ->
+                        paused.push { captureResultsScreen() }
+                    }
+                }
+            }
+        }
+        val message = when (StateCapture.phase) {
+            StateCapture.Phase.ARMED -> getString(R.string.capture_armed_help)
+            StateCapture.Phase.ARMING -> getString(R.string.capture_preparing)
+            StateCapture.Phase.ANALYSING -> getString(R.string.capture_analysing)
+            StateCapture.Phase.IDLE -> getString(
+                when (StateCapture.profile.mode) {
+                    WatchReport.Mode.POSSESSION -> R.string.capture_help_possession
+                    WatchReport.Mode.GENERIC -> R.string.capture_help_generic
+                    else -> R.string.capture_help_orientation
+                },
+            )
+        }
+        return PesMenu.Screen(getString(R.string.capture_title), message = message, rows = rows)
+    }
+
+    /** A range the presets do not offer: a start address and a size in KB. */
+    private fun captureCustomScreen(): PesMenu.Screen = PesMenu.Screen(
+        getString(R.string.capture_custom_title),
+        message = getString(R.string.capture_custom_help),
+        fields = listOf(
+            PesMenu.Field(
+                getString(R.string.capture_custom_address),
+                initial = "0x91BC0000",
+                hint = "0x80000000 .. 0x9FFFF000",
+            ),
+            PesMenu.Field(getString(R.string.capture_custom_size), initial = "256", hint = "4 .. 65536"),
+        ),
+        submit = getString(R.string.capture_start),
+        onSubmit = { values ->
+            val preset = StateCapture.custom(values.getOrNull(0).orEmpty(), values.getOrNull(1).orEmpty())
+            if (preset == null) {
+                toast(getString(R.string.capture_custom_invalid))
+            } else {
+                menu?.back()
+                startCapture(preset)
+            }
+        },
+    )
+
+    /**
+     * Arms [preset] off the main thread (the previous capture's bytes are read
+     * back first), then closes the menu: closing it is what resumes the match,
+     * and a paused guest writes nothing for the watch to catch.
+     */
+    private fun startCapture(preset: StateCapture.Preset, automatic: Boolean = false) {
+        startCapture(
+            Investigation.Profile(
+                id = "manual",
+                name = getString(preset.nameRes),
+                mode = StateCapture.profile.mode,
+                ranges = listOf(Investigation.Range(preset.address, preset.pages)),
+            ),
+            automatic,
+        )
+    }
+
+    /** Arms [profile] and closes the menu so the match runs under the watch. */
+    private fun startCapture(profile: Investigation.Profile, automatic: Boolean = false) {
+        if (!NativeBridge.isLoaded()) {
+            toast(getString(R.string.dump_guest_absent))
+            return
+        }
+        // One capture at a time: a second tap while the first is arming would
+        // write a second request and lose the first capture's log offset.
+        if (StateCapture.phase != StateCapture.Phase.IDLE) return
+        toast(getString(R.string.capture_preparing))
+        menu?.refresh()
+        Thread {
+            val error = StateCapture.armProfile(this, profile, automatic)
+            runOnUiThread {
+                if (error.isNotEmpty()) {
+                    toast(error)
+                    menu?.refresh()
+                    return@runOnUiThread
+                }
+                toast(
+                    getString(
+                        if (automatic) R.string.capture_armed_toast_auto else R.string.capture_armed_toast,
+                        profile.ranges.first().detail(),
+                    ),
+                )
+                menu?.closeMenu()
+            }
+        }.start()
+    }
+
+    /** The profile list: select one, make one, or remove the current custom one. */
+    private fun captureProfilesScreen(): PesMenu.Screen {
+        val rows = ArrayList<PesMenu.Row>()
+        for (profile in StateCapture.profiles) {
+            rows += PesMenu.Row(
+                profile.name,
+                detail = profile.summary(),
+                checked = profile.id == StateCapture.profile.id,
+            ) { paused ->
+                StateCapture.selectProfile(profile)
+                paused.back()
+            }
+        }
+        rows += PesMenu.Row(getString(R.string.capture_profile_new)) { paused ->
+            paused.push { captureNewProfileScreen() }
+        }
+        if (StateCapture.profile.custom) {
+            rows += PesMenu.Row(getString(R.string.capture_profile_delete)) { paused ->
+                if (StateCapture.deleteProfile(this)) toast(getString(R.string.capture_profile_deleted))
+                paused.back()
+            }
+        }
+        return PesMenu.Screen(
+            getString(R.string.capture_profiles_title),
+            message = getString(R.string.capture_profiles_help),
+            rows = rows,
+        )
+    }
+
+    /**
+     * A profile the player describes: a name, the memory to watch, and what
+     * kind of change to rank first. This is the whole "new investigation" path,
+     * and it is saved, so the app never has to be rebuilt for the next value.
+     */
+    private fun captureNewProfileScreen(): PesMenu.Screen = PesMenu.Screen(
+        getString(R.string.capture_new_title),
+        message = getString(R.string.capture_new_help),
+        rows = WatchReport.Mode.values().map { mode ->
+            PesMenu.Row(
+                getString(R.string.capture_mode, getString(modeLabel(mode))),
+                checked = pendingMode == mode,
+            ) { paused ->
+                pendingMode = mode
+                paused.refresh()
+            }
+        },
+        fields = listOf(
+            PesMenu.Field(getString(R.string.capture_new_name), hint = getString(R.string.capture_new_name_hint)),
+            PesMenu.Field(
+                getString(R.string.capture_new_ranges),
+                initial = "0x91BC0000:256",
+                hint = "0xADDR:KB; 0xADDR:KB",
+            ),
+        ),
+        submit = getString(R.string.capture_save_profile),
+        onSubmit = { values ->
+            val ranges = Investigation.parseRanges(values.getOrNull(1).orEmpty())
+            val added = ranges?.let {
+                StateCapture.addProfile(this, values.getOrNull(0).orEmpty(), pendingMode, it)
+            }
+            if (added == null) {
+                toast(getString(R.string.capture_new_invalid))
+            } else {
+                menu?.back()
+                toast(getString(R.string.capture_profile_saved, added.name))
+            }
+        },
+    )
+
+    /** The optional note for the capture being armed, written into the report. */
+    private fun captureActionScreen(): PesMenu.Screen = PesMenu.Screen(
+        getString(R.string.capture_action_title),
+        message = getString(R.string.capture_action_help),
+        fields = listOf(
+            PesMenu.Field(
+                getString(R.string.capture_action_label),
+                initial = StateCapture.action,
+                hint = getString(R.string.capture_action_hint),
+            ),
+        ),
+        submit = getString(R.string.capture_action_save),
+        onSubmit = { values ->
+            StateCapture.action = values.getOrNull(0).orEmpty().trim().take(48)
+            menu?.back()
+        },
+    )
+
+    private fun modeLabel(mode: WatchReport.Mode): Int = when (mode) {
+        WatchReport.Mode.POSSESSION -> R.string.capture_mode_possession
+        WatchReport.Mode.GENERIC -> R.string.capture_mode_generic
+        else -> R.string.capture_mode_orientation
+    }
+
+    /** Reads the capture, ranks it and writes the report, then shows it. */
+    private fun stopCapture() {
+        if (StateCapture.phase != StateCapture.Phase.ARMED) return
+        toast(getString(R.string.capture_analysing))
+        menu?.refresh()
+        Thread {
+            StateCapture.stopAndAnalyze(this)
+            runOnUiThread {
+                val error = StateCapture.lastError
+                if (error != null && StateCapture.lastText.isEmpty()) {
+                    toast(getString(R.string.capture_report_failed, error))
+                    menu?.refresh()
+                    return@runOnUiThread
+                }
+                toast(
+                    getString(
+                        R.string.capture_stopped_toast,
+                        StateCapture.lastFaults,
+                        StateCapture.lastSavedTo,
+                    ),
+                )
+                menu?.push { captureResultsScreen() }
+            }
+        }.start()
+    }
+
+    /** The answer first: the hottest addresses, then the file they came from. */
+    private fun captureResultsScreen(): PesMenu.Screen {
+        if (StateCapture.lastText.isEmpty()) {
+            return PesMenu.Screen(
+                getString(R.string.capture_results_title),
+                message = getString(R.string.capture_results_empty),
+            )
+        }
+        val rows = ArrayList<PesMenu.Row>()
+        for (line in StateCapture.lastGlance.take(9)) rows += PesMenu.Row(line, enabled = false)
+        // The comparison is the answer, so the next step is one tap away rather
+        // than something the player has to remember from the report.
+        rows += PesMenu.Row(
+            getString(R.string.capture_second),
+            detail = getString(
+                when (StateCapture.mode) {
+                    WatchReport.Mode.POSSESSION -> R.string.capture_second_possession
+                    WatchReport.Mode.GENERIC -> R.string.capture_second_generic
+                    else -> R.string.capture_second_orientation
+                },
+            ),
+        ) { startCapture(StateCapture.profile, automatic = true) }
+        rows += PesMenu.Row(getString(R.string.capture_show_all)) { paused ->
+            paused.push { captureReportScreen() }
+        }
+        return PesMenu.Screen(
+            getString(R.string.capture_results_title),
+            message = getString(R.string.capture_report_saved, StateCapture.lastSavedTo),
+            rows = rows,
+        )
+    }
+
+    /** The report itself, one line a row, so it scrolls like any other page. */
+    private fun captureReportScreen(): PesMenu.Screen {
+        // A report is a page or two; the ceiling keeps a huge one from building
+        // thousands of rows in a dialog that has to stay usable.
+        val lines = StateCapture.lastText.lines().take(140)
+        return PesMenu.Screen(
+            getString(R.string.capture_report_title),
+            rows = lines.map { PesMenu.Row(it.ifBlank { " " }, enabled = false) },
+        )
     }
 
     /** HUD: Off / Minimal / Normal / Complete, as in Settings > Performance. */

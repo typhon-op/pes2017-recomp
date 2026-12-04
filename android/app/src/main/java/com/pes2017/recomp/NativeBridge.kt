@@ -35,6 +35,13 @@ object NativeBridge {
                 ?: "This phone's CPU lacks $feature (ARMv8.2-A is required)"
             return false
         }
+        // The pause menu's find-a-game-state tool reads the write watch's fault
+        // lines back out of game.log (StateCapture). A log line that repeats is
+        // written once and then counted (runtime/log.h, Repeat), and every fault
+        // repeats the same header -- so without the uncounted log the report
+        // would say "312 writes" and show one stack. It is read once, by the
+        // first log line, so this is the only moment it can be set.
+        runCatching { android.system.Os.setenv("PES17_LOG_ALL", "1", true) }
         return try {
             System.loadLibrary("pes17")
             loaded = true

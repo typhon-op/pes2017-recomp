@@ -355,6 +355,10 @@
     <string name="arrangement_attack">لوحة الهجوم فقط</string>
     <string name="arrangement_defend">لوحة الدفاع فقط</string>
     <string name="edit_controls_where">تُحرَّر لوحة الشاشة أثناء المباراة: الإيقاف المؤقت ثم «تحرير عناصر التحكم».</string>
+    <string name="dump_guest_memory">تفريغ ذاكرة اللعبة</string>
+    <string name="dump_guest_done">ذاكرة اللعبة: كتابة المصرف كله (480 م.ب) إلى %1$s</string>
+    <string name="dump_guest_failed">ذاكرة اللعبة: تعذّرت كتابة الطلب إلى %1$s</string>
+    <string name="dump_guest_absent">ذاكرة اللعبة: وقت التشغيل غير محمّل، لا شيء لتفريغه</string>
     <string name="forget_install">تجاهل مجلد اللعبة</string>
     <string name="forget_explained">تبقى الملفات على الهاتف؛ يتوقف التطبيق ببساطة عن استخدامها، ويمكن اختيار مجلد جديد. وإن كانت الملفات ما زالت في موضع يبحث فيه التطبيق فسيجدها بنفسه.</string>
     <string name="paths_line">مجلد اللعبة:\n%1$s</string>

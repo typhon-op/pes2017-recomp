@@ -355,6 +355,10 @@
     <string name="arrangement_attack">Только панель атаки</string>
     <string name="arrangement_defend">Только панель защиты</string>
     <string name="edit_controls_where">Экранная панель редактируется в матче: пауза и «Изменить управление».</string>
+    <string name="dump_guest_memory">Дамп памяти игры</string>
+    <string name="dump_guest_done">Память игры: запись всего банка (480 МБ) в %1$s</string>
+    <string name="dump_guest_failed">Память игры: не удалось записать запрос в %1$s</string>
+    <string name="dump_guest_absent">Память игры: среда выполнения не загружена, дампить нечего</string>
     <string name="forget_install">Забыть папку игры</string>
     <string name="forget_explained">Файлы остаются на телефоне; приложение просто перестаёт их использовать, и можно выбрать другую папку. Если файлы всё ещё там, где приложение ищет, оно найдёт их само.</string>
     <string name="paths_line">Папка игры:\n%1$s</string>

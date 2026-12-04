@@ -152,7 +152,7 @@ What made the dialogs and menus draw as empty boxes, and how it was found.
 | `tools/watch.sh` | follow `game.log`, one line per new error kind (run it under Monitor) |
 | `files/dump_frame` | one frame's draws, shader microcode (`tools/xenos_shader.py`), vertex data, constants, register diffs, CPU-evaluated vertex shader outputs |
 | `files/draw_range` (`"lo hi"`) | only draw numbers lo..hi of each frame |
-| `files/dump_guest` (`"addr len"`) | write guest memory to `files/guest_dump.bin` |
+| `files/dump_guest` (`"addr len"`) | write guest memory to `files/guest_dump.bin` (the pause menu's **Dump guest memory** asks for the whole bank) |
 | `files/watch_phys`, `files/watch_guest` | who writes this memory (host call stack per write) |
 | `files/trap_inf` | report stores of +-inf (needs `-DPES_TRAP_INF=ON`, slows every store) |
 | `tools/dump_phys.sh` | pull the 512 MB physical bank (root) |

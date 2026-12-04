@@ -355,6 +355,10 @@
     <string name="arrangement_attack">Só comando de ataque</string>
     <string name="arrangement_defend">Só comando defensivo</string>
     <string name="edit_controls_where">O comando no ecrã edita-se durante o jogo: pausa e escolhe «Editar controlos».</string>
+    <string name="dump_guest_memory">Despejar a memória do jogo</string>
+    <string name="dump_guest_done">Memória do jogo: a escrever o banco inteiro (480 MB) em %1$s</string>
+    <string name="dump_guest_failed">Memória do jogo: não foi possível escrever o pedido em %1$s</string>
+    <string name="dump_guest_absent">Memória do jogo: o runtime não está carregado, não há nada para despejar</string>
     <string name="forget_install">Esquecer a pasta do jogo</string>
     <string name="forget_explained">Os ficheiros ficam no telemóvel; a aplicação simplesmente deixa de os usar, e pode ser escolhida outra pasta. Se os ficheiros ainda estiverem num sítio que a aplicação procura, volta a encontrá-los sozinha.</string>
     <string name="paths_line">Pasta do jogo:\n%1$s</string>

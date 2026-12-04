@@ -31,7 +31,8 @@ class TranslationsTest {
 
     // Declared before anything that reads them: a field initialiser runs in
     // the order it is written, and the map below is built in one.
-    private val entry = Regex("""<string name="([^"]+)"[^>]*>(.*?)</string>""", RegexOption.DOT_MATCHES_ALL)
+    private val entry = Regex("""<string ([^>]+)>(.*?)</string>""", RegexOption.DOT_MATCHES_ALL)
+    private val nameAttr = Regex("""name="([^"]+)""")
     private val placeholder = Regex("""%(\d+)\$([sd])""")
 
     private val base: Map<String, String> = strings(File(res, "values"))
@@ -56,8 +57,13 @@ class TranslationsTest {
         for (file in files) {
             val text = file.readText()
             for (match in entry.findAll(text)) {
-                val name = match.groupValues[1]
+                val attrs = match.groupValues[1]
+                val name = nameAttr.find(attrs)?.groupValues?.get(1) ?: continue
                 names += "${file.name}/$name"
+                // `translatable="false"` marks a string that is English on
+                // purpose (the debug investigation pages). It is not compared
+                // against the translations, and never needs to be one.
+                if (attrs.contains("translatable=\"false\"")) continue
                 found[name] = match.groupValues[2]
             }
         }

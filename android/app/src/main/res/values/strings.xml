@@ -472,6 +472,82 @@
     <string name="arrangement_attack">Attacking pad only</string>
     <string name="arrangement_defend">Defending pad only</string>
     <string name="edit_controls_where">The on-screen pad is edited in the match: pause and choose \u201cEdit controls\u201d.</string>
+    <string name="dump_guest_memory">Dump guest memory</string>
+    <string name="dump_guest_done">Guest memory: writing the whole bank (480 MB) to %1$s</string>
+    <string name="dump_guest_failed">Guest memory: could not write the request to %1$s</string>
+    <string name="dump_guest_absent">Guest memory: the runtime is not loaded, so there is nothing to dump</string>
+
+    <!-- The pause menu's state-capture tool: arms the engine's write watch over
+         one range of the game's memory, resumes the match, and on stop ranks the
+         addresses and functions it caught and writes a report. English only on
+         purpose: it is a debug tool, and a missing translation falls back here. -->
+    <string name="capture_menu" translatable="false">Find game state</string>
+    <string name="capture_title" translatable="false">Find game state</string>
+    <string name="capture_help" translatable="false">Watches one range of the game\u2019s memory for writes, then ranks what wrote where and reads the values around it. Run it twice with the player facing opposite ways: the float that moves by half a turn is the body heading.</string>
+    <string name="capture_armed_help" translatable="false">The watch is armed and the match is running under it. Turn the player, then pause and stop.</string>
+    <string name="capture_preset_heading" translatable="false">Heading candidates \u00b7 256 KB</string>
+    <string name="capture_preset_player" translatable="false">Player area \u00b7 4 MB</string>
+    <string name="capture_preset_heap" translatable="false">Heap start \u00b7 1 MB</string>
+    <string name="capture_preset_custom" translatable="false">Custom range</string>
+    <string name="capture_start" translatable="false">Start watching</string>
+    <string name="capture_stop" translatable="false">Stop and analyse</string>
+    <string name="capture_watching" translatable="false">Watching %1$s</string>
+    <string name="capture_writes" translatable="false">%1$d writes</string>
+    <string name="capture_seconds" translatable="false">%1$d s</string>
+    <string name="capture_busy" translatable="false">Working\u2026</string>
+    <string name="capture_preparing" translatable="false">Arming the watch\u2026</string>
+    <string name="capture_analysing" translatable="false">Reading the capture\u2026</string>
+    <string name="capture_custom" translatable="false">Custom range\u2026</string>
+    <string name="capture_custom_title" translatable="false">Custom range</string>
+    <string name="capture_custom_help" translatable="false">A start address in the game\u2019s memory (0x80000000 to 0xA0000000) and how many kilobytes to watch.</string>
+    <string name="capture_custom_address" translatable="false">Start address (hex)</string>
+    <string name="capture_custom_size" translatable="false">Size in KB</string>
+    <string name="capture_custom_invalid" translatable="false">That range cannot be watched: check the address and the size.</string>
+    <string name="capture_show_last" translatable="false">Show last results</string>
+    <string name="capture_show_all" translatable="false">Show the whole report</string>
+    <string name="capture_results_title" translatable="false">Capture results</string>
+    <string name="capture_report_title" translatable="false">Report</string>
+    <string name="capture_results_empty" translatable="false">No capture yet: arm one and stop it first.</string>
+    <string name="capture_armed_toast" translatable="false">Watching %1$s \u2014 play, then pause and stop</string>
+    <string name="capture_stopped_toast" translatable="false">%1$d writes ranked \u2014 saved to %2$s</string>
+    <string name="capture_report_failed" translatable="false">The report could not be written: %1$s</string>
+    <string name="capture_report_saved" translatable="false">Saved to %1$s</string>
+    <string name="capture_auto" translatable="false">Start automatic capture</string>
+    <string name="capture_auto_detail" translatable="false">Starts on %1$s \u2014 the range widens by itself if nothing is written</string>
+    <string name="capture_armed_toast_auto" translatable="false">Watching %1$s (auto) \u2014 play, then pause and stop</string>
+    <string name="capture_mode" translatable="false">Looking for: %1$s</string>
+    <string name="capture_mode_orientation" translatable="false">player facing</string>
+    <string name="capture_mode_possession" translatable="false">possession</string>
+    <string name="capture_mode_detail" translatable="false">Tap to switch between facing and possession</string>
+    <string name="capture_help_orientation" translatable="false">One tap starts the watch and closes this menu so the match runs. Play, turn the player, then pause and tap Stop and analyse: TOP PICKS names the heading candidate. If nothing is written, the range widens by itself.</string>
+    <string name="capture_help_possession" translatable="false">One tap starts the watch and closes this menu so the match runs. Play while your player has the ball, pause and stop, then capture again while the opponent has it: TOP PICKS names the values that changed between the two.</string>
+    <string name="capture_second" translatable="false">Capture the opposite case now</string>
+    <string name="capture_second_orientation" translatable="false">Turn the player around, then start</string>
+    <string name="capture_second_possession" translatable="false">Give the ball to the other team, then start</string>
+    <string name="capture_second_generic" translatable="false">Do something different, then start again</string>
+    <string name="capture_profile" translatable="false">Profile: %1$s</string>
+    <string name="capture_profiles_title" translatable="false">Investigation profiles</string>
+    <string name="capture_profiles_help" translatable="false">Each profile is a saved investigation: the memory to watch and which kind of change to rank first. Pick one, or make your own; a saved profile is reused without rebuilding the app.</string>
+    <string name="capture_profile_new" translatable="false">New investigation profile\u2026</string>
+    <string name="capture_profile_delete" translatable="false">Delete this profile</string>
+    <string name="capture_profile_deleted" translatable="false">Profile deleted</string>
+    <string name="capture_profile_saved" translatable="false">Saved profile %1$s</string>
+    <string name="capture_new_title" translatable="false">New investigation profile</string>
+    <string name="capture_new_help" translatable="false">Name the value you are after, pick how it should behave, and give the addresses to watch. The capture widens through them by itself, and the report ranks what changed.</string>
+    <string name="capture_new_name" translatable="false">Name</string>
+    <string name="capture_new_name_hint" translatable="false">stamina, camera, ball owner\u2026</string>
+    <string name="capture_new_ranges" translatable="false">Ranges (address:KB, separated by ;)</string>
+    <string name="capture_new_invalid" translatable="false">That profile cannot be saved: check the name and the ranges.</string>
+    <string name="capture_save_profile" translatable="false">Save profile</string>
+    <string name="capture_mode_generic" translatable="false">any change</string>
+    <string name="capture_help_generic" translatable="false">One tap starts the watch on your profile and closes this menu. Play, do the thing you want to observe, then pause and tap Stop and analyse: TOP PICKS names the values that changed. Run it twice with different actions and compare.</string>
+    <string name="capture_action" translatable="false">What you did: %1$s</string>
+    <string name="capture_action_none" translatable="false">not described</string>
+    <string name="capture_action_title" translatable="false">What did you do?</string>
+    <string name="capture_action_help" translatable="false">Optional: say what happened while the watch ran (turned around, opponent got the ball). It is written into the report and the history so the next capture can be compared with it.</string>
+    <string name="capture_action_label" translatable="false">What you did</string>
+    <string name="capture_action_hint" translatable="false">turned around\u2026</string>
+    <string name="capture_action_save" translatable="false">Save</string>
     <string name="forget_install">Forget the game folder</string>
     <string name="forget_explained">The files stay on the phone; the app simply stops using them, and a new folder can be chosen. If the files are still in a place the app searches, it will find them again on its own.</string>
     <string name="paths_line">Game folder:\n%1$s</string>

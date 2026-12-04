@@ -24,10 +24,15 @@ Usage:
     tools/guest_dump_scan.py --index dump                 # every snapshot
     tools/guest_dump_scan.py --all dump.00 dump.01        # no quiet-neighbour filter
     tools/guest_dump_scan.py --region chunk dump.00 dump.01
+    tools/guest_dump_scan.py --raw dump-a.bin dump-b.bin  # pause-menu dumps
 
 The files the runtime writes are big-endian, as the guest keeps them, and the
 image's length is its file size; `--base` says where it starts (the runtime's
 default, `0x82000000`, unless `PES17_DUMP_GUEST_BASE` was set).
+
+A whole-bank dump (`--raw`, the pause menu's **Dump guest memory**) is the
+image and the heap in one file, so it has no `.ptrs` list: the pointer that
+leads to a candidate is read back out of the image's own words.
 
 Reading guest memory while the title runs can catch a half-written value; a
 candidate that appears in only one pair, or whose neighbours also moved, is a
@@ -177,6 +182,81 @@ def scan_pair(a, b, targets, tolerance, quiet, region):
     return hits
 
 
+# The pause menu's whole-bank dump (`guest_dump.bin`): the image starts at
+# 0x82000000 and the heap ends at 0xA0000000 (runtime/guest_memory.h).
+HEAP_BASE = 0x84100000
+# Windows keep the scan to a few hundred MB of Python memory rather than two
+# 480 MB arrays of words.
+WINDOW = 16 * 1024 * 1024
+
+
+def held_in_image(image, base, address, chunk):
+    """Image words whose value points into the chunk that holds `address`.
+
+    A whole-bank dump has no `.ptrs` list, so the pointer the title followed
+    is read back out of the image: an aligned word at most one chunk before
+    the hit, whose value is itself a heap address.
+    """
+    found = []
+    for at in range(0, len(image) - 3, 4):
+        value = struct.unpack(">I", image[at:at + 4])[0]
+        if value % 4 == 0 and value >= HEAP_BASE and 0 < address - value < chunk:
+            found.append(base + at)
+            if len(found) >= 6:
+                break
+    return found
+
+
+def scan_raw(args):
+    """Two whole-bank dumps compared the way two snapshots are."""
+    if len(args.snapshots) < 2:
+        print("need at least two dumps to compare", file=sys.stderr)
+        return 2
+    for path in args.snapshots:
+        if not os.path.exists(path):
+            print("missing dump: %s" % path, file=sys.stderr)
+            return 2
+    base = int(args.base, 0)
+    chunk = int(args.chase, 0) if args.chase is not None else 0x400
+    targets = [float(text) for text in args.step.split(",") if text.strip()]
+    quiet = 0 if args.all else args.quiet
+    first = args.snapshots[0]
+    image = b""
+    with open(first, "rb") as handle:
+        image = handle.read(min(os.path.getsize(first), max(0, HEAP_BASE - base)))
+    for other in args.snapshots[1:]:
+        size = min(os.path.getsize(first), os.path.getsize(other))
+        print("\n%s -> %s: whole-bank dumps, %08X..%08X" % (first, other, base, base + size))
+        hits = []
+        with open(first, "rb") as a, open(other, "rb") as b:
+            for start in range(0, size, WINDOW):
+                a.seek(start)
+                b.seek(start)
+                raw_a, raw_b = a.read(WINDOW), b.read(WINDOW)
+                hits += scan_region(raw_a, read_words(raw_a), raw_b, read_words(raw_b),
+                                    base + start, targets, args.tolerance, quiet)
+        if args.region == "image":
+            hits = [hit for hit in hits if hit["address"] < HEAP_BASE]
+        elif args.region == "chunk":
+            hits = [hit for hit in hits if hit["address"] >= HEAP_BASE]
+        print("  %d candidate heading float(s)" % len(hits))
+        if not hits:
+            print("  none. Stand still, turn the body, and take another pair -- or "
+                  "widen --tolerance / pass --all if the structure is packed tight.")
+        for hit in (hits[: args.top] if args.top else hits):
+            print("  %08X  %10.3f -> %10.3f  %+8.2f %s (step %g)"
+                  % (hit["address"], hit["first"], hit["second"], hit["delta"],
+                     hit["unit"], hit["target"]))
+            if hit["address"] >= HEAP_BASE:
+                leaders = held_in_image(image, base, hit["address"], chunk)
+                if leaders:
+                    print("      pointed at from %s"
+                          % ", ".join("%08X" % value for value in leaders))
+                else:
+                    print("      no image word points into its chunk")
+    return 0
+
+
 def where_held(snapshot, address, limit=6):
     """Guest addresses whose word is exactly `address`: what leads to it."""
     needle = struct.pack(">I", address)
@@ -257,7 +337,14 @@ def main(argv):
                              "structure is packed tight")
     parser.add_argument("--verbose", action="store_true",
                         help="describe each snapshot as it is read")
+    parser.add_argument("--raw", action="store_true",
+                        help="the arguments are whole-bank dumps (`guest_dump.bin` "
+                             "from the pause menu's Dump guest memory), not snapshots: "
+                             "the image and the heap in one file, with no `.ptrs` list")
     args = parser.parse_args(argv)
+
+    if args.raw:
+        return scan_raw(args)
 
     paths = expand(args.snapshots, args.index)
     if len(paths) < 2:
