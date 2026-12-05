@@ -344,6 +344,10 @@ object PlayerPitchSignals {
      * column with the player's own team side, which is what the catalogue was
      * written for. Nothing is simulated and no yaw is invented; the caller logs
      * the fallback once.
+     *
+     * A manual [SkillOrientation] mode does not reach this decision at all: see
+     * the three-argument overload, which returns the chosen column before the
+     * reading is looked at.
      */
     fun orientation(reading: Reading, attackingLeft: Boolean): PlayerOrientation {
         val yaw = reading.facingYawDegrees
@@ -351,9 +355,40 @@ object PlayerPitchSignals {
         else PlayerOrientation.assumed(attackingLeft)
     }
 
+    /**
+     * The heading the wheel compiles against, for one reading and one
+     * [SkillOrientation] mode.
+     *
+     * The two manual modes answer without reading the engine at all: Face Right
+     * is the sheet's canonical column and Face Left its left one, whatever the
+     * title reports and whatever the team's attacking side is. They therefore
+     * work on every build, including one whose client-state chain is underived,
+     * which is why they are a setting rather than a hidden override.
+     *
+     * Auto is the live decision above, fallback included, so turning the
+     * setting back to Auto restores exactly what the wheel did before it
+     * existed.
+     */
+    fun orientation(
+        reading: Reading,
+        attackingLeft: Boolean,
+        mode: Int = SkillOrientation.AUTO,
+    ): PlayerOrientation = when (SkillOrientation.normalize(mode)) {
+        SkillOrientation.FACE_RIGHT -> PlayerOrientation.CANONICAL
+        SkillOrientation.FACE_LEFT -> PlayerOrientation.of(SkillCatalog.Facing.LEFT)
+        else -> orientation(reading, attackingLeft)
+    }
+
     /** The same decision on the engine's raw answer, decoded here. */
     fun orientation(values: FloatArray?, attackingLeft: Boolean): PlayerOrientation =
         orientation(decode(values), attackingLeft)
+
+    /** The same decision on the engine's raw answer, for one orientation mode. */
+    fun orientation(
+        values: FloatArray?,
+        attackingLeft: Boolean,
+        mode: Int,
+    ): PlayerOrientation = orientation(decode(values), attackingLeft, mode)
 
     /**
      * The engine as the app actually reaches it, through JNI.

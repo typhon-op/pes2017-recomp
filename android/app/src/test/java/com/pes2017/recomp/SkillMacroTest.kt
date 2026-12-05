@@ -188,12 +188,21 @@ class SkillMacroTest {
 
     @Test
     fun theDeflectionsAreThePadScaledOnes() {
-        val frames = SkillMacro.compile(
+        // The RS throw, on a skill that has one.
+        val flick = SkillMacro.compile(
+            SkillCatalog.at(SkillCatalog.indexOfId("body-feint-up"))!!, 60,
+        )
+        val rs = flick.first { it.rx != 0f || it.ry != 0f }
+        assertEquals(SkillMacro.RS_MAGNITUDE, kotlin.math.hypot(rs.rx, rs.ry), 0.001f)
+        // The knock-on is the manual's RT then LS, so it has no RS half at all
+        // (the third step this entry used to hold was not in the game) and its
+        // LS is the full throw.
+        val knock = SkillMacro.compile(
             SkillCatalog.at(SkillCatalog.indexOfId("knock-forward"))!!, 60,
         )
-        val rs = frames.first { it.rx != 0f }
-        assertEquals(SkillMacro.RS_MAGNITUDE, rs.rx, 0.001f)
-        val ls = frames.first { it.lx != 0f || it.ly != 0f }
+        assertFalse("the knock-on has no RS half", knock.any { it.rx != 0f || it.ry != 0f })
+        assertTrue("the knock-on holds RT", knock.any { it.rt != 0 })
+        val ls = knock.first { it.lx != 0f || it.ly != 0f }
         assertEquals(SkillMacro.LS_MAGNITUDE, kotlin.math.hypot(ls.lx, ls.ly), 0.001f)
     }
 

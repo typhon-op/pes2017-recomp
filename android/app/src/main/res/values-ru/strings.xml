@@ -886,4 +886,10 @@
     <string name="act_lt_hold">Удержание LT</string>
     <string name="act_lb_hold">Удержание LB</string>
     <string name="act_rb_hold">Удержание RB</string>
+    <string name="skill_orientation_label">Ориентация навыков</string>
+    <string name="skill_orientation_value">Ориентация навыков: %1$s</string>
+    <string name="skill_orientation_hint">Какой столбец таблицы навыков проигрывает колесо. Авто следует направлению игрока и использует выбранную сторону атаки, когда игра её не сообщает. Лицом вправо и Лицом влево всегда проигрывают этот столбец, поэтому работают и там, где направление не читается. Переключатель МАТЧ/МЕНЮ независим.</string>
+    <string name="skill_orientation_auto">Авто</string>
+    <string name="skill_orientation_right">Лицом вправо</string>
+    <string name="skill_orientation_left">Лицом влево</string>
 </resources>

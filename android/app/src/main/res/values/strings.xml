@@ -1057,4 +1057,10 @@
     <string name="act_lt_hold">LT Hold</string>
     <string name="act_lb_hold">LB Hold</string>
     <string name="act_rb_hold">RB Hold</string>
+    <string name="skill_orientation_label">Skill orientation</string>
+    <string name="skill_orientation_value">Skill orientation: %1$s</string>
+    <string name="skill_orientation_hint">Which column of the skill sheet the wheel plays. Auto follows the player\'s own heading and uses the attacking side you picked when the title reports none. Face Right and Face Left always play that column, so they work on a build whose heading cannot be read. The MATCH/MENU switch is separate.</string>
+    <string name="skill_orientation_auto">Auto</string>
+    <string name="skill_orientation_right">Face Right</string>
+    <string name="skill_orientation_left">Face Left</string>
 </resources>

@@ -775,6 +775,23 @@
                         android:text="@string/flick_skill_stick_hint" />
 
                     <TextView
+                        android:id="@+id/skill_orientation_label"
+                        style="@style/SettingLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+
+                    <SeekBar
+                        android:id="@+id/skill_orientation"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+
+                    <TextView
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/skill_orientation_hint" />
+
+                    <TextView
                         style="@style/SettingLabel"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

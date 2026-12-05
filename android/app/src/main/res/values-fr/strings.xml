@@ -886,4 +886,10 @@
     <string name="act_lt_hold">Maintenir LT</string>
     <string name="act_lb_hold">Maintenir LB</string>
     <string name="act_rb_hold">Maintenir RB</string>
+    <string name="skill_orientation_label">Orientation des gestes</string>
+    <string name="skill_orientation_value">Orientation des gestes: %1$s</string>
+    <string name="skill_orientation_hint">Quelle colonne de la fiche des gestes la roue joue. Auto suit le cap du joueur et utilise le côté d\'attaque choisi quand le titre n\'en signale aucun. Vers la droite et Vers la gauche jouent toujours cette colonne, donc ils fonctionnent même si le cap est illisible. Le commutateur MATCH/MENU est indépendant.</string>
+    <string name="skill_orientation_auto">Auto</string>
+    <string name="skill_orientation_right">Vers la droite</string>
+    <string name="skill_orientation_left">Vers la gauche</string>
 </resources>

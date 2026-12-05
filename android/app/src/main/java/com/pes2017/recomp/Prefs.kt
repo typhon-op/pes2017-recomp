@@ -78,13 +78,12 @@ class Prefs(context: Context) {
             // many hundredths, and none stored is native.
             val stored = store.getInt(KEY_RENDER_SCALE, 0)
             val percent = if (stored in 1..3) stored * 100 else stored
-            return GraphicsOptions.normalize(
-                GraphicsOptions.INTERNAL_SCALE,
-                if (percent <= 0) 100 else percent,
-            )
+            // A saved 0.5x or 1.5x (both retired for black screens) reads as the
+            // nearest supported picture, never as the value that failed.
+            return GraphicsOptions.migrateInternal(if (percent <= 0) 100 else percent)
         }
         set(value) = store.edit()
-            .putInt(KEY_RENDER_SCALE, GraphicsOptions.normalize(GraphicsOptions.INTERNAL_SCALE, value))
+            .putInt(KEY_RENDER_SCALE, GraphicsOptions.migrateInternal(value))
             .apply()
 
     /**
@@ -169,12 +168,11 @@ class Prefs(context: Context) {
             // A value stored by an older build is a whole multiplier (1-3), not a percent.
             val stored = store.getInt(KEY_RENDER_SCALE_BEFORE, 0)
             val percent = if (stored in 1..3) stored * 100 else stored
-            return if (percent <= 0) 0
-                   else GraphicsOptions.normalize(GraphicsOptions.INTERNAL_SCALE, percent)
+            return if (percent <= 0) 0 else GraphicsOptions.migrateInternal(percent)
         }
         set(value) = store.edit()
             .putInt(KEY_RENDER_SCALE_BEFORE,
-                if (value <= 0) 0 else GraphicsOptions.normalize(GraphicsOptions.INTERNAL_SCALE, value))
+                if (value <= 0) 0 else GraphicsOptions.migrateInternal(value))
             .apply()
 
     /** Bug-hunting experiments (Settings > Experiments); each is sent to the runtime at the next start. */
@@ -781,6 +779,27 @@ class Prefs(context: Context) {
         get() = store.getBoolean(KEY_SKILL_DEBUG_HUD, false)
         set(value) = store.edit().putBoolean(KEY_SKILL_DEBUG_HUD, value).apply()
 
+    /**
+     * Which column of the sheet the wheel plays: [SkillOrientation.AUTO] follows
+     * the title's own body heading (with the team's attacking side as its
+     * fallback), [SkillOrientation.FACE_RIGHT] always plays the right-facing
+     * column and [SkillOrientation.FACE_LEFT] always the left-facing one.
+     *
+     * This is not the MATCH/MENU switch ([stickAuto]) and not the attacking
+     * side ([attackingLeft]): it chooses what the wheel compiles, and it is read
+     * once per press in `TouchOverlayView.currentOrientation`. It is stored as
+     * one of the three modes rather than a boolean, so a value from a build that
+     * did not have the setting becomes [SkillOrientation.DEFAULT] and nothing
+     * moves for a player who never touched it.
+     */
+    var skillOrientation: Int
+        get() = SkillOrientation.normalize(
+            store.getInt(KEY_SKILL_ORIENTATION, SkillOrientation.DEFAULT),
+        )
+        set(value) = store.edit()
+            .putInt(KEY_SKILL_ORIENTATION, SkillOrientation.normalize(value))
+            .apply()
+
     // ---- the graphics driver ------------------------------------------------
 
     /** The folder of the driver the player picked, or "" for the system's. */
@@ -1065,6 +1084,7 @@ class Prefs(context: Context) {
         private const val KEY_DEFENDING_PAD = "defendingPad"
         private const val KEY_ATTACKING_LEFT = "attackingLeft"
         private const val KEY_SKILL_DEBUG_HUD = "skillDebugHud"
+        private const val KEY_SKILL_ORIENTATION = "skillOrientation"
 
         /** The movement stick under the thumb, anywhere in its half of the screen. */
         const val STICK_MOVE = "move"

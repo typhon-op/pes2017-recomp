@@ -1030,13 +1030,21 @@ class TouchOverlayView @JvmOverloads constructor(
      * in [playSkill] says so. It is a fallback, not a substitute: the moment the
      * engine answers with a facing field, the wheel follows the player with no
      * further change here.
+     *
+     * A manual Skill Orientation (Settings > Controls) is not this at all: Face
+     * Right or Face Left returns the chosen column from
+     * [PlayerPitchSignals.orientation] before the reading is used, so the manual
+     * modes work on this build and on any other.
      */
     private fun currentOrientation(): PlayerOrientation {
         val reading = PlayerPitchSignals.LiveSource.read()
         // The decision itself is in PlayerPitchSignals.orientation, so the whole
         // of it -- the live heading and the fallback -- is covered on the host by
         // SkillOrientationTest for every one of the eight facings.
-        if (!reading.hasFacing && !orientationFallbackLogged) {
+        // A manual mode is not a detector and does not need the heading: it only
+        // says so once, and never logs the fallback (it does not use one).
+        val mode = prefs.skillOrientation
+        if (SkillOrientation.followsHeading(mode) && !reading.hasFacing && !orientationFallbackLogged) {
             orientationFallbackLogged = true
             Log.i(
                 TouchTraceGate.TAG,
@@ -1044,7 +1052,7 @@ class TouchOverlayView @JvmOverloads constructor(
                     "the wheel uses its fallback side until the engine reports one",
             )
         }
-        return PlayerPitchSignals.orientation(reading, prefs.attackingLeft)
+        return PlayerPitchSignals.orientation(reading, prefs.attackingLeft, mode)
     }
 
     /** Said once, so a missing heading is in the log without a line per press. */

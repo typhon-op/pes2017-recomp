@@ -14,12 +14,44 @@ package com.pes2017.recomp
 object GraphicsOptions {
 
     /**
-     * Internal resolution, PES17_SCALE, in percent: half the console's frame to three
-     * times it, in quarter steps -- 0.5x, 0.75x, 1x, 1.25x, 1.5x, 1.75x, 2x and 3x.
+     * Internal resolution, PES17_SCALE, in percent: 0.75x to 3x of the console's
+     * frame, in quarter steps -- 0.75x, 1x, 1.25x, 1.75x, 2x and 3x.
      * Below 100% the match is drawn smaller and stretched into the window; above it
      * it is drawn larger (supersampled) and shrunk back into the window.
+     *
+     * 0.5x and 1.5x are not here: both black-screened or black-textured the
+     * match on the phone ([RETIRED_INTERNAL_SCALE]), so no page may offer them
+     * any more. Their native arithmetic is untouched, which is why they can come
+     * back here as one change once those two defects are fixed.
      */
-    val INTERNAL_SCALE = intArrayOf(50, 75, 100, 125, 150, 175, 200, 300)
+    val INTERNAL_SCALE = intArrayOf(75, 100, 125, 175, 200, 300)
+
+    /**
+     * The two scales the page no longer offers, as the values they were saved as:
+     * 0.5x (50%) and 1.5x (150%). They black-screened or black-textured the
+     * match. The runtime keeps their render-target paths (a scale of half and of
+     * one and a half is still accepted by PES17_SCALE), so this list is what the
+     * page offers, not what the engine can draw.
+     */
+    val RETIRED_INTERNAL_SCALE = intArrayOf(50, 150)
+
+    /**
+     * A stored internal scale as one the page offers now.
+     *
+     * A phone that saved 0.5x or 1.5x -- or whose preset pinned one -- must
+     * come up on a supported picture rather than a black screen, so those two are
+     * moved to the nearest supported neighbour on the safe side: 50% up to 75%
+     * (the lightest supported picture) and 150% down to 125% (away from the
+     * sharp end that failed). Every other value keeps its old meaning through
+     * [normalize], so nothing else moves. Nothing stored at all (0) is the
+     * native picture, exactly as it was before the retired two existed.
+     */
+    fun migrateInternal(percent: Int): Int = when {
+        percent <= 0 -> 100
+        percent == 50 -> 75
+        percent == 150 -> 125
+        else -> normalize(INTERNAL_SCALE, percent)
+    }
 
     /** Scene resolution, PES17_SCENE_SCALE: the four sizes Build 24 offered. */
     val SCENE_PERCENT = intArrayOf(50, 60, 75, 100)
@@ -42,8 +74,8 @@ object GraphicsOptions {
     /**
      * [value] as one of [options]. A saved value that is not on the list (an older
      * build's 55% scene, or a hand-written number) becomes the next option up, so
-     * what the page shows is one of the four or seven choices and is exactly what
-     * is handed to the renderer.
+     * what the page shows is one of the choices and is exactly what is handed to
+     * the renderer.
      */
     fun normalize(options: IntArray, value: Int): Int =
         options.firstOrNull { it >= value } ?: options.last()

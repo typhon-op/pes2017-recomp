@@ -13,22 +13,47 @@ import org.junit.Test
 class GraphicsOptionsTest {
 
     @Test
-    fun internalResolutionKeepsItsQuarterSteps() {
+    fun internalResolutionKeepsItsQuarterStepsWithoutTheTwoThatFailed() {
         assertArrayEquals(
-            intArrayOf(50, 75, 100, 125, 150, 175, 200, 300),
+            intArrayOf(75, 100, 125, 175, 200, 300),
             GraphicsOptions.INTERNAL_SCALE,
         )
+        // 0.5x and 1.5x are not selectable anywhere: they black-screened the
+        // match, so the one list every page reads must not carry them.
+        assertFalse(GraphicsOptions.INTERNAL_SCALE.contains(50))
+        assertFalse(GraphicsOptions.INTERNAL_SCALE.contains(150))
+        // The genuine neighbours stay, 1.75x included.
+        assertTrue(GraphicsOptions.INTERNAL_SCALE.contains(175))
+        assertArrayEquals(intArrayOf(50, 150), GraphicsOptions.RETIRED_INTERNAL_SCALE)
     }
 
     @Test
-    fun internalResolutionCyclesBackToHalf() {
-        assertEquals(75, GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, 50, 1))
+    fun internalResolutionCyclesBackToTheLightest() {
         assertEquals(100, GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, 75, 1))
-        assertEquals(175, GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, 150, 1))
-        // The press after 300% is 50%: the one the page used to swallow.
-        assertEquals(50, GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, 300, 1))
-        // And the press before 50% is 300%.
-        assertEquals(300, GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, 50, -1))
+        assertEquals(175, GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, 125, 1))
+        // The press after 300% is 75%: the one the page used to swallow.
+        assertEquals(75, GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, 300, 1))
+        // And the press before 75% is 300%.
+        assertEquals(300, GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, 75, -1))
+    }
+
+    @Test
+    fun savedRetiredRendersMigrateToTheSafeNeighbour() {
+        // A phone that saved 0.5x comes up on 0.75x (up one step, the lightest
+        // supported picture) and one that saved 1.5x on 1.25x (down one step,
+        // away from the sharp end that failed) -- never a black screen.
+        assertEquals(75, GraphicsOptions.migrateInternal(50))
+        assertEquals(125, GraphicsOptions.migrateInternal(150))
+        // A preset that pinned one is migrated the same way, and every other
+        // saved value keeps exactly its old meaning.
+        for (value in GraphicsOptions.INTERNAL_SCALE) {
+            assertEquals(value, GraphicsOptions.migrateInternal(value))
+        }
+        assertEquals(100, GraphicsOptions.migrateInternal(0))
+        assertEquals(300, GraphicsOptions.migrateInternal(400))
+        // And a press on a migrated value moves by one supported option.
+        assertEquals(100, GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE,
+            GraphicsOptions.migrateInternal(50), 1))
     }
 
     @Test
@@ -115,7 +140,7 @@ class GraphicsOptionsTest {
         // A stored whole multiplier (1x, 2x) read as a percent lands on 100% and 200%.
         assertEquals(100, GraphicsOptions.normalize(GraphicsOptions.INTERNAL_SCALE, 100))
         assertEquals(200, GraphicsOptions.normalize(GraphicsOptions.INTERNAL_SCALE, 200))
-        assertEquals(50, GraphicsOptions.normalize(GraphicsOptions.INTERNAL_SCALE, 0))
+        assertEquals(75, GraphicsOptions.normalize(GraphicsOptions.INTERNAL_SCALE, 0))
         assertEquals(300, GraphicsOptions.normalize(GraphicsOptions.INTERNAL_SCALE, 400))
         assertEquals(60, GraphicsOptions.normalize(GraphicsOptions.FPS_LIMIT, 58))
         assertEquals(30, GraphicsOptions.normalize(GraphicsOptions.FPS_LIMIT, 1))

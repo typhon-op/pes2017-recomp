@@ -886,4 +886,10 @@
     <string name="act_lt_hold">Manter LT</string>
     <string name="act_lb_hold">Manter LB</string>
     <string name="act_rb_hold">Manter RB</string>
+    <string name="skill_orientation_label">Orientação de skills</string>
+    <string name="skill_orientation_value">Orientação de skills: %1$s</string>
+    <string name="skill_orientation_hint">Que coluna da folha de skills a roda reproduz. Automático segue a direção do jogador e usa o lado de ataque escolhido quando o título não indica nenhum. Virado à direita e Virado à esquerda reproduzem sempre essa coluna, por isso funcionam mesmo quando a direção não é legível. O interruptor JOGO/MENU é independente.</string>
+    <string name="skill_orientation_auto">Automático</string>
+    <string name="skill_orientation_right">Virado à direita</string>
+    <string name="skill_orientation_left">Virado à esquerda</string>
 </resources>

@@ -202,6 +202,16 @@ class SettingsActivity : LocalizedActivity() {
             prefs.controlFx = if (it) ControlTheme.FX_SUBTLE else ControlTheme.FX_OFF
         }
         switch(R.id.flick_skill_stick, prefs.flickSkillStick) { prefs.flickSkillStick = it }
+        // Three choices, one per mode (SkillOrientation): Auto follows the
+        // player's heading, the other two always play one column of the sheet.
+        // Saved as the mode, so the choice survives a restart and a manual mode
+        // keeps working on a build that cannot report a heading.
+        bar(R.id.skill_orientation, R.id.skill_orientation_label,
+            SkillOrientation.MODES.size - 1,
+            SkillOrientation.indexOf(prefs.skillOrientation),
+            { orientationLabel(SkillOrientation.MODES[it]) }) {
+            prefs.skillOrientation = SkillOrientation.MODES[it]
+        }
         val stickMode: android.widget.RadioGroup = findViewById(R.id.stick_mode)
         stickMode.check(if (prefs.stickMode == Prefs.STICK_FIXED) R.id.stick_mode_fixed else R.id.stick_mode_move)
         stickMode.setOnCheckedChangeListener { _, id ->
@@ -807,6 +817,18 @@ class SettingsActivity : LocalizedActivity() {
      * no scale report to give. The saved preference is untouched either way, so a
      * device that holds 1.75x gets it again.
      */
+    /** The Skill orientation row's label for one mode (SkillOrientation). */
+    private fun orientationLabel(mode: Int): String = getString(
+        R.string.skill_orientation_value,
+        getString(
+            when (SkillOrientation.normalize(mode)) {
+                SkillOrientation.FACE_RIGHT -> R.string.skill_orientation_right
+                SkillOrientation.FACE_LEFT -> R.string.skill_orientation_left
+                else -> R.string.skill_orientation_auto
+            },
+        ),
+    )
+
     private fun scaleLabel(percent: Int): String {
         // The engine answers for the run it was started with, and only for that
         // one: NativeBridge.scaleReading decides which of the four answers this is.

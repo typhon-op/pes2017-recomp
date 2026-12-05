@@ -464,6 +464,25 @@ reach the stick; the title needs the LS while R3 is down.
 | Dive | Goalkeeper context, not an on-ball skill | LB + LT, then L3 + R3 |
 | Cross Over Turn | Same RS half as the chop; 2017 existence unconfirmed | Chop entry + LS ↑/↗/↖ |
 
+## Corrections applied in this build
+
+These are the rows above that the app's own catalogue was changed to match, and
+the setting that now chooses a column without reading the title:
+
+| Row | Was | Now | Why |
+|---|---|---|---|
+| 9 | `l-feint-up` required **Scotch Move** | no ability | RS ← then LS ↑ is Draw and Close on every player; only its LS ↓ neighbour (row 11) is the Scotch Move, so the gate made Draw and Close need a skill it does not need. |
+| 43 | `cruyff-up` / `cruyff-down` had no ability | **Cut Behind & Turn** | the title gates the Cruyff Turn on it, and the entries left it off. |
+| 51 | `knock-forward` held RT, flicked the RS right, then held RT + LS | RT, then the LS | the RS leg and the second hold were not in the command; the manual's Knock-on is one step. |
+| half roulette | presented as a 2017 command | **unresolved** | the 2017 command list has no half roulette; the entries stay because a saved layout stores their index, and their notes now say so rather than claiming the title's own input. |
+| 46 / 53 | nutmeg and speed burst appeared to disagree | **the same frames, on purpose** | one double-tap of RB; the player's LS direction picks between `FEINT_KIND_NUTMEG` and `FEINT_KIND_BURST`. Both ids stay. |
+
+**Skill Orientation** (Settings > Controls) is new: *Auto* follows the heading
+above and falls back to the attacking side, *Face Right* and *Face Left* always
+play that column. A manual mode never reads the engine, so it works on every
+build in the table's conditional row 4 -- including this one, whose
+client-state chain is underived. The MATCH/MENU switch is a separate setting.
+
 ## Corrections, in the required form
 
 Each correction lists the original proposal, the corrected mapping, input

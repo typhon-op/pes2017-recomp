@@ -886,4 +886,10 @@
     <string name="act_lt_hold">Mantener LT</string>
     <string name="act_lb_hold">Mantener LB</string>
     <string name="act_rb_hold">Mantener RB</string>
+    <string name="skill_orientation_label">Orientación de habilidades</string>
+    <string name="skill_orientation_value">Orientación de habilidades: %1$s</string>
+    <string name="skill_orientation_hint">Qué columna de la hoja de habilidades reproduce la rueda. Automático sigue el rumbo del jugador y usa el lado de ataque elegido cuando el título no informa ninguno. Mirando a la derecha y Mirando a la izquierda reproducen siempre esa columna, así que funcionan aunque el rumbo no se pueda leer. El interruptor PARTIDO/MENÚ es independiente.</string>
+    <string name="skill_orientation_auto">Automático</string>
+    <string name="skill_orientation_right">Mirando a la derecha</string>
+    <string name="skill_orientation_left">Mirando a la izquierda</string>
 </resources>

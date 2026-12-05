@@ -886,4 +886,10 @@
     <string name="act_lt_hold">Tahan LT</string>
     <string name="act_lb_hold">Tahan LB</string>
     <string name="act_rb_hold">Tahan RB</string>
+    <string name="skill_orientation_label">Orientasi skill</string>
+    <string name="skill_orientation_value">Orientasi skill: %1$s</string>
+    <string name="skill_orientation_hint">Kolom lembar skill mana yang dimainkan roda. Otomatis mengikuti arah pemain dan memakai sisi serang pilihan Anda saat judul tidak melaporkannya. Menghadap kanan dan Menghadap kiri selalu memainkan kolom itu, jadi tetap bekerja meski arah tidak terbaca. Sakelar PERTANDINGAN/MENU terpisah.</string>
+    <string name="skill_orientation_auto">Otomatis</string>
+    <string name="skill_orientation_right">Menghadap kanan</string>
+    <string name="skill_orientation_left">Menghadap kiri</string>
 </resources>

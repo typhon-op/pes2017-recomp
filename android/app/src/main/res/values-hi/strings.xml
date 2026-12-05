@@ -886,4 +886,10 @@
     <string name="act_lt_hold">LT होल्ड</string>
     <string name="act_lb_hold">LB होल्ड</string>
     <string name="act_rb_hold">RB होल्ड</string>
+    <string name="skill_orientation_label">स्किल दिशा</string>
+    <string name="skill_orientation_value">स्किल दिशा: %1$s</string>
+    <string name="skill_orientation_hint">व्हील स्किल शीट का कौन-सा स्तंभ चलाता है। स्वचालित खिलाड़ी की दिशा का पालन करता है और शीर्षक के न बताने पर चुना हुआ आक्रमण पक्ष लेता है। दाईं ओर और बाईं ओर हमेशा वही स्तंभ चलाते हैं, इसलिए दिशा पढ़ी न जा सकने पर भी काम करते हैं। मैच/मेनू स्विच अलग है।</string>
+    <string name="skill_orientation_auto">स्वचालित</string>
+    <string name="skill_orientation_right">दाईं ओर</string>
+    <string name="skill_orientation_left">बाईं ओर</string>
 </resources>

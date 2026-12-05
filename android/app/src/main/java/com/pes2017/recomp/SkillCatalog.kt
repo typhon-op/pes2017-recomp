@@ -299,16 +299,21 @@ object SkillCatalog {
             listOf(
                 tapPair(Bits.RB), tapPair(Bits.RB), run(Dir.UP),
             ),
+            // Same RB x2 as the Nutmeg on purpose: one double-tap, and the LS
+            // direction the player gives chooses the burst. Both ids stay.
             note = "double-tap RB while the LS points where the burst should go",
         ),
         Skill(
             "knock-forward", "KNOCK BALL FORWARD", "KNOCK", "Dribbling",
+            // The 2017 manual's Knock-on is RT, then the LS -- one step, not the
+            // three this entry used to hold (a flick of the RS that the game does
+            // not list here, then a second RT+LS hold). docs/skill-moves.md,
+            // row 51.
             listOf(
-                hold(Timing.FLICK + 40, rt = true),
-                flick(Dir.RIGHT),
-                hold(Timing.EXIT, rt = true, ls = Dir.UP),
+                hold(Timing.HOLD, rt = true),
+                run(Dir.UP),
             ),
-            note = "hold RT and flick the RS right; the LS carries the touch",
+            note = "hold RT, then push the LS where the knock should go; stationary, for the next touch",
         ),
         Skill(
             "stop-face-goal", "STOP BALL (FACE GOAL)", "STOP-G", "Dribbling",
@@ -328,6 +333,10 @@ object SkillCatalog {
         Skill(
             "nutmeg", "NUTMEG / RUN AROUND", "NUTMEG", "Dribbling",
             listOf(tapPair(Bits.RB), tapPair(Bits.RB), run(Dir.UP)),
+            // The same RB x2 as the Speed Burst above, deliberately: the title
+            // reads one double-tap and the player's LS direction picks the move
+            // (FEINT_KIND_NUTMEG versus FEINT_KIND_BURST), so both ids stay and
+            // compile to the same frames (docs/skill-moves.md, rows 46 and 53).
             note = "double-tap RB with the LS toward the opponent",
         ),
         Skill(
@@ -435,12 +444,18 @@ object SkillCatalog {
             // A half circle is one gesture too: continuous through the diagonals,
             // then the exit. A neutral between the legs would be two flicks.
             sweep(Dir.LEFT, Dir.UP_LEFT, Dir.UP, Dir.UP_RIGHT, Dir.RIGHT) + exit(Dir.RIGHT),
-            note = "half a circle through the top, then the LS right",
+            // Unresolved: the 2017 command list has no half roulette, and the
+            // executable has no half-turn feint kind this was checked against.
+            // The entry is kept because a saved layout stores its index; it plays
+            // the half circle this app has always played, which is not claimed
+            // to be the title's own command (docs/skill-moves.md).
+            note = "half a circle through the top, then the LS right; not established as a 2017 command",
         ),
         Skill(
             "half-roulette-down", "HALF ROULETTE DOWN", "HROUL-D", "Spins",
             sweep(Dir.LEFT, Dir.DOWN_LEFT, Dir.DOWN, Dir.DOWN_RIGHT, Dir.RIGHT) + exit(Dir.RIGHT),
-            note = "half a circle through the bottom, then the LS right",
+            // Unresolved, exactly as the Up entry above: kept for saved layouts.
+            note = "half a circle through the bottom, then the LS right; not established as a 2017 command",
         ),
         Skill(
             "mcgeady-up", "McGEADY SPIN UP", "MCG-U", "Spins",
@@ -497,8 +512,11 @@ object SkillCatalog {
         Skill(
             "l-feint-up", "DRAW & OPEN / L-FEINT UP", "LFEINT-U", "Directional",
             listOf(both(Dir.LEFT, Dir.UP)),
-            ability = "Scotch Move",
-            note = "flick the RS across the body, then the LS out of it",
+            // No ability: RS ← then LS ↑ is Draw and Close on every player, and
+            // only its LS ↓ neighbour is the Scotch Move (row 11), so claiming
+            // one here gated Draw and Close behind a skill it does not need
+            // (docs/skill-moves.md, row 9).
+            note = "flick the RS across the body, then the LS up out of it",
             leftSteps = listOf(both(Dir.RIGHT, Dir.UP)),
         ),
         Skill(
@@ -510,11 +528,16 @@ object SkillCatalog {
         ),
         Skill(
             "cruyff-up", "CRUYFF TURN UP", "CRUYFF-U", "Directional",
+            // X then A, then the LS on the diagonal away from the opponent;
+            // the title gates it on Cut Behind & Turn (docs/skill-moves.md,
+            // row 43), which this entry used to leave off.
             listOf(tap(Bits.X), tap(Bits.A), run(Dir.UP_LEFT)),
+            ability = "Cut Behind & Turn",
         ),
         Skill(
             "cruyff-down", "CRUYFF TURN DOWN", "CRUYFF-D", "Directional",
             listOf(tap(Bits.X), tap(Bits.A), run(Dir.DOWN_LEFT)),
+            ability = "Cut Behind & Turn",
         ),
 
         // 6. Skill combinations.
