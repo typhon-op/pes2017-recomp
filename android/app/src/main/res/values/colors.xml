@@ -53,6 +53,23 @@
     <color name="pes_crystal_deep">#0B2233</color>
     <color name="pes_card_deep">#08131F</color>
 
+    <!-- Blue crystal: the Graphics Drivers page's own material. Fixed deep
+         blues in both modes, because the page sets its own light inks on top
+         of them: a crystal facet that changed shade with Light or Dark Mode
+         would stop matching the install-complete card it is cut from. -->
+    <color name="pes_crystal_page_top">#0A2140</color>
+    <color name="pes_crystal_page_bottom">#040C17</color>
+    <color name="pes_crystal_panel">#0B1F33</color>
+    <color name="pes_crystal_panel_low">#071523</color>
+    <color name="pes_crystal_panel_edge">#1F4B72</color>
+    <color name="pes_crystal_rule">#4C9BE8</color>
+    <color name="pes_crystal_edge">#16344D</color>
+    <color name="pes_crystal_ink">#EAF7FF</color>
+    <color name="pes_crystal_mist">#9CC4E0</color>
+    <color name="pes_crystal_download_top">#2E9BFF</color>
+    <color name="pes_crystal_download_bottom">#0B4FA8</color>
+    <color name="pes_crystal_transparent">#004C9BE8</color>
+
     <!-- The light theme's surfaces, named so the drawables can ask the theme
          for them (a shape's colours are attributes, not resources). -->
     <color name="pes_panel_overlay_light">#EBF2F4F8</color>

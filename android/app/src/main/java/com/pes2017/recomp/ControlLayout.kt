@@ -1474,13 +1474,18 @@ class ControlLayout private constructor(
 
             // Pass: one-two on the up swipe, the player switch on the down
             // swipe (LB alone: the pass the thumb pressed is never sent with
-            // it), manual, driven ground, controlled. The one-two is still on
-            // the double tap of the button itself.
+            // it), a real R2 hold on the left swipe, driven ground on the
+            // right. The one-two is still on the double tap of the button.
+            //
+            // The left swipe is R2 and only R2: the trigger stays down for as
+            // long as the thumb keeps the gesture, and the pass the button
+            // would otherwise send is suppressed for that whole gesture (see
+            // HoldSwipe in TouchOverlayView). A quick pass tap is untouched.
             bind(
                 "a",
                 SwipeAction.held(SwipeModifier.LB, NativeBridge.A),
                 SwipeAction.switchPlayer(),
-                SwipeAction.held(SwipeModifier.RB, NativeBridge.A),
+                SwipeAction.hold(SwipeModifier.RT),
                 SwipeAction.held(SwipeModifier.RT, NativeBridge.A),
             )
             // Through pass: chipped, manual, lofted, controlled.
@@ -1491,32 +1496,31 @@ class ControlLayout private constructor(
                 SwipeAction.held(SwipeModifier.RB, NativeBridge.Y),
                 SwipeAction.held(SwipeModifier.RT, NativeBridge.Y),
             )
-            // Cross: early/deep, R2 held for the whole gesture, manual,
-            // controlled curl.
+            // Cross: early/deep, the title's own low cross on the down swipe,
+            // manual, controlled curl.
             //
-            // The down swipe used to send the title's low cross (a double tap
-            // of cross). It is now a real RT hold: the trigger goes down as
-            // soon as the drag is read and stays down until the thumb lifts,
-            // and the cross's own bit is suppressed for that gesture. A quick
-            // cross tap is untouched.
+            // The down swipe is the low cross again, exactly as the v0.2.4
+            // release bound it: the title reads two quick presses of cross as
+            // the low ball, so this is a double tap of B. A real R2 hold is
+            // still one editor press away (SwipeCatalogue.holds).
             bind(
                 "b",
                 SwipeAction.held(SwipeModifier.LB, NativeBridge.B),
-                SwipeAction.hold(SwipeModifier.RT),
+                SwipeAction.double(NativeBridge.B),
                 SwipeAction.held(SwipeModifier.LT, NativeBridge.B),
                 SwipeAction.held(SwipeModifier.RT, NativeBridge.B),
             )
-            // Shoot: chip, finesse, the fake shot, driven.
+            // Shoot: chip, finesse, the manual one, driven.
             //
-            // The left swipe is the fake shot: X down, X up, then A with the
-            // movement stick still thrown, on the fixed timeline in
-            // SwipeSequence. It used to be a bare RT hold, which is still one
-            // editor press away. A quick X tap still shoots.
+            // The left swipe is L2 + shoot again, exactly as the v0.2.4
+            // release bound it: X with the manual modifier held for the
+            // sequence's own dwell. The fake shot is still one editor press
+            // away (SwipeCatalogue), and a quick X tap still shoots.
             bind(
                 "x",
                 SwipeAction.held(SwipeModifier.LB, NativeBridge.X),
                 SwipeAction.held(SwipeModifier.RT, NativeBridge.X),
-                SwipeAction.fakeShot(0f, 0f),
+                SwipeAction.held(SwipeModifier.LT, NativeBridge.X),
                 SwipeAction.held(SwipeModifier.RB, NativeBridge.X),
             )
         }

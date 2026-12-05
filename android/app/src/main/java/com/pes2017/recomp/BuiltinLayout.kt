@@ -10,17 +10,18 @@ package com.pes2017.recomp
  * out for the screen asking for it, and every position is a fraction of that
  * screen already.
  *
- * Two deliberate differences from the exported file:
+ * The differences from the exported file, all deliberate:
  *
  *  - the pass button's down swipe is the player switch (LB alone), so a swipe
  *    starts no pass; the exported file still carried the one-two on it, which
  *    the double tap of the button itself also plays;
- *  - the shoot button's left swipe is the fake shot (`"fs": true`), a fixed
- *    shoot-then-pass sequence that keeps the movement stick where the thumb
- *    had it, rather than the bare RT hold the exported file carried;
- *  - the cross button's down swipe is a real RT hold (`"h": true`), so the
- *    trigger stays down for as long as the thumb does; the ordinary cross tap
- *    and every other direction are untouched;
+ *  - the pass button's left swipe is a real R2 hold (`"h": true`), so the
+ *    trigger stays down for as long as the thumb does and no pass rides with
+ *    it; the exported file carried R2 + pass there;
+ *  - the cross button's down swipe and the shoot button's left swipe are the
+ *    ones the v0.2.4 release shipped: the title's low cross (a double tap of
+ *    cross, `"d": true`) and L2 + shoot. Both had been changed since -- a bare
+ *    R2 hold and a fake shot -- and are restored here;
  *  - the ATTACK / DEFENSE pair is `ALWAYS` rather than `MATCH`, because the
  *    mentality buttons are part of the pad and must not vanish when the engine
  *    names a menu.
@@ -35,14 +36,14 @@ internal object BuiltinLayout {
     { "id": "stick", "x": 0.10145379602909088, "y": 0.765017569065094, "size": 127.84000396728516, "alpha": 0.4000000059604645, "visible": true, "toggle": false, "when": "ALWAYS", "role": "NONE", "label": "LS" },
     { "id": "stick_mode", "x": 0.11354581266641617, "y": 0.4809688627719879, "size": 64, "alpha": 0.550000011920929, "visible": true, "toggle": false, "when": "ALWAYS", "role": "NONE", "label": "MODE" },
     { "id": "a", "x": 0.8685259222984314, "y": 0.8598616123199463, "size": 64, "alpha": 0.44999998807907104, "visible": true, "toggle": false, "when": "ALWAYS", "role": "PASS", "label": "A", "sub": "PASS", "sub2": "PRESS",
-      "swipes": [4096, 0, 4096, 4096, 0],
-      "swipeActions": [ { "b": 4096, "m": "LB" }, { "b": 0, "m": "LB" }, { "b": 4096, "m": "RB" }, { "b": 4096, "m": "RT" } ] },
+      "swipes": [4096, 0, 0, 4096, 0],
+      "swipeActions": [ { "b": 4096, "m": "LB" }, { "b": 0, "m": "LB" }, { "m": "RT", "h": true }, { "b": 4096, "m": "RT" } ] },
     { "id": "b", "x": 0.9426294565200806, "y": 0.7145328521728516, "size": 64, "alpha": 0.44999998807907104, "visible": true, "toggle": false, "when": "ALWAYS", "role": "CROSS", "label": "B", "sub": "CROSS", "sub2": "TEAM",
       "swipes": [8192, 8192, 8192, 8192, 0],
-      "swipeActions": [ { "b": 8192, "m": "LB" }, { "m": "RT", "h": true }, { "b": 8192, "m": "LT" }, { "b": 8192, "m": "RT" } ] },
+      "swipeActions": [ { "b": 8192, "m": "LB" }, { "b": 8192, "d": true }, { "b": 8192, "m": "LT" }, { "b": 8192, "m": "RT" } ] },
     { "id": "x", "x": 0.7944223284721375, "y": 0.7145328521728516, "size": 64, "alpha": 0.44999998807907104, "visible": true, "toggle": false, "when": "ALWAYS", "role": "SHOOT", "label": "X", "sub": "SHOOT", "sub2": "SLIDE",
-      "swipes": [16384, 16384, 0, 16384, 0],
-      "swipeActions": [ { "b": 16384, "m": "LB" }, { "b": 16384, "m": "RT" }, { "fs": true }, { "b": 16384, "m": "RB" } ] },
+      "swipes": [16384, 16384, 16384, 16384, 0],
+      "swipeActions": [ { "b": 16384, "m": "LB" }, { "b": 16384, "m": "RT" }, { "b": 16384, "m": "LT" }, { "b": 16384, "m": "RB" } ] },
     { "id": "y", "x": 0.8685259222984314, "y": 0.5536332130432129, "size": 64, "alpha": 0.44999998807907104, "visible": true, "toggle": false, "when": "ALWAYS", "role": "THROUGH", "label": "Y", "sub": "THROUGH", "sub2": "GK",
       "swipes": [32768, 32768, 32768, 32768, 0],
       "swipeActions": [ { "b": 32768, "m": "LB" }, { "b": 32768, "m": "LT" }, { "b": 32768, "m": "RB" }, { "b": 32768, "m": "RT" } ] },

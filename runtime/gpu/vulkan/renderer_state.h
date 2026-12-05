@@ -17,6 +17,7 @@
 #include "../../diagnostics.h"
 #include "bindings.h"
 #include "dynamic_scale.h"
+#include "scale_math.h"
 #include "texture_cache.h"
 #include "pipeline.h"
 #include "recorder.h"
@@ -628,14 +629,15 @@ namespace vk::renderer::detail
     // The title's pixels as the images': State::scale (every surface, in quarter
     // steps) times a surface's own scale (the scene render scale, only for
     // full-frame surfaces), rounded to the nearest pixel since either can be a
-    // fraction of one.
+    // fraction of one. The arithmetic itself is vk::scale (scale_math.h), which
+    // the host test drives at every offered scale.
     inline int32_t HostCoord(int32_t guest, float scale = 1.0f)
     {
-        return int32_t(std::lround(double(guest) * double(scale) * double(g.scale)));
+        return vk::scale::HostCoord(guest, scale, g.scale);
     }
     inline uint32_t HostOf(uint32_t guest, float scale = 1.0f)
     {
-        return std::max(1u, uint32_t(HostCoord(int32_t(guest), scale)));
+        return vk::scale::HostSize(guest, scale, g.scale);
     }
     inline VkOffset2D Scaled(VkOffset2D at, float scale = 1.0f)
     {

@@ -68,7 +68,9 @@ android {
         // 62: the tfix8 round, carrying the engine rebuilt from the XEX here
         // rather than the pinned reference, so the two can be told apart by
         // version alone.
-        versionCode = setting("PES17_VERSION_CODE")?.toIntOrNull() ?: 62
+        // 63: the save editor removed, cross and shoot back on their v0.2.4
+        // swipes, and the pass button's left swipe a real RT hold.
+        versionCode = setting("PES17_VERSION_CODE")?.toIntOrNull() ?: 63
         // Which build this is, carried inside the apk and shown in the launcher.
         // "-native" marks the engine compiled from default.xex in this tree.
         versionName = setting("PES17_VERSION_NAME") ?: "V0.2.5-native"

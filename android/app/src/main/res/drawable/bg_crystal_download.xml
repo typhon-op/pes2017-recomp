@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DOWNLOAD: the filled face of the crystal. A lit blue gradient under a
+     bright rim, so it is unmistakably the primary action beside the outlined
+     IMPORT chip. A disabled button (the section whose GPU this phone is not)
+     loses the fill and keeps its shape, which is how the page already says
+     "not for this device". -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#666FE9FF">
+    <item>
+        <selector>
+            <item android:state_enabled="false">
+                <shape android:shape="rectangle">
+                    <solid android:color="@color/pes_crystal_panel_low" />
+                    <corners android:radius="12dp" />
+                    <stroke
+                        android:width="1dp"
+                        android:color="@color/pes_crystal_panel_edge" />
+                </shape>
+            </item>
+            <item>
+                <shape android:shape="rectangle">
+                    <gradient
+                        android:angle="270"
+                        android:startColor="@color/pes_crystal_download_top"
+                        android:endColor="@color/pes_crystal_download_bottom" />
+                    <corners android:radius="12dp" />
+                    <stroke
+                        android:width="1dp"
+                        android:color="@color/pes_crystal" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+</ripple>

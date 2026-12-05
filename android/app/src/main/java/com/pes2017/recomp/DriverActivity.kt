@@ -15,6 +15,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import java.io.File
 import kotlin.math.roundToInt
 
@@ -447,8 +448,19 @@ class DriverActivity : AppCompatActivity() {
                 orientation = LinearLayout.VERTICAL
                 val margin = (12 * resources.displayMetrics.density).roundToInt()
                 setPadding(margin, margin, margin, margin)
-                addView(TextView(this@DriverActivity).apply { id = android.R.id.text1; textSize = 15f })
-                addView(TextView(this@DriverActivity).apply { id = android.R.id.text2; textSize = 11f })
+                // The rows sit on the page's fixed deep-blue crystal panel, so
+                // their inks are the page's own rather than the theme's: a
+                // light mode's navy text on this surface would be invisible.
+                addView(TextView(this@DriverActivity).apply {
+                    id = android.R.id.text1
+                    textSize = 15f
+                    setTextColor(ContextCompat.getColor(this@DriverActivity, R.color.pes_crystal_ink))
+                })
+                addView(TextView(this@DriverActivity).apply {
+                    id = android.R.id.text2
+                    textSize = 11f
+                    setTextColor(ContextCompat.getColor(this@DriverActivity, R.color.pes_crystal_mist))
+                })
             }
             val title = row.findViewById<TextView>(android.R.id.text1)
             val detail = row.findViewById<TextView>(android.R.id.text2)

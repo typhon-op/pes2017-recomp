@@ -871,6 +871,33 @@ void vk::renderer::Resolve(const gpu::RegisterFile& r)
     copy.srcOffsets[1].y = std::min(copy.srcOffsets[1].y, int32_t(HostOf(source->height, s)));
     copy.dstOffsets[1].x = std::min(copy.dstOffsets[1].x, int32_t(HostOf(into.width, s)));
     copy.dstOffsets[1].y = std::min(copy.dstOffsets[1].y, int32_t(HostOf(into.height, s)));
+    // Only the far corner is held inside each image, and a rectangle whose near
+    // corner rounds past its far one -- the title resolves rectangles that
+    // start at the surface's edge, and both corners are rounded from the
+    // guest's -- would be a blit Vulkan calls invalid, whose result a driver is
+    // free to leave untouched (black) or to drop. The depth resolve above
+    // clamps both rectangles this way for the same reason. Brought back to the
+    // last pixel inside the image, so the blit stays valid whatever the scale
+    // rounds to.
+    if (copy.srcOffsets[0].x >= copy.srcOffsets[1].x || copy.srcOffsets[0].y >= copy.srcOffsets[1].y ||
+        copy.dstOffsets[0].x >= copy.dstOffsets[1].x || copy.dstOffsets[0].y >= copy.dstOffsets[1].y)
+    {
+        static std::atomic<uint32_t> told{ 0 };
+        if (told++ < 8)
+            LOGW("renderer: resolve blit %d,%d -> %d,%d into %d,%d -> %d,%d has no area"
+                 " (%ux%u at %.4gx from %ux%u at %.4gx); one pixel at the corner",
+                 copy.srcOffsets[0].x, copy.srcOffsets[0].y, copy.srcOffsets[1].x, copy.srcOffsets[1].y,
+                 copy.dstOffsets[0].x, copy.dstOffsets[0].y, copy.dstOffsets[1].x, copy.dstOffsets[1].y,
+                 width, height, double(s), source->width, source->height, double(s));
+        if (copy.srcOffsets[0].x >= copy.srcOffsets[1].x)
+            copy.srcOffsets[0].x = std::max(0, copy.srcOffsets[1].x - 1);
+        if (copy.srcOffsets[0].y >= copy.srcOffsets[1].y)
+            copy.srcOffsets[0].y = std::max(0, copy.srcOffsets[1].y - 1);
+        if (copy.dstOffsets[0].x >= copy.dstOffsets[1].x)
+            copy.dstOffsets[0].x = std::max(0, copy.dstOffsets[1].x - 1);
+        if (copy.dstOffsets[0].y >= copy.dstOffsets[1].y)
+            copy.dstOffsets[0].y = std::max(0, copy.dstOffsets[1].y - 1);
+    }
     const VkImage intoImage = into.image;
     Record([=](VkCommandBuffer command) {
         vkCmdBlitImage(command, sourceImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,

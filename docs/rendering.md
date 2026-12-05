@@ -222,6 +222,18 @@ areas, viewport and scissor, and the regions of resolves, copies and blits. So t
 frame is still "a colour resolve of 1280x720". The scale is lowered until
 4096 of the title's pixels fit one of the device's images.
 
+That multiplication is one header, `scale_math.h` (`vk::scale`), and
+`renderer_state.h`'s `HostCoord`/`HostOf` are it: a guest coordinate or size
+times the surface's scale times `PES17_SCALE`, rounded. Rectangles are rounded
+edge by edge (`HostSpan`), so a resolve's region is exactly as wide as the two
+edges the registers name, and a region that rounds onto or past an image's edge
+is cut at the edge rather than left inverted -- an inverted blit is invalid
+Vulkan and a driver may drop it. The same file carries the factor a shader
+recovers a resolve copy's title size with (`1/(the scales the copy was resolved
+at)`). All of it is checked at every offered scale and every scene scale by
+`tests/scale_math_test.cpp`, which is also what shows the conversion arithmetic
+has no 0.5x or 1.5x special case.
+
 The scale asked for and the scale drawn are kept apart (scale_selection.h, and
 the host test `tests/scale_selection_test.cpp` that drives the same arithmetic).
 `PES17_SCALE` is the request, rounded to a quarter; the applied scale is what the

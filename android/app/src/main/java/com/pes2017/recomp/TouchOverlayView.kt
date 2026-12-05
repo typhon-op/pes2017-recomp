@@ -126,6 +126,18 @@ class TouchOverlayView @JvmOverloads constructor(
     // whose down swipe is the switch) plays the pair on the lift that confirms
     // the tap -- see [PassOneTwo].
     private val passOneTwo = PassOneTwo()
+    /**
+     * The pass button's left swipe: a real RT hold, and the pass that must not
+     * ride with it.
+     *
+     * The decision is a state machine of its own (HoldSwipe) rather than the
+     * direction the classifier happens to be reading, because the trigger has
+     * to be owned by the finger: it comes down when the drag is recognised,
+     * stays down while the thumb keeps the gesture even if the thumb wanders,
+     * and comes up exactly once on the lift, the cancel or a lost pointer. The
+     * same machine is what withholds the pass, so a gesture can never be both.
+     */
+    private val holdSwipe = HoldSwipe(SwipeClassifier.MIN_TRAVEL_DP * density)
 
     // The swipe a thumb has just released, per control: its trail flies out and
     // fades over SWIPE_TRAIL_MS, which is the feedback that says the flick was
@@ -459,7 +471,13 @@ class TouchOverlayView @JvmOverloads constructor(
         if (!isAttachedToWindow) return@Runnable
         val matured = claims.matureDeferredHolds(
             SystemClock.uptimeMillis(), passHoldMs,
-        ) { pointerId -> swipeClassifier.peek(pointerId) != Swipe.NONE }
+        ) { pointerId ->
+            // A drag that is being read is not a resting thumb, and neither is
+            // one that already owns the trigger: maturing either into the
+            // pass's hold would put the pass down beside the very gesture
+            // that must not carry it.
+            swipeClassifier.peek(pointerId) != Swipe.NONE || holdSwipe.holds(pointerId)
+        }
         if (matured) pushState()
     }
 
@@ -1369,6 +1387,10 @@ class TouchOverlayView @JvmOverloads constructor(
         floatPointer = -1
         pressAt.clear()
         liveSwipes.clear()
+        // Every finger that was holding the pass's trigger is let go here: a
+        // cancel, the pause, the editor or a lost surface must not leave RT
+        // down in the title.
+        holdSwipe.cancelAll()
         clearLiveSwipe()
         passOneTwo.reset()
         swipeTrails.clear()
@@ -1594,6 +1616,12 @@ class TouchOverlayView @JvmOverloads constructor(
                             // which made a working swipe look ignored.
                             feedSwipeHistory(event, index)
                             swipeClassifier.move(id, x, y)
+                            // The trigger hold is its own read of the same
+                            // travel: a state the finger owns, not a direction
+                            // that changes back as the thumb wanders.
+                            val wasHolding = holdSwipe.holds(id)
+                            holdSwipe.move(id, x, y)
+                            val holdsNow = holdSwipe.holds(id)
                             val peek = swipeClassifier.peek(id)
                             if (peek != (liveSwipes[id] ?: Swipe.NONE)) {
                                 liveSwipes[id] = peek
@@ -1602,6 +1630,15 @@ class TouchOverlayView @JvmOverloads constructor(
                                 // known to have registered before the thumb
                                 // even lifts.
                                 if (peek != Swipe.NONE) triggerHaptic()
+                                changed = true
+                            }
+                            if (holdsNow != wasHolding) {
+                                // The trigger is a command of its own: it comes
+                                // down the sample it is recognised, without
+                                // waiting for a direction change that may never
+                                // come.
+                                updateLiveSwipe(id, element, if (holdsNow) Swipe.LEFT else Swipe.NONE)
+                                if (holdsNow) triggerHaptic()
                                 changed = true
                             }
                         }
@@ -1703,7 +1740,14 @@ class TouchOverlayView @JvmOverloads constructor(
         // switch, so a swipe sends the switch alone -- but only for a moment: a
         // thumb that stays down matures into the hold, which is the title's
         // pressure while defending (see [passHoldMs]).
-        val deferPass = !editing && !element.toggle && isSwitchPlayerPass(element)
+        // A button that can hold a trigger on one of its swipes is read the
+        // same way for the same reason: the press is withheld until the lift
+        // says whether it was a tap, so no pass can be dispatched before the
+        // swipe is recognised (the defect this replaces). A thumb that stays
+        // down matures into the ordinary hold after passHoldMs.
+        val holdThroughButton = holdThroughAction(element) != null
+        val deferPass = !editing && !element.toggle &&
+            (isSwitchPlayerPass(element) || holdThroughButton)
         // Recorded, not assigned: a second finger on the same control must not
         // take it from the first, and the control stays down until both lift.
         claims.press(pointerId, element, pulse, deferPass, SystemClock.uptimeMillis())
@@ -1745,6 +1789,11 @@ class TouchOverlayView @JvmOverloads constructor(
                 swipeClassifier.begin(
                     pointerId, x, y, SystemClock.uptimeMillis(), SwipeClassifier.CARDINAL_DOMINANCE,
                 )
+                // A button whose swipe can hold a trigger reads the gesture
+                // from the moment the thumb lands: the trigger may come down
+                // mid-drag, and the press this thumb owes waits for the lift
+                // that says whether it was a tap or a hold.
+                if (holdThroughAction(element) != null) holdSwipe.down(pointerId, x, y)
                 // Double-tapping pass is the one-two. The single tap is still a
                 // single pass: the pair only adds L1 + pass on the second tap,
                 // so a tap that misses the window is simply two passes. A press
@@ -1814,6 +1863,10 @@ class TouchOverlayView @JvmOverloads constructor(
         }
         val wasDeferredPass = claims.isDeferred(pointerId)
         val released = claims.release(pointerId) ?: return false
+        // The pass's left swipe ends with this finger. RT_HOLD means the
+        // trigger has been down since the drag was recognised and this lift is
+        // its one release; anything else was an ordinary press.
+        val holdReleased = holdSwipe.up(pointerId) == HoldSwipe.State.RT_HOLD
         // The lift's own coordinates are the last sample of a gesture. A fast
         // flick can travel the whole way inside the UP event -- the thumb leaves
         // the glass between two move batches -- and a classifier read from the
@@ -1874,7 +1927,13 @@ class TouchOverlayView @JvmOverloads constructor(
                 passOneTwo.lift(pointerId, SystemClock.uptimeMillis())
             // A swipe on the button the thumb is already on: the held bit has
             // been sent all along, and a bound direction is what the lift adds.
-            finishSwipe(pointerId, released.element, released.lastClaim, wasDeferredPass, oneTwo)
+            finishSwipe(
+                pointerId, released.element, released.lastClaim, wasDeferredPass, oneTwo,
+                holdReleased,
+            )
+            // The gesture is over and its trigger is up: its entry goes too, so
+            // a pad played for an hour carries no touched pointers at all.
+            holdSwipe.forget(pointerId)
         }
         if (released.element.kind == ControlKind.CUSTOM ||
             released.element.kind == ControlKind.TACTICAL
@@ -2107,6 +2166,7 @@ class TouchOverlayView @JvmOverloads constructor(
         lastClaim: Boolean,
         deferredPass: Boolean = false,
         oneTwo: Boolean = false,
+        holdReleased: Boolean = false,
     ) {
         val direction = if (lastClaim) {
             swipeClassifier.end(pointerId, SystemClock.uptimeMillis())
@@ -2115,6 +2175,19 @@ class TouchOverlayView @JvmOverloads constructor(
             Swipe.NONE
         }
         val action = element.swipeAction(direction)
+        if (holdReleased) {
+            // RT_HOLD ended. The trigger has been down since the drag crossed
+            // the threshold and this lift is its one release; the pass this
+            // finger landed on was never sent, because a gesture that held R2
+            // is not a pass. Nothing is emitted here and nothing is owed on a
+            // later push either -- clearLiveSwipe is the single release path.
+            Log.i(TouchTraceGate.TAG, TouchTraceGate.swipe(element.id, direction, action))
+            noteSwipeTrail(element, direction)
+            clearLiveSwipe(pointerId)
+            if (NativeBridge.isLoaded()) pushState()
+            invalidate()
+            return
+        }
         if (deferredPass) {
             // The pass this finger landed on was never sent. A lift along the
             // switch sends LB and only LB; a lift that was not a swipe sends
@@ -2206,6 +2279,23 @@ class TouchOverlayView @JvmOverloads constructor(
         element.kind == ControlKind.BUTTON && element.role == ControlRole.PASS &&
             element.swipeAction(Swipe.DOWN).switchPlayer
 
+    /**
+     * The direction of [element] that holds a trigger for the life of the
+     * gesture, or null when the button has no such binding.
+     *
+     * The shipped pass button's left swipe is that binding (R2, no pass); the
+     * editor can put one on any direction of any button, so this is a search
+     * rather than a constant.
+     */
+    private fun holdThroughAction(element: ControlElement): SwipeAction? {
+        if (element.kind != ControlKind.BUTTON) return null
+        for (direction in GestureCorridor.DIRECTIONS) {
+            val action = element.swipeAction(direction)
+            if (action.holdThrough && action.bound) return action
+        }
+        return null
+    }
+
     private fun carriesHeldButton(element: ControlElement, action: SwipeAction): Boolean =
         element.kind == ControlKind.BUTTON && element.value != 0 &&
             action.bound && !action.doubleTap && action.flick == SwipeFlick.NONE &&
@@ -2222,6 +2312,15 @@ class TouchOverlayView @JvmOverloads constructor(
         // A second thumb's swipe does not take the first one's modifier; it
         // still gets its own sequence on the lift.
         if (liveSwipePointer >= 0 && liveSwipePointer != pointerId && hasLiveModifier()) return
+        // A recognised hold is the finger's, not the direction's: wandering
+        // back towards the button, or across into another arm, must not let go
+        // of the trigger the gesture already owns.
+        if (holdSwipe.holds(pointerId)) {
+            holdThroughAction(element)?.let {
+                applyLiveSwipe(pointerId, it)
+                return
+            }
+        }
         val action = if (direction == Swipe.NONE) SwipeAction.NONE else element.swipeAction(direction)
         applyLiveSwipe(pointerId, action)
     }

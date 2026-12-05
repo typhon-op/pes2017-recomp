@@ -73,18 +73,6 @@ if(TARGET Vulkan::Vulkan)
 endif()
 add_test(NAME bc COMMAND bc-test)
 
-# ---- the save editor --------------------------------------------------------
-# The PES 2017 save container and the EDIT00000000 layout
-# (runtime/save/pes_save.cpp): a synthetic save in the real shape is decrypted,
-# edited, committed and reopened; a wrong key, a truncated file and a value that
-# does not fit are refused; and the original file survives a failed edit. Set
-# PES17_REAL_SAVE to check a real save, which is never committed.
-add_executable(save-test
-    "${CMAKE_CURRENT_SOURCE_DIR}/save_edit_test.cpp"
-    "${PES17_RUNTIME}/save/pes_save.cpp")
-target_include_directories(save-test PRIVATE "${PES17_RUNTIME}")
-add_test(NAME save-editor COMMAND save-test)
-
 # ---- the Mali compatibility decision ---------------------------------------
 # Which devices the BC-to-ASTC workaround applies to (runtime/gpu/vulkan/mali_compat.h).
 # The decision is a pure function of the mode and the device's own BC/ASTC
@@ -210,6 +198,18 @@ add_executable(scale-selection-test
     "${CMAKE_CURRENT_SOURCE_DIR}/scale_selection_test.cpp")
 target_include_directories(scale-selection-test PRIVATE "${PES17_RUNTIME}")
 add_test(NAME scale-selection COMMAND scale-selection-test)
+
+# ---- the title's pixels as the images' ---------------------------------------
+# runtime/gpu/vulkan/scale_math.h is what renderer_state.h's HostCoord/HostOf
+# call, so this drives the engine's own conversion at every offered scale (0.5x
+# to 3x) and every scene scale the heat rule applies: target and attachment
+# dimensions, resolve and write-back rectangles, the present image, and the
+# factor a shader recovers a resolve copy's title size with -- the invariant a
+# black match texture at a fractional scale breaks.
+add_executable(scale-math-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/scale_math_test.cpp")
+target_include_directories(scale-math-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME scale-math COMMAND scale-math-test)
 
 # ---- the look area's saturation --------------------------------------------
 # The app's slider is a feel multiplier while the input layer integrates pixels

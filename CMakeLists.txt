@@ -97,7 +97,6 @@ file(GLOB RUNTIME_SOURCES CONFIGURE_DEPENDS
      "${CMAKE_SOURCE_DIR}/runtime/gpu/*.cpp"
      "${CMAKE_SOURCE_DIR}/runtime/apu/*.cpp"
      "${CMAKE_SOURCE_DIR}/runtime/install/*.cpp"
-     "${CMAKE_SOURCE_DIR}/runtime/save/*.cpp"
      "${CMAKE_SOURCE_DIR}/runtime/gpu/vulkan/*.cpp"
      "${CMAKE_SOURCE_DIR}/runtime/gpu/xe/*.cpp")
 

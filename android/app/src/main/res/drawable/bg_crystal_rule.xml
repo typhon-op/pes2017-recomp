@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The thin lit edge under the page's title: a crystal highlight that fades
+     out along its length instead of a hard divider line. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:startColor="@color/pes_crystal"
+        android:centerColor="@color/pes_crystal_rule"
+        android:endColor="@color/pes_crystal_transparent" />
+    <corners android:radius="1dp" />
+</shape>

@@ -163,25 +163,6 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
 
-        <!-- SAVE EDITOR: directly below PATCHES in the main menu. It never
-             starts the game. -->
-        <activity
-            android:name=".SaveEditorActivity"
-            android:exported="false"
-            android:parentActivityName=".MainActivity"
-            android:screenOrientation="fullUser"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
-            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
-
-        <!-- EDIT00000000's players and teams, opened from SAVE EDITOR. -->
-        <activity
-            android:name=".EditDataActivity"
-            android:exported="false"
-            android:parentActivityName=".SaveEditorActivity"
-            android:screenOrientation="fullUser"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
-            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
-
         <!-- INSTALL FOLDER WITHOUT DPFILIST.BIN: the one source that replaces
              the game's own files, opened from INSTALL PATCH. -->
         <activity

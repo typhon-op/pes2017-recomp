@@ -66,12 +66,12 @@ class SwipeBindingsTest {
         fun action(id: String, direction: Swipe) =
             pad.find(id)?.swipeAction(direction) ?: error("the default pad has $id")
 
-        // Pass: one-two, the player switch, driven ground, controlled. The
-        // switch took the down swipe; the one-two is still on the up swipe and
-        // on the button's own double tap.
+        // Pass: one-two, the player switch, the R2 hold, controlled. The
+        // switch took the down swipe and the hold took the left one; the
+        // one-two is still on the up swipe and on the button's double tap.
         assertEquals(SwipeAction.held(SwipeModifier.LB, NativeBridge.A), action("a", Swipe.UP))
         assertEquals(SwipeAction.switchPlayer(), action("a", Swipe.DOWN))
-        assertEquals(SwipeAction.held(SwipeModifier.RB, NativeBridge.A), action("a", Swipe.LEFT))
+        assertEquals(SwipeAction.hold(SwipeModifier.RT), action("a", Swipe.LEFT))
         assertEquals(SwipeAction.held(SwipeModifier.RT, NativeBridge.A), action("a", Swipe.RIGHT))
 
         // Through pass: chipped, manual, lofted, controlled.
@@ -80,19 +80,19 @@ class SwipeBindingsTest {
         assertEquals(SwipeAction.held(SwipeModifier.RB, NativeBridge.Y), action("y", Swipe.LEFT))
         assertEquals(SwipeAction.held(SwipeModifier.RT, NativeBridge.Y), action("y", Swipe.RIGHT))
 
-        // Cross: early/deep, the R2 hold, manual, controlled curl. The down
-        // swipe is a real hold rather than the old low cross: R2 stays down for
-        // the whole gesture and no cross bit rides along with it.
+        // Cross: early/deep, the low cross, manual, controlled curl. The down
+        // swipe is the title's own low cross again -- a double tap of cross --
+        // which is what the v0.2.4 release shipped.
         assertEquals(SwipeAction.held(SwipeModifier.LB, NativeBridge.B), action("b", Swipe.UP))
-        assertEquals(SwipeAction.hold(SwipeModifier.RT), action("b", Swipe.DOWN))
+        assertEquals(SwipeAction.double(NativeBridge.B), action("b", Swipe.DOWN))
         assertEquals(SwipeAction.held(SwipeModifier.LT, NativeBridge.B), action("b", Swipe.LEFT))
         assertEquals(SwipeAction.held(SwipeModifier.RT, NativeBridge.B), action("b", Swipe.RIGHT))
 
-        // Shoot: chip, finesse, the fake shot, driven. The left swipe plays the
-        // fixed X-then-A sequence with the movement stick still thrown.
+        // Shoot: chip, finesse, the manual one, driven. The left swipe is
+        // L2 + shoot again, as the v0.2.4 release bound it.
         assertEquals(SwipeAction.held(SwipeModifier.LB, NativeBridge.X), action("x", Swipe.UP))
         assertEquals(SwipeAction.held(SwipeModifier.RT, NativeBridge.X), action("x", Swipe.DOWN))
-        assertEquals(SwipeAction.fakeShot(0f, 0f), action("x", Swipe.LEFT))
+        assertEquals(SwipeAction.held(SwipeModifier.LT, NativeBridge.X), action("x", Swipe.LEFT))
         assertEquals(SwipeAction.held(SwipeModifier.RB, NativeBridge.X), action("x", Swipe.RIGHT))
     }
 
@@ -106,7 +106,9 @@ class SwipeBindingsTest {
         // The down swipe is the player switch: LB with no pass beside it.
         assertEquals(0, element.swipeBit(Swipe.DOWN))
         assertEquals(SwipeModifier.LB, element.swipeAction(Swipe.DOWN).modifier)
-        assertEquals(NativeBridge.A, element.swipeBit(Swipe.LEFT))
+        // The left swipe is the R2 hold: R2 and no pass beside it either.
+        assertEquals(0, element.swipeBit(Swipe.LEFT))
+        assertEquals(SwipeModifier.RT, element.swipeAction(Swipe.LEFT).modifier)
         assertEquals(NativeBridge.A, element.swipeBit(Swipe.RIGHT))
     }
 
@@ -165,8 +167,13 @@ class SwipeBindingsTest {
         val pass = ControlLayout.defaults(800f, 360f).find("a") ?: error("the pad has a pass button")
 
         assertEquals(NativeBridge.A, pass.swipeAction(Swipe.UP).bit)
-        assertEquals(NativeBridge.A, pass.swipeAction(Swipe.LEFT).bit)
         assertEquals(NativeBridge.A, pass.swipeAction(Swipe.RIGHT).bit)
         assertTrue(pass.swipeAction(Swipe.UP).modifier == SwipeModifier.LB)
+        // The left swipe is the one that deliberately carries no pass at all:
+        // it is the R2 hold, and a pass beside it would be a different command.
+        val left = pass.swipeAction(Swipe.LEFT)
+        assertEquals(0, left.bit)
+        assertEquals(SwipeModifier.RT, left.modifier)
+        assertTrue(left.holdThrough)
     }
 }
