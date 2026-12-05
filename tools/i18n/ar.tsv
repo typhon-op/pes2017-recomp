@@ -463,3 +463,7 @@ quality_needs_1x	فقط عند الدقة الداخلية 1x: عند 2x و3x ي
 qg_only_1x	1x فقط
 qg_scale_value_applied	%1$s → %2$s
 render_scale_applied	مقياس العرض الداخلي: %1$s (هذا التشغيل يرسم %2$s)
+edit_add_toggle	زر تبديل مخصص (TG)
+edit_add_swipe	زر سحب مخصص (C)
+edit_add_toggle_limit	لا يمكنك إضافة المزيد من أزرار التبديل المخصصة. الحد الأقصى: 6.
+edit_add_swipe_limit	لا يمكنك إضافة المزيد من أزرار السحب المخصصة. الحد الأقصى: 10.

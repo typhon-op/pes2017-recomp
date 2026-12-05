@@ -525,6 +525,10 @@
     <string name="edit_defend_split">مختلف في لوحة الدفاع</string>
     <string name="edit_defend_merge">استخدام موضع الهجوم مجددًا</string>
     <string name="edit_add">إضافة عنصر تحكم…</string>
+    <string name="edit_add_toggle">زر تبديل مخصص (TG)</string>
+    <string name="edit_add_swipe">زر سحب مخصص (C)</string>
+    <string name="edit_add_toggle_limit">لا يمكنك إضافة المزيد من أزرار التبديل المخصصة. الحد الأقصى: 6.</string>
+    <string name="edit_add_swipe_limit">لا يمكنك إضافة المزيد من أزرار السحب المخصصة. الحد الأقصى: 10.</string>
     <string name="edit_add_none">كل عناصر التحكم موجودة في اللوحة</string>
     <string name="edit_remove">إزالة هذا العنصر</string>
     <string name="edit_remove_required">عصا الحركة مطلوبة</string>

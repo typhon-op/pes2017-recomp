@@ -818,29 +818,64 @@ class ControlEditPanel(
         save()
     }
 
+    /**
+     * Add a Control. The sixteen custom controls are not on the pad by default,
+     * so they head the list as two choices rather than sixteen rows; the rest of
+     * the list is whatever else this pad is missing. A choice that is already at
+     * its limit still appears, so the tap explains the limit instead of the
+     * option silently vanishing.
+     */
     private fun addControl() {
         val missing = overlay.layout.missingControls()
-        if (missing.isEmpty()) {
+        val labels = ArrayList<String>(missing.size + 2)
+        val actions = ArrayList<() -> Unit>(missing.size + 2)
+        labels.add(activity.getString(R.string.edit_add_toggle))
+        actions.add { addCustom(ControlLayout.CustomFamily.TOGGLE) }
+        labels.add(activity.getString(R.string.edit_add_swipe))
+        actions.add { addCustom(ControlLayout.CustomFamily.SWIPE) }
+        for (missingControl in missing) {
+            labels.add(
+                ControlLayout.labelFor(missingControl, overlay.playStation) +
+                    "  (" + missingControl.id + ")",
+            )
+            actions.add {
+                remember()
+                // A palette control that ships hidden (the d-pad, stick clicks)
+                // is being added to be used, not to stay out of sight.
+                missingControl.visible = true
+                if (overlay.layout.add(missingControl)) {
+                    overlay.keepApart(missingControl)
+                    overlay.select(missingControl)
+                    show(missingControl)
+                    overlay.refresh()
+                    save()
+                }
+            }
+        }
+        if (labels.isEmpty()) {
             Toast.makeText(activity, R.string.edit_add_none, Toast.LENGTH_SHORT).show()
             return
         }
-        val labels = missing.map { missingControl ->
-            ControlLayout.labelFor(missingControl, overlay.playStation) + "  (" + missingControl.id + ")"
-        }
-        listScreen(activity.getString(R.string.edit_add), labels) { which ->
-            remember()
-            val added = missing[which]
-            // A palette control that ships hidden (the d-pad, stick clicks)
-            // is being added to be used, not to stay out of sight.
-            added.visible = true
-            if (overlay.layout.add(added)) {
-                overlay.keepApart(added)
-                overlay.select(added)
-                show(added)
-                overlay.refresh()
-                save()
+        listScreen(activity.getString(R.string.edit_add), labels) { which -> actions[which].invoke() }
+    }
+
+    private fun addCustom(family: ControlLayout.CustomFamily) {
+        if (!overlay.layout.canAddCustom(family)) {
+            val message = if (family == ControlLayout.CustomFamily.TOGGLE) {
+                R.string.edit_add_toggle_limit
+            } else {
+                R.string.edit_add_swipe_limit
             }
+            Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
+            return
         }
+        remember()
+        val added = overlay.layout.addCustom(family) ?: return
+        overlay.keepApart(added)
+        overlay.select(added)
+        show(added)
+        overlay.refresh()
+        save()
     }
     private fun removeControl(element: ControlElement) {
         if (element.id == "stick") {

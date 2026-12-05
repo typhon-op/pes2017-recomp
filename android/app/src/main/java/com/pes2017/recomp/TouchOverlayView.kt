@@ -901,6 +901,7 @@ class TouchOverlayView @JvmOverloads constructor(
         var nearestDistance = Float.MAX_VALUE
         for (element in layout.elements) {
             if (element.kind == ControlKind.LOOK) continue
+            if (element.stowed) continue
             if (!available(element)) continue
             if (!showAll && !element.shownIn(gamePhase, stance)) continue
             // A faded d-pad is gone as far as a touch is concerned: the tap
@@ -2871,6 +2872,9 @@ class TouchOverlayView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         val drawStart = System.nanoTime()
         for (element in layout.elements) {
+            // A stowed custom control is not on the pad until Add a Control
+            // puts it back, not even as a faded ghost in the editor.
+            if (element.stowed) continue
             // A palette button the runtime cannot play is not drawn at all: a
             // control that does nothing is worse than one that is not there.
             if (!available(element)) continue

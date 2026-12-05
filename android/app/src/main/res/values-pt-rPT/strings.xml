@@ -525,6 +525,10 @@
     <string name="edit_defend_split">Diferente no comando defensivo</string>
     <string name="edit_defend_merge">Usar outra vez a posição de ataque</string>
     <string name="edit_add">Adicionar um controlo…</string>
+    <string name="edit_add_toggle">Botão de alternância personalizado (TG)</string>
+    <string name="edit_add_swipe">Botão de deslizar personalizado (C)</string>
+    <string name="edit_add_toggle_limit">Não podes adicionar mais botões de alternância personalizados. Limite máximo: 6.</string>
+    <string name="edit_add_swipe_limit">Não podes adicionar mais botões de deslizar personalizados. Limite máximo: 10.</string>
     <string name="edit_add_none">Todos os controlos já estão no comando</string>
     <string name="edit_remove">Remover este controlo</string>
     <string name="edit_remove_required">O stick de movimento é obrigatório</string>

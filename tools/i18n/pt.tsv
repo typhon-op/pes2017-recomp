@@ -463,3 +463,7 @@ quality_needs_1x	Só com resolução interna 1x: a 2x e 3x é o multiplicador qu
 qg_only_1x	Só a 1x
 qg_scale_value_applied	%1$s → %2$s
 render_scale_applied	Escala de renderização interna: %1$s (esta sessão desenha %2$s)
+edit_add_toggle	Botão de alternância personalizado (TG)
+edit_add_swipe	Botão de deslizar personalizado (C)
+edit_add_toggle_limit	Não podes adicionar mais botões de alternância personalizados. Limite máximo: 6.
+edit_add_swipe_limit	Não podes adicionar mais botões de deslizar personalizados. Limite máximo: 10.

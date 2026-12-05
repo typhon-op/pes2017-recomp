@@ -663,6 +663,10 @@
     <string name="edit_defend_split">Different on the defending pad</string>
     <string name="edit_defend_merge">Use the attacking position again</string>
     <string name="edit_add">Add a control…</string>
+    <string name="edit_add_toggle">Custom toggle button (TG)</string>
+    <string name="edit_add_swipe">Custom swipe button (C)</string>
+    <string name="edit_add_toggle_limit">You can\'t add more custom toggle buttons. Maximum limit: 6.</string>
+    <string name="edit_add_swipe_limit">You can\'t add more custom swipe buttons. Maximum limit: 10.</string>
     <string name="edit_add_none">Every control is already on the pad</string>
     <string name="edit_remove">Remove this control</string>
     <string name="edit_remove_required">The movement stick is required</string>

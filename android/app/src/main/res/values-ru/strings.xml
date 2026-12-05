@@ -525,6 +525,10 @@
     <string name="edit_defend_split">Другое на панели защиты</string>
     <string name="edit_defend_merge">Снова использовать позицию атаки</string>
     <string name="edit_add">Добавить элемент…</string>
+    <string name="edit_add_toggle">Пользовательская кнопка-переключатель (TG)</string>
+    <string name="edit_add_swipe">Пользовательская кнопка-свайп (C)</string>
+    <string name="edit_add_toggle_limit">Нельзя добавить больше пользовательских кнопок-переключателей. Максимум: 6.</string>
+    <string name="edit_add_swipe_limit">Нельзя добавить больше пользовательских кнопок-свайпов. Максимум: 10.</string>
     <string name="edit_add_none">Все элементы уже на панели</string>
     <string name="edit_remove">Убрать этот элемент</string>
     <string name="edit_remove_required">Стик движения обязателен</string>

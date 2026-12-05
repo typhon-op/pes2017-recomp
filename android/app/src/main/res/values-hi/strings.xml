@@ -525,6 +525,10 @@
     <string name="edit_defend_split">डिफ़ेंडिंग पैड पर अलग</string>
     <string name="edit_defend_merge">फिर अटैकिंग स्थिति इस्तेमाल करें</string>
     <string name="edit_add">कंट्रोल जोड़ें…</string>
+    <string name="edit_add_toggle">कस्टम टॉगल बटन (TG)</string>
+    <string name="edit_add_swipe">कस्टम स्वाइप बटन (C)</string>
+    <string name="edit_add_toggle_limit">आप और कस्टम टॉगल बटन नहीं जोड़ सकते। अधिकतम सीमा: 6।</string>
+    <string name="edit_add_swipe_limit">आप और कस्टम स्वाइप बटन नहीं जोड़ सकते। अधिकतम सीमा: 10।</string>
     <string name="edit_add_none">हर कंट्रोल पहले से पैड पर है</string>
     <string name="edit_remove">यह कंट्रोल हटाएँ</string>
     <string name="edit_remove_required">मूवमेंट स्टिक ज़रूरी है</string>

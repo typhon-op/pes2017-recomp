@@ -859,3 +859,7 @@ skill_side_attack_left	स्किल दिशा फ़ॉलबैक: ब�
 skill_side_attack_right	स्किल दिशा फ़ॉलबैक: दाएँ
 qg_scale_value_applied	%1$s → %2$s
 render_scale_applied	आंतरिक रेंडर स्केल: %1$s (यह रन %2$s बनाता है)
+edit_add_toggle	कस्टम टॉगल बटन (TG)
+edit_add_swipe	कस्टम स्वाइप बटन (C)
+edit_add_toggle_limit	आप और कस्टम टॉगल बटन नहीं जोड़ सकते। अधिकतम सीमा: 6।
+edit_add_swipe_limit	आप और कस्टम स्वाइप बटन नहीं जोड़ सकते। अधिकतम सीमा: 10।

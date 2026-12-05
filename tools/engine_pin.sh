@@ -25,30 +25,24 @@
 
 ENGINE_REPO=typhon-op/pes2017-recomp
 ENGINE_TAG=V0.2.5-native
-# Built here, from the tree: 9ba9876 is the commit whose sources produced the
-# library -- it makes the fractional internal scale fixes and records that
-# rebuild. Later commits DO change native code, so they are NOT in this library:
-# 6d47986 reads PES17_SCENE_SCALE above 1x (the heat rule at 1.5x and up), and
-# 760ee11 adds nativeScaleReport and the requested-versus-applied warning. A run
-# of this engine therefore keeps the scene at 100% at every internal scale above
-# 1x, and the app reports the requested scale because the engine answers nothing.
-# Both reach a phone only after a rebuild from those sources. (d7177f8 was the
-# previous rebuild, on 2026-12-01: rebuilding from that commit reproduces the
-# older library, without the fractional scale fixes, so it is not the engine
-# named below.) The library was recompiled from the player's own default.xex --
-# XenonRecomp regenerated ppc/, the NDK r28c compiled it -- so this pin now
-# names a build of this repository rather than a binary-only container somebody
-# supplied.
-ENGINE_COMMIT=9ba9876
+# Built here, from the tree: 90785c4 is the commit whose sources produced this
+# library. It is later than 6d47986 (reads PES17_SCENE_SCALE above 1x, so the
+# heat rule applies at every internal scale) and 760ee11 (nativeScaleReport and
+# the requested-versus-applied warning), so this engine reports the scale it
+# actually draws instead of leaving the app to guess. The library was
+# recompiled from the player's own default.xex -- XenonRecomp regenerated ppc/,
+# the NDK r28c compiled it -- and the apk that carries it is the one delivered
+# for this round through GoFile, already committed at the commit below.
+ENGINE_COMMIT=90785c4
 ENGINE_ASSET=pes17native.apk
 # The whole apk, not a bare library: tools/fetch_engine.sh unpacks
 # lib/arm64-v8a out of whichever asset the pin names, hooks and all, which is
 # why every engine release here has been a whole apk. The container whose
 # lib/arm64-v8a this release packages is this round's debug apk (versionCode 62,
-# versionName V0.2.5-native), the first one carrying the engine rebuilt from the
-# XEX. The asset is a container, not a build input: builds take lib/arm64-v8a
-# from it and the app's own classes from this tree, so the apk published here and
-# an apk built from these sources share an engine.
+# versionName V0.2.5-native), carrying the engine rebuilt from the XEX and the
+# nativeScaleReport entry point. The asset is a container, not a build input:
+# builds take lib/arm64-v8a from it and the app's own classes from this tree, so
+# the apk published here and an apk built from these sources share an engine.
 #
 # NOTE: that tag has no release asset yet. V0.2.5-native is the container
 # delivered for this round through GoFile, not a GitHub release; until the same
@@ -69,20 +63,21 @@ ENGINE_URL="https://github.com/$ENGINE_REPO/releases/download/$ENGINE_TAG/$ENGIN
 
 # The same container, committed in this repository. This pin names an engine
 # built here, and the apk that build packaged was committed on the branch that
-# made it (android/app/build/outputs/apk/debug/app-debug.apk, commit c64c869),
+# made it (android/app/build/outputs/apk/debug/app-debug.apk, commit 90785c4),
 # so a raw link to that commit serves exactly the bytes ENGINE_APK_SHA256 names
 # -- checked, not assumed, by tools/fetch_engine.sh. It is a second place to
 # get one engine, not a second engine: the release asset above is still
 # preferred, and whichever is used has to hash to the two values below.
-ENGINE_REPO_COMMIT=c64c869e5d62f8ddeed407deebd0b3274f1dffa1
+ENGINE_REPO_COMMIT=90785c4dc72c8f2478bb459465a1ae286228de33
 ENGINE_REPO_PATH=android/app/build/outputs/apk/debug/app-debug.apk
 ENGINE_REPO_URL="https://raw.githubusercontent.com/$ENGINE_REPO/$ENGINE_REPO_COMMIT/$ENGINE_REPO_PATH"
 
-# The container this engine was taken from: the app-debug.apk built here on
-# 2026-12-02, 57,798,392 B.
-ENGINE_APK_SHA256=337ca754089d69835e8d2ac02eba10146e15322f6d03a159f6419fcbfa5c083c
+# The container this engine was taken from: the app-debug.apk built here for
+# 90785c4, 58,731,789 B. That is the apk delivered through GoFile for this
+# round; the copy here is the committed container, byte for byte.
+ENGINE_APK_SHA256=58dc5f8818bd9dddf1128c0acc2fe7b4be6ea01a119f09df16d78c2ba6a7088c
 # lib/arm64-v8a/libpes17.so inside that container: what lands in the apk.
-# Built here on 2026-12-02 from the player's default.xex with the fractional
-# scale fixes (ppc/ 1,420 files, 1,417 recompiled units, 0 errors), stripped
-# by llvm-strip --strip-unneeded; 139,500,240 B.
-ENGINE_SO_SHA256=391a7aede47211e91aa0dc387836278946db3286a919ef400239d43e92abd31c
+# Built here from the player's default.xex with the fractional scale fixes and
+# nativeScaleReport (ppc/ 1,420 files, 1,417 recompiled units, 0 errors),
+# stripped by llvm-strip --strip-unneeded; 139,553,848 B.
+ENGINE_SO_SHA256=1a4e082e1fff702a1680c76949c774cd3e64ab0cda54a07fab308c8b535a294a

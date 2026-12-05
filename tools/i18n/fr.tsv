@@ -463,3 +463,7 @@ quality_needs_1x	Uniquement en résolution interne 1x : en 2x et 3x le multiplic
 qg_only_1x	1x seulement
 qg_scale_value_applied	%1$s → %2$s
 render_scale_applied	Échelle de rendu interne : %1$s (cette session dessine %2$s)
+edit_add_toggle	Bouton bascule personnalisé (TG)
+edit_add_swipe	Bouton de balayage personnalisé (C)
+edit_add_toggle_limit	Vous ne pouvez pas ajouter plus de boutons bascule personnalisés. Limite maximale : 6.
+edit_add_swipe_limit	Vous ne pouvez pas ajouter plus de boutons de balayage personnalisés. Limite maximale : 10.

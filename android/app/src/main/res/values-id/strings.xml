@@ -525,6 +525,10 @@
     <string name="edit_defend_split">Berbeda di pad bertahan</string>
     <string name="edit_defend_merge">Pakai lagi posisi menyerang</string>
     <string name="edit_add">Tambah kontrol…</string>
+    <string name="edit_add_toggle">Tombol toggle kustom (TG)</string>
+    <string name="edit_add_swipe">Tombol swipe kustom (C)</string>
+    <string name="edit_add_toggle_limit">Kamu tidak dapat menambahkan tombol toggle kustom lagi. Batas maksimum: 6.</string>
+    <string name="edit_add_swipe_limit">Kamu tidak dapat menambahkan tombol swipe kustom lagi. Batas maksimum: 10.</string>
     <string name="edit_add_none">Semua kontrol sudah ada di pad</string>
     <string name="edit_remove">Hapus kontrol ini</string>
     <string name="edit_remove_required">Stik gerak wajib ada</string>

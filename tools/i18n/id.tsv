@@ -859,3 +859,7 @@ skill_side_attack_left	Cadangan arah skill: kiri
 skill_side_attack_right	Cadangan arah skill: kanan
 qg_scale_value_applied	%1$s → %2$s
 render_scale_applied	Skala render internal: %1$s (jalankan ini menggambar %2$s)
+edit_add_toggle	Tombol toggle kustom (TG)
+edit_add_swipe	Tombol swipe kustom (C)
+edit_add_toggle_limit	Kamu tidak dapat menambahkan tombol toggle kustom lagi. Batas maksimum: 6.
+edit_add_swipe_limit	Kamu tidak dapat menambahkan tombol swipe kustom lagi. Batas maksimum: 10.

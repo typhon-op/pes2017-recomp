@@ -346,6 +346,14 @@ data class ControlElement(
      * a toggle the player has not assigned yet.
      */
     var toggleAction: ToggleAction = ToggleAction.NOTHING,
+    /**
+     * A shipped custom control that is not on the pad until the player adds it
+     * from Add a Control. A stowed control keeps every setting it carries -- a
+     * saved layout that held one before the pad stopped shipping all sixteen
+     * gets its binding, name, position and action back when it is added again --
+     * but it is not drawn, hit-tested, or counted against the custom limit.
+     */
+    var stowed: Boolean = false,
 ) {
     /**
      * The sectors a skill button has: the four places on its ring. The array is
@@ -404,8 +412,10 @@ data class ControlElement(
         if (stance == PadStance.DEFEND) defendAlpha ?: alpha else alpha
 
     /** Whether the player shows it on [stance]'s pad. */
-    fun visibleIn(stance: PadStance): Boolean =
-        if (stance == PadStance.DEFEND) defendVisible ?: visible else visible
+    fun visibleIn(stance: PadStance): Boolean {
+        if (stowed) return false
+        return if (stance == PadStance.DEFEND) defendVisible ?: visible else visible
+    }
 
     /** Whether this control has its own defending-pad geometry at all. */
     fun hasDefendOverride(): Boolean =
@@ -563,6 +573,16 @@ class ControlLayout private constructor(
      */
     fun remove(id: String): Boolean {
         if (id == "stick") return false
+        // A custom control is stowed rather than thrown away: taking it off the
+        // pad frees its slot, and Add a Control brings the same control back
+        // with the binding, name, position and action it had.
+        if (CustomFamily.of(id) != null) {
+            val element = find(id) ?: return false
+            element.stowed = true
+            element.visible = false
+            removed.add(id)
+            return true
+        }
         val had = elements.removeAll { it.id == id }
         if (had) removed.add(id)
         return had
@@ -577,6 +597,12 @@ class ControlLayout private constructor(
 
     fun reset(id: String) {
         val fresh = starterLayout(widthDp, heightDp, profile).find(id) ?: return
+        // Resetting a custom control resets what it holds, not whether the
+        // player asked for it: it stays on the pad after the reset.
+        if (CustomFamily.of(id) != null) {
+            fresh.stowed = false
+            fresh.visible = true
+        }
         val index = elements.indexOfFirst { it.id == id }
         if (index >= 0) elements[index] = fresh else elements.add(fresh)
         removed.remove(id)
@@ -598,9 +624,56 @@ class ControlLayout private constructor(
         return true
     }
 
+    /**
+     * The custom controls: six latching toggles (TG1..TG6) and ten swipe
+     * buttons (C1..C10). The pad no longer ships them in view; Add a Control
+     * puts the next free one back, and each family has its own hard limit.
+     */
+    enum class CustomFamily(val prefix: String, val limit: Int, val kind: ControlKind) {
+        TOGGLE("tg", 6, ControlKind.LATCH),
+        SWIPE("c", 10, ControlKind.CUSTOM);
+
+        /** Every id this family may use, in the order Add a Control fills them. */
+        fun ids(): List<String> = (1..limit).map { "$prefix$it" }
+
+        fun owns(id: String): Boolean =
+            id.startsWith(prefix) && id.removePrefix(prefix).toIntOrNull() in 1..limit
+
+        companion object {
+            fun of(id: String): CustomFamily? = values().firstOrNull { it.owns(id) }
+        }
+    }
+
+    /** How many of [family] are on the pad; stowed controls do not count. */
+    fun customCount(family: CustomFamily): Int =
+        elements.count { !it.stowed && family.owns(it.id) }
+
+    /** Whether one more [family] control fits under its limit. */
+    fun canAddCustom(family: CustomFamily): Boolean = customCount(family) < family.limit
+
+    /**
+     * Puts the next free custom control of [family] on the pad and returns it,
+     * or null when the family is already at its limit. A control the pad already
+     * carries is reused, not recreated, so a saved binding survives the round
+     * trip through stowing and Add a Control.
+     */
+    fun addCustom(family: CustomFamily): ControlElement? {
+        if (!canAddCustom(family)) return null
+        val id = family.ids().firstOrNull { find(it)?.stowed != false } ?: return null
+        val element = find(id) ?: defaults(widthDp, heightDp, profile).find(id)?.also {
+            elements.add(it)
+        } ?: return null
+        element.stowed = false
+        element.visible = true
+        removed.remove(id)
+        return element
+    }
+
     /** The controls a fresh pad has that this one does not: the add palette. */
     fun missingControls(): List<ControlElement> =
-        defaults(widthDp, heightDp, profile).elements.filter { find(it.id) == null }
+        defaults(widthDp, heightDp, profile).elements.filter {
+            find(it.id) == null && CustomFamily.of(it.id) == null
+        }
 
     fun toJson(): String {
         val array = JSONArray()
@@ -612,6 +685,9 @@ class ControlLayout private constructor(
             item.put("size", element.sizeDp.toDouble())
             item.put("alpha", element.alpha.toDouble())
             item.put("visible", element.visible)
+            // Written even when false: a control the player has added must not
+            // come back stowed after a restart just because the field is absent.
+            item.put("stowed", element.stowed)
             item.put("toggle", element.toggle)
             item.put("when", element.shownWhen.name)
             item.put("role", element.role.name)
@@ -844,6 +920,11 @@ class ControlLayout private constructor(
                 element.alpha = item.optDouble("alpha", element.alpha.toDouble())
                     .toFloat().coerceIn(0.05f, 1f)
                 element.visible = item.optBoolean("visible", element.visible)
+                // A file from before the pad stopped shipping the sixteen custom
+                // controls has no `stowed`: the factory state (stowed) keeps
+                // them out of the layout and Add a Control brings one back with
+                // everything it was configured with.
+                element.stowed = item.optBoolean("stowed", element.stowed)
                 element.toggle = item.optBoolean("toggle", element.toggle)
                 // Read before the role: a rebound button's role is the title's
                 // binding for the bit it now holds, and a file with no role
@@ -1220,11 +1301,15 @@ class ControlLayout private constructor(
                 x: Float, y: Float, size: Float, alpha: Float = 0.45f, visible: Boolean = true,
                 shownWhen: PhaseMask = PhaseMask.ALWAYS, sub: String = "", sub2: String = "",
                 toggle: Boolean = false, role: ControlRole = ControlRole.of(value),
+                // The sixteen custom controls start stowed: present in the model
+                // so a saved binding has somewhere to live, absent from the pad
+                // until Add a Control puts one back.
+                stowed: Boolean = CustomFamily.of(id) != null,
             ) = ControlElement(
                 id, kind, value, label,
                 (if (x >= 0f) x else w + x) / w, (if (y >= 0f) y else h + y) / h,
                 size, alpha, visible, toggle, shownWhen = shownWhen, sub = sub, sub2 = sub2,
-                role = role,
+                role = role, stowed = stowed,
             )
 
             val centre = w / 2f

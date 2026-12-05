@@ -525,6 +525,10 @@
     <string name="edit_defend_split">Différent sur le pavé défensif</string>
     <string name="edit_defend_merge">Reprendre la position offensive</string>
     <string name="edit_add">Ajouter un contrôle…</string>
+    <string name="edit_add_toggle">Bouton bascule personnalisé (TG)</string>
+    <string name="edit_add_swipe">Bouton de balayage personnalisé (C)</string>
+    <string name="edit_add_toggle_limit">Vous ne pouvez pas ajouter plus de boutons bascule personnalisés. Limite maximale : 6.</string>
+    <string name="edit_add_swipe_limit">Vous ne pouvez pas ajouter plus de boutons de balayage personnalisés. Limite maximale : 10.</string>
     <string name="edit_add_none">Tous les contrôles sont déjà sur le pavé</string>
     <string name="edit_remove">Retirer ce contrôle</string>
     <string name="edit_remove_required">Le stick de déplacement est obligatoire</string>
