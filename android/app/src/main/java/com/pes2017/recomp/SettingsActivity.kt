@@ -7,7 +7,6 @@ import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import kotlin.math.roundToInt
 
@@ -16,7 +15,7 @@ import kotlin.math.roundToInt
  * the moment it is touched: there is no "apply", because there is nothing
  * to apply to -- the values are read when a match starts (GameActivity).
  */
-class SettingsActivity : AppCompatActivity() {
+class SettingsActivity : LocalizedActivity() {
 
     companion object {
         const val EXTRA_TAB = "pes17.tab"

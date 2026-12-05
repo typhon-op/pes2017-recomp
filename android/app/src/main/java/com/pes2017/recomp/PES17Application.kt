@@ -25,9 +25,13 @@ class PES17Application : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        // The language is handed to AppCompat before any screen is built, so the
-        // very first window is already in the saved language. English is written
-        // in on a fresh install, whatever language the phone itself uses.
+        // The saved language is validated here and set as the process default,
+        // so dates and numbers follow it in both processes. The screens
+        // themselves do not depend on this: LocalizedActivity wraps each one's
+        // context from the same Prefs, which is what makes a fresh launch come
+        // up in the chosen language (Android 13+ drops the framework call made
+        // this early, before any window exists). English is written in on a
+        // fresh install, whatever language the phone itself uses.
         try {
             Localization.ensure(Prefs(this))
         } catch (_: Throwable) {

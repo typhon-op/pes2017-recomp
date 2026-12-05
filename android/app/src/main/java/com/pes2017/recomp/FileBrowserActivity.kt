@@ -14,7 +14,6 @@ import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import java.io.File
 import kotlin.math.roundToInt
 
@@ -27,7 +26,7 @@ import kotlin.math.roundToInt
  * directory listing over the file system the app can see, and a button that
  * asks for the permission needed to see more of it.
  */
-class FileBrowserActivity : AppCompatActivity() {
+class FileBrowserActivity : LocalizedActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var here: TextView

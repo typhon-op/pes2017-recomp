@@ -20,7 +20,6 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.documentfile.provider.DocumentFile
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import java.io.File
 import kotlin.concurrent.thread
@@ -36,7 +35,7 @@ import kotlin.concurrent.thread
  * library that will not load leaves a launcher that says so, with the log
  * and the last crash still reachable, rather than an app that vanishes.
  */
-class MainActivity : AppCompatActivity() {
+class MainActivity : LocalizedActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var status: TextView

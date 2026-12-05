@@ -16,7 +16,6 @@ import androidx.core.content.ContextCompat
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.documentfile.provider.DocumentFile
 import java.io.File
 import java.text.SimpleDateFormat
@@ -39,7 +38,7 @@ import kotlin.concurrent.thread
  * extracts a source into the app's own storage and hands that folder over, so
  * a failed or cancelled install leaves the installed pack untouched.
  */
-class PatchImportActivity : AppCompatActivity() {
+class PatchImportActivity : LocalizedActivity() {
 
     private enum class Step { PICK, SCANNING, SUMMARY, INSTALL, RESULT }
 

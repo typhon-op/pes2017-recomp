@@ -6,7 +6,6 @@ import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.SeekBar
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import kotlin.math.roundToInt
 
 /**
@@ -23,7 +22,7 @@ import kotlin.math.roundToInt
  * same layout with different values. It does not touch the pad's coordinates or
  * its touch handling; it only writes the numbers the pad reads.
  */
-class LeftStickActivity : AppCompatActivity() {
+class LeftStickActivity : LocalizedActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var profile: TextView

@@ -333,3 +333,83 @@ qg_scale_value_confirmed	%1$s — aplicado
 qg_scale_value_unavailable	%1$s pedido — escala aplicada indisponível
 render_scale_confirmed	Escala de renderização interna: %1$s — aplicado
 render_scale_unavailable	Escala de renderização interna: %1$s pedida — escala aplicada indisponível
+go_back	Voltar
+profile_duplicate_full	As cinco ranhuras guardadas estão em uso. Substituir %1$s pela cópia?
+patch_import_title	Instalar patch
+patch_import_heading	INSTALAR PATCH
+patch_import_source_section	ORIGEM DO PATCH
+patch_import_pick_hint	Escolhe o patch tal como foi transferido, ou a pasta para onde foi extraído. A origem é analisada antes de se escrever algo, e nada é substituído antes de se guardar uma cópia.
+patch_import_instructions	Um pacote de dados de PES 2017 são os ficheiros .cpk e o DpFileList.bin. Podem estar em qualquer sítio dentro do arquivo ou da pasta; são copiados para a pasta do jogo, ao lado do default.xex, substituindo os ficheiros com o mesmo nome tal como uma substituição manual, e guardados em dlc/SYSTEM00000000. Um arquivo bloqueado pede a palavra-passe uma vez, e ela não é guardada.
+patch_import_archive	ARQUIVO DO PATCH (.ZIP / .RAR / .7Z)
+patch_import_folder	PASTA DE PATCH EXTRAÍDA
+patch_import_multipart	PASTA MULTIPARTE (PARTE 1)
+patch_import_multipart_hint	Para um patch dividido em partes: escolhe a pasta que contém todas as partes e indica a parte 1. Uma parte em falta é recusada antes de se ler algo.
+patch_import_source_none	Nenhuma origem escolhida.
+patch_import_source	Origem: %1$s
+patch_import_folder_default	pasta do patch
+patch_import_password_title	Palavra-passe do arquivo
+patch_import_password_hint	Se este arquivo estiver bloqueado, escreve a palavra-passe. Só é usada nesta instalação e não é guardada.
+patch_import_password_field	Palavra-passe (deixa vazio se não houver)
+patch_import_password_use	USAR PALAVRA-PASSE
+patch_import_password_skip	SEM PALAVRA-PASSE
+patch_import_scanning	A ANALISAR A ORIGEM…
+patch_import_scanning_hint	À procura do pacote de dados, do save editado e dos ficheiros que não pertencem a nenhum dos dois.
+patch_import_ready	PRONTO A INSTALAR
+patch_import_summary_source	%1$s · %2$s
+patch_import_summary_patch	PATCH · %1$s CPK · %2$s · DpFileList: %3$s
+patch_import_dp_present	presente
+patch_import_dp_missing	em falta
+patch_import_skipped	IGNORADOS · %1$d ficheiros que não pertencem ao patch (readme.txt, preview.png)
+patch_import_skipped_none	Não se ignorou nada.
+patch_import_warn_no_dpfilelist	Não há DpFileList.bin na origem: o jogo não verá os novos ficheiros CPK.
+patch_import_warn_no_cpk	Não há ficheiros CPK na origem: não há nada para instalar.
+patch_import_warn_edit	O EDIT00000000 está na origem. Não é instalado aqui; usa SUBSTITUIR DADOS EDITADOS em PATCHES.
+patch_import_warn_system	O SYSTEM00000000 está na origem. Esta app nunca o escreve.
+patch_import_warn_empty_cpk	Um CPK da origem está vazio; verifica a transferência.
+patch_import_peak_title	ESPAÇO MÁXIMO NECESSÁRIO (NÃO O TAMANHO FINAL)
+patch_import_peak_value	%1$s
+patch_import_peak_breakdown	Extração %1$s + o pacote que fica %2$s, mais uma reserva de %3$s. A pasta do jogo não é escrita.
+patch_import_low_space	ESPAÇO INSUFICIENTE · %1$s livres, %2$s necessários no pico. Liberta espaço e volta.
+patch_import_backup_note	O pacote instalado agora passa para patch-backups antes de o novo ser colocado, e uma instalação falhada ou cancelada deixa a pasta do jogo como estava.
+patch_import_install	INSTALAR PATCH
+patch_import_cancel	CANCELAR
+patch_import_installing	A INSTALAR O PATCH…
+patch_import_phase_extracting	A extrair a origem…
+patch_import_phase_staging	A copiar para a pasta do jogo…
+patch_import_progress	%1$s %2$s de %3$s
+patch_import_progress_unknown	%1$s %2$s
+patch_import_stopping	A parar depois do ficheiro em curso…
+patch_import_stop	PARAR
+patch_import_cancel_title	Parar a instalação?
+patch_import_cancel_body	A cópia preparada é removida. O patch já instalado fica como está, e a sua cópia de segurança não muda.
+patch_import_cancel_keep	CONTINUAR A INSTALAR
+patch_import_cancel_stop	PARAR A INSTALAÇÃO
+patch_import_result_installed	PATCH INSTALADO
+patch_import_result_installed_body	%1$s está instalado. Os dados anteriores estão em RESTAURAR PATCH ANTERIOR.
+patch_import_result_installed_body_nobackup	%1$s está instalado. Não havia pacote anterior, por isso não foi precisa cópia de segurança.
+patch_import_result_installed_detail	%1$s ficheiros CPK · %2$s
+patch_import_result_cancelled	INSTALAÇÃO CANCELADA
+patch_import_result_cancelled_body	Nada foi alterado. A origem continua onde a deixaste.
+patch_import_result_failed	A INSTALAÇÃO FALHOU
+patch_import_result_failed_body	A importação parou: %1$s
+patch_import_result_password	PALAVRA-PASSE NECESSÁRIA
+patch_import_result_password_body	O arquivo está bloqueado e a palavra-passe não o abriu. Escolhe a origem outra vez e escreve a palavra-passe.
+patch_import_result_wrong	NÃO É UM PATCH DE PES 2017
+patch_import_result_wrong_body	Esta origem não traz um pacote de dados de PES 2017: não tem ficheiros .cpk nem DpFileList.bin. Confirma que escolheste o patch e não um extra de estádio ou de marcador.
+patch_import_result_corrupt	ORIGEM CORROMPIDA
+patch_import_result_corrupt_body	A origem não pôde ser lida por inteiro. Verifica a transferência ou copia-a outra vez para o telefone.
+patch_import_result_missing_part	FALTA UMA PARTE
+patch_import_result_missing_part_body	Falta uma parte na pasta da origem. Põe todas as partes numa pasta e escolhe a parte 1 outra vez.
+patch_import_result_unsupported	ORIGEM NÃO SUPORTADA
+patch_import_result_unsupported_body	Este arquivo não pode ser lido. Usa um só .zip, .rar ou .7z, ou extrai o patch para uma pasta e escolhe essa pasta.
+patch_import_result_no_game	SEM PASTA DE JOGO
+patch_import_result_no_game_body	Escolhe primeiro em PATCHES a pasta que contém default.xex e depois instala o patch.
+patch_import_result_done	CONCLUÍDO
+patch_import_retry	ESCOLHER OUTRA ORIGEM
+patch_import_badge_installed	INSTALADO
+patch_import_badge_cancelled	CANCELADO
+patch_import_badge_failed	FALHOU
+patch_import_kind_archive	arquivo
+patch_import_kind_folder	pasta extraída
+patch_import_kind_multipart	arquivo multiparte
+patch_import_help_strip	NADA É ESCRITO ANTES DE INSTALAR PATCH · CANCELAR DEIXA O JOGO COMO ESTAVA

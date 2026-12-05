@@ -11,11 +11,18 @@ import java.io.File
  */
 class Prefs(context: Context) {
 
+    /**
+     * The app context. The null case matters at `attachBaseContext`, where a
+     * screen asks for its language before the context around it is finished;
+     * there the base context itself is the only one there is.
+     */
+    private val app = context.applicationContext ?: context
+
     /** For the marker files the two processes hand each other ([markMatchQuit]). */
-    private val files = context.applicationContext.filesDir
+    private val files = app.filesDir
 
     private val store: SharedPreferences =
-        context.applicationContext.getSharedPreferences("pes17", Context.MODE_PRIVATE)
+        app.getSharedPreferences("pes17", Context.MODE_PRIVATE)
 
     // ---- language ---------------------------------------------------------
 

@@ -60,6 +60,11 @@ def english_strings() -> tuple[list[str], dict[str, str]]:
         name = element.get("name")
         if not name:
             continue
+        # `translatable="false"` is English on purpose (the debug investigation
+        # pages): it is neither expected in a table nor written to a values-*
+        # folder, so the coverage figure counts only strings a player reads.
+        if element.get("translatable") == "false":
+            continue
         names.append(name)
         texts[name] = element.text or ""
     return names, texts

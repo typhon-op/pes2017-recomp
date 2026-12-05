@@ -346,7 +346,6 @@ stance_toast_defend	Pavé défensif
 skill_wheel	Roue de gestes
 skill_wheel_sector	%1$s : %2$s
 skill_wheel_sector_title	Geste pour cette direction
-skill_wheel_exit	puis poussez le stick gauche
 skill_sector_up_right	Haut droite
 skill_sector_up_left	Haut gauche
 skill_sector_down_left	Bas gauche

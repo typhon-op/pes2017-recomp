@@ -43,6 +43,7 @@ on:
       - 'freebuff/**'
       - 'fix1'
       - 'tfix5'
+      - 'tfix12'
       - 'typhonstickfix*'
       - 'typhonfix*'
   workflow_dispatch:

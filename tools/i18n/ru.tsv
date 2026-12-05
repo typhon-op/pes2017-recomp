@@ -346,7 +346,6 @@ stance_toast_defend	Панель защиты
 skill_wheel	Колесо финтов
 skill_wheel_sector	%1$s: %2$s
 skill_wheel_sector_title	Финт для этого направления
-skill_wheel_exit	затем толкните левый стик
 skill_sector_up_right	Вверх-вправо
 skill_sector_up_left	Вверх-влево
 skill_sector_down_left	Вниз-влево

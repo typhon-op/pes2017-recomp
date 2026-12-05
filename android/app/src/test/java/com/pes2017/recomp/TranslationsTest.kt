@@ -128,6 +128,93 @@ class TranslationsTest {
         }
     }
 
+    // ---------------------------------------------------------------------
+    // The language pipeline's resource side.
+    // ---------------------------------------------------------------------
+
+    /**
+     * English on purpose, in an Indonesian build: every entry here is either a
+     * format with nothing to translate, a proper noun or a technical token that
+     * must survive as it is (a controller face, a filename, a Vulkan/Android
+     * identifier). Anything NOT on this list that still equals its English text
+     * is an untranslated interface string, and the test below fails on it.
+     */
+    private val technicalEnglish = setOf(
+        // Formats and values: no words at all.
+        "qg_scale_value", "qg_scale_value_applied", "qg_scene_value", "qg_fps_value",
+        "aniso_value", "installing", "storage_line", "build_label", "preset_label",
+        "left_stick_preset_row", "profile_slot", "profile_default_name", "skill_wheel_sector",
+        "patches_patch_installed", "patches_backup_line", "patch_import_summary_source",
+        "patch_import_peak_value", "patch_import_progress_unknown", "game_files_source",
+        // Proper nouns, product names and file/field identifiers.
+        "wordmark_year", "github_link", "button_style_xbox", "driver_section_adreno",
+        "driver_section_mali", "source_kind_iso", "hud_cmd", "patches_edit_present",
+        "patch_import_summary_patch", "patch_import_system_toggle",
+        // Autonyms: each language is listed in its own spelling in every build.
+        "language_name_en", "language_name_ar", "language_name_fr", "language_name_es",
+        "language_name_ru", "language_name_pt", "language_name_hi", "language_name_id",
+        // Loanwords Indonesian uses unchanged in this UI.
+        "menu", "qg_preset", "section_rendering", "hud_minimal", "hud_normal",
+        "stick_switch_manual", "source_kind_folder",
+    )
+
+    /**
+     * The folder a tag's resources live in: `values` for English and the
+     * qualifier [Localization.localeTag] names otherwise (Portuguese is
+     * `pt-rPT`, not `pt`).
+     */
+    private fun folderFor(tag: String): File {
+        val qualifier = Localization.resourceQualifier(tag)
+        return if (qualifier.isEmpty()) File(res, "values") else File(res, "values-$qualifier")
+    }
+
+    @Test
+    fun everyShippedLanguageHasAResourceFolderWithEveryString() {
+        for (tag in Localization.TAGS) {
+            val folder = folderFor(tag)
+            assertTrue("$tag has no res/${folder.name}", folder.isDirectory)
+            val translated = strings(folder)
+            val absent = base.keys.filterNot(translated::containsKey).sorted()
+            assertTrue(
+                "$tag is missing ${absent.size} strings: ${absent.take(20)}",
+                absent.isEmpty(),
+            )
+        }
+    }
+
+    @Test
+    fun theLocaleConfigListsExactlyTheLanguagesTheSelectorOffers() {
+        val config = File(res, "xml/locale_config.xml")
+        assertTrue("res/xml/locale_config.xml is missing", config.isFile)
+        val declared = Regex("""<locale[^>]*android:name="([^"]+)""")
+            .findAll(config.readText())
+            .map { it.groupValues[1] }
+            .toSet()
+        val expected = Localization.TAGS.map(Localization::localeTag).toSet()
+        assertEquals(
+            "locale_config must list the shipped languages or Android 13+ drops the choice",
+            expected,
+            declared,
+        )
+    }
+
+    @Test
+    fun indonesianHasNoUnexplainedEnglishLeft() {
+        val indonesian = strings(File(res, "values-id"))
+        val stillEnglish = indonesian
+            .filter { (name, text) -> base[name] == text }
+            .keys
+            .filterNot(technicalEnglish::contains)
+            .sorted()
+        assertTrue("untranslated Indonesian strings: $stillEnglish", stillEnglish.isEmpty())
+    }
+
+    @Test
+    fun theTechnicalAllowListOnlyNamesStringsThatStillExist() {
+        val unknown = technicalEnglish.filterNot(base::containsKey).sorted()
+        assertTrue("allow-list names strings the app no longer has: $unknown", unknown.isEmpty())
+    }
+
     @Test
     fun theScreensThisPassTouchedAreTranslatedEverywhere() {
         // The preview, the sheet's switch, frame pacing and the labels that used

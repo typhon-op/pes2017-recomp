@@ -8,7 +8,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
@@ -24,7 +23,7 @@ import kotlin.concurrent.thread
  * be written while the game's own process is up -- the title has the files
  * open, and replacing them under it is how a save is lost.
  */
-class PatchesActivity : AppCompatActivity() {
+class PatchesActivity : LocalizedActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var status: TextView

@@ -51,7 +51,7 @@ object LanguagePicker {
                 rows.addView(
                     row(activity, tag, tag == selected) { chosen ->
                         dialog.dismiss()
-                        Localization.select(prefs, chosen)
+                        Localization.select(activity, prefs, chosen)
                     },
                     LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,

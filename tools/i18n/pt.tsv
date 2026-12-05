@@ -346,7 +346,6 @@ stance_toast_defend	Comando defensivo
 skill_wheel	Roda de fintas
 skill_wheel_sector	%1$s: %2$s
 skill_wheel_sector_title	Finta para esta direção
-skill_wheel_exit	e depois empurra o stick esquerdo
 skill_sector_up_right	Cima à direita
 skill_sector_up_left	Cima à esquerda
 skill_sector_down_left	Baixo à esquerda

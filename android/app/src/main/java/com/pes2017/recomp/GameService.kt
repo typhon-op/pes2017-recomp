@@ -41,6 +41,15 @@ class GameService : Service() {
     /** Nothing binds to it; the run is reached through the app's own activity. */
     override fun onBind(intent: Intent?): IBinder? = null
 
+    /**
+     * The run's notification is a string like any other screen's, and a service
+     * has no activity context to borrow: without this it always resolved in the
+     * phone's language, never the player's choice.
+     */
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(Localization.wrap(base))
+    }
+
     override fun onCreate() {
         super.onCreate()
 

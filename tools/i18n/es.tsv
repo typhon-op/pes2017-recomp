@@ -346,7 +346,6 @@ stance_toast_defend	Mando defensivo
 skill_wheel	Rueda de recursos
 skill_wheel_sector	%1$s: %2$s
 skill_wheel_sector_title	Recurso para esta dirección
-skill_wheel_exit	luego empuja el stick izquierdo
 skill_sector_up_right	Arriba a la derecha
 skill_sector_up_left	Arriba a la izquierda
 skill_sector_down_left	Abajo a la izquierda

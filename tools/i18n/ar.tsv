@@ -346,7 +346,6 @@ stance_toast_defend	لوحة الدفاع
 skill_wheel	عجلة المهارات
 skill_wheel_sector	%1$s: %2$s
 skill_wheel_sector_title	مهارة هذا الاتجاه
-skill_wheel_exit	ثم ادفع العصا اليسرى
 skill_sector_up_right	أعلى يمينًا
 skill_sector_up_left	أعلى يسارًا
 skill_sector_down_left	أسفل يسارًا

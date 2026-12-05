@@ -11,14 +11,13 @@ import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import kotlin.math.roundToInt
 
 /**
  * The debugging captures on this phone (CAPTURE button in a match): see them, send one, save one to a
  * folder of the player's choice, delete one or all. Opened from Settings > Storage.
  */
-class CapturesActivity : AppCompatActivity() {
+class CapturesActivity : LocalizedActivity() {
 
     private lateinit var summary: TextView
     private lateinit var list: ListView

@@ -333,3 +333,83 @@ qg_scale_value_confirmed	%1$s — применено
 qg_scale_value_unavailable	%1$s запрошено — применённый масштаб неизвестен
 render_scale_confirmed	Внутренний масштаб рендеринга: %1$s — применено
 render_scale_unavailable	Внутренний масштаб рендеринга: %1$s запрошено — применённый масштаб неизвестен
+go_back	Назад
+profile_duplicate_full	Все пять сохранённых слотов заняты. Заменить %1$s копией?
+patch_import_title	Установить патч
+patch_import_heading	УСТАНОВИТЬ ПАТЧ
+patch_import_source_section	ИСТОЧНИК ПАТЧА
+patch_import_pick_hint	Выберите патч в том виде, в каком он был скачан, или папку, в которую он распакован. Источник проверяется до любой записи, и ничто не заменяется, пока не сохранена копия.
+patch_import_instructions	Пакет данных PES 2017 — это архивы .cpk и DpFileList.bin. Они могут лежать где угодно внутри архива или папки; они копируются в папку игры рядом с default.xex, заменяя одноимённые файлы так же, как это делает ручная замена, и сохраняются в dlc/SYSTEM00000000. Защищённый архив один раз спрашивает пароль, и пароль не сохраняется.
+patch_import_archive	АРХИВ ПАТЧА (.ZIP / .RAR / .7Z)
+patch_import_folder	РАСПАКОВАННАЯ ПАПКА ПАТЧА
+patch_import_multipart	ПАПКА С ЧАСТЯМИ (ЧАСТЬ 1)
+patch_import_multipart_hint	Для патча, разделённого на части: выберите папку со всеми частями и укажите часть 1. Отсутствующая часть отклоняется до чтения.
+patch_import_source_none	Источник не выбран.
+patch_import_source	Источник: %1$s
+patch_import_folder_default	папка патча
+patch_import_password_title	Пароль архива
+patch_import_password_hint	Если архив защищён, введите его пароль. Он используется только для этой установки и не сохраняется.
+patch_import_password_field	Пароль (оставьте пустым, если его нет)
+patch_import_password_use	ИСПОЛЬЗОВАТЬ ПАРОЛЬ
+patch_import_password_skip	БЕЗ ПАРОЛЯ
+patch_import_scanning	ПРОВЕРКА ИСТОЧНИКА…
+patch_import_scanning_hint	Поиск пакета данных, изменённого сохранения и файлов, которые не относятся ни к тому, ни к другому.
+patch_import_ready	ГОТОВО К УСТАНОВКЕ
+patch_import_summary_source	%1$s · %2$s
+patch_import_summary_patch	ПАТЧ · %1$s CPK · %2$s · DpFileList: %3$s
+patch_import_dp_present	есть
+patch_import_dp_missing	нет
+patch_import_skipped	ПРОПУЩЕНО · %1$d файлов, не относящихся к патчу (readme.txt, preview.png)
+patch_import_skipped_none	Ничего не пропущено.
+patch_import_warn_no_dpfilelist	В источнике нет DpFileList.bin: игра не увидит новые файлы CPK.
+patch_import_warn_no_cpk	В источнике нет файлов CPK: устанавливать нечего.
+patch_import_warn_edit	В источнике есть EDIT00000000. Здесь он не устанавливается; используйте ЗАМЕНИТЬ ИЗМЕНЁННЫЕ ДАННЫЕ в ПАТЧАХ.
+patch_import_warn_system	В источнике есть SYSTEM00000000. Это приложение никогда его не записывает.
+patch_import_warn_empty_cpk	Один CPK в источнике пуст; проверьте загрузку.
+patch_import_peak_title	МАКСИМУМ МЕСТА (НЕ ИТОГОВЫЙ РАЗМЕР)
+patch_import_peak_value	%1$s
+patch_import_peak_breakdown	Распаковка %1$s + сохраняемый пакет %2$s, плюс запас %3$s. Папка игры не записывается.
+patch_import_low_space	НЕДОСТАТОЧНО МЕСТА · свободно %1$s, в пике нужно %2$s. Освободите место и вернитесь.
+patch_import_backup_note	Установленный пакет переносится в patch-backups до установки нового, а неудачная или отменённая установка оставляет папку игры как была.
+patch_import_install	УСТАНОВИТЬ ПАТЧ
+patch_import_cancel	ОТМЕНА
+patch_import_installing	УСТАНОВКА ПАТЧА…
+patch_import_phase_extracting	Распаковка источника…
+patch_import_phase_staging	Копирование в папку игры…
+patch_import_progress	%1$s %2$s из %3$s
+patch_import_progress_unknown	%1$s %2$s
+patch_import_stopping	Остановка после текущего файла…
+patch_import_stop	СТОП
+patch_import_cancel_title	Остановить установку?
+patch_import_cancel_body	Подготовленная копия удаляется. Уже установленный патч остаётся как есть, его резервная копия не меняется.
+patch_import_cancel_keep	ПРОДОЛЖИТЬ УСТАНОВКУ
+patch_import_cancel_stop	ОСТАНОВИТЬ УСТАНОВКУ
+patch_import_result_installed	ПАТЧ УСТАНОВЛЕН
+patch_import_result_installed_body	%1$s установлен. Прежние данные — в ВОССТАНОВИТЬ ПРЕДЫДУЩИЙ ПАТЧ.
+patch_import_result_installed_body_nobackup	%1$s установлен. Прежнего пакета не было, поэтому резервная копия не понадобилась.
+patch_import_result_installed_detail	%1$s файлов CPK · %2$s
+patch_import_result_cancelled	УСТАНОВКА ОТМЕНЕНА
+patch_import_result_cancelled_body	Ничего не изменено. Источник остался там, где вы его оставили.
+patch_import_result_failed	УСТАНОВКА НЕ УДАЛАСЬ
+patch_import_result_failed_body	Импорт остановлен: %1$s
+patch_import_result_password	НУЖЕН ПАРОЛЬ
+patch_import_result_password_body	Архив защищён, и пароль его не открыл. Выберите источник снова и введите его пароль.
+patch_import_result_wrong	ЭТО НЕ ПАТЧ PES 2017
+patch_import_result_wrong_body	В этом источнике нет пакета данных PES 2017: ни файлов .cpk, ни DpFileList.bin. Проверьте, что выбран патч, а не дополнение со стадионом или табло.
+patch_import_result_corrupt	ИСТОЧНИК ПОВРЕЖДЁН
+patch_import_result_corrupt_body	Источник не удалось прочитать целиком. Проверьте загрузку или скопируйте его на телефон заново.
+patch_import_result_missing_part	НЕТ ЧАСТИ
+patch_import_result_missing_part_body	В папке источника не хватает одной из частей. Положите все части в одну папку и снова выберите часть 1.
+patch_import_result_unsupported	ИСТОЧНИК НЕ ПОДДЕРЖИВАЕТСЯ
+patch_import_result_unsupported_body	Этот архив нельзя прочитать. Используйте один .zip, .rar или .7z либо распакуйте патч в папку и выберите её.
+patch_import_result_no_game	НЕТ ПАПКИ ИГРЫ
+patch_import_result_no_game_body	Сначала выберите в ПАТЧАХ папку с default.xex, затем установите патч.
+patch_import_result_done	ГОТОВО
+patch_import_retry	ВЫБРАТЬ ДРУГОЙ ИСТОЧНИК
+patch_import_badge_installed	УСТАНОВЛЕН
+patch_import_badge_cancelled	ОТМЕНЕНО
+patch_import_badge_failed	ОШИБКА
+patch_import_kind_archive	архив
+patch_import_kind_folder	распакованная папка
+patch_import_kind_multipart	архив из частей
+patch_import_help_strip	НИЧЕГО НЕ ЗАПИСЫВАЕТСЯ ДО УСТАНОВИТЬ ПАТЧ · ОТМЕНА ОСТАВЛЯЕТ ИГРУ КАК БЫЛА

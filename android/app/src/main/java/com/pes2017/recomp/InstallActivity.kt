@@ -17,7 +17,6 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import java.io.File
 import kotlin.concurrent.thread
 
@@ -42,7 +41,7 @@ import kotlin.concurrent.thread
  *              as it stands -- but reading outside the app's own folder
  *              needs the all-files permission.
  */
-class InstallActivity : AppCompatActivity() {
+class InstallActivity : LocalizedActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var sourceText: TextView
@@ -151,8 +150,8 @@ class InstallActivity : AppCompatActivity() {
 
         // The language is the one thing this page offers before any game file
         // exists. The value shown is the language's own name, the whole card is
-        // the button, and the picker applies the choice at once -- AppCompat
-        // rebuilds this screen in it, and the saved source comes back with it.
+        // the button, and the picker saves and applies the choice at once --
+        // this screen is rebuilt in it, and the saved source comes back with it.
         languageRow.setOnClickListener {
             if (running || copying) return@setOnClickListener
             LanguagePicker.show(this, prefs)

@@ -674,7 +674,7 @@ patch_import_phase_staging	Memindahkan pack ke dlc/SYSTEM00000000…
 patch_import_progress	%1$s %2$s dari %3$s
 patch_import_progress_unknown	%1$s %2$s
 patch_import_stopping	Berhenti setelah file yang sedang ditulis…
-patch_import_stop	STOP
+patch_import_stop	BERHENTI
 patch_import_cancel_title	Hentikan pemasangan?
 patch_import_cancel_body	Salinan yang sedang disiapkan dihapus. Patch yang sudah terpasang dibiarkan seperti semula, dan cadangannya tidak diubah.
 patch_import_cancel_keep	LANJUTKAN PEMASANGAN
@@ -733,7 +733,7 @@ game_files_install	GANTI %1$d FILE
 game_files_install_none	GANTI FILE
 game_files_installing	MENGGANTI FILE GAME…
 game_files_progress	%1$d dari %2$d file
-game_files_stop	STOP
+game_files_stop	BERHENTI
 game_files_stopping	Berhenti setelah file yang sedang ditulis…
 game_files_confirm_title	Ganti %1$d file game?
 game_files_confirm_body	Ini menimpa %1$d file milik game (%2$s) di tempatnya. File tidak bisa digabung dan game bisa berhenti bekerja jika folder itu bukan untuk versi ini. Setiap file yang diganti disimpan di patch-backups/game dulu, dan default.xex tidak pernah disentuh.
@@ -742,7 +742,7 @@ game_files_confirm_negative	BATAL
 game_files_cancel_title	Hentikan penggantian?
 game_files_cancel_body	Setiap file yang sudah diganti dikembalikan dan cadangannya dihapus. Folder game tetap seperti semula.
 game_files_cancel_keep	LANJUTKAN
-game_files_cancel_stop	STOP
+game_files_cancel_stop	BERHENTI
 game_files_ok	Operasi selesai
 game_files_result_installed_body	%1$d file (%2$s) diganti di folder game. File yang digantikannya ada di patch-backups/game.
 game_files_cancelled	PENGGANTIAN DIBATALKAN
@@ -818,7 +818,7 @@ bit_dpad_left	D-Pad kiri
 bit_dpad_right	D-Pad kanan
 bit_action	Aksi
 toggle_nothing	Tidak ada (belum ditetapkan)
-toggle_sprint	Sprint: RT
+toggle_sprint	Lari cepat: RT
 toggle_jockey	Jockey: LT
 toggle_running_jockey	Jockey berlari: LT + RT
 toggle_teammate_pressure	Tekanan rekan: RB
@@ -836,10 +836,10 @@ stick_switch_hint	Stik MATCH melakukan sprint saat ibu jari mencapai tepi. Stik 
 hud_performance_title	PES 2017 ANDROID · PERFORMA
 hud_close	[▲ Tutup]
 hud_cmd	[⚡ CMD]
-capture_button	CAPTURE
-capture_stop_button	■ STOP %1$d:%2$02d
+capture_button	REKAM
+capture_stop_button	■ BERHENTI %1$d:%2$02d
 macro_record_button	REC MAKRO
-macro_stop_button	■ STOP REC
+macro_stop_button	■ HENTIKAN REKAM
 cpu_pinning	Penyematan CPU
 cpu_pinning_auto	Otomatis (disarankan)
 cpu_pinning_wide	Wide: semua core kecuali yang utama
@@ -859,70 +859,3 @@ skill_side_attack_left	Cadangan arah skill: kiri
 skill_side_attack_right	Cadangan arah skill: kanan
 qg_scale_value_applied	%1$s → %2$s
 render_scale_applied	Skala render internal: %1$s (jalankan ini menggambar %2$s)
-capture_menu	Cari status permainan
-capture_title	Cari status permainan
-capture_help	Memantau satu rentang memori permainan untuk penulisan, lalu memeringkat apa yang menulis di mana dan membaca nilai di sekitarnya. Jalankan dua kali dengan pemain menghadap arah berlawanan: float yang bergerak setengah putaran adalah arah badan.
-capture_armed_help	Pantauan sudah aktif dan pertandingan berjalan di bawahnya. Putar pemain, lalu jeda dan hentikan.
-capture_preset_heading	Kandidat arah · 256 KB
-capture_preset_player	Area pemain · 4 MB
-capture_preset_heap	Awal heap · 1 MB
-capture_preset_custom	Rentang khusus
-capture_start	Mulai memantau
-capture_stop	Hentikan dan analisis
-capture_watching	Memantau %1$s
-capture_writes	%1$d penulisan
-capture_seconds	%1$d dtk
-capture_busy	Bekerja…
-capture_preparing	Menyiapkan pantauan…
-capture_analysing	Membaca tangkapan…
-capture_custom	Rentang khusus…
-capture_custom_title	Rentang khusus
-capture_custom_help	Alamat awal di memori permainan (0x80000000 sampai 0xA0000000) dan berapa kilobyte yang dipantau.
-capture_custom_address	Alamat awal (hex)
-capture_custom_size	Ukuran dalam KB
-capture_custom_invalid	Rentang itu tidak bisa dipantau: periksa alamat dan ukurannya.
-capture_show_last	Tampilkan hasil terakhir
-capture_show_all	Tampilkan seluruh laporan
-capture_results_title	Hasil tangkapan
-capture_report_title	Laporan
-capture_results_empty	Belum ada tangkapan: siapkan satu dan hentikan dulu.
-capture_armed_toast	Memantau %1$s — mainkan, lalu jeda dan hentikan
-capture_stopped_toast	%1$d penulisan diperingkat — disimpan ke %2$s
-capture_report_failed	Laporan tidak dapat ditulis: %1$s
-capture_report_saved	Disimpan ke %1$s
-capture_auto	Mulai tangkapan otomatis
-capture_auto_detail	Mulai pada %1$s — rentang melebar sendiri bila tidak ada yang ditulis
-capture_armed_toast_auto	Memantau %1$s (otomatis) — mainkan, lalu jeda dan hentikan
-capture_mode	Mencari: %1$s
-capture_mode_orientation	arah hadap pemain
-capture_mode_possession	penguasaan bola
-capture_mode_detail	Ketuk untuk berganti antara arah hadap dan penguasaan bola
-capture_help_orientation	Satu ketukan memulai pantauan dan menutup menu ini agar pertandingan berjalan. Mainkan, putar pemain, lalu jeda dan ketuk Hentikan dan analisis: PILIHAN UTAMA menyebut kandidat arah. Bila tidak ada yang ditulis, rentang melebar sendiri.
-capture_help_possession	Satu ketukan memulai pantauan dan menutup menu ini agar pertandingan berjalan. Mainkan saat pemain Anda membawa bola, jeda dan hentikan, lalu tangkap lagi saat lawan membawanya: PILIHAN UTAMA menyebut nilai yang berubah di antara keduanya.
-capture_second	Tangkap kasus sebaliknya sekarang
-capture_second_orientation	Putar pemain ke arah berlawanan, lalu mulai
-capture_second_possession	Berikan bola ke tim lain, lalu mulai
-capture_second_generic	Lakukan hal berbeda, lalu mulai lagi
-capture_profile	Profil: %1$s
-capture_profiles_title	Profil investigasi
-capture_profiles_help	Setiap profil adalah investigasi tersimpan: memori yang dipantau dan jenis perubahan mana yang diperingkat lebih dulu. Pilih satu, atau buat sendiri; profil tersimpan dipakai ulang tanpa membangun ulang aplikasi.
-capture_profile_new	Profil investigasi baru…
-capture_profile_delete	Hapus profil ini
-capture_profile_deleted	Profil dihapus
-capture_profile_saved	Profil %1$s disimpan
-capture_new_title	Profil investigasi baru
-capture_new_help	Beri nama nilai yang Anda cari, pilih perilakunya, dan berikan alamat untuk dipantau. Tangkapan melebar melaluinya sendiri, dan laporan memeringkat apa yang berubah.
-capture_new_name	Nama
-capture_new_name_hint	stamina, kamera, pemilik bola…
-capture_new_ranges	Rentang (alamat:KB, dipisahkan ;)
-capture_new_invalid	Profil itu tidak dapat disimpan: periksa nama dan rentangnya.
-capture_save_profile	Simpan profil
-capture_mode_generic	perubahan apa pun
-capture_help_generic	Satu ketukan memulai pantauan pada profil Anda dan menutup menu ini. Mainkan, lakukan hal yang ingin diamati, lalu jeda dan ketuk Hentikan dan analisis: PILIHAN UTAMA menyebut nilai yang berubah. Jalankan dua kali dengan tindakan berbeda lalu bandingkan.
-capture_action	Yang Anda lakukan: %1$s
-capture_action_none	tidak dijelaskan
-capture_action_title	Apa yang Anda lakukan?
-capture_action_help	Opsional: sebutkan apa yang terjadi selama pantauan berjalan (berbalik, lawan mendapat bola). Ini ditulis ke laporan dan riwayat agar tangkapan berikutnya bisa dibandingkan.
-capture_action_label	Yang Anda lakukan
-capture_action_hint	berbalik…
-capture_action_save	Simpan

@@ -14,7 +14,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import java.io.File
 import kotlin.math.roundToInt
@@ -34,7 +33,7 @@ import kotlin.math.roundToInt
  * never become the active one -- not from this screen, and not from a settings
  * file written by an earlier build.
  */
-class DriverActivity : AppCompatActivity() {
+class DriverActivity : LocalizedActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var adrenoStore: DriverStore

@@ -43,7 +43,6 @@ import android.widget.SeekBar
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -64,7 +63,7 @@ import kotlin.math.roundToInt
  * the process is instant, cannot fail, and cannot crash -- and the launcher,
  * in the other process, is still there afterwards.
  */
-class GameActivity : AppCompatActivity(), NativeListener {
+class GameActivity : LocalizedActivity(), NativeListener {
 
     private lateinit var prefs: Prefs
     private lateinit var surfaceView: SurfaceView

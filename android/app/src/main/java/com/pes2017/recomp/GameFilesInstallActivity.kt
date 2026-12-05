@@ -9,7 +9,6 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
 import java.io.File
 import kotlin.concurrent.thread
 
@@ -28,7 +27,7 @@ import kotlin.concurrent.thread
  * a file. [PatchStore.replaceGameFiles] keeps every file it replaces in
  * `patch-backups/game`, and a failure or a stop puts them all back.
  */
-class GameFilesInstallActivity : AppCompatActivity() {
+class GameFilesInstallActivity : LocalizedActivity() {
 
     private enum class Step { PICK, SCANNING, SUMMARY, INSTALL, RESULT }
 

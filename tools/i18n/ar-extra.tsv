@@ -333,3 +333,83 @@ qg_scale_value_confirmed	%1$s — مُطبَّق
 qg_scale_value_unavailable	%1$s مطلوب — المقياس المطبَّق غير متاح
 render_scale_confirmed	مقياس العرض الداخلي: %1$s — مُطبَّق
 render_scale_unavailable	مقياس العرض الداخلي: %1$s مطلوب — المقياس المطبَّق غير متاح
+go_back	رجوع
+profile_duplicate_full	كل أماكن الحفظ الخمسة مستخدمة. استبدال %1$s بالنسخة المكررة؟
+patch_import_title	تثبيت patch
+patch_import_heading	تثبيت patch
+patch_import_source_section	مصدر patch
+patch_import_pick_hint	اختر patch كما نُزّل، أو المجلد الذي فُكّ ضغطه إليه. يُفحص المصدر قبل كتابة أي شيء، ولا يُستبدل شيء قبل حفظ نسخة منه.
+patch_import_instructions	حزمة بيانات PES 2017 هي أرشيفات .cpk مع DpFileList.bin. قد تكون في أي مكان داخل الأرشيف أو المجلد؛ تُنسخ إلى مجلد اللعبة بجانب default.xex فتحل محل الملفات التي تحمل الاسم نفسه كما يفعل الاستبدال اليدوي، وتُحفظ في dlc/SYSTEM00000000. الأرشيف المقفل يطلب كلمة مروره مرة واحدة، ولا تُحفظ الكلمة.
+patch_import_archive	أرشيف patch (.ZIP / .RAR / .7Z)
+patch_import_folder	مجلد patch مفكوك
+patch_import_multipart	مجلد متعدد الأجزاء (الجزء 1)
+patch_import_multipart_hint	لpatch مقسّم إلى أجزاء: اختر المجلد الذي يحوي كل الأجزاء ثم اختر الجزء 1. يُرفض أي جزء ناقص قبل قراءة أي شيء.
+patch_import_source_none	لم يُختَر أي مصدر.
+patch_import_source	المصدر: %1$s
+patch_import_folder_default	مجلد patch
+patch_import_password_title	كلمة مرور الأرشيف
+patch_import_password_hint	إن كان هذا الأرشيف مقفلًا فاكتب كلمة مروره. تُستخدم لهذا التثبيت فقط ولا تُحفظ.
+patch_import_password_field	كلمة المرور (اتركها فارغة إن لم توجد)
+patch_import_password_use	استخدام كلمة المرور
+patch_import_password_skip	بدون كلمة مرور
+patch_import_scanning	جارٍ فحص المصدر…
+patch_import_scanning_hint	البحث عن حزمة البيانات وملف الحفظ المعدّل والملفات التي لا تنتمي إلى أي منهما.
+patch_import_ready	جاهز للتثبيت
+patch_import_summary_source	%1$s · %2$s
+patch_import_summary_patch	patch · %1$s CPK · %2$s · DpFileList: %3$s
+patch_import_dp_present	موجود
+patch_import_dp_missing	مفقود
+patch_import_skipped	مُتجاهَل · %1$d ملفًا لا ينتمي إلى أي patch (readme.txt, preview.png)
+patch_import_skipped_none	لم يُتجاهل شيء.
+patch_import_warn_no_dpfilelist	لا يوجد DpFileList.bin في المصدر: لن ترى اللعبة ملفات CPK الجديدة.
+patch_import_warn_no_cpk	لا توجد ملفات CPK في المصدر: لا شيء لتثبيته.
+patch_import_warn_edit	يوجد EDIT00000000 في المصدر. لا يُثبّت هنا؛ استخدم استبدال البيانات المعدّلة في patches.
+patch_import_warn_system	يوجد SYSTEM00000000 في المصدر. لا يكتبه هذا التطبيق أبدًا.
+patch_import_warn_empty_cpk	أحد ملفات CPK في المصدر فارغ؛ تحقق من التنزيل.
+patch_import_peak_title	أقصى مساحة مطلوبة (وليست الحجم النهائي)
+patch_import_peak_value	%1$s
+patch_import_peak_breakdown	الفك %1$s + الحزمة المحفوظة %2$s، مع احتياطي %3$s. لا يُكتب مجلد اللعبة.
+patch_import_low_space	المساحة غير كافية · %1$s متاحة، و%2$s مطلوبة في الذروة. فرّغ بعض المساحة ثم عُد.
+patch_import_backup_note	تُنقل الحزمة المثبتة الآن إلى patch-backups قبل وضع الجديدة، والتثبيت الفاشل أو الملغى يترك مجلد اللعبة كما كان.
+patch_import_install	تثبيت patch
+patch_import_cancel	إلغاء
+patch_import_installing	جارٍ تثبيت patch…
+patch_import_phase_extracting	استخراج المصدر…
+patch_import_phase_staging	النسخ إلى مجلد اللعبة…
+patch_import_progress	%1$s %2$s من %3$s
+patch_import_progress_unknown	%1$s %2$s
+patch_import_stopping	التوقف بعد الملف الذي يُكتب…
+patch_import_stop	إيقاف
+patch_import_cancel_title	إيقاف التثبيت؟
+patch_import_cancel_body	تُزال النسخة المحضّرة. يبقى patch المثبت كما هو، ولا تتغير نسخته الاحتياطية.
+patch_import_cancel_keep	متابعة التثبيت
+patch_import_cancel_stop	إيقاف التثبيت
+patch_import_result_installed	تم تثبيت patch
+patch_import_result_installed_body	%1$s مثبّت. البيانات السابقة في «استعادة patch السابق».
+patch_import_result_installed_body_nobackup	%1$s مثبّت. لم تكن هناك حزمة سابقة، فلم تكن هناك حاجة إلى نسخة احتياطية.
+patch_import_result_installed_detail	%1$s ملف CPK · %2$s
+patch_import_result_cancelled	أُلغي التثبيت
+patch_import_result_cancelled_body	لم يتغيّر شيء. المصدر ما زال حيث تركته.
+patch_import_result_failed	فشل التثبيت
+patch_import_result_failed_body	توقف الاستيراد: %1$s
+patch_import_result_password	كلمة المرور مطلوبة
+patch_import_result_password_body	الأرشيف مقفل وكلمة المرور لم تفتحه. اختر المصدر مرة أخرى واكتب كلمة مروره.
+patch_import_result_wrong	ليس patch ‏PES 2017
+patch_import_result_wrong_body	هذا المصدر لا يحمل حزمة بيانات PES 2017: لا يحوي ملفات .cpk ولا DpFileList.bin. تأكد أنك اخترت patch وليس إضافة ملعب أو لوحة نتائج.
+patch_import_result_corrupt	المصدر تالف
+patch_import_result_corrupt_body	تعذّرت قراءة المصدر كاملًا. تحقق من التنزيل أو انسخه إلى الهاتف مرة أخرى.
+patch_import_result_missing_part	جزء مفقود
+patch_import_result_missing_part_body	ينقص مجلد المصدر أحد أجزائه. ضع كل الأجزاء في مجلد واحد واختر الجزء 1 مرة أخرى.
+patch_import_result_unsupported	مصدر غير مدعوم
+patch_import_result_unsupported_body	تعذّرت قراءة هذا الأرشيف. استخدم ملف .zip أو .rar أو .7z واحدًا، أو فكّ ضغط patch إلى مجلد واختره.
+patch_import_result_no_game	لا مجلد للعبة
+patch_import_result_no_game_body	اختر أولًا المجلد الذي يحوي default.xex من patches، ثم ثبّت patch.
+patch_import_result_done	تم
+patch_import_retry	اختيار مصدر آخر
+patch_import_badge_installed	مثبّت
+patch_import_badge_cancelled	ملغى
+patch_import_badge_failed	فشل
+patch_import_kind_archive	أرشيف
+patch_import_kind_folder	مجلد مفكوك
+patch_import_kind_multipart	أرشيف متعدد الأجزاء
+patch_import_help_strip	لا يُكتب شيء قبل «تثبيت patch» · الإلغاء يترك اللعبة كما كانت

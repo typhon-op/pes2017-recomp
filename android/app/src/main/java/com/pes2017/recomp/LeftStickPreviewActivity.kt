@@ -4,7 +4,6 @@ import android.os.Build
 import android.os.Bundle
 import android.view.WindowInsets
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import kotlin.math.roundToInt
 
 /**
@@ -26,7 +25,7 @@ import kotlin.math.roundToInt
  * view. There is no page-specific scale, so a stick resized in Edit Controls is
  * this size on the pitch and this size here.
  */
-class LeftStickPreviewActivity : AppCompatActivity() {
+class LeftStickPreviewActivity : LocalizedActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

@@ -9,7 +9,6 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -20,7 +19,7 @@ import androidx.core.view.WindowInsetsControllerCompat
  * is in the same place in play. The same strip as the in-match editor
  * (ControlEditPanel); every change is saved as it is made.
  */
-class ControlsEditorActivity : AppCompatActivity() {
+class ControlsEditorActivity : LocalizedActivity() {
 
     private lateinit var overlay: TouchOverlayView
     private lateinit var panel: ControlEditPanel
