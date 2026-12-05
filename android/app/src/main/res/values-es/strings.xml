@@ -880,5 +880,4 @@
     <string name="act_lt_hold">Mantener LT</string>
     <string name="act_lb_hold">Mantener LB</string>
     <string name="act_rb_hold">Mantener RB</string>
-    <string name="cpu_legacy_engine_missing">La CPU de este teléfono no tiene atomics LSE. Esta compilación no incluye el motor ARMv8.0 (libpes17_v8a.so), así que el juego no puede iniciarse; instala una compilación que lo incluya.</string>
 </resources>

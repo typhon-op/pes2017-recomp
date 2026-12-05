@@ -10,10 +10,10 @@
 #       reservation, cr). aggressive adds skip_lr/skip_msr and non-volatile/argument
 #       locals (-31%) and is only for a build whose guest code has been validated.
 #   RECOMPILE_ONLY=1   stop once ppc/ is generated and checked (step 7)
-#   PES17_LEGACY_VARIANT=1  also build the ARMv8.0-A engine as libpes17_v8a.so,
-#       for phones without LSE atomics (Helio/Mali, pre-ARMv8.2). The optimized
-#       libpes17.so is still built; the app loads the baseline one only when
-#       /proc/cpuinfo says the CPU has no atomics.
+#   The Android engine is one library for every ARM64 phone: ARMv8.0-A with the
+#   compiler's outlined atomics (CMakeLists.txt), so a core with LSE runs the LSE
+#   instruction through the dispatcher and one without runs the ldaxr/stlxr pair.
+#   Both scanners run on the built file before it is packaged.
 #   JOBS=<n>           parallel compile jobs;  CCACHE=1 uses ccache when installed
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")" && pwd); cd "$ROOT"
@@ -109,39 +109,25 @@ cmake -S . -B build-android -G Ninja -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/an
 ninja -C build-android -j"$JOBS" pes17
 ls -la build-android/libpes17.so
 
-# The compatibility engine: the same sources, ARMv8.0-A, no LSE. It is a second
-# build directory so the optimized objects are never reconfigured; the app
-# loads this library only on a CPU without atomics. Packaged side by side with
-# libpes17.so, it costs run time nothing on a phone that never loads it.
-if [ "${PES17_LEGACY_VARIANT:-0}" = 1 ]; then
-    echo "==> 9. ARMv8.0-A engine for pre-LSE CPUs (libpes17_v8a.so)"
-    cmake -S . -B build-android-v8a -G Ninja -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
-          -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DANDROID_STL=c++_shared \
-          -DPES17_DIAGNOSTICS=OFF -DPES17_USE_SDL=OFF -DCMAKE_BUILD_TYPE=Release \
-          -DPES17_ARMV80=ON -DPES17_LIB_NAME=pes17_v8a \
-          -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG" $LAUNCH >logs-cmake-v8a.txt 2>&1 \
-        || { tail -15 logs-cmake-v8a.txt; echo "cmake failed (logs-cmake-v8a.txt)"; exit 1; }
-    ninja -C build-android-v8a -j"$JOBS" pes17
-    ls -la build-android-v8a/libpes17_v8a.so
-    # This library exists for cores without LSE, so one LSE instruction left in it
-    # is the whole point missed: the phone would SIGILL on the first guest
-    # lwarx. Measured, not assumed -- the scan reads the built file, and the build
-    # stops here rather than packaging it.
-    python3 -c "import capstone, elftools" 2>/dev/null || {
-        echo "FAIL: the LSE scanner needs capstone and pyelftools:"
-        echo "      python3 -m venv /tmp/cs && /tmp/cs/bin/pip install capstone pyelftools"
-        echo "      then rerun with PYTHONPATH=/tmp/cs/lib/python3.11/site-packages"
-        echo "      libpes17_v8a.so cannot be checked for LSE, so it is not packaged."
-        exit 1
-    }
-    python3 tools/find_lse_instructions.py --expect-none build-android-v8a/libpes17_v8a.so \
-        || { echo "FAIL: libpes17_v8a.so contains ARMv8.2 LSE instructions (count above)."; exit 1; }
-fi
+# The engine is one library, and it is not trusted on its flags. These two
+# scanners read the file that was built: any LSE instruction outside a
+# compiler-rt outlined-atomic helper behind the dispatched byte, any MTE
+# instruction (a core without memory tagging executes one as SIGILL), and the
+# build stops here instead of packaging it.
+echo "==> 9. instruction compatibility gates (the built library, not the flags)"
+python3 -c "import capstone, elftools" 2>/dev/null || {
+    echo "FAIL: the scanners need capstone and pyelftools:"
+    echo "      python3 -m venv /tmp/cs && /tmp/cs/bin/pip install capstone pyelftools"
+    echo "      then rerun with PYTHONPATH=/tmp/cs/lib/python3.11/site-packages"
+    echo "      libpes17.so cannot be checked, so it is not packaged."
+    exit 1
+}
+python3 tools/find_mte_instructions.py --expect-none build-android/libpes17.so \
+    || { echo "FAIL: libpes17.so contains an MTE instruction with no HWCAP2_MTE check"
+         echo "      (count above). The NDK's prebuilt libunwind is what carries it:"
+         echo "      ANDROID_NDK_HOME=$ANDROID_NDK_HOME tools/build_libunwind.sh"
+         echo "      rebuilds it with the capability guard, then build again."
+         exit 1; }
+python3 tools/find_lse_instructions.py --require-dispatch build-android/libpes17.so \
+    || { echo "FAIL: libpes17.so has LSE outside a runtime-dispatched helper."; exit 1; }
 tools/verify_android_libs.sh build-android/libpes17.so
-if [ -f build-android-v8a/libpes17_v8a.so ]; then
-    tools/verify_android_libs.sh build-android-v8a/libpes17_v8a.so
-else
-    echo "note: this build has no libpes17_v8a.so, so the apk it makes stops on a"
-    echo "      phone without LSE atomics (cpu_legacy_engine_missing). Rerun with"
-    echo "      PES17_LEGACY_VARIANT=1 (and -PprebuiltNative) to package both engines."
-fi

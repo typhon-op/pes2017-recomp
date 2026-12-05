@@ -14,9 +14,16 @@ while IFS= read -r alignment; do
 done < <("$readelf" -lW "$lib" | awk '$1 == "LOAD" { print $NF }')
 $saw || { echo "FAIL: no LOAD segments in $lib"; exit 1; }
 echo "ok: $(basename "$lib") LOAD segments are 16 KB aligned"
-# No ARMv8.0-only outline atomics should be left when built for ARMv8.2.
-if "$readelf" -sW "$lib" | grep -q '__aarch64_\(cas\|ldadd\|swp\|ldset\|ldclr\)'; then
-    echo "note: $(basename "$lib") still calls outline-atomics helpers (built without PES_ARMV82?)"
+# One engine, ARMv8.0 baseline with outlined atomics: the atomic helpers are
+# expected here, and tools/find_lse_instructions.py --require-dispatch checks
+# that each one dispatches at run time instead of assuming LSE.
+# `grep -q` would close the pipe early and, under `set -o pipefail`, report the
+# readelf SIGPIPE instead of a match -- collect the names first.
+helpers=$("$readelf" -sW "$lib" | grep -oE '__aarch64_(cas|ldadd|swp|ldset|ldclr|ldeor|ldand|ldmin|ldmax)[[:alnum:]_]*' | sort -u | sed 's/^__aarch64_//' | tr '\n' ' ' || true)  # grep exits 1 when a stripped file has none
+if [ -n "$helpers" ]; then
+    echo "ok: $(basename "$lib") calls the outlined-atomic helpers (LSE chosen at run time): ${helpers% }"
+else
+    echo "note: $(basename "$lib") has no outlined-atomic helper symbols (stripped? run this on the unstripped build)"
 fi
 if [ -n "${2:-}" ]; then
     zipalign=$(ls -d "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/build-tools/*/zipalign 2>/dev/null | tail -1)

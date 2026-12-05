@@ -960,5 +960,4 @@
     <string name="act_lt_hold">LT होल्ड</string>
     <string name="act_lb_hold">LB होल्ड</string>
     <string name="act_rb_hold">RB होल्ड</string>
-    <string name="cpu_legacy_engine_missing">इस फ़ोन के CPU में LSE atomics नहीं हैं। इस बिल्ड में ARMv8.0 इंजन (libpes17_v8a.so) नहीं है, इसलिए गेम शुरू नहीं हो सकता; ऐसा बिल्ड इंस्टॉल करें जिसमें यह शामिल हो।</string>
 </resources>

@@ -880,5 +880,4 @@
     <string name="act_lt_hold">استمرار LT</string>
     <string name="act_lb_hold">استمرار LB</string>
     <string name="act_rb_hold">استمرار RB</string>
-    <string name="cpu_legacy_engine_missing">لا يدعم معالج هذا الهاتف عمليات LSE الذرية. لا تتضمن هذه النسخة محرك ARMv8.0 (libpes17_v8a.so)، لذا لا يمكن تشغيل اللعبة؛ ثبّت نسخة تتضمنه.</string>
 </resources>

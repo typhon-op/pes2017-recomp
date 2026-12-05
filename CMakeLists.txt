@@ -1,38 +1,26 @@
 cmake_minimum_required(VERSION 3.20)
 project(pes2017recomp CXX)
 
-# ARMv8.2-A baseline for the phone build: with it the guest's lwarx/stwcx.
-# (std::atomic CAS) become one LSE instruction (casal/ldaddal) instead of the
-# ldaxr/stlxr pair, and fp16/dotprod are available. Every phone since the
-# Snapdragon 845 / Cortex-A75 has it; the app checks /proc/cpuinfo before loading
-# (NativeBridge.kt) and loads the ARMv8.0 build below on the ones that do not.
-# This option is what puts LSE in the optimized library, and that is the point of
-# it -- 4,973 LSE instructions in the 2026-12-04 engine, measured with
-# tools/find_lse_instructions.py.
-option(PES_ARMV82 "Build for ARMv8.2-A (LSE atomics, fp16, dotprod) on Android" ON)
-# The compatibility build: ARMv8.0-A, no LSE. On a pre-LSE core (Helio/Mali
-# phones before ARMv8.2) every guest lwarx/stwcx. would otherwise be an LSE
-# instruction the CPU cannot execute. The same sources build into a second
-# library named pes17_v8a, which the app loads only on a CPU /proc/cpuinfo says
-# has no atomics; the optimized library is what every other phone loads, so
-# nothing about the Snapdragon path changes. Build it with
-#   -DPES17_ARMV80=ON -DPES17_LIB_NAME=pes17_v8a
-# (build.sh does this in a second build directory: PES17_LEGACY_VARIANT=1).
-option(PES17_ARMV80 "Build for ARMv8.0-A (no LSE/fp16/dotprod), for pre-ARMv8.2 cores" OFF)
-set(PES17_LIB_NAME "pes17" CACHE STRING "Output name of the Android library (pes17, or pes17_v8a for the ARMv8.0 build)")
-if(ANDROID AND PES17_ARMV80)
-    # -march=armv8-a is the baseline that has no LSE, and -mno-outline-atomics keeps
-    # clang from replacing each atomic with a call to the NDK's __aarch64_* helpers
-    # (whose LSE-bodied variants are LSE inside this library, even if the core never
-    # reaches them). Both are needed: the first alone still permits the helpers.
-    # What is left is the plain ldaxr/stlxr pair. The build is not trusted on this
-    # flag alone -- build.sh runs the scanner on the library and stops if it finds
-    # one LSE instruction (tools/find_lse_instructions.py --expect-none).
-    string(APPEND CMAKE_C_FLAGS " -march=armv8-a -mno-outline-atomics")
-    string(APPEND CMAKE_CXX_FLAGS " -march=armv8-a -mno-outline-atomics")
-elseif(ANDROID AND PES_ARMV82)
-    string(APPEND CMAKE_C_FLAGS " -march=armv8.2-a+fp16+dotprod")
-    string(APPEND CMAKE_CXX_FLAGS " -march=armv8.2-a+fp16+dotprod")
+# ARMv8.0-A baseline for the phone build, with the compiler's outlined atomics
+# left on. One engine serves every ARM64 phone: an ARMv8.0 binary loads on every
+# ARMv8.0+ core, and clang turns each atomic into a call to compiler-rt's
+# __aarch64_* helper. That helper reads __aarch64_have_lse_atomics -- one byte
+# set at load time from getauxval(AT_HWCAP) & HWCAP_ATOMICS -- and takes the LSE
+# instruction (casal/ldaddal/...) on a core that has it, or the ldaxr/stlxr pair
+# on one that does not. So a Snapdragon still executes LSE, an older core still
+# runs, and nothing at start-up has to decide which engine to load
+# (NativeBridge.load -> System.loadLibrary("pes17")).
+# Measured on the 2026-12-04 engine: LSE was the only above-baseline feature it
+# used -- 4,976 LSE instructions and no fp16, dot product, CRC, crypto, SVE,
+# i8mm, bf16, LS64 or ldapr -- so this baseline gives up nothing else. PAC/BTI
+# are in HINT space and execute as NOPs on cores that predate them.
+# The build is not trusted on the flag alone: build.sh runs both scanners on the
+# library that was built (tools/find_lse_instructions.py, which allows LSE only
+# inside a verified dispatch helper, and tools/find_mte_instructions.py) and
+# stops on an instruction a target core cannot execute.
+if(ANDROID)
+    string(APPEND CMAKE_C_FLAGS " -march=armv8-a -moutline-atomics")
+    string(APPEND CMAKE_CXX_FLAGS " -march=armv8-a -moutline-atomics")
 endif()
 
 set(CMAKE_CXX_STANDARD 20)
@@ -192,11 +180,24 @@ else()
         ${PES17_ONLINE_SOURCES}
         "${PES17_PPC_DIR}/stubs_generated.cpp")
 endif()
-# The output name alone changes: every target, definition and include below
-# still belongs to `pes17`, so the ARMv8.0 build is the same target in another
-# build directory, written as libpes17_v8a.so.
+# libpes17.so is the one engine, for every ARM64 phone (see the baseline at the
+# top of this file); there is no second variant to name differently.
 if(ANDROID)
-    set_target_properties(pes17 PROPERTIES OUTPUT_NAME "${PES17_LIB_NAME}")
+    set_target_properties(pes17 PROPERTIES OUTPUT_NAME "pes17")
+endif()
+# Drop functions the archive supplies but nothing reaches (the NDK's toolchain
+# already passes --gc-sections; this keeps it explicit for other toolchains).
+# It does not remove everything: DwarfInstructions::stepWithDwarf in the
+# toolchain's libunwind.a is reachable from C++ exception unwinding
+# (_Unwind_Resume -> unwind_phase2 -> __unw_step_stage2), and its stage-2 path
+# assembles an MTE `stg` loop (libunwind/src/DwarfInstructions.hpp). A core
+# without memory tagging executes `stg` as SIGILL, so the fix is the capability
+# guard that tools/build_libunwind.sh puts in that condition --
+# `&& hasMemoryTagging()`, getauxval(AT_HWCAP2) & HWCAP2_MTE -- not the linker.
+# build.sh verifies the result on the built library with
+# tools/find_mte_instructions.py --expect-none.
+if(ANDROID)
+    target_link_options(pes17 PRIVATE -Wl,--gc-sections)
 endif()
 target_link_libraries(pes17 PRIVATE ppc_recomp)
 # ppc_recomp_shared.h declares a function taking uint8_t before every includer has <cstdint>.

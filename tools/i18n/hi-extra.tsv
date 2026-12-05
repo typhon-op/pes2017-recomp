@@ -14,7 +14,6 @@ act_rt_hold	RT होल्ड
 act_lt_hold	LT होल्ड
 act_lb_hold	LB होल्ड
 act_rb_hold	RB होल्ड
-cpu_legacy_engine_missing	इस फ़ोन के CPU में LSE atomics नहीं हैं। इस बिल्ड में ARMv8.0 इंजन (libpes17_v8a.so) नहीं है, इसलिए गेम शुरू नहीं हो सकता; ऐसा बिल्ड इंस्टॉल करें जिसमें यह शामिल हो।
 qg_scale_value_confirmed	%1$s — लागू
 qg_scale_value_unavailable	%1$s अनुरोधित — लागू स्केल उपलब्ध नहीं
 render_scale_confirmed	आंतरिक रेंडर स्केल: %1$s — लागू

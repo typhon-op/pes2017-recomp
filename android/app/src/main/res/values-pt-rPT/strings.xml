@@ -880,5 +880,4 @@
     <string name="act_lt_hold">Manter LT</string>
     <string name="act_lb_hold">Manter LB</string>
     <string name="act_rb_hold">Manter RB</string>
-    <string name="cpu_legacy_engine_missing">O CPU deste telemóvel não tem atomics LSE. Esta compilação não inclui o motor ARMv8.0 (libpes17_v8a.so), por isso o jogo não pode arrancar; instale uma compilação que o inclua.</string>
 </resources>

@@ -1027,5 +1027,4 @@
     <string name="act_lt_hold">Tahan LT</string>
     <string name="act_lb_hold">Tahan LB</string>
     <string name="act_rb_hold">Tahan RB</string>
-    <string name="cpu_legacy_engine_missing">CPU ponsel ini tidak memiliki atomics LSE. Build ini tidak menyertakan mesin ARMv8.0 (libpes17_v8a.so), sehingga game tidak dapat dimulai; pasang build yang menyertakannya.</string>
 </resources>

@@ -347,6 +347,15 @@ void platform::SetThreadAffinity(ThreadAffinityRole role)
 // dladdr turns an address into a library and a symbol where there is one,
 // which is enough to tell "crashed in the driver" from "crashed in the
 // recompiled code" -- the two that matter here.
+//
+// The unwinder is a diagnostics-only dependency: `unw_step` is the only thing
+// that pulls libunwind's DWARF stepper into the link, and that stepper is the
+// only place in the engine with an MTE `stg` (aarch64
+// DwarfInstructions::stepWithDwarf). The shipped engine (PES17_DIAGNOSTICS=0)
+// therefore keeps the module attribution below instead of the full walk, which
+// also keeps the engine free of memory-tagging instructions. A diagnostics
+// build keeps the whole backtrace.
+#if PES17_DIAGNOSTICS
 #include <unwind.h>
 
 namespace
@@ -396,6 +405,37 @@ void platform::PrintBacktrace(const char* why)
     std::fprintf(stderr, "%s --------------------------------\n", tag);
     std::fflush(stderr);
 }
+#else  // PES17_DIAGNOSTICS
+void platform::PrintBacktrace(const char* why)
+{
+    // No unwinder here: one frame, named the same way, so a fault still says
+    // which library it is in. `+0x...` offsets in libpes17.so resolve against
+    // the unstripped build exactly as the full walk's did.
+    const bool fault = std::strstr(why, "fault") || std::strstr(why, "crash") || std::strstr(why, "abort") ||
+                       std::strstr(why, "BugCheck") || std::strstr(why, "caller") || std::strstr(why, "indirect");
+    const char* tag = fault ? "[E]" : "[T]";
+    void* const frame = __builtin_return_address(0);
+    std::fprintf(stderr, "\n%s ---- %s ----\n", tag, why);
+    Dl_info info{};
+    if (frame && dladdr(frame, &info) && info.dli_fname)
+    {
+        const char* file = std::strrchr(info.dli_fname, '/');
+        file = file ? file + 1 : info.dli_fname;
+        if (info.dli_sname)
+            std::fprintf(stderr, "%s  #00 %s+0x%zx (%s)\n", tag, info.dli_sname,
+                         size_t(uintptr_t(frame) - uintptr_t(info.dli_saddr)), file);
+        else
+            std::fprintf(stderr, "%s  #00 %s+0x%zx\n", tag, file,
+                         size_t(uintptr_t(frame) - uintptr_t(info.dli_fbase)));
+    }
+    else
+    {
+        std::fprintf(stderr, "%s  #00 %p\n", tag, frame);
+    }
+    std::fprintf(stderr, "%s --------------------------------\n", tag);
+    std::fflush(stderr);
+}
+#endif  // PES17_DIAGNOSTICS
 #else
 void platform::PrintBacktrace(const char* why)
 {

@@ -1131,5 +1131,4 @@
     <string name="act_lt_hold">LT Hold</string>
     <string name="act_lb_hold">LB Hold</string>
     <string name="act_rb_hold">RB Hold</string>
-    <string name="cpu_legacy_engine_missing">This phone\'s CPU has no LSE atomics. This build has no ARMv8.0 engine (libpes17_v8a.so), so the game cannot start; install a build that includes it.</string>
 </resources>

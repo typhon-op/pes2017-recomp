@@ -407,7 +407,6 @@ act_rt_hold	Mantener RT
 act_lt_hold	Mantener LT
 act_lb_hold	Mantener LB
 act_rb_hold	Mantener RB
-cpu_legacy_engine_missing	La CPU de este teléfono no tiene atomics LSE. Esta compilación no incluye el motor ARMv8.0 (libpes17_v8a.so), así que el juego no puede iniciarse; instala una compilación que lo incluya.
 qg_scale_value_confirmed	%1$s — aplicado
 qg_scale_value_unavailable	%1$s solicitado — escala aplicada no disponible
 render_scale_confirmed	Escala de renderizado interna: %1$s — aplicado

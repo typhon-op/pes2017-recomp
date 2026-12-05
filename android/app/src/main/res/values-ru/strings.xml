@@ -880,5 +880,4 @@
     <string name="act_lt_hold">Удержание LT</string>
     <string name="act_lb_hold">Удержание LB</string>
     <string name="act_rb_hold">Удержание RB</string>
-    <string name="cpu_legacy_engine_missing">В процессоре этого телефона нет LSE-атомиков. В этой сборке нет движка ARMv8.0 (libpes17_v8a.so), поэтому игра не запустится; установите сборку с ним.</string>
 </resources>
