@@ -10,14 +10,18 @@ package com.pes2017.recomp
  * out for the screen asking for it, and every position is a fraction of that
  * screen already.
  *
- * Two deliberate differences from the exported file:
+ * Deliberate differences from the exported file:
  *
  *  - the pass button's down swipe is the player switch (LB alone), so a swipe
  *    starts no pass; the exported file still carried the one-two on it, which
  *    the double tap of the button itself also plays;
+ *  - the pass button's left swipe holds R2 through the drag (`"h": true`) and
+ *    sends no pass, the reference pad's close-control touch;
  *  - the ATTACK / DEFENSE pair is `ALWAYS` rather than `MATCH`, because the
  *    mentality buttons are part of the pad and must not vanish when the engine
- *    names a menu.
+ *    names a menu;
+ *  - CALL is on the match pad: two R2 presses 250 ms apart, for Become a
+ *    Legend's call for the ball.
  */
 internal object BuiltinLayout {
 
@@ -29,8 +33,8 @@ internal object BuiltinLayout {
     { "id": "stick", "x": 0.10145379602909088, "y": 0.765017569065094, "size": 127.84000396728516, "alpha": 0.4000000059604645, "visible": true, "toggle": false, "when": "ALWAYS", "role": "NONE", "label": "LS" },
     { "id": "stick_mode", "x": 0.11354581266641617, "y": 0.4809688627719879, "size": 64, "alpha": 0.550000011920929, "visible": true, "toggle": false, "when": "ALWAYS", "role": "NONE", "label": "MODE" },
     { "id": "a", "x": 0.8685259222984314, "y": 0.8598616123199463, "size": 64, "alpha": 0.44999998807907104, "visible": true, "toggle": false, "when": "ALWAYS", "role": "PASS", "label": "A", "sub": "PASS", "sub2": "PRESS",
-      "swipes": [4096, 0, 4096, 4096, 0],
-      "swipeActions": [ { "b": 4096, "m": "LB" }, { "b": 0, "m": "LB" }, { "b": 4096, "m": "RB" }, { "b": 4096, "m": "RT" } ] },
+      "swipes": [4096, 0, 0, 4096, 0],
+      "swipeActions": [ { "b": 4096, "m": "LB" }, { "b": 0, "m": "LB" }, { "b": 0, "m": "RT", "h": true }, { "b": 4096, "m": "RT" } ] },
     { "id": "b", "x": 0.9426294565200806, "y": 0.7145328521728516, "size": 64, "alpha": 0.44999998807907104, "visible": true, "toggle": false, "when": "ALWAYS", "role": "CROSS", "label": "B", "sub": "CROSS", "sub2": "TEAM",
       "swipes": [8192, 8192, 8192, 8192, 0],
       "swipeActions": [ { "b": 8192, "m": "LB" }, { "b": 8192, "d": true }, { "b": 8192, "m": "LT" }, { "b": 8192, "m": "RT" } ] },
@@ -71,6 +75,7 @@ internal object BuiltinLayout {
     { "id": "c10", "x": 0.7128007411956787, "y": 0.15570934116840363, "size": 48, "alpha": 0.4000000059604645, "visible": false, "toggle": false, "when": "ALWAYS", "role": "NONE", "label": "C10" },
     { "id": "jockey", "x": 0.21035856008529663, "y": 0.19723182916641235, "size": 56, "alpha": 0.44999998807907104, "visible": false, "toggle": true, "when": "ALWAYS", "role": "JOCKEY", "label": "JCK" },
     { "id": "controll", "x": 0.9320709109306335, "y": 0.23514379560947418, "size": 56, "alpha": 0.44999998807907104, "visible": false, "toggle": true, "when": "MATCH", "role": "NONE", "label": "Controll" },
+    { "id": "call", "x": 0.716, "y": 0.565, "size": 64, "alpha": 0.45, "visible": true, "toggle": false, "when": "MATCH", "role": "NONE", "label": "CALL" },
     { "id": "tg1", "x": 0.07171314209699631, "y": 0.38927334547042847, "size": 52, "alpha": 0.4000000059604645, "visible": false, "toggle": false, "when": "ALWAYS", "role": "NONE", "label": "TG1" },
     { "id": "tg2", "x": 0.14342628419399261, "y": 0.38927334547042847, "size": 52, "alpha": 0.4000000059604645, "visible": false, "toggle": false, "when": "ALWAYS", "role": "NONE", "label": "TG2" },
     { "id": "tg3", "x": 0.21513943374156952, "y": 0.38927334547042847, "size": 52, "alpha": 0.4000000059604645, "visible": false, "toggle": false, "when": "ALWAYS", "role": "NONE", "label": "TG3" },

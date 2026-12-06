@@ -13,8 +13,17 @@ package com.pes2017.recomp
  */
 object GraphicsOptions {
 
-    /** Internal resolution, PES17_SCALE: the console's frame, twice it, three times it. */
-    val INTERNAL_SCALE = intArrayOf(1, 2, 3)
+    /**
+     * Internal resolution, PES17_SCALE, in percent: half the console's frame up
+     * to three times it, in quarter steps. The runtime reads the value as the
+     * multiplier (50 is 0.5x), so a hundredth keeps every step exact and lets
+     * the labels be made from the same number the renderer is handed.
+     *
+     * 0.5x and 1.5x are the two scales whose match view comes out black (the
+     * runtime snaps them to the next quarter step and reports what it applied),
+     * and the page says so beside the value.
+     */
+    val INTERNAL_SCALE = intArrayOf(50, 75, 100, 125, 150, 175, 200, 300)
 
     /** Scene resolution, PES17_SCENE_SCALE: the four sizes Build 24 offered. */
     val SCENE_PERCENT = intArrayOf(50, 60, 75, 100)
@@ -44,12 +53,27 @@ object GraphicsOptions {
         options.firstOrNull { it >= value } ?: options.last()
 
     /**
-     * Whether the scene's drawn size can be chosen at all: the runtime reads PES17_SCENE_SCALE
-     * and PES17_HEAT_SCALE only at 1x internal resolution. At 2x and 3x the multiplier sets the
-     * scene's size itself (runtime/gpu/vulkan/renderer.cpp), so the quality slider and the heat
-     * rule are inert there and both pages disable them rather than let them look live.
+     * How an internal-resolution option reads: "0.5x", "0.75x", "1x", "1.25x",
+     * "1.5x", "1.75x", "2x", "3x". The scale is stored in percent, so the
+     * fraction is the number itself, never a rounded float.
      */
-    fun sceneScaleApplies(renderScale: Int): Boolean = renderScale <= 1
+    fun scaleLabel(percent: Int): String {
+        if (percent % 100 == 0) return "${percent / 100}x"
+        val whole = percent / 100
+        val fraction = percent % 100
+        val digits = if (fraction % 10 == 0) "${fraction / 10}" else String.format("%02d", fraction)
+        return "$whole.$digits" + "x"
+    }
+
+    /**
+     * Whether the scene's drawn size and the heat rule can be chosen at all.
+     *
+     * They apply at every internal scale: the multiplier and the scene share
+     * multiply (a 0.75x scene at 1.5x draws at 1.125x the title's frame), so
+     * "lower the picture" works the same below, at and above native resolution.
+     * The runtime combines the two factors (runtime/gpu/vulkan/renderer_state.h).
+     */
+    fun sceneScaleApplies(renderScale: Int): Boolean = renderScale > 0
 
     /**
      * One press further along [options], wrapping at both ends: a step of 1 from

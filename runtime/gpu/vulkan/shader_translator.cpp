@@ -34,7 +34,7 @@ namespace
     class Translator
     {
     public:
-        Translator(shader::Type type, const uint32_t* words, size_t count, uint32_t scale)
+        Translator(shader::Type type, const uint32_t* words, size_t count, float scale)
             : m_type(type), m_words(words), m_count(count), m_scale(scale) {}
 
         shader::Translation Run();
@@ -112,7 +112,7 @@ namespace
         size_t m_count;
         // How many times wider and taller than the title's the render targets
         // are (bindings::kScaledPushOffset).
-        uint32_t m_scale;
+        float m_scale;
 
         Module m_module;
         shader::Translation m_result;
@@ -2476,7 +2476,7 @@ namespace
 }
 
 shader::Translation shader::Translate(Type type, const uint32_t* words, size_t count,
-                                      uint32_t scale)
+                                      float scale)
 {
     Translator translator(type, words, count, scale);
     return translator.Run();

@@ -273,7 +273,11 @@ namespace vk::renderer::detail
         // and a Resolved's sizes, and every rectangle worked out from the
         // registers, stay the title's, and are multiplied where they are
         // handed to Vulkan (Scaled).
-        uint32_t scale = 1;
+        float scale = 1.0f;
+        // What was asked for before the device's image limit and the black-view
+        // guard moved it, for the app's scale report (nativeScaleReport).
+        float scaleAsked = 1.0f;
+        uint32_t scaleReportWidth = 1280, scaleReportHeight = 720;
         // PES17_SCENE_SCALE (0.5-1): the full-frame surfaces are drawn this much
         // smaller each way and everything that reads them follows; the present
         // stretches the frame back. Only with scale 1.
@@ -616,8 +620,8 @@ namespace vk::renderer::detail
     // only for full-frame surfaces).
     inline int32_t HostCoord(int32_t guest, float scale = 1.0f)
     {
-        return scale == 1.0f ? guest * int32_t(g.scale)
-                             : int32_t(std::lround(double(guest) * scale)) * int32_t(g.scale);
+        if (scale == 1.0f && g.scale == 1.0f) return guest;
+        return int32_t(std::lround(double(guest) * scale * double(g.scale)));
     }
     inline uint32_t HostOf(uint32_t guest, float scale = 1.0f)
     {
@@ -640,7 +644,9 @@ namespace vk::renderer::detail
     // effect buffers and kit compositions keep their sizes.
     inline float SceneScaleFor(uint32_t width)
     {
-        return (g.scale == 1 && width >= 1152) ? g.sceneScale : 1.0f;
+        // At every internal scale: the multiplier and the scene size multiply,
+        // so the heat rule lowers the picture at 2x and 3x exactly as below 1x.
+        return width >= 1152 ? g.sceneScale : 1.0f;
     }
 
     inline uint32_t FindMemory(uint32_t allowed, VkMemoryPropertyFlags want)

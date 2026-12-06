@@ -366,7 +366,7 @@ namespace vk::renderer::detail
                 if (ids[slot])
                 {
                     // Only a copy whose image is not the title's size.
-                    if (g.scale > 1 || newest->scale != 1.0f) scaled |= 1u << slot;
+                    if (g.scale != 1.0f || newest->scale != 1.0f) scaled |= 1u << slot;
                     if (g.drawRecord) NoteDrawTexture(slot, fetch, ids[slot], true);
                     continue;
                 }

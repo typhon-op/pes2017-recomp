@@ -210,14 +210,18 @@ A resolve does not end the submission unless the slot's arena share is half used
 
 ## Resolution scale
 
-`PES17_SCALE=2` or `3`, read once at start-up, makes every EDRAM surface, every
-resolve copy and the present images that many times wider and taller. The
-title is not told. A `Target`'s and a `Resolved`'s sizes, the keys, and every
+`PES17_SCALE=0.5` to `3`, in quarter steps and read once at start-up, makes
+every EDRAM surface, every resolve copy and the present images that many times
+wider and taller. The title is not told. Two steps are drawn a quarter higher:
+0.5x becomes 0.75x and 1.5x becomes 1.25x, because their match view comes out
+black, and the app reports requested versus applied beside the option.
+`PES17_SCENE_SCALE` and `PES17_HEAT_SCALE` multiply with it at every scale,
+including 2x and 3x. A `Target`'s and a `Resolved`'s sizes, the keys, and every
 rectangle worked out from the registers stay in the title's pixels, and are
 multiplied where they are handed to Vulkan: image extents, render areas,
 viewport and scissor, and the regions of resolves, copies and blits. So the
-frame is still "a colour resolve of 1280x720". The scale is lowered until
-4096 of the title's pixels fit one of the device's images.
+frame is still "a colour resolve of 1280x720". The scale is lowered a quarter step at a time until 4096 of the title's pixels
+fit one of the device's images.
 
 The scale is a whole number, so the title's scissors and resolve rectangles
 land on pixel boundaries, and it applies to every surface, since the passes

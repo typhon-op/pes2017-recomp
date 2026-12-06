@@ -24,6 +24,11 @@ namespace vk::renderer
     // thread; the dynamic scene scale (PES17_DYNAMIC_SCALE) reads it at the next frame.
     void SetThermalStatus(int status);
 
+    // What the renderer is drawing at, for the app's scale report: {
+    // requested percent, applied percent, presented width, presented height }.
+    // False before the renderer is ready, so the page can say "not reported yet".
+    bool ScaleReport(float out[4]);
+
     // The name a shader goes by here: FNV-1a over its microcode dwords, as the
     // command stream loads them.
     inline uint64_t ShaderHash(const uint32_t* code, size_t words)

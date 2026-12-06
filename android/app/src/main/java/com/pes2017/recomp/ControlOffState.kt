@@ -62,9 +62,10 @@ object ControlOffState {
      * Whether this control should carry the resting glow: a toggle, tactical
      * button or switch that is switched off right now.
      *
-     * A latch that is engaged turns it off, so does mode 2 on the switch, and so
-     * does the editor -- the glow says "this is off", which is play's question,
-     * not the editor's.
+     * A latch that is engaged turns it off, and so does the editor -- the glow
+     * says "this is off", which is play's question, not the editor's. The
+     * two-stage switch is the exception: it keeps a light in both positions
+     * (red on MATCH, green on MENU), which the overlay draws itself.
      */
     fun showsRestGlow(kind: ControlKind, engaged: Boolean, editing: Boolean): Boolean =
         kind in RESTING_KINDS && !engaged && !editing

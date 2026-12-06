@@ -61,14 +61,19 @@ class Prefs(context: Context) {
         set(value) = store.edit().putFloat(KEY_RESOLUTION, value.coerceIn(0.35f, 1.0f)).apply()
 
     /**
-     * Internal Vulkan render scale multiplier (PES17_SCALE):
-     * 1 = 1x native base dimensions, 2 = 2x multiplier, 3 = 3x multiplier.
+     * Internal Vulkan render scale (PES17_SCALE), in percent: 50 is 0.5x the
+     * console's 1280x720, 100 is native, 300 is 3x. Quarter steps are kept as
+     * whole hundredths so the UI, the setting and the runtime's float agree.
+     *
+     * A stored 1, 2 or 3 is an older build's multiplier and is read as 100, 200
+     * or 300, so an update keeps the scale the player had chosen.
      */
     var renderScale: Int
-        get() = GraphicsOptions.normalize(
-            GraphicsOptions.INTERNAL_SCALE,
-            store.getInt(KEY_RENDER_SCALE, 1).coerceIn(1, 3),
-        )
+        get() {
+            val stored = store.getInt(KEY_RENDER_SCALE, 0)
+            val percent = if (stored in 1..3) stored * 100 else if (stored <= 0) 100 else stored
+            return GraphicsOptions.normalize(GraphicsOptions.INTERNAL_SCALE, percent)
+        }
         set(value) = store.edit()
             .putInt(KEY_RENDER_SCALE, GraphicsOptions.normalize(GraphicsOptions.INTERNAL_SCALE, value))
             .apply()
@@ -139,7 +144,11 @@ class Prefs(context: Context) {
      * restores the player's own value instead of leaving the lowest one behind.
      */
     var renderScaleBeforePin: Int
-        get() = store.getInt(KEY_RENDER_SCALE_BEFORE, 0)
+        get() {
+            val stored = store.getInt(KEY_RENDER_SCALE_BEFORE, 0)
+            // An older build's 1/2/3 multiplier is a percentage now.
+            return if (stored in 1..3) stored * 100 else stored
+        }
         set(value) = store.edit().putInt(KEY_RENDER_SCALE_BEFORE, value).apply()
 
     /** Bug-hunting experiments (Settings > Experiments); each is sent to the runtime at the next start. */
@@ -190,6 +199,16 @@ class Prefs(context: Context) {
     var widescreen: Boolean
         get() = store.getBoolean(KEY_WIDESCREEN, true)
         set(value) = store.edit().putBoolean(KEY_WIDESCREEN, value).apply()
+
+    /**
+     * Stretch to Screen: fill a screen whose shape is not 16:9 by stretching the
+     * finished picture, instead of keeping black bars that preserve its shape.
+     * The cameras, the gameplay and the touch controls are untouched; only the
+     * surface size the compositor stretches changes (SurfaceSizing).
+     */
+    var stretchToScreen: Boolean
+        get() = store.getBoolean(KEY_STRETCH_TO_SCREEN, false)
+        set(value) = store.edit().putBoolean(KEY_STRETCH_TO_SCREEN, value).apply()
 
     /**
      * Frames a second the match is limited to (PES17_FPS_LIMIT), for heat and battery: 30 to 60
@@ -825,6 +844,7 @@ class Prefs(context: Context) {
         private const val KEY_CAP30 = "cap30"
         private const val KEY_FPS_LIMIT = "fpsLimit"
         private const val KEY_WIDESCREEN = "widescreen"
+        private const val KEY_STRETCH_TO_SCREEN = "stretchToScreen"
         private const val KEY_LOW_MEMORY = "lowMemory"
         private const val KEY_PENDING_FOLDER = "pendingFolder"
         const val HUD_OFF = 0

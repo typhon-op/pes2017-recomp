@@ -72,11 +72,11 @@ object DeviceProfile {
          */
         val crowd: Boolean,
         /**
-         * Internal resolution (PES17_SCALE: the console's frame, twice it, three times
-         * it), or 0 for "this preset does not pin it" -- what High, Medium and Low do,
-         * because a preset never resets a multiplier the player chose for this phone.
-         * [Tier.LOWEST] pins it to 1x, the cheapest, and [scaleShift] is what puts the
-         * player's own value back when a later preset stops pinning it.
+         * Internal resolution (PES17_SCALE, in percent: 50 is 0.5x, 100 is native,
+         * 300 is 3x), or 0 for "this preset does not pin it" -- what High, Medium and
+         * Low do, because a preset never resets a scale the player chose for this
+         * phone. [Tier.LOWEST] pins it to 1x, the cheapest, and [scaleShift] is what
+         * puts the player's own value back when a later preset stops pinning it.
          */
         val renderScale: Int = 0,
     )
@@ -125,7 +125,7 @@ object DeviceProfile {
         // smallest value would evict and re-upload textures: that spends frame time
         // to save memory this preset has already saved elsewhere -- no MSAA
         // attachments, a 50% scene, no FSR target, no vertex shadow buffer.
-        Tier.LOWEST -> Preset(50, multisampling = false, fsr = false, fpsLimit = 30, lowMemory = true, heatScale = true, loadScale = true, maxAniso = 1, crowd = false, renderScale = 1)
+        Tier.LOWEST -> Preset(50, multisampling = false, fsr = false, fpsLimit = 30, lowMemory = true, heatScale = true, loadScale = true, maxAniso = 1, crowd = false, renderScale = 100)
     }
 
     /**

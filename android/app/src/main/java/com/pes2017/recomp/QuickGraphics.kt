@@ -77,6 +77,28 @@ object QuickGraphics {
             v.preset = DeviceProfile.PRESET_CUSTOM
         }
 
+        /**
+         * The internal-resolution row's value: the option the page shows, and
+         * what the runtime says it actually drew when that differs (0.5x and
+         * 1.5x are snapped a quarter step, and a device's image limit can lower
+         * any of them). Falls back to the plain label before a match reports.
+         */
+        private fun scaleDetail(scale: Int): String {
+            val label = GraphicsOptions.scaleLabel(scale)
+            return when (val reading = NativeBridge.scaleReading(scale)) {
+                is NativeBridge.ScaleReading.Confirmed ->
+                    activity.getString(R.string.qg_scale_value_confirmed, label)
+                is NativeBridge.ScaleReading.SteppedDown -> activity.getString(
+                    R.string.qg_scale_value_applied,
+                    label, GraphicsOptions.scaleLabel(reading.applied),
+                )
+                NativeBridge.ScaleReading.Unsupported ->
+                    activity.getString(R.string.qg_scale_value_unavailable, label)
+                NativeBridge.ScaleReading.Unreported ->
+                    activity.getString(R.string.qg_scale_value, label)
+            }
+        }
+
         private fun setTier(tier: DeviceProfile.Tier) {
             val p = DeviceProfile.preset(tier)
             // The preset sets what DeviceProfile.preset defines. Internal resolution
@@ -115,21 +137,19 @@ object QuickGraphics {
             // three placeholders read "3x", "75%" and "45 FPS".
             rows += PesMenu.Row(
                 activity.getString(R.string.qg_scale),
-                detail = activity.getString(R.string.qg_scale_value, v.scale),
+                detail = scaleDetail(v.scale),
                 onAdjust = { m, d ->
                     v.scale = GraphicsOptions.step(GraphicsOptions.INTERNAL_SCALE, v.scale, d)
                     touched()
                     m.refresh()
                 },
             )
-            // The scene size the heat rule moves is read only at 1x internal resolution
-            // (GraphicsOptions.sceneScaleApplies), so the two rows that set it say so and
-            // take no press at 2x and 3x. A disabled row ignores its onAdjust (PesMenu).
+            // The scene size and the heat rule apply at every internal scale
+            // (GraphicsOptions.sceneScaleApplies): the two multiply.
             val sceneApplies = GraphicsOptions.sceneScaleApplies(v.scale)
             rows += PesMenu.Row(
                 activity.getString(R.string.qg_scene),
-                detail = if (sceneApplies) activity.getString(R.string.qg_scene_value, v.scene)
-                         else activity.getString(R.string.qg_only_1x),
+                detail = activity.getString(R.string.qg_scene_value, v.scene),
                 enabled = sceneApplies,
                 onAdjust = { m, d ->
                     v.scene = GraphicsOptions.step(GraphicsOptions.SCENE_PERCENT, v.scene, d)

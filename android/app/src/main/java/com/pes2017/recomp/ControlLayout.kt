@@ -261,6 +261,13 @@ data class ControlElement(
     var sizeDp: Float,
     var alpha: Float = 0.45f,
     var visible: Boolean = true,
+    /**
+     * Put away rather than merely hidden: a custom toggle or swipe button
+     * (TG1..TG6, C1..C10) ships stowed, so the pad does not carry a dozen dead
+     * circles by default, and Edit Controls > More > Add a control brings one
+     * out. A stowed control keeps its position and binding for when it returns.
+     */
+    var stowed: Boolean = false,
     /** Tap to hold, tap again to let go. */
     var toggle: Boolean = false,
     /** What it does on the ball (or, for a stick, a short name), drawn on the control. */
@@ -301,6 +308,11 @@ data class ControlElement(
     var swipeDownDouble: Boolean = false,
     var swipeLeftDouble: Boolean = false,
     var swipeRightDouble: Boolean = false,
+    /** A direction held for as long as the thumb drags, instead of sent once. */
+    var swipeUpHold: Boolean = false,
+    var swipeDownHold: Boolean = false,
+    var swipeLeftHold: Boolean = false,
+    var swipeRightHold: Boolean = false,
     /** A stick throw a direction sends instead of a button, or [SwipeFlick.NONE]. */
     var swipeUpFlick: SwipeFlick = SwipeFlick.NONE,
     var swipeDownFlick: SwipeFlick = SwipeFlick.NONE,
@@ -460,10 +472,14 @@ data class ControlElement(
 
     /** Everything one swipe direction sends: its bit, its modifier, its tap count. */
     internal fun swipeAction(direction: Swipe): SwipeAction = when (direction) {
-        Swipe.UP -> SwipeAction(swipeUp, swipeUpMod, swipeUpDouble, swipeUpFlick)
-        Swipe.DOWN -> SwipeAction(swipeDown, swipeDownMod, swipeDownDouble, swipeDownFlick)
-        Swipe.LEFT -> SwipeAction(swipeLeft, swipeLeftMod, swipeLeftDouble, swipeLeftFlick)
-        Swipe.RIGHT -> SwipeAction(swipeRight, swipeRightMod, swipeRightDouble, swipeRightFlick)
+        Swipe.UP -> SwipeAction(swipeUp, swipeUpMod, swipeUpDouble, swipeUpFlick,
+            holdThrough = swipeUpHold)
+        Swipe.DOWN -> SwipeAction(swipeDown, swipeDownMod, swipeDownDouble, swipeDownFlick,
+            holdThrough = swipeDownHold)
+        Swipe.LEFT -> SwipeAction(swipeLeft, swipeLeftMod, swipeLeftDouble, swipeLeftFlick,
+            holdThrough = swipeLeftHold)
+        Swipe.RIGHT -> SwipeAction(swipeRight, swipeRightMod, swipeRightDouble, swipeRightFlick,
+            holdThrough = swipeRightHold)
         Swipe.NONE -> SwipeAction(swipeTap)
     }
 
@@ -473,18 +489,22 @@ data class ControlElement(
             Swipe.UP -> {
                 swipeUp = action.bit; swipeUpMod = action.modifier
                 swipeUpDouble = action.doubleTap; swipeUpFlick = action.flick
+                swipeUpHold = action.holdThrough
             }
             Swipe.DOWN -> {
                 swipeDown = action.bit; swipeDownMod = action.modifier
                 swipeDownDouble = action.doubleTap; swipeDownFlick = action.flick
+                swipeDownHold = action.holdThrough
             }
             Swipe.LEFT -> {
                 swipeLeft = action.bit; swipeLeftMod = action.modifier
                 swipeLeftDouble = action.doubleTap; swipeLeftFlick = action.flick
+                swipeLeftHold = action.holdThrough
             }
             Swipe.RIGHT -> {
                 swipeRight = action.bit; swipeRightMod = action.modifier
                 swipeRightDouble = action.doubleTap; swipeRightFlick = action.flick
+                swipeRightHold = action.holdThrough
             }
             Swipe.NONE -> swipeTap = action.bit
         }
@@ -519,6 +539,45 @@ class ControlLayout private constructor(
 
     fun find(id: String): ControlElement? = elements.firstOrNull { it.id == id }
 
+    /**
+     * The two families Edit Controls > More > Add a control can make more of:
+     * custom toggles (TG1..TG6) and custom swipe buttons (C1..C10). They ship
+     * stowed, so the pad has none on screen until they are asked for.
+     */
+    enum class CustomFamily(val ids: List<String>, val limit: Int) {
+        TOGGLE((1..6).map { "tg$it" }, 6),
+        SWIPE((1..10).map { "c$it" }, 10);
+
+        fun owns(id: String): Boolean = id in ids
+
+        companion object {
+            fun of(id: String): CustomFamily? = values().firstOrNull { it.owns(id) }
+        }
+    }
+
+    /** How many of a family are on the pad (stowed ones do not count). */
+    fun customCount(family: CustomFamily): Int =
+        elements.count { family.owns(it.id) && !it.stowed }
+
+    fun canAddCustom(family: CustomFamily): Boolean = customCount(family) < family.limit
+
+    /**
+     * Brings the first stowed (or missing) member of [family] onto the pad and
+     * returns it, or null when the family is full. This is the one way a TG or
+     * C control is shown: it is never on screen by default, so a player who
+     * wants one asks for it here instead of finding ten dead circles.
+     */
+    fun addCustom(family: CustomFamily): ControlElement? {
+        if (!canAddCustom(family)) return null
+        val id = family.ids.firstOrNull { find(it)?.stowed != false } ?: return null
+        val element = find(id) ?: defaults(widthDp, heightDp, profile).find(id) ?: return null
+        if (find(id) == null) elements.add(element)
+        element.stowed = false
+        element.visible = true
+        removed.remove(id)
+        return element
+    }
+
     /** Puts a control back on the pad; a second copy of one id is refused. */
     fun add(element: ControlElement): Boolean {
         if (find(element.id) != null) return false
@@ -536,6 +595,17 @@ class ControlLayout private constructor(
      */
     fun remove(id: String): Boolean {
         if (id == "stick") return false
+        // A TG or C control is stowed, not dropped: its position, label and
+        // binding must be there when Add a control brings it back, and stowing
+        // keeps it in the saved file without counting against the family's
+        // limit or being drawn.
+        if (CustomFamily.of(id) != null) {
+            val element = find(id) ?: return false
+            element.stowed = true
+            element.visible = false
+            removed.add(id)
+            return true
+        }
         val had = elements.removeAll { it.id == id }
         if (had) removed.add(id)
         return had
@@ -550,6 +620,12 @@ class ControlLayout private constructor(
 
     fun reset(id: String) {
         val fresh = starterLayout(widthDp, heightDp, profile).find(id) ?: return
+        // A custom control reset to its factory place is being put back on the
+        // pad, not sent back to the drawer it shipped in.
+        if (CustomFamily.of(id) != null) {
+            fresh.stowed = false
+            fresh.visible = true
+        }
         val index = elements.indexOfFirst { it.id == id }
         if (index >= 0) elements[index] = fresh else elements.add(fresh)
         removed.remove(id)
@@ -571,9 +647,15 @@ class ControlLayout private constructor(
         return true
     }
 
-    /** The controls a fresh pad has that this one does not: the add palette. */
+    /**
+     * The controls a fresh pad has that this one does not: the add palette.
+     * A stowed TG or C control is not listed here -- it has its own two Add a
+     * control entries, one per family -- and neither is one already on the pad.
+     */
     fun missingControls(): List<ControlElement> =
-        defaults(widthDp, heightDp, profile).elements.filter { find(it.id) == null }
+        defaults(widthDp, heightDp, profile).elements.filter {
+            find(it.id) == null && CustomFamily.of(it.id) == null
+        }
 
     fun toJson(): String {
         val array = JSONArray()
@@ -586,6 +668,9 @@ class ControlLayout private constructor(
             item.put("alpha", element.alpha.toDouble())
             item.put("visible", element.visible)
             item.put("toggle", element.toggle)
+            // Only a put-away custom control writes it, so an ordinary pad is
+            // still the file it always was and an older build ignores the key.
+            if (element.stowed) item.put("stowed", true)
             item.put("when", element.shownWhen.name)
             item.put("role", element.role.name)
             item.put("label", element.label)
@@ -635,6 +720,7 @@ class ControlLayout private constructor(
                     entry.put("b", action.bit)
                     if (action.modifier != SwipeModifier.NONE) entry.put("m", action.modifier.name)
                     if (action.doubleTap) entry.put("d", true)
+                    if (action.holdThrough) entry.put("h", true)
                     if (action.flick != SwipeFlick.NONE) entry.put("s", action.flick.name)
                     actions.put(entry)
                 }
@@ -813,6 +899,7 @@ class ControlLayout private constructor(
                 element.alpha = item.optDouble("alpha", element.alpha.toDouble())
                     .toFloat().coerceIn(0.05f, 1f)
                 element.visible = item.optBoolean("visible", element.visible)
+                element.stowed = item.optBoolean("stowed", element.stowed)
                 element.toggle = item.optBoolean("toggle", element.toggle)
                 // Read before the role: a rebound button's role is the title's
                 // binding for the bit it now holds, and a file with no role
@@ -939,7 +1026,8 @@ class ControlLayout private constructor(
                         element.setSwipeAction(
                             DIRECTIONS[index],
                             SwipeAction(entry.optInt("b", element.swipeBit(DIRECTIONS[index])),
-                                modifier, entry.optBoolean("d", false), flick),
+                                modifier, entry.optBoolean("d", false), flick,
+                                holdThrough = entry.optBoolean("h", false)),
                         )
                     }
                 }
@@ -1174,10 +1262,11 @@ class ControlLayout private constructor(
                 x: Float, y: Float, size: Float, alpha: Float = 0.45f, visible: Boolean = true,
                 shownWhen: PhaseMask = PhaseMask.ALWAYS, sub: String = "", sub2: String = "",
                 toggle: Boolean = false, role: ControlRole = ControlRole.of(value),
+                stowed: Boolean = false,
             ) = ControlElement(
                 id, kind, value, label,
                 (if (x >= 0f) x else w + x) / w, (if (y >= 0f) y else h + y) / h,
-                size, alpha, visible, toggle, shownWhen = shownWhen, sub = sub, sub2 = sub2,
+                size, alpha, visible, stowed, toggle, shownWhen = shownWhen, sub = sub, sub2 = sub2,
                 role = role,
             )
 
@@ -1309,16 +1398,16 @@ class ControlLayout private constructor(
                     // the default pad does not is one edit away. Hidden means
                     // hidden: an unbound spare on screen would be a dead circle
                     // under the thumb.
-                    place("c1", ControlKind.CUSTOM, 0, "C1", 60f, 60f, 48f, 0.40f, visible = false),
-                    place("c2", ControlKind.CUSTOM, 0, "C2", 116f, 60f, 48f, 0.40f, visible = false),
-                    place("c3", ControlKind.CUSTOM, 0, "C3", 172f, 60f, 48f, 0.40f, visible = false),
-                    place("c4", ControlKind.CUSTOM, 0, "C4", 228f, 60f, 48f, 0.40f, visible = false),
-                    place("c5", ControlKind.CUSTOM, 0, "C5", 284f, 60f, 48f, 0.40f, visible = false),
-                    place("c6", ControlKind.CUSTOM, 0, "C6", 340f, 60f, 48f, 0.40f, visible = false),
-                    place("c7", ControlKind.CUSTOM, 0, "C7", 396f, 60f, 48f, 0.40f, visible = false),
-                    place("c8", ControlKind.CUSTOM, 0, "C8", 452f, 60f, 48f, 0.40f, visible = false),
-                    place("c9", ControlKind.CUSTOM, 0, "C9", 508f, 60f, 48f, 0.40f, visible = false),
-                    place("c10", ControlKind.CUSTOM, 0, "C10", 564f, 60f, 48f, 0.40f, visible = false),
+                    place("c1", ControlKind.CUSTOM, 0, "C1", 60f, 60f, 48f, 0.40f, visible = false, stowed = true),
+                    place("c2", ControlKind.CUSTOM, 0, "C2", 116f, 60f, 48f, 0.40f, visible = false, stowed = true),
+                    place("c3", ControlKind.CUSTOM, 0, "C3", 172f, 60f, 48f, 0.40f, visible = false, stowed = true),
+                    place("c4", ControlKind.CUSTOM, 0, "C4", 228f, 60f, 48f, 0.40f, visible = false, stowed = true),
+                    place("c5", ControlKind.CUSTOM, 0, "C5", 284f, 60f, 48f, 0.40f, visible = false, stowed = true),
+                    place("c6", ControlKind.CUSTOM, 0, "C6", 340f, 60f, 48f, 0.40f, visible = false, stowed = true),
+                    place("c7", ControlKind.CUSTOM, 0, "C7", 396f, 60f, 48f, 0.40f, visible = false, stowed = true),
+                    place("c8", ControlKind.CUSTOM, 0, "C8", 452f, 60f, 48f, 0.40f, visible = false, stowed = true),
+                    place("c9", ControlKind.CUSTOM, 0, "C9", 508f, 60f, 48f, 0.40f, visible = false, stowed = true),
+                    place("c10", ControlKind.CUSTOM, 0, "C10", 564f, 60f, 48f, 0.40f, visible = false, stowed = true),
 
                     // The jockey button: the left trigger, latched. Holding LT
                     // with a thumb is how a defender contains a runner, and a
@@ -1340,12 +1429,12 @@ class ControlLayout private constructor(
                     // Six custom toggles, hidden and unassigned: a latch the
                     // player assigns to whatever the pad is missing, one game
                     // action each, held for as long as the toggle is on.
-                    place("tg1", ControlKind.LATCH, 0, "TG1", 60f, 150f, 52f, 0.40f, visible = false),
-                    place("tg2", ControlKind.LATCH, 0, "TG2", 120f, 150f, 52f, 0.40f, visible = false),
-                    place("tg3", ControlKind.LATCH, 0, "TG3", 180f, 150f, 52f, 0.40f, visible = false),
-                    place("tg4", ControlKind.LATCH, 0, "TG4", 240f, 150f, 52f, 0.40f, visible = false),
-                    place("tg5", ControlKind.LATCH, 0, "TG5", 300f, 150f, 52f, 0.40f, visible = false),
-                    place("tg6", ControlKind.LATCH, 0, "TG6", 360f, 150f, 52f, 0.40f, visible = false),
+                    place("tg1", ControlKind.LATCH, 0, "TG1", 60f, 150f, 52f, 0.40f, visible = false, stowed = true),
+                    place("tg2", ControlKind.LATCH, 0, "TG2", 120f, 150f, 52f, 0.40f, visible = false, stowed = true),
+                    place("tg3", ControlKind.LATCH, 0, "TG3", 180f, 150f, 52f, 0.40f, visible = false, stowed = true),
+                    place("tg4", ControlKind.LATCH, 0, "TG4", 240f, 150f, 52f, 0.40f, visible = false, stowed = true),
+                    place("tg5", ControlKind.LATCH, 0, "TG5", 300f, 150f, 52f, 0.40f, visible = false, stowed = true),
+                    place("tg6", ControlKind.LATCH, 0, "TG6", 360f, 150f, 52f, 0.40f, visible = false, stowed = true),
 
                     // Two tactical five-way buttons, hidden until the player
                     // wants them. sw1 carries the quick tactics and the
@@ -1367,6 +1456,13 @@ class ControlLayout private constructor(
                     // adds it, like the spares.
                     place("stick2", ControlKind.STICK, 0, "LS2", 330f, 100f, 150f, 0.40f,
                         visible = false, shownWhen = PhaseMask.MATCH),
+
+                    // CALL: the Become a Legend call for the ball. Two presses
+                    // of R2 a quarter of a second apart, drawn as a transparent
+                    // red button that glows when tapped, in reach of the right
+                    // thumb without covering the action diamond.
+                    place("call", ControlKind.CUSTOM, 0, "CALL", -250f, -250f, 64f, 0.45f,
+                        shownWhen = PhaseMask.MATCH),
 
                     // The team mentality pair, stacked one above the other: the
                     // upper button raises the mentality and the lower one lowers
@@ -1440,7 +1536,9 @@ class ControlLayout private constructor(
                 "a",
                 SwipeAction.held(SwipeModifier.LB, NativeBridge.A),
                 SwipeAction.switchPlayer(),
-                SwipeAction.held(SwipeModifier.RB, NativeBridge.A),
+                // A left drag holds R2 for as long as the thumb keeps going and
+                // sends no pass: the reference pad's close-control touch.
+                SwipeAction.holdThrough(SwipeModifier.RT),
                 SwipeAction.held(SwipeModifier.RT, NativeBridge.A),
             )
             // Through pass: chipped, manual, lofted, controlled.

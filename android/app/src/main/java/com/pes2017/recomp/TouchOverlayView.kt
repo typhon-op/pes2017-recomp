@@ -183,6 +183,21 @@ class TouchOverlayView @JvmOverloads constructor(
     // still sent on the lift; this is what the thumb can see in the meantime.
     private val liveSwipes = HashMap<Int, Swipe>()
 
+    /** The pass's left drag: watches a finger for the R2 hold (HoldSwipe). */
+    private val holdSwipe by lazy { HoldSwipe(HoldSwipe.DEFAULT_THRESHOLD_DP * density) }
+    private var holdThroughHeld = false
+    private var holdThroughPointer = -1
+
+    /** The direction of [element] that is held for as long as the thumb drags, if any. */
+    private fun holdThroughAction(element: ControlElement): SwipeAction? {
+        if (element.kind != ControlKind.BUTTON) return null
+        for (direction in Swipe.values()) {
+            val action = element.swipeAction(direction)
+            if (action.holdThrough && action.bound) return action
+        }
+        return null
+    }
+
     // The modifier of the live direction, held alongside the button that is
     // already down. A charged chip shot is LB arriving while X is held, so the
     // swipe does not have to be a separate sequence after the lift. One at a
@@ -1269,6 +1284,8 @@ class TouchOverlayView @JvmOverloads constructor(
         pressAt.clear()
         liveSwipes.clear()
         clearLiveSwipe()
+        holdSwipe.cancelAll()
+        holdThroughPointer = -1
         passOneTwo.reset()
         swipeTrails.clear()
         skillReleaseUntil.clear()
@@ -1493,7 +1510,23 @@ class TouchOverlayView @JvmOverloads constructor(
                             // which made a working swipe look ignored.
                             feedSwipeHistory(event, index)
                             swipeClassifier.move(id, x, y)
-                            val peek = swipeClassifier.peek(id)
+                            // The left drag that holds R2 is not a swipe to be
+                            // sent later: once it is recognised the modifier is
+                            // down for the rest of the gesture and the pass is
+                            // suppressed on the lift.
+                            val holdAction = holdThroughAction(element)
+                            val holding = holdAction != null &&
+                                holdSwipe.move(id, x, y) == HoldSwipe.State.RT_HOLD
+                            if (holding) {
+                                if (!holdThroughHeld || holdThroughPointer != id) {
+                                    applyLiveSwipe(id, holdAction!!)
+                                    holdThroughHeld = true
+                                    holdThroughPointer = id
+                                    liveSwipes[id] = Swipe.NONE
+                                    changed = true
+                                }
+                            }
+                            val peek = if (holding) Swipe.NONE else swipeClassifier.peek(id)
                             if (peek != (liveSwipes[id] ?: Swipe.NONE)) {
                                 liveSwipes[id] = peek
                                 updateLiveSwipe(id, element, peek)
@@ -1607,6 +1640,11 @@ class TouchOverlayView @JvmOverloads constructor(
         // take it from the first, and the control stays down until both lift.
         claims.press(pointerId, element, pulse, deferPass, SystemClock.uptimeMillis())
         if (deferPass) armPassHold()
+        // A direction that holds its modifier through the drag (the pass's left
+        // swipe) is watched from the landing point; the hold begins on a move.
+        if (!editing && !element.toggle && holdThroughAction(element) != null) {
+            holdSwipe.down(pointerId, x, y)
+        }
         when (element.kind) {
             ControlKind.STICK -> when {
                 // The movement stick, floating: its socket is the thumb's
@@ -1733,6 +1771,22 @@ class TouchOverlayView @JvmOverloads constructor(
         // d-pad vanish the instant it is let go.
         if (released.element.kind == ControlKind.DPAD) wakeDpad()
         liveSwipes.remove(pointerId)
+        // The lift is a sample too: a fast left flick can cross the threshold
+        // inside the UP event, so the drag is read before the gesture ends.
+        holdSwipe.move(pointerId, x, y)
+        val heldThrough = holdSwipe.up(pointerId) == HoldSwipe.State.RT_HOLD
+        if (heldThrough) {
+            holdThroughHeld = false
+            clearLiveSwipe(pointerId)
+        }
+        holdSwipe.forget(pointerId)
+        // CALL sends two presses of R2, a quarter second apart. It holds no bit
+        // of its own, so this is its whole action and its lift sends nothing else.
+        if (released.element.id == "call") {
+            triggerHaptic()
+            emitSwipe(SwipeAction.call())
+            return true
+        }
         // The two-stage switch: one tap, one flip, and a thumb that slid off it
         // said something else. Nothing is sent -- the mode changes what the left
         // stick reads on its next sample.
@@ -1773,7 +1827,8 @@ class TouchOverlayView @JvmOverloads constructor(
                 passOneTwo.lift(pointerId, SystemClock.uptimeMillis())
             // A swipe on the button the thumb is already on: the held bit has
             // been sent all along, and a bound direction is what the lift adds.
-            finishSwipe(pointerId, released.element, released.lastClaim, wasDeferredPass, oneTwo)
+            finishSwipe(pointerId, released.element, released.lastClaim, wasDeferredPass, oneTwo,
+                heldThrough)
         }
         if (released.element.kind == ControlKind.CUSTOM ||
             released.element.kind == ControlKind.TACTICAL
@@ -1886,6 +1941,9 @@ class TouchOverlayView @JvmOverloads constructor(
      */
     private fun emitSwipe(action: SwipeAction) {
         if (!action.bound) return
+        // A hold-through is the thumb's: the overlay holds the modifier for as
+        // long as the drag lasts (applyLiveSwipe), never a timed sequence.
+        if (action.holdThrough) return
         // A plain tap-sized bit rides the press pulse. Anything with a shape to
         // it -- a held modifier, a double tap, a stick throw, or a dwell the
         // binding asked for -- is a sequence of held states.
@@ -1985,7 +2043,15 @@ class TouchOverlayView @JvmOverloads constructor(
         lastClaim: Boolean,
         deferredPass: Boolean = false,
         oneTwo: Boolean = false,
+        holdThrough: Boolean = false,
     ) {
+        // The drag became an R2 hold: the lift releases it and sends no pass.
+        if (holdThrough) {
+            swipeClassifier.cancel(pointerId)
+            clearLiveSwipe(pointerId)
+            noteSwipeTrail(element, Swipe.NONE)
+            return
+        }
         val direction = if (lastClaim) {
             swipeClassifier.end(pointerId, SystemClock.uptimeMillis())
         } else {
@@ -2129,6 +2195,9 @@ class TouchOverlayView @JvmOverloads constructor(
         liveSwipeButtonBits = buttons
         liveSwipeLeft = left
         liveSwipeRight = right
+        // A hold-through is held for the whole drag, not one beat past it.
+        holdThroughHeld = !disarmed && action.holdThrough
+        if (!holdThroughHeld) holdThroughPointer = -1
         if (push && NativeBridge.isLoaded()) pushState()
     }
 
@@ -2189,6 +2258,8 @@ class TouchOverlayView @JvmOverloads constructor(
         liveSwipeArmedButtons = 0
         liveSwipeArmedLeft = false
         liveSwipeArmedRight = false
+        holdThroughHeld = false
+        holdThroughPointer = -1
     }
 
     /**
@@ -2800,6 +2871,8 @@ class TouchOverlayView @JvmOverloads constructor(
 
         /** The resting light: a soft red, quiet enough to sit under every idle control. */
         private const val COLOR_REST_GLOW = 0xFFEF4444.toInt()
+        /** MENU on the two-stage switch: the same light, green. */
+        private const val COLOR_MENU_GLOW = 0xFF22C55E.toInt()
 
         // The stance chip: green on the attacking pad, steel blue on the
         // defending one, so which half the thumb is in is legible at a glance.
@@ -2928,9 +3001,12 @@ class TouchOverlayView @JvmOverloads constructor(
         val isX = id == "x"
         val isY = id == "y"
         val isFaceButton = isA || isB || isX || isY
+        // CALL is a spare by kind but not by dress: a transparent red button
+        // that sends R2 twice, with its own red press light.
+        val isCall = id == "call"
         // A spare holds nothing of its own, so its colour has to come from the
         // command it was given; unbound, it keeps the neutral spare violet.
-        val isSpare = element.kind == ControlKind.CUSTOM
+        val isSpare = element.kind == ControlKind.CUSTOM && !isCall
         val spareBit = if (isSpare) SwipeLabels.accentBit(element) else 0
         // The direction a thumb on this spare is holding right now: its second
         // "active" state, since nothing of its own is down while the thumb is.
@@ -2948,6 +3024,7 @@ class TouchOverlayView @JvmOverloads constructor(
 
         val label = ControlLayout.labelFor(element, playStation)
         val coreColor = when {
+            isCall -> COLOR_B
             isSpare -> spareCore(spareBit)
             isA -> if (playStation) PS_CROSS else COLOR_A
             isB -> if (playStation) PS_CIRCLE else COLOR_B
@@ -2960,6 +3037,7 @@ class TouchOverlayView @JvmOverloads constructor(
         }
 
         val glowColor = when {
+            isCall -> COLOR_B_GLOW
             isSpare -> spareGlow(spareBit)
             isA -> if (playStation) PS_CROSS_GLOW else COLOR_A_GLOW
             isB -> if (playStation) PS_CIRCLE_GLOW else COLOR_B_GLOW
@@ -3110,6 +3188,26 @@ class TouchOverlayView @JvmOverloads constructor(
             // drawn for a button with no bindings, so no arrow promises a
             // gesture that does nothing.
             drawSwipeArrows(canvas, element, cx, cy, r, alpha * fadeFactor)
+        } else if (isCall) {
+            // CALL: transparent red. The core is a light red wash rather than a
+            // solid face, so the pitch shows through; the rim and label are red
+            // and the press light above is red too.
+            fill.color = Color.argb(
+                (alpha * fadeFactor * (if (pressed) 110 else 60)).toInt().coerceIn(0, 255),
+                220, 38, 38,
+            )
+            canvas.drawCircle(cx, cy, r, fill)
+            stroke.color = Color.argb(
+                (alpha * fadeFactor * (if (pressed) 255 else 190)).toInt().coerceIn(0, 255),
+                248, 113, 113,
+            )
+            stroke.strokeWidth = max(1.5f, r * 0.05f)
+            canvas.drawCircle(cx, cy, r - stroke.strokeWidth * 0.5f, stroke)
+            text.textSize = fitText(text, label, r * 1.5f, r * 0.52f)
+            text.color = Color.argb(
+                (alpha * fadeFactor * 255).toInt().coerceIn(0, 255), 255, 235, 235,
+            )
+            canvas.drawText(label, cx, cy - (text.descent() + text.ascent()) * 0.5f, text)
         } else if (isSpare) {
             // A spare, drawn as a real button rather than a grey placeholder:
             // the same glass as an action button, tinted with the command it
@@ -3450,17 +3548,25 @@ class TouchOverlayView @JvmOverloads constructor(
     private fun drawRestGlow(
         canvas: Canvas, element: ControlElement, alpha: Float, faded: Boolean,
     ) {
-        if (!ControlOffState.showsRestGlow(element.kind, isEngaged(element), editing)) return
+        val switch = element.kind == ControlKind.STICK_MODE
+        // The switch keeps its light in both positions: red on MATCH (the pad's
+        // idle light) and green on MENU, so the mode in use reads at a glance.
+        if (switch) {
+            if (editing) return
+        } else if (!ControlOffState.showsRestGlow(element.kind, isEngaged(element), editing)) {
+            return
+        }
         val fade = if (faded) 0.45f else 1f
         val r = radius(element)
         val soft = (alpha * fade * 90f).toInt().coerceIn(0, 255)
         val edge = (alpha * fade * 170f).toInt().coerceIn(0, 255)
-        val red = Color.red(COLOR_REST_GLOW)
-        val green = Color.green(COLOR_REST_GLOW)
-        val blue = Color.blue(COLOR_REST_GLOW)
+        val tint = if (switch && isEngaged(element)) COLOR_MENU_GLOW else COLOR_REST_GLOW
+        val red = Color.red(tint)
+        val green = Color.green(tint)
+        val blue = Color.blue(tint)
 
         // The switch is a pill: its light follows its own outline.
-        if (element.kind == ControlKind.STICK_MODE) {
+        if (switch) {
             val halfW = r
             val halfH = halfW * 0.5f
             val pad = max(2f, r * 0.10f)

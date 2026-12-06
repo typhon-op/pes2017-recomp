@@ -540,11 +540,13 @@ class GameActivity : AppCompatActivity(), NativeListener {
                 // display scales it up for free -- the single biggest thing
                 // a weak phone can be given. setFixedSize comes back here
                 // with the new size, which is when the runtime is told.
-                val scale = prefs.resolutionScale
-                val wantedWidth = max(320, (surfaceView.width * scale).roundToInt())
-                val wantedHeight = max(240, (surfaceView.height * scale).roundToInt())
-                if (width != wantedWidth || height != wantedHeight) {
-                    holder.setFixedSize(wantedWidth, wantedHeight)
+                val wanted = SurfaceSizing.presentationSize(
+                    surfaceView.width, surfaceView.height, prefs.resolutionScale,
+                    prefs.stretchToScreen,
+                    SurfaceSizing.contentAspect(prefs.widescreen, screenAspect()),
+                )
+                if (width != wanted[0] || height != wanted[1]) {
+                    holder.setFixedSize(wanted[0], wanted[1])
                     return
                 }
                 NativeBridge.nativeSurfaceChanged(holder.surface, width, height, refreshHz())
@@ -931,9 +933,11 @@ class GameActivity : AppCompatActivity(), NativeListener {
         NativeBridge.nativeSetOption("PES17_FULLSCREEN", "1")
         NativeBridge.nativeSetOption("PES17_NO_AUDIO", if (prefs.audioEnabled) "" else "1")
         NativeBridge.nativeSetOption("PES17_NO_MSAA", if (prefs.multisampling) "0" else "1")   // "0", not unset: perf.cpp defaults an unset one to 1
-        if (prefs.renderScale in 1..3) {
-            NativeBridge.nativeSetOption("PES17_SCALE", prefs.renderScale.toString())
-        }
+        // The runtime takes the multiplier as a decimal (PES17_SCALE=0.75), so a
+        // quarter step is the value the page shows, not a rounded integer.
+        NativeBridge.nativeSetOption(
+            "PES17_SCALE", String.format(Locale.US, "%.2f", prefs.renderScale / 100.0),
+        )
         NativeBridge.nativeSetOption("PES17_STUTTERS", "1")
         NativeBridge.nativeSetOption("PES17_BLACK_GUARD", if (prefs.blackGuard) "1" else "")
         // Settings > Experiments. Unset when off, so the runtime's own default for the phone applies.

@@ -10,6 +10,7 @@ bool vk::renderer::Initialise() { return false; }
 void vk::renderer::Shutdown() {}
 bool vk::renderer::Ready() { return false; }
 void vk::renderer::SetThermalStatus(int) {}
+bool vk::renderer::ScaleReport(float*) { return false; }
 void vk::renderer::Draw(const gpu::RegisterFile&, const DrawCall&) {}
 void vk::renderer::Resolve(const gpu::RegisterFile&) {}
 void vk::renderer::Swap(uint32_t) {}
@@ -120,7 +121,10 @@ static void RollbackInitialise()
     vk::textures::Shutdown();
     g.presentWidth = 1280;
     g.presentHeight = 720;
-    g.scale = 1;
+    g.scale = 1.0f;
+    g.scaleAsked = 1.0f;
+    g.scaleReportWidth = 1280;
+    g.scaleReportHeight = 720;
     g.depthFormat = VK_FORMAT_UNDEFINED;
     g.command = VK_NULL_HANDLE;
     g.ready = false;
@@ -205,23 +209,38 @@ bool vk::renderer::Initialise()
                      : "the device draws at 1x only");
     }
 
-    // PES17_SCALE=2 or 3 draws everything that many times wider and taller. A
-    // surface is at most 4096 of the title's pixels either way, and the scale
-    // is lowered until that fits an image of the device's.
+    // PES17_SCALE draws everything that many times wider and taller: half the
+    // console's frame up to three times it, in quarter steps. A surface is at
+    // most 4096 of the title's pixels either way, and the scale is lowered a
+    // quarter step at a time until that fits an image of the device's.
+    //
+    // Two of the quarter steps come out black in a match -- 0.5x and 1.5x -- so
+    // they are drawn one step up (0.75x and 1.25x), and the app reports what was
+    // asked and what was applied beside the option.
     {
         VkPhysicalDeviceProperties properties{};
         vkGetPhysicalDeviceProperties(g.physical, &properties);
-        const uint32_t asked = uint32_t(std::clamp<uint64_t>(env::Number("PES17_SCALE", 1), 1, 3));
-        g.scale = asked;
-        while (g.scale > 1 && 4096 * g.scale > properties.limits.maxImageDimension2D) g.scale--;
-        g.presentWidth *= g.scale;
-        g.presentHeight *= g.scale;
-        if (g.scale != asked)
-            LOGW("renderer: PES17_SCALE=%u is more than the device's %u-pixel images hold",
-                 asked, properties.limits.maxImageDimension2D);
-        if (g.scale > 1)
-            LOGI("renderer: drawing at %ux the title's sizes, a %ux%u frame", g.scale,
-                 g.presentWidth, g.presentHeight);
+        const double requested = env::Real("PES17_SCALE", 1.0);
+        float asked = float(std::round(requested * 4.0) / 4.0);
+        asked = std::clamp(asked, 0.5f, 3.0f);
+        g.scaleAsked = asked;
+        float applied = asked;
+        if (applied == 0.5f) applied = 0.75f;
+        else if (applied == 1.5f) applied = 1.25f;
+        for (int quarters = int(std::lround(applied * 4.0f)); quarters > 2 &&
+             double(quarters) / 4.0 * 4096.0 > double(properties.limits.maxImageDimension2D); quarters--)
+            applied = float(quarters - 1) / 4.0f;
+        g.scale = applied;
+        g.presentWidth = uint32_t(std::lround(1280.0 * double(g.scale)));
+        g.presentHeight = uint32_t(std::lround(720.0 * double(g.scale)));
+        g.scaleReportWidth = g.presentWidth;
+        g.scaleReportHeight = g.presentHeight;
+        if (g.scale != g.scaleAsked)
+            LOGI("renderer: PES17_SCALE asked %.2f, drawing %.2f (%ux%u)",
+                 double(g.scaleAsked), double(g.scale), g.presentWidth, g.presentHeight);
+        else
+            LOGI("renderer: drawing at %.2fx the title's sizes, a %ux%u frame",
+                 double(g.scale), g.presentWidth, g.presentHeight);
         // PES17_BALL_SCALE: the ball model drawn this many times larger (1 = off).
         double ballAsked = env::Real("PES17_BALL_SCALE", 1.0);
 #ifdef PES17_ANDROID
@@ -237,8 +256,9 @@ bool vk::renderer::Initialise()
         if (g.ballScale != 1.0f) LOGI("renderer: the ball is drawn %.2gx larger", g.ballScale);
         // PES17_SCENE_SCALE: the full-frame surfaces drawn smaller (renderer_state.h
         // SceneScaleFor). Rounded to a sixteenth, so 1280 lands on whole pixels.
+        // It applies at every internal scale: the two factors multiply, so the
+        // heat rule lowers the picture at 2x and 3x as well as below 1x.
         g.sceneScale = 1.0f;
-        if (g.scale == 1)
         {
             double asked = env::Real("PES17_SCENE_SCALE", 1.0);
 #ifdef PES17_ANDROID
@@ -537,8 +557,9 @@ bool vk::renderer::Initialise()
     {
         Target image;
         image.format = VK_FORMAT_R8G8B8A8_UNORM;
-        image.width = g.presentWidth / g.scale;     // MakeImage scales
-        image.height = g.presentHeight / g.scale;
+        // The title's own frame: MakeImage multiplies it by the scale.
+        image.width = 1280;
+        image.height = 720;
         // STORAGE so the display's colour table can be applied to it in place; SAMPLED so the
         // window's upscaler (upscaler.cpp) can read it.
         if (!MakeImage(image, VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
@@ -659,5 +680,15 @@ bool vk::renderer::Ready() { return g.ready; }
 // The phone's thermal status (PowerManager THERMAL_STATUS_*), from the Java side. Read by the
 // dynamic scene scale at the next frame.
 void vk::renderer::SetThermalStatus(int status) { g.thermalStatus.store(status, std::memory_order_relaxed); }
+
+bool vk::renderer::ScaleReport(float out[4])
+{
+    if (!g.ready || !out) return false;
+    out[0] = g.scaleAsked * 100.0f;
+    out[1] = g.scale * 100.0f;
+    out[2] = float(g.scaleReportWidth);
+    out[3] = float(g.scaleReportHeight);
+    return true;
+}
 
 #endif  // PES17_HAVE_VULKAN

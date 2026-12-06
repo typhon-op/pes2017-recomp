@@ -67,6 +67,9 @@ class SettingsActivity : AppCompatActivity() {
         bar(R.id.resolution, R.id.resolution_label, 65, ((prefs.resolutionScale * 100f) - 35f).roundToInt(),
             { getString(R.string.resolution, it + 35) }) { prefs.resolutionScale = (it + 35) / 100f }
         switch(R.id.widescreen, prefs.widescreen) { prefs.widescreen = it }
+        // Fills a non-16:9 screen by stretching the finished picture instead of
+        // keeping bars at the sides; the surface size follows (SurfaceSizing).
+        switch(R.id.stretch_to_screen, prefs.stretchToScreen) { prefs.stretchToScreen = it }
         bar(R.id.ball_scale, R.id.ball_scale_label, 20, (prefs.ballScalePercent - 100) / 10,
             { getString(R.string.ball_scale, 100 + it * 10) }) { prefs.ballScalePercent = 100 + it * 10 }
         bar(R.id.scene_scale, R.id.scene_scale_label, GraphicsOptions.SCENE_PERCENT.size - 1,
@@ -195,10 +198,10 @@ class SettingsActivity : AppCompatActivity() {
         // stops on exactly those values, and the value it prints is the one saved.
         bar(R.id.render_scale, R.id.render_scale_label, GraphicsOptions.INTERNAL_SCALE.size - 1,
             GraphicsOptions.INTERNAL_SCALE.indexOf(prefs.renderScale),
-            { getString(R.string.render_scale, GraphicsOptions.INTERNAL_SCALE[it]) }) {
+            { renderScaleText(GraphicsOptions.INTERNAL_SCALE[it]) }) {
             prefs.renderScale = GraphicsOptions.INTERNAL_SCALE[it]
-            // 2x and 3x set the scene's size themselves, so the two controls that
-            // move it follow the multiplier rather than look live while ignored.
+            // The scene size and the heat rule apply at every scale, so these
+            // rows stay live at 2x and 3x; this call only refreshes them.
             showSceneScaleOptions()
         }
         switch(R.id.load_scale, prefs.loadScale) { prefs.loadScale = it; presetTouched() }
@@ -519,11 +522,31 @@ class SettingsActivity : AppCompatActivity() {
         else getString(R.string.texture_budget, step * 128)
 
     /**
+     * The internal-resolution row: the option on the list, plus what the runtime
+     * reports it actually drew when that differs. 0.5x and 1.5x are drawn a
+     * quarter step up (their match view comes out black otherwise), and a
+     * device's image limit can lower any scale; the row says so instead of
+     * claiming a size the match is not drawn at.
+     */
+    private fun renderScaleText(percent: Int): String {
+        val label = GraphicsOptions.scaleLabel(percent)
+        return when (val reading = NativeBridge.scaleReading(percent)) {
+            is NativeBridge.ScaleReading.Confirmed ->
+                getString(R.string.render_scale_confirmed, label)
+            is NativeBridge.ScaleReading.SteppedDown -> getString(
+                R.string.render_scale_applied, label, GraphicsOptions.scaleLabel(reading.applied),
+            )
+            NativeBridge.ScaleReading.Unsupported ->
+                getString(R.string.render_scale_unavailable, label)
+            NativeBridge.ScaleReading.Unreported -> getString(R.string.render_scale, label)
+        }
+    }
+
+    /**
      * Match render quality and Lower quality when hot both move the scene's drawn size
-     * (PES17_SCENE_SCALE, PES17_HEAT_SCALE), which the runtime reads only at 1x internal
-     * resolution: at 2x and 3x the multiplier sets that size itself. They stay on the page
-     * -- dimmed, with the reason under them -- rather than vanish or look live while ignored,
-     * as the 30 FPS refresh choice does while frame generation owns 60 Hz.
+     * (PES17_SCENE_SCALE, PES17_HEAT_SCALE), which the runtime applies at every internal
+     * scale: the two factors multiply, including at 2x and 3x. The rows stay live at
+     * every choice; this only refreshes their state.
      */
     private fun showSceneScaleOptions() {
         val applies = GraphicsOptions.sceneScaleApplies(prefs.renderScale)

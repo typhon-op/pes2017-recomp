@@ -531,6 +531,20 @@ PES17_NATIVE(void, nativeSetRefreshRate)(JNIEnv*, jobject, jfloat hz)
     android::detail::SetRefreshHz(double(hz));
 }
 
+// {requested %, applied %, width, height}, or null before the renderer is ready.
+// The app's Internal resolution row says what was applied when it is not what
+// was asked (0.5x and 1.5x are drawn a quarter step up, and a device's image
+// limit can lower any scale).
+PES17_NATIVE(jfloatArray, nativeScaleReport)(JNIEnv* env, jobject)
+{
+    float values[4]{};
+    if (!vk::renderer::ScaleReport(values)) return nullptr;
+    jfloatArray out = env->NewFloatArray(4);
+    if (!out) return nullptr;
+    env->SetFloatArrayRegion(out, 0, 4, values);
+    return out;
+}
+
 // ---- input -----------------------------------------------------------------
 
 PES17_NATIVE(void, nativeTouchState)(JNIEnv*, jobject, jint buttons, jint leftTrigger,

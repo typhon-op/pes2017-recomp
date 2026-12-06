@@ -83,15 +83,24 @@ data class SwipeAction(
     val doubleTap: Boolean = false,
     val flick: SwipeFlick = SwipeFlick.NONE,
     val holdMs: Long = SwipeSequence.HOLD_MS,
+    /**
+     * Held for as long as the thumb drags in this direction, and released on
+     * the lift, instead of being sent as a timed sequence. The pass's left
+     * swipe uses it to hold R2 (a close-control touch), and the pass itself is
+     * never sent: the drag is the command.
+     */
+    val holdThrough: Boolean = false,
+    /** The silence between a double tap's two presses, for actions that need more. */
+    val doubleTapGapMs: Long = SwipeSequence.DOUBLE_TAP_GAP_MS,
 ) {
     /**
      * Whether the direction sends anything. A modifier on its own counts: the
-     * player switch is LB with no button beside it, and a gesture that holds
-     * one bumper is a command even though it holds no face button.
+     * player switch is LB with no button beside it, a hold-through is a
+     * command held by the thumb, and a double tap of a trigger (CALL) sends the
+     * trigger twice.
      */
     val bound: Boolean
-        get() = bit != 0 || flick != SwipeFlick.NONE ||
-            (modifier != SwipeModifier.NONE && !doubleTap)
+        get() = bit != 0 || flick != SwipeFlick.NONE || modifier != SwipeModifier.NONE
 
     /**
      * The player switch: LB alone, with no button of the control's own beside
@@ -100,7 +109,7 @@ data class SwipeAction(
      */
     val switchPlayer: Boolean
         get() = bit == 0 && modifier == SwipeModifier.LB && !doubleTap &&
-            flick == SwipeFlick.NONE
+            flick == SwipeFlick.NONE && !holdThrough
 
     companion object {
         val NONE = SwipeAction()
@@ -121,6 +130,21 @@ data class SwipeAction(
         /** A full throw of one stick while [modifier] is held. */
         fun heldFlick(modifier: SwipeModifier, target: SwipeFlick): SwipeAction =
             SwipeAction(modifier = modifier, flick = target)
+
+        /** A modifier held for as long as the thumb drags, released on the lift. */
+        fun holdThrough(modifier: SwipeModifier): SwipeAction =
+            SwipeAction(modifier = modifier, holdThrough = true)
+
+        /**
+         * CALL: two presses of R2 a quarter of a second apart. The title reads
+         * the pair as the Become a Legend call for the ball.
+         */
+        fun call(): SwipeAction = SwipeAction(
+            modifier = SwipeModifier.RT, doubleTap = true, doubleTapGapMs = CALL_GAP_MS,
+        )
+
+        /** The gap between CALL's two R2 presses. */
+        const val CALL_GAP_MS = 250L
     }
 }
 
@@ -168,6 +192,9 @@ object SwipeSequence {
 
     fun steps(action: SwipeAction): List<SwipeStep> {
         if (!action.bound) return emptyList()
+        // A hold-through is the thumb's, not a timed sequence: the overlay holds
+        // its modifier while the drag lasts and releases it on the lift.
+        if (action.holdThrough) return emptyList()
 
         val hold = action.holdMs.coerceIn(MIN_HOLD_MS, MAX_HOLD_MS)
 
@@ -191,11 +218,25 @@ object SwipeSequence {
         }
 
         if (action.doubleTap) {
+            val gap = action.doubleTapGapMs.coerceIn(MIN_HOLD_MS, 2000L)
+            // A trigger has no bit of its own: each tap is the trigger down for
+            // the dwell and up again, then the same after the gap. CALL is the
+            // pair this exists for (R2 twice, 250 ms apart).
+            if (action.modifier.isTrigger) {
+                val left = action.modifier == SwipeModifier.LT
+                val right = action.modifier == SwipeModifier.RT
+                return listOf(
+                    SwipeStep(0L, 0, left, right),
+                    SwipeStep(hold, 0),
+                    SwipeStep(hold + gap, 0, left, right),
+                    SwipeStep(hold + gap + hold, 0),
+                )
+            }
             return listOf(
                 SwipeStep(0L, action.bit),
-                SwipeStep(DOUBLE_TAP_GAP_MS, 0),
-                SwipeStep(DOUBLE_TAP_GAP_MS * 2, action.bit),
-                SwipeStep(DOUBLE_TAP_GAP_MS * 3, 0),
+                SwipeStep(gap, 0),
+                SwipeStep(gap * 2, action.bit),
+                SwipeStep(gap * 3, 0),
             )
         }
 

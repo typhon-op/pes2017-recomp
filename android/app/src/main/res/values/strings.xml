@@ -24,7 +24,10 @@
     <!-- The value column of the three rows above. They are format strings on
          purpose, and a name is never one, so "%1$DX", "%1$D%%" and "%1$D"
          cannot reach the player as text; they read "3x", "75%" and "45 FPS". -->
-    <string name="qg_scale_value">%1$dx</string>
+    <string name="qg_scale_value">%1$s</string>
+    <string name="qg_scale_value_applied">%1$s → %2$s</string>
+    <string name="qg_scale_value_confirmed">%1$s — Applied</string>
+    <string name="qg_scale_value_unavailable">%1$s requested — Applied scale unavailable</string>
     <string name="qg_scene_value">%1$d%%</string>
     <string name="qg_fps_value">%1$d FPS</string>
     <string name="qg_msaa">Anti-aliasing (MSAA)</string>
@@ -361,8 +364,11 @@
     <string name="section_files">Game files</string>
     <string name="resolution">Display resolution: %1$d%%</string>
     <string name="resolution_hint">How many pixels are drawn on the screen, as a share of it. The display scales the result up. PES draws at a fixed 1280\u00d7720, so this mostly trades sharpness for battery.</string>
-    <string name="render_scale">Internal render multiplier: %1$dx</string>
-    <string name="render_scale_hint">Draws the match at 2x or 3x the console\u2019s 1280\u00d7720 (PES17_SCALE). Needs a lot of GPU; leave at 1x unless the phone has room to spare.</string>
+    <string name="render_scale">Internal render scale: %1$s</string>
+    <string name="render_scale_confirmed">Internal render scale: %1$s — Applied</string>
+    <string name="render_scale_applied">Internal render scale: %1$s (this run draws %2$s)</string>
+    <string name="render_scale_unavailable">Internal render scale: %1$s requested — Applied scale unavailable</string>
+    <string name="render_scale_hint" formatted="false">Draws the match at half the console’s 1280×720 up to three times it, in quarter steps (PES17_SCALE). Below 100% the scene is drawn smaller and stretched to the screen; above 100% it is supersampled and shrunk back. Both need GPU or save it; leave at 100% unless the phone needs the lighter picture or has room for the sharper one.</string>
     <string name="msaa">Smooth edges (multisampling)</string>
     <string name="msaa_hint">Keeps thin pitch lines from breaking into dashes. Cheap on most phones; turn it off if the match stutters.</string>
     <string name="prefer_60">Lock display to 60 Hz</string>
@@ -370,7 +376,7 @@
     <string name="scene_scale">Match render quality: %1$d%%</string>
     <string name="ball_scale">Ball size: %1$d%%</string>
     <string name="ball_scale_hint">Draws the match ball this much larger so it is easier to follow on a small screen (PES17_BALL_SCALE). 100% is the original size.</string>
-    <string name="scene_scale_hint">How large the 3D scene is drawn before it is stretched to the frame (PES17_SCENE_SCALE). 75% is the default: about 44% fewer pixels for a picture most players cannot tell apart. Go to 100% on a strong phone.</string>
+    <string name="scene_scale_hint" formatted="false">How large the 3D scene is drawn before it is stretched to the frame (PES17_SCENE_SCALE). 75% is the default: about 44% fewer pixels for a picture most players cannot tell apart. Go to 100% on a strong phone.</string>
     <string name="heat_scale">Lower quality when hot</string>
     <string name="heat_scale_hint">Match render quality above becomes the most the picture is drawn at. As Android reports the phone heating up (moderate, severe, critical) the picture is lowered, down to 50%, before the GPU is throttled, and raised again as it cools (PES17_HEAT_SCALE). Steps are held a few seconds; one shows as the scene being redrawn for a moment.</string>
     <string name="quality_needs_1x">Only at 1x internal resolution: at 2x and 3x the multiplier sets the scene\'s drawn size, so this is disabled.</string>
@@ -390,6 +396,8 @@
     <string name="fsr_sharp">Sharpness: %1$.1f</string>
     <string name="widescreen">Widescreen (fill the screen)</string>
     <string name="widescreen_hint">Widens the game\'s camera to the phone\'s shape and fills the whole screen instead of showing black bars at the sides (PES17_ASPECT). Menus and the score bar are stretched sideways. Takes effect on the next start.</string>
+    <string name="stretch_to_screen">Stretch to Screen</string>
+    <string name="stretch_to_screen_hint">Fills the whole screen on tablets and phones whose shape is not 16:9 by stretching the finished picture. The game keeps its 16:9 rendering, its cameras and its gameplay; only the way the last frame is shown changes, and the touch controls stay exactly where they are. Off keeps the black bars that preserve the picture\'s shape.</string>
     <string name="fps_limit">Frame rate limit: %1$d FPS</string>
     <string name="fps_limit_off">Frame rate limit: off (60 FPS)</string>
     <string name="match_refresh">Match the screen to the frame limit</string>
@@ -533,6 +541,10 @@
     <string name="edit_defend_merge">Use the attacking position again</string>
     <string name="edit_add">Add a control…</string>
     <string name="edit_add_none">Every control is already on the pad</string>
+    <string name="edit_add_toggle">Custom toggle button (TG)</string>
+    <string name="edit_add_swipe">Custom swipe button (C)</string>
+    <string name="edit_add_toggle_limit">You can\'t add more custom toggle buttons. Maximum limit: 6.</string>
+    <string name="edit_add_swipe_limit">You can\'t add more custom swipe buttons. Maximum limit: 10.</string>
     <string name="edit_remove">Remove this control</string>
     <string name="edit_remove_required">The movement stick is required</string>
     <string name="edit_remove_confirm">Take %1$s off the pad? Restore defaults brings it back.</string>

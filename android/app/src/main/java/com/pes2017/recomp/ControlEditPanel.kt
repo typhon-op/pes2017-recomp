@@ -818,29 +818,56 @@ class ControlEditPanel(
         save()
     }
 
+    /**
+     * Add a control. The two custom families come first -- a TG or C control is
+     * never on the pad until one is asked for here -- then any factory control
+     * this pad is missing (the d-pad, stick clicks, the tactical buttons).
+     */
     private fun addControl() {
         val missing = overlay.layout.missingControls()
-        if (missing.isEmpty()) {
-            Toast.makeText(activity, R.string.edit_add_none, Toast.LENGTH_SHORT).show()
-            return
-        }
-        val labels = missing.map { missingControl ->
-            ControlLayout.labelFor(missingControl, overlay.playStation) + "  (" + missingControl.id + ")"
-        }
-        listScreen(activity.getString(R.string.edit_add), labels) { which ->
-            remember()
-            val added = missing[which]
-            // A palette control that ships hidden (the d-pad, stick clicks)
-            // is being added to be used, not to stay out of sight.
-            added.visible = true
-            if (overlay.layout.add(added)) {
-                overlay.keepApart(added)
-                overlay.select(added)
-                show(added)
-                overlay.refresh()
-                save()
+        val labels = ArrayList<String>(missing.size + 2)
+        val actions = ArrayList<() -> Unit>(missing.size + 2)
+        labels.add(activity.getString(R.string.edit_add_toggle))
+        actions.add { addCustom(ControlLayout.CustomFamily.TOGGLE) }
+        labels.add(activity.getString(R.string.edit_add_swipe))
+        actions.add { addCustom(ControlLayout.CustomFamily.SWIPE) }
+        for (missingControl in missing) {
+            labels.add(ControlLayout.labelFor(missingControl, overlay.playStation) + "  (" + missingControl.id + ")")
+            actions.add {
+                remember()
+                // A palette control that ships hidden (the d-pad, stick clicks)
+                // is being added to be used, not to stay out of sight.
+                missingControl.visible = true
+                if (overlay.layout.add(missingControl)) {
+                    overlay.keepApart(missingControl)
+                    overlay.select(missingControl)
+                    show(missingControl)
+                    overlay.refresh()
+                    save()
+                }
             }
         }
+        listScreen(activity.getString(R.string.edit_add), labels) { which -> actions[which].invoke() }
+    }
+
+    /** Brings one TG or C control out of its family, or says the family is full. */
+    private fun addCustom(family: ControlLayout.CustomFamily) {
+        if (!overlay.layout.canAddCustom(family)) {
+            val message = if (family == ControlLayout.CustomFamily.TOGGLE) {
+                R.string.edit_add_toggle_limit
+            } else {
+                R.string.edit_add_swipe_limit
+            }
+            Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
+            return
+        }
+        remember()
+        val added = overlay.layout.addCustom(family) ?: return
+        overlay.keepApart(added)
+        overlay.select(added)
+        show(added)
+        overlay.refresh()
+        save()
     }
     private fun removeControl(element: ControlElement) {
         if (element.id == "stick") {

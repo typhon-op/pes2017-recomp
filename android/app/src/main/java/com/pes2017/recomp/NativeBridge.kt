@@ -104,6 +104,80 @@ object NativeBridge {
         initialized = true
     }
 
+    // ---- the scale the runtime actually drew --------------------------------
+
+    /**
+     * What the renderer says it drew, in percent: the scale asked for, the scale
+     * applied, and the size of the image presented (nativeScaleReport).
+     */
+    data class ScaleReport(
+        val requested: Int,
+        val applied: Int,
+        val width: Int,
+        val height: Int,
+    ) {
+        /** The applied scale is the one asked for. */
+        val supported: Boolean get() = applied == requested
+    }
+
+    /**
+     * How a requested scale is drawn, as the option rows show it. [Unreported]
+     * is before the first match and after a process the runtime did not start;
+     * [Unsupported] means this library has no report at all (an older build).
+     */
+    sealed interface ScaleReading {
+        /** The scale asked for is the scale drawn. */
+        data class Confirmed(val applied: Int) : ScaleReading
+
+        /** A different, nearby scale is drawn (0.5x, 1.5x, a device limit). */
+        data class SteppedDown(val applied: Int) : ScaleReading
+
+        /** The runtime has not drawn a match yet. */
+        data object Unreported : ScaleReading
+
+        /** The library cannot report. */
+        data object Unsupported : ScaleReading
+    }
+
+    /**
+     * A library from before the report existed throws on the first call; the
+     * page then stops asking for the rest of the process.
+     */
+    @Volatile
+    private var scaleReportAvailable = true
+
+    /** The last report, or null before a match, after a failure, or when unreported. */
+    fun scaleReport(): ScaleReport? {
+        if (!isLoaded() || !isInitialized() || !scaleReportAvailable) return null
+        val values = try {
+            nativeScaleReport()
+        } catch (error: Throwable) {
+            scaleReportAvailable = false
+            Log.w("PES17", "scale report unavailable", error)
+            return null
+        }
+        if (values == null || values.size < 4) return null
+        return ScaleReport(
+            values[0].toInt(), values[1].toInt(), values[2].toInt(), values[3].toInt(),
+        )
+    }
+
+    /**
+     * How [requested] (percent) is drawn. A report for another request is stale --
+     * the row changed, or the player saved a different scale -- and reads as
+     * unreported rather than as an answer about the wrong number.
+     */
+    fun scaleReading(requested: Int): ScaleReading {
+        if (!isLoaded() || !isInitialized()) return ScaleReading.Unreported
+        val report = scaleReport() ?: return ScaleReading.Unsupported
+        if (report.requested != requested) return ScaleReading.Unreported
+        return if (report.supported) {
+            ScaleReading.Confirmed(report.applied)
+        } else {
+            ScaleReading.SteppedDown(report.applied)
+        }
+    }
+
     // ---- start-up ---------------------------------------------------------
 
     external fun nativeInit(
@@ -116,6 +190,12 @@ object NativeBridge {
 
     /** One of the runtime's PES17_* switches (docs/switches.md). */
     external fun nativeSetOption(key: String, value: String)
+
+    /**
+     * {requested, applied, width, height} in percent and pixels, or null before
+     * the renderer has drawn a frame. Matches nativeScaleReport in jni.cpp.
+     */
+    external fun nativeScaleReport(): FloatArray?
 
     /** The answer to NativeListener.onKeyboard: what was typed, or a cancel. */
     external fun nativeKeyboardResult(ok: Boolean, text: String)
