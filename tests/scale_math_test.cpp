@@ -109,17 +109,20 @@ namespace
     }
 
     // The scene's frame, as scale_selection.h reports it: the engine draws the
-    // frame Select names, so the same arithmetic has to produce it.
+    // frame Select names, so the same arithmetic has to produce it. The frame is
+    // at the applied scale, which the two half steps draw a quarter step in from
+    // (0.5x at 0.75x, 1.5x at 1.25x), so their frame is that one.
     void Frames()
     {
         const struct { double asked; uint32_t w, h; } cases[] = {
-            { 0.5, 640, 360 }, { 0.75, 960, 540 }, { 1.0, 1280, 720 }, { 1.25, 1600, 900 },
-            { 1.5, 1920, 1080 }, { 1.75, 2240, 1260 }, { 2.0, 2560, 1440 }, { 3.0, 3840, 2160 },
+            { 0.5, 960, 540 }, { 0.75, 960, 540 }, { 1.0, 1280, 720 }, { 1.25, 1600, 900 },
+            { 1.5, 1600, 900 }, { 1.75, 2240, 1260 }, { 2.0, 2560, 1440 }, { 3.0, 3840, 2160 },
         };
         for (const auto& c : cases)
         {
             const vk::scale::Selection selection = vk::scale::Select(c.asked, 16384);
-            Check(HostSize(1280, 1.0f, selection.applied) == c.w && HostSize(720, 1.0f, selection.applied) == c.h,
+            Check(HostSize(1280, 1.0f, selection.applied) == c.w && HostSize(720, 1.0f, selection.applied) == c.h &&
+                      selection.width == c.w && selection.height == c.h,
                   "the frame at " + std::to_string(c.asked) + "x is " + std::to_string(c.w) + "x" +
                       std::to_string(c.h));
             // The present image is made at the frame's size out of the title's

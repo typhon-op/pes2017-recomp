@@ -245,6 +245,17 @@ step-down never rewrites the saved preference, so the device that holds 1.75x
 offers it again. 1.75x needs 7168 of the title's pixels and 2x needs 8192, so a
 device that draws 2x always draws 1.75x: the selection cannot reject 1.75x alone.
 
+The two half steps the app offers are drawn a quarter step in from them: 0.5x at
+0.75x and 1.5x at 1.25x (`scale_selection.h`, and the same host test). Those two
+are the only internal scales whose match view came out black on device -- from
+kick-off the pitch and every player black while the interface drew normally --
+and the renderer's log showed nothing wrong at either: no failed image, no
+skipped resolve, every write-back landing. Every other scale, the device's own
+step-down and the saved request are unchanged, and the app shows the request
+beside the drawn scale exactly as it already does for a step-down. So 1.5x costs
+what 1.25x costs, and 0.5x what 0.75x -- the lowest scale the engine draws
+correctly at all.
+
 Below 1 the frame is drawn smaller and the present stretches it into the window;
 above 1 it is drawn larger (supersampled) and the present shrinks it back down.
 The quarter steps keep the title's scissors and resolve rectangles on pixel

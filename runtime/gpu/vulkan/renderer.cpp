@@ -238,7 +238,12 @@ bool vk::renderer::Initialise()
         g.maxImageDimension = properties.limits.maxImageDimension2D;
         g.presentWidth = chosen.width;
         g.presentHeight = chosen.height;
-        if (!chosen.supported)
+        if (chosen.halfStep)
+            LOGW("renderer: PES17_SCALE=%g asks for %.2fx, one of the two scales whose match view comes out"
+                 " black: drawing at the %s quarter step instead, a %ux%u frame",
+                 asked, chosen.requested, chosen.requested < 1.0f ? "next" : "previous",
+                 chosen.width, chosen.height);
+        else if (!chosen.supported)
             LOGW("renderer: PES17_SCALE=%g asks for %.2fx, which the device's %u-pixel images do not hold:"
                  " drawing at %.2fx, a %ux%u frame",
                  asked, chosen.requested, properties.limits.maxImageDimension2D,

@@ -31,6 +31,10 @@ namespace vk::scale
         float applied = 1.0f;     // after the image limit, a quarter step at a time
         uint32_t width = kTitleWidth, height = kTitleHeight;  // the applied frame
         bool supported = true;    // applied == requested
+        // The applied scale was moved off one of the two half steps the app
+        // offers: unsupported for a reason of its own (below), not by the
+        // device's image limit.
+        bool halfStep = false;
     };
 
     // The request as the engine reads it: nothing outside 0.5..3, rounded to a
@@ -54,6 +58,27 @@ namespace vk::scale
         while (scale > 1.0f && double(kTitleSurface) * double(scale) > double(maxImageDimension2D))
             scale -= float(kStep);
         selection.applied = std::max(scale, float(kLowest));
+        // 0.5x and 1.5x -- the two half steps the app offers -- are the only
+        // internal scales whose match view comes out black on device: from
+        // kick-off the pitch and every player are black while the interface
+        // draws normally, and the renderer's own log says nothing is wrong (no
+        // failed image, no skipped resolve, every write-back landing, at both
+        // scales). The arithmetic that sizes a frame, a resolve and a write-back
+        // treats a half step like any other quarter (scale_math.h), and the host
+        // tests drive all eight steps through it, so the rounding is not the
+        // cause and the two values are left out rather than left broken.
+        //
+        // A half step is drawn at the quarter step next to it toward 1x, which a
+        // device run has drawn correctly: 0.5x at 0.75x, 1.5x at 1.25x. That is
+        // the only change -- every other scale, the step-down above and
+        // `requested` (what the player chose, which the app shows beside the
+        // drawn scale) stay exactly as they were. 0.5x costs more pixels this
+        // way; it is the lowest scale the engine can draw correctly at all.
+        if (selection.applied == 0.5f || selection.applied == 1.5f)
+        {
+            selection.applied += selection.applied < 1.0f ? float(kStep) : -float(kStep);
+            selection.halfStep = true;
+        }
         selection.width = uint32_t(std::lround(double(kTitleWidth) * double(selection.applied)));
         selection.height = uint32_t(std::lround(double(kTitleHeight) * double(selection.applied)));
         selection.supported = selection.applied == selection.requested;

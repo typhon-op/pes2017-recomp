@@ -43,30 +43,56 @@ namespace
         return text;
     }
 
-    // A device whose images hold every offered scale, so each request is also
-    // the applied scale. 1.75x is 2240x1260 here -- the acceptance figure.
+    // A device whose images hold every offered scale. The two half steps (0.5x
+    // and 1.5x) are drawn a quarter step in from them -- the two scales whose
+    // match view came out black on device -- so those two are the only ones whose
+    // applied scale is not their request. 1.75x is 2240x1260 here.
     void Offered()
     {
-        struct Case { double asked; uint32_t width, height; };
+        struct Case { double asked; float applied; uint32_t width, height; };
         const Case cases[] = {
-            { 0.5, 640, 360 },
-            { 0.75, 960, 540 },
-            { 1.0, 1280, 720 },
-            { 1.25, 1600, 900 },
-            { 1.5, 1920, 1080 },
-            { 1.75, 2240, 1260 },
-            { 2.0, 2560, 1440 },
-            { 3.0, 3840, 2160 },
+            { 0.5, 0.75f, 960, 540 },
+            { 0.75, 0.75f, 960, 540 },
+            { 1.0, 1.00f, 1280, 720 },
+            { 1.25, 1.25f, 1600, 900 },
+            { 1.5, 1.25f, 1600, 900 },
+            { 1.75, 1.75f, 2240, 1260 },
+            { 2.0, 2.00f, 2560, 1440 },
+            { 3.0, 3.00f, 3840, 2160 },
         };
         for (const Case& c : cases)
         {
             const Selection s = vk::scale::Select(c.asked, 16384);
-            const std::string name = std::to_string(c.width) + "x" + std::to_string(c.height);
+            const std::string name = std::to_string(c.width) + "x" + std::to_string(c.height) +
+                                     " for " + std::to_string(c.asked) + "x";
             Check(s.requested == float(c.asked), name + ": the request is the player's");
-            Check(s.applied == float(c.asked), name + ": the applied scale is the request");
+            Check(s.applied == c.applied, name + ": the applied scale is " + std::to_string(c.applied) +
+                                               ", got " + std::to_string(s.applied));
             Check(s.width == c.width && s.height == c.height, name + ": the frame is " + name);
-            Check(s.supported, name + ": it is supported");
-            Check(Percent(s.applied) == int(c.asked * 100.0), name + ": the app is handed the applied percent");
+            Check(s.supported == (s.applied == s.requested), name + ": supported means drawn as asked");
+            Check(Percent(s.applied) == int(c.applied * 100.0f), name + ": the app is handed the applied percent");
+        }
+
+        // The half steps say which correction they are, and keep the player's
+        // request beside the scale actually drawn.
+        for (double asked : { 0.5, 1.5 })
+        {
+            const Selection s = vk::scale::Select(asked, 16384);
+            const std::string name = std::to_string(asked) + "x";
+            Check(!s.supported, name + ": reported as not drawn as asked");
+            Check(s.halfStep, name + ": reported as a half-step correction");
+            Check(s.requested == float(asked), name + ": the request is kept");
+            Check(Percent(s.requested) != Percent(s.applied), name + ": request and drawn scale are distinct");
+            Check(s.width % 4 == 0 && s.height % 4 == 0, name + ": the frame is whole 4-texel blocks");
+        }
+        Check(vk::scale::Select(0.5, 16384).applied == 0.75f, "0.5x is drawn at 0.75x");
+        Check(vk::scale::Select(1.5, 16384).applied == 1.25f, "1.5x is drawn at 1.25x");
+        // No other offered scale moves, and none of them reports a correction.
+        for (double asked : { 0.75, 1.0, 1.25, 1.75, 2.0, 3.0 })
+        {
+            const Selection s = vk::scale::Select(asked, 16384);
+            Check(!s.halfStep && s.supported && s.applied == float(asked),
+                  std::to_string(asked) + "x: unchanged");
         }
 
         // The acceptance case stated on its own.
@@ -84,17 +110,18 @@ namespace
     {
         struct Case { double asked; uint32_t limit; float applied; uint32_t width, height; };
         const Case cases[] = {
-            // 1.75x needs 7168: exactly that holds, one pixel less does not.
+            // 1.75x needs 7168: exactly that holds, one pixel less does not --
+            // and the 1.5x it falls to is drawn a quarter step in at 1.25x.
             { 1.75, 7168, 1.75f, 2240, 1260 },
-            { 1.75, 7167, 1.50f, 1920, 1080 },
+            { 1.75, 7167, 1.25f, 1600, 900 },
             // 2x needs 8192, which is strictly more than 1.75x needs.
             { 2.0, 8192, 2.00f, 2560, 1440 },
             { 2.0, 8191, 1.75f, 2240, 1260 },
             { 1.75, 8192, 1.75f, 2240, 1260 },
-            // 1.5x needs 6144.
-            { 1.5, 6144, 1.50f, 1920, 1080 },
+            // 1.5x needs 6144, which holds -- and is still drawn at 1.25x.
+            { 1.5, 6144, 1.25f, 1600, 900 },
             { 1.5, 6143, 1.25f, 1600, 900 },
-            { 1.75, 6144, 1.50f, 1920, 1080 },
+            { 1.75, 6144, 1.25f, 1600, 900 },
             // 1.25x needs 5120.
             { 1.25, 5120, 1.25f, 1600, 900 },
             { 1.25, 5119, 1.00f, 1280, 720 },
@@ -110,7 +137,7 @@ namespace
             { 1.0, 3328, 1.00f, 1280, 720 },
             // Below 1 no step-down happens: the request is already under the
             // title's own surfaces, so a small device still gets what it asked.
-            { 0.5, 3328, 0.50f, 640, 360 },
+            { 0.5, 3328, 0.75f, 960, 540 },
             { 0.75, 1024, 0.75f, 960, 540 },
         };
         for (const Case& c : cases)
@@ -127,7 +154,7 @@ namespace
         // Every step of the 1.75x walk down, one limit below each boundary: the
         // applied scale is the highest quarter step whose 4096-pixel surface fits.
         const struct { uint32_t limit; float applied; } walk[] = {
-            { 7167, 1.50f }, { 6143, 1.25f }, { 5119, 1.00f }, { 4095, 1.00f },
+            { 7167, 1.25f }, { 6143, 1.25f }, { 5119, 1.00f }, { 4095, 1.00f },
         };
         for (const auto& step : walk)
         {
@@ -205,7 +232,8 @@ namespace
                 Check(s.applied >= 0.5f && s.applied <= 3.0f, name + ": the applied scale is in range");
                 Check(std::abs(s.applied * 4.0f - float(std::lround(s.applied * 4.0f))) < 0.0001f,
                       name + ": the applied scale is a quarter step");
-                Check(s.applied <= s.requested, name + ": a step-down never raises the scale");
+                Check(s.applied <= s.requested || std::abs(s.applied - s.requested - 0.25f) < 0.0001f,
+                      name + ": only a half step's correction draws above the request");
                 Check(s.width > 0 && s.height > 0, name + ": the frame has a size");
                 Check(s.width % 4 == 0 && s.height % 4 == 0, name + ": the frame is a whole number of 4-texel blocks");
                 Check(s.width <= 3840 && s.height <= 2160, name + ": no frame larger than 3x asks for");
