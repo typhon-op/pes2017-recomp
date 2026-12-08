@@ -95,6 +95,27 @@ object DriverPackage {
         return text.split(',', ';').map { it.trim().lowercase() }.filter { it.isNotEmpty() }
     }
 
+    /**
+     * A minimal `meta.json` for a bare library the player picked (P4-T03).
+     *
+     * A plain `.so` carries no package metadata, so the name is the file's own
+     * stem and the family is the section it was imported into; nothing is
+     * claimed about GPU ids or families the file does not state. JSON is built
+     * by hand, with the only two characters that matter escaped, so the text
+     * round-trips through [parse].
+     */
+    fun bareMeta(fileName: String, vendor: DriverVendor): String {
+        val library = if (fileName.endsWith(".so")) fileName else "$fileName.so"
+        val name = library.removeSuffix(".so").ifEmpty { "driver" }
+        return """{"name":"${escapeJson(name)}","libraryName":"${escapeJson(library)}","vendor":"${vendor.key}"}"""
+    }
+
+    private fun escapeJson(text: String): String = text
+        .replace("\\", "\\\\")
+        .replace("\"", "\\\"")
+        .replace("\n", " ")
+        .replace("\r", " ")
+
     /** The first bytes of an ELF: 64-bit, AArch64. */
     fun looksLikeArm64(header: ByteArray): Boolean {
         if (header.size < 20) return false

@@ -2,7 +2,7 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-08 (tfix21: P4-T02 complete; P4-T03 next)
+Last updated: 2026-12-08 (tfix21: phase P4 complete; P5-T01 next)
 Document version: 3
 
 ---
@@ -14,8 +14,8 @@ Document version: 3
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
 | Current phase | P4 — GPU / Driver (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
-| Current task | P4-T02 — complete |
-| Next task | **P4-T03** (driver import, validation and revert, reachable from the shell) |
+| Current task | P4-T03 — complete |
+| Next task | **P5-T01** (`ControlsHubActivity`: one place for every control surface) |
 | Branch | `tfix20` (from `tfix13` @ `257934d`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
@@ -48,7 +48,7 @@ Document version: 3
 | P1 Shell skeleton | T01–T04 | **all four done** (JVM-validated and built; the shell owns the LAUNCHER filter; device checks outstanding) |
 | P2 Imagem | T01–T03 | **all three done** (T02 built with a host-tested native policy; T03's coverage test green) |
 | P3 Capability router + profile DB | T01–T05 | **T01–T05 done** (T01 compiled + host-tested, device parity outstanding; T02–T05 built, T04 without FXAA/CAS by decision) |
-| P4 GPU/Driver | T01–T03 | T01 **done** (four families, page not locked out); T02 **done** (GPU page, built + tested); T03 pending |
+| P4 GPU/Driver | T01–T03 | T01 **done** (four families, page not locked out); T02 **done** (GPU page, built + tested); T03 **done** (bare `.so` import, validated) |
 | P5 Controles hub, editor, left stick, layouts | T01–T05 | pending |
 | P6 Migration | T01–T03 | pending |
 | P7 HUD, background, locales, licences | T01–T04 | pending |
@@ -281,6 +281,21 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 | Environment | the sandbox was rebuilt: JDK 17 (Temurin 17.0.21.1), Android SDK 35 + build-tools 35.0.0 + NDK r28c installed under `~/toolchain`. `gradle.properties` asks for `-Xmx4g`, which an OOM kill takes down on this 4 GB host, so the build ran with `-Dorg.gradle.jvmargs="-Xmx1400m …" -Dkotlin.daemon.jvm.options=-Xmx900m --no-parallel --max-workers=1` (no tracked file changed). |
 | AC status | "Shows the same values the log reports; no Vulkan → clear message" — the value path is unit-tested against `GpuRouter`, and the no-probe path is a text line. **Screenshots and a real tap-through need a device: not run.** |
 | Rollback | Revert the commit; the manifest entry, the theme-free layout and the `TAB_GPU` branch are the only touch points outside the new files. |
+
+### P4-T03 — Driver import, validation and revert — **DONE (built)**
+
+| Field | Value |
+|---|---|
+| Commit | see §11 ("P4-T03"); pushed to `origin/tfix21` |
+| What already existed | the zip import, the ARM64/Android/API/vendor/GPU checks (`DriverPackage.vet`), the family guard on selection (`DriverApplier`), the one-tap System Stock Driver row, and the refusal reasons in every language |
+| What was missing | a bare `.so` could not be imported at all: the picker took a zip and `DriverStore` unzipped it. A library handed over on its own — which is what most community Turnip/PanVK builds are — was refused as a bad zip |
+| New | `DriverStore.importLibrary` (writes the library into a staging folder plus a synthesized `meta.json`), `DriverStore.importAny` (one picker: the first four bytes decide zip or ELF), `DriverStore.install` (the validation-and-move tail the two imports now share), `DriverPackage.bareMeta` + `escapeJson` |
+| Changed | `DriverActivity.kt` — the picker calls `importAny`; its comment says both forms are accepted. `DriverPackage.kt`, `DriverStore.kt` as above. New test file `DriverLibraryImportTest.kt` (3 tests) |
+| Validation of a bare library | the same `vet` a package goes through: ARM64 ELF header, no `GLIBC_`/`GLIBCXX_`, the declared API against the phone, and the vendor family against the section it was imported into. `gpuIds`/`gpuFamilies` checks are skipped because a bare file states none — the page never claims it is known-good for this phone |
+| Apply on next run / revert | unchanged and already the only path: `DriverApplier.decide` runs from the launcher before a match, a foreign or missing package is cleared and the system driver used, and choosing the System Stock Driver row writes `prefs.driverDirectory = ""` |
+| Tests run | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**; **731 tests in 71 result classes, 0 failures** (3 new). apk built with `libpes17.so` = `b67a636a…`; tracked container restored |
+| AC status | "Wrong family refused; system restore offline; failed load falls back with a message" — the first two are covered by unit tests and existing code; **the device run with an imported driver and a refusal case was not possible here (no phone, no adb)** |
+| Rollback | Revert the commit; `import`/`importStream` are unchanged in behaviour, the bare-library path is additive |
 
 ## 5. Blocked tasks
 

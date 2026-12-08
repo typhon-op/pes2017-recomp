@@ -163,7 +163,76 @@ class DriverStore(private val context: Context, val vendor: DriverVendor = Drive
         staging.mkdirs()
         try {
             unzip(input, staging)
+            return install(staging, suggestedName)
+        } catch (error: Throwable) {
+            return Outcome.Failed(error.message ?: context.getString(R.string.driver_bad_zip))
+        } finally {
+            staging.deleteRecursively()
+        }
+    }
 
+    /**
+     * A bare `.so` the player picked (P4-T03): no zip and no `meta.json`, so the
+     * metadata is the file's own name and this section's family. The library
+     * still goes through the same [DriverPackage.vet] as a packaged one (ARM64,
+     * Android, API level, vendor family); the checks that need a `gpuIds` list
+     * are skipped because a bare library states none, and nothing claims it is
+     * known-good for this phone.
+     */
+    fun importLibrary(input: InputStream, fileName: String): Outcome {
+        val staging = File(context.cacheDir, "driver-import-${System.nanoTime()}")
+        staging.mkdirs()
+        try {
+            val library = File(staging, bareLibraryName(fileName))
+            input.use { source -> library.outputStream().use { source.copyTo(it) } }
+            File(staging, "meta.json").writeText(DriverPackage.bareMeta(library.name, vendor))
+            return install(staging, fileName)
+        } catch (error: Throwable) {
+            return Outcome.Failed(error.message ?: context.getString(R.string.driver_bad_zip))
+        } finally {
+            staging.deleteRecursively()
+        }
+    }
+
+    /**
+     * Either form from one picker: a zip package or a plain library. The first
+     * four bytes decide — an ELF magic means a library — so the player does not
+     * have to know which kind the file they were given is.
+     */
+    fun importAny(uri: Uri, suggestedName: String): Outcome {
+        val temporary = File(context.cacheDir, "driver-pick-${System.nanoTime()}")
+        val stream = try {
+            context.contentResolver.openInputStream(uri)
+        } catch (_: Throwable) {
+            null
+        } ?: return Outcome.Failed(context.getString(R.string.driver_bad_zip))
+        return try {
+            stream.use { source -> temporary.outputStream().use { source.copyTo(it) } }
+            val head = readPrefix(temporary, 4)
+            val isElf = head.size == 4 && head[0] == 0x7F.toByte() &&
+                head[1] == 'E'.code.toByte() && head[2] == 'L'.code.toByte() &&
+                head[3] == 'F'.code.toByte()
+            if (isElf) {
+                temporary.inputStream().use { importLibrary(it, suggestedName) }
+            } else {
+                temporary.inputStream().use { importStream(it, suggestedName) }
+            }
+        } catch (error: Throwable) {
+            Outcome.Failed(error.message ?: context.getString(R.string.driver_bad_zip))
+        } finally {
+            temporary.delete()
+        }
+    }
+
+    /** The library's file name inside the staging folder, always `.so`. */
+    private fun bareLibraryName(fileName: String): String {
+        val base = fileName.substringAfterLast('/').substringBeforeLast('.').ifEmpty { "driver" }
+        return safeName(base) + ".so"
+    }
+
+    /** The shared tail of both imports: validate the content, then move it in. */
+    private fun install(staging: File, suggestedName: String): Outcome {
+        run {
             // Some archives hold one folder with everything inside it.
             var content = staging
             if (!File(content, "meta.json").exists()) {
@@ -218,10 +287,6 @@ class DriverStore(private val context: Context, val vendor: DriverVendor = Drive
             }
             val finalDriver = read(target) ?: return Outcome.Failed(context.getString(R.string.driver_bad_zip))
             return Outcome.Imported(finalDriver)
-        } catch (error: Throwable) {
-            return Outcome.Failed(error.message ?: context.getString(R.string.driver_bad_zip))
-        } finally {
-            staging.deleteRecursively()
         }
     }
 

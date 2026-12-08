@@ -171,6 +171,7 @@ class DriverActivity : LocalizedActivity() {
         intent.addCategory(Intent.CATEGORY_OPENABLE)
         // Some file providers label a zip as octet-stream, so everything is
         // offered rather than the player being told there is nothing to pick.
+        // A bare .so is accepted too (P4-T03); the store tells the two apart.
         intent.type = "*/*"
         intent.putExtra(
             Intent.EXTRA_MIME_TYPES,
@@ -182,7 +183,11 @@ class DriverActivity : LocalizedActivity() {
     private fun importInto(section: DriverVendor, uri: android.net.Uri) {
         if (!DriverSections.enabled(detected, section)) return
         val store = storeOf(section)
-        when (val outcome = store.import(uri, uri.lastPathSegment ?: "driver")) {
+        // One picker, two forms (P4-T03): a zip package or a bare .so. The
+        // store sniffs the first bytes and validates either through the same
+        // vet, so a wrong-family or wrong-architecture library is refused with
+        // the same reasons a package is.
+        when (val outcome = store.importAny(uri, uri.lastPathSegment ?: "driver")) {
             is DriverStore.Outcome.Imported -> {
                 Toast.makeText(
                     this, getString(R.string.driver_imported, outcome.driver.name), Toast.LENGTH_LONG
