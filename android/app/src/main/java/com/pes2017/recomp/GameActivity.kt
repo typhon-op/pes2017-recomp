@@ -324,7 +324,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
 
     private val statsTick = object : Runnable {
         override fun run() {
-            if (prefs.showStats && NativeBridge.isLoaded()) {
+            if (prefs.shellHudVisible && NativeBridge.isLoaded()) {
                 NativeBridge.nativeStats(statsValues)
                 if (cachedRendererInfo.isEmpty()) {
                     try {
@@ -367,7 +367,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
 
                 // As much as the player asked for (Prefs.hudLevel), kept to two short
                 // lines so it stays clear of the shoulder buttons beneath it.
-                val level = prefs.hudLevel
+                val level = prefs.shellHudLevel
                 val expand = if (prefs.developerTools) "  [▼]" else ""
                 statsText.text = when (level) {
                     Prefs.HUD_MINIMAL -> String.format(Locale.US, "%d FPS%s", fps, expand)
@@ -607,7 +607,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
         )
 
         hudContainer = FrameLayout(this)
-        hudContainer.visibility = if (prefs.showStats) View.VISIBLE else View.GONE
+        hudContainer.visibility = if (prefs.shellHudVisible) View.VISIBLE else View.GONE
         overlay.playStation = prefs.playStationButtons
 
         statsText = TextView(this)
@@ -709,6 +709,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
                 Gravity.TOP or Gravity.START,
             ).apply { topMargin = pad(6); marginStart = pad(8) }
         )
+        applyHudPlacement()
 
         // Icon only, a square of its own: a text Button keeps its minimum width.
         menuButton = android.widget.ImageButton(this).apply {
@@ -825,6 +826,27 @@ class GameActivity : LocalizedActivity(), NativeListener {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    /**
+     * The shell's HUD geometry (P7-T01) on the container the match already
+     * draws: a corner, a size and a solidity. It moves the readout, never what
+     * it says, and it touches no touch path — the HUD is not clickable except
+     * for the developer card it has always opened.
+     */
+    private fun applyHudPlacement() {
+        val placement = HudGeometry.placement(prefs.shellHudPosition, prefs.shellHudSize)
+        (hudContainer.layoutParams as? FrameLayout.LayoutParams)?.let { params ->
+            params.gravity = (if (placement.top) Gravity.TOP else Gravity.BOTTOM) or
+                (if (placement.start) Gravity.START else Gravity.END)
+            params.topMargin = pad(placement.marginDp)
+            params.bottomMargin = pad(placement.marginDp)
+            params.marginStart = pad(placement.marginDp)
+            params.marginEnd = pad(placement.marginDp)
+            hudContainer.layoutParams = params
+        }
+        hudContainer.alpha = HudGeometry.alpha(prefs.shellHudOpacity)
+        statsText.textSize = placement.textSize
     }
 
     private fun pad(dp: Int): Int = (dp * resources.displayMetrics.density).roundToInt()
@@ -1766,7 +1788,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
         val rows = names.mapIndexed { level, name ->
             PesMenu.Row(name, checked = prefs.hudLevel == level) { paused ->
                 prefs.hudLevel = level
-                hudContainer.visibility = if (prefs.showStats) View.VISIBLE else View.GONE
+                hudContainer.visibility = if (prefs.shellHudVisible) View.VISIBLE else View.GONE
                 paused.back()
             }
         }
@@ -2142,7 +2164,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
         if (!overlay.editing) overlay.layout = ControlLayout.load(this)
         overlay.stance = if (prefs.defendingPad) PadStance.DEFEND else PadStance.ATTACK
         overlay.playStation = prefs.playStationButtons
-        hudContainer.visibility = if (prefs.showStats) View.VISIBLE else View.GONE
+        hudContainer.visibility = if (prefs.shellHudVisible) View.VISIBLE else View.GONE
         applyDeveloperTools()
         handler.post(statsTick)
         handler.post(phasePoll)

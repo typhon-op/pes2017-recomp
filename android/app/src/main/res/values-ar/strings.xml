@@ -941,4 +941,18 @@
     <string name="layouts_empty_hint">لا توجد تخطيطات محفوظة بعد. رتّب لوحة التحكم ثم احفظها في أحد المواضع الخمسة.</string>
     <string name="profile_delete_hint">حذف هذا التخطيط المحفوظ؟ لن تتغير لوحة التحكم المستخدمة.</string>
     <string name="save">حفظ</string>
+    <string name="hud_settings_visible">إظهار HUD الأداء</string>
+    <string name="hud_settings_visible_hint">عداد الأداء أثناء المباراة. يمكن تغييره أيضاً في أي وقت من قائمة الإيقاف.</string>
+    <string name="hud_settings_detail">التفصيل</string>
+    <string name="hud_settings_position">الزاوية</string>
+    <string name="hud_position_tl">أعلى اليسار</string>
+    <string name="hud_position_tr">أعلى اليمين</string>
+    <string name="hud_position_bl">أسفل اليسار</string>
+    <string name="hud_position_br">أسفل اليمين</string>
+    <string name="hud_settings_size">الحجم</string>
+    <string name="hud_size_small">صغير</string>
+    <string name="hud_size_normal">عادي</string>
+    <string name="hud_size_large">كبير</string>
+    <string name="hud_opacity_value">الشفافية: %1$d%%</string>
+    <string name="hud_settings_opacity_hint">مدى كثافة خلفية HUD. أقل من 40% يصبح النص غير مقروء على الملعب، لذا لا يُعرض أقل من ذلك.</string>
 </resources>

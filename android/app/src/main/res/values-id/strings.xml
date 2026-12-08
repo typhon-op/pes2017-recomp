@@ -941,4 +941,18 @@
     <string name="layouts_empty_hint">Belum ada tata letak tersimpan. Atur pad, lalu simpan ke salah satu dari lima tempat.</string>
     <string name="profile_delete_hint">Hapus tata letak tersimpan ini? Pad yang dipakai tidak berubah.</string>
     <string name="save">Simpan</string>
+    <string name="hud_settings_visible">Tampilkan HUD performa</string>
+    <string name="hud_settings_visible_hint">Pengukur performa selama pertandingan. Bisa juga diubah kapan saja dari menu jeda.</string>
+    <string name="hud_settings_detail">Rincian</string>
+    <string name="hud_settings_position">Sudut</string>
+    <string name="hud_position_tl">KIRI ATAS</string>
+    <string name="hud_position_tr">KANAN ATAS</string>
+    <string name="hud_position_bl">KIRI BAWAH</string>
+    <string name="hud_position_br">KANAN BAWAH</string>
+    <string name="hud_settings_size">Ukuran</string>
+    <string name="hud_size_small">KECIL</string>
+    <string name="hud_size_normal">SEDANG</string>
+    <string name="hud_size_large">BESAR</string>
+    <string name="hud_opacity_value">Opasitas: %1$d%%</string>
+    <string name="hud_settings_opacity_hint">Seberapa pekat latar HUD. Di bawah 40% teks tidak lagi terbaca di lapangan, jadi tidak disediakan lebih rendah.</string>
 </resources>

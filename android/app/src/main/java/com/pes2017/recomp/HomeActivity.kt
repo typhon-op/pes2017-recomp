@@ -119,6 +119,7 @@ class HomeActivity : LocalizedActivity() {
                     TAB_IMAGE -> startActivity(Intent(this, ImageSettingsActivity::class.java))
                     TAB_GPU -> startActivity(Intent(this, GpuSettingsActivity::class.java))
                     TAB_CONTROLS -> startActivity(Intent(this, ControlsHubActivity::class.java))
+                    TAB_HUD -> startActivity(Intent(this, HudSettingsActivity::class.java))
                     else -> showTab(index)
                 }
             }
@@ -543,6 +544,7 @@ class HomeActivity : LocalizedActivity() {
         const val TAB_IMAGE = 1
         const val TAB_GPU = 2
         const val TAB_CONTROLS = 3
+        const val TAB_HUD = 4
         const val TAB_EXTRAS = 6
 
         /** The tab names, in strip order. */

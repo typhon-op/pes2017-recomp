@@ -910,6 +910,32 @@ class Prefs(context: Context) {
                 .putBoolean(KEY_SHELL_HUD_SEEDED, true).apply()
         }
 
+    /**
+     * Where the HUD sits and how it looks (P7-T01): a corner, a size and a
+     * solidity. The APK's own seed of each is the top-start corner, the normal
+     * size and full solidity, so a phone that never opens the page draws the HUD
+     * exactly as it always did.
+     */
+    var shellHudPosition: Int
+        get() = store.getInt(KEY_SHELL_HUD_POSITION, HudGeometry.TOP_START)
+            .coerceIn(HudGeometry.TOP_START, HudGeometry.BOTTOM_END)
+        set(value) = store.edit()
+            .putInt(KEY_SHELL_HUD_POSITION, value.coerceIn(HudGeometry.TOP_START, HudGeometry.BOTTOM_END))
+            .apply()
+
+    var shellHudSize: Int
+        get() = store.getInt(KEY_SHELL_HUD_SIZE, HudGeometry.SIZE_NORMAL)
+            .coerceIn(HudGeometry.SIZE_SMALL, HudGeometry.SIZE_LARGE)
+        set(value) = store.edit()
+            .putInt(KEY_SHELL_HUD_SIZE, value.coerceIn(HudGeometry.SIZE_SMALL, HudGeometry.SIZE_LARGE))
+            .apply()
+
+    var shellHudOpacity: Int
+        get() = store.getInt(KEY_SHELL_HUD_OPACITY, 100).coerceIn(HudGeometry.MIN_OPACITY, 100)
+        set(value) = store.edit()
+            .putInt(KEY_SHELL_HUD_OPACITY, value.coerceIn(HudGeometry.MIN_OPACITY, 100))
+            .apply()
+
     /** The build the probe was taken on, so an app update asks again. */
     var gpuProbedBuild: String
         get() = store.getString(KEY_GPU_BUILD_PROBE, "") ?: ""
@@ -1195,6 +1221,9 @@ class Prefs(context: Context) {
         private const val KEY_SHELL_HUD_SEEDED = "shellHudSeeded"
         private const val KEY_SHELL_HUD_VISIBLE = "shellHudVisible"
         private const val KEY_SHELL_HUD_LEVEL = "shellHudLevel"
+        private const val KEY_SHELL_HUD_POSITION = "shellHudPosition"
+        private const val KEY_SHELL_HUD_SIZE = "shellHudSize"
+        private const val KEY_SHELL_HUD_OPACITY = "shellHudOpacity"
         private const val KEY_GPU_VENDOR = "gpuVendorId"
         private const val KEY_GPU_DEVICE = "gpuDeviceId"
         private const val KEY_GPU_DRIVER = "gpuDriverId"

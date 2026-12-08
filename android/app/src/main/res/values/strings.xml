@@ -1119,4 +1119,20 @@
     <string name="layouts_empty_hint">No saved layouts yet. Arrange the pad, then save it into one of the five places.</string>
     <string name="profile_delete_hint">Delete this saved layout? The pad in use is not changed.</string>
     <string name="save">Save</string>
+
+    <!-- HUD page (P7-T01). -->
+    <string name="hud_settings_visible">Show the performance HUD</string>
+    <string name="hud_settings_visible_hint">The performance readout during a match. It can also be changed at any time from the pause menu.</string>
+    <string name="hud_settings_detail">Detail</string>
+    <string name="hud_settings_position">Corner</string>
+    <string name="hud_position_tl">TOP LEFT</string>
+    <string name="hud_position_tr">TOP RIGHT</string>
+    <string name="hud_position_bl">BOTTOM LEFT</string>
+    <string name="hud_position_br">BOTTOM RIGHT</string>
+    <string name="hud_settings_size">Size</string>
+    <string name="hud_size_small">SMALL</string>
+    <string name="hud_size_normal">NORMAL</string>
+    <string name="hud_size_large">LARGE</string>
+    <string name="hud_opacity_value">Opacity: %1$d%%</string>
+    <string name="hud_settings_opacity_hint">How solid the HUD&#8217;s background is. Below 40 per cent the text stops reading over the pitch, so lower than that is not offered.</string>
 </resources>

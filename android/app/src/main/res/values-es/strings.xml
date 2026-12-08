@@ -941,4 +941,18 @@
     <string name="layouts_empty_hint">Aún no hay diseños guardados. Ajusta el mando y guárdalo en uno de los cinco huecos.</string>
     <string name="profile_delete_hint">¿Eliminar este diseño guardado? El mando en uso no cambia.</string>
     <string name="save">Guardar</string>
+    <string name="hud_settings_visible">Mostrar el HUD de rendimiento</string>
+    <string name="hud_settings_visible_hint">El lector de rendimiento durante el partido. También se puede cambiar en cualquier momento desde la pausa.</string>
+    <string name="hud_settings_detail">Detalle</string>
+    <string name="hud_settings_position">Esquina</string>
+    <string name="hud_position_tl">ARRIBA IZQ.</string>
+    <string name="hud_position_tr">ARRIBA DCHA.</string>
+    <string name="hud_position_bl">ABAJO IZQ.</string>
+    <string name="hud_position_br">ABAJO DCHA.</string>
+    <string name="hud_settings_size">Tamaño</string>
+    <string name="hud_size_small">PEQUEÑO</string>
+    <string name="hud_size_normal">NORMAL</string>
+    <string name="hud_size_large">GRANDE</string>
+    <string name="hud_opacity_value">Opacidad: %1$d%%</string>
+    <string name="hud_settings_opacity_hint">Lo sólido que es el fondo del HUD. Por debajo del 40 % el texto deja de leerse sobre el campo, así que no se ofrece menos.</string>
 </resources>

@@ -103,6 +103,15 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
 
+        <!-- HUD (P7-T01): detail, corner, size and solidity of the readout. -->
+        <activity
+            android:name=".HudSettingsActivity"
+            android:exported="false"
+            android:parentActivityName=".HomeActivity"
+            android:screenOrientation="fullUser"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
         <!-- GPU / DRIVER (P4-T02): what the probe found, the active profile and
              the per-field overrides the router already reads. -->
         <activity

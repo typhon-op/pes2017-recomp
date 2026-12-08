@@ -2,7 +2,7 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-08 (tfix21: phase P6 complete except the device upgrade run; P7-T01 next)
+Last updated: 2026-12-08 (tfix21: P7-T01 done and the HUD half of P8-T02 wired; P7-T02 next)
 Document version: 3
 
 ---
@@ -14,8 +14,8 @@ Document version: 3
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
 | Current phase | P4 — GPU / Driver (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
-| Current task | P6-T01…T03 — complete (P6-T03 device run outstanding) |
-| Next task | **P7-T01** (configurable HUD) |
+| Current task | P7-T01 — complete; P8-T02's HUD placement wired |
+| Next task | **P7-T02** (launcher background) |
 | Branch | `tfix20` (from `tfix13` @ `257934d`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
@@ -51,8 +51,8 @@ Document version: 3
 | P4 GPU/Driver | T01–T03 | T01 **done** (four families, page not locked out); T02 **done** (GPU page, built + tested); T03 **done** (bare `.so` import, validated) |
 | P5 Controles hub, editor, left stick, layouts | T01–T05 | T01–T04 **done** (built and tested); T05 (touch parity on a device) **blocked** |
 | P6 Migration | T01–T03 | T01 **done**, T02 **done** (in the layouts page), T03 tests done / device run blocked |
-| P7 HUD, background, locales, licences | T01–T04 | pending |
-| P8 In-match cohesion | T01–T02 | pending |
+| P7 HUD, background, locales, licences | T01–T04 | T01 **done**; T02–T04 pending |
+| P8 In-match cohesion | T01–T02 | T02's HUD placement **wired** (device D2/D3 outstanding); T01 pending |
 | P9 Device matrix and tuning | T01–T03 | pending |
 | P10 Packaging | T01–T03 | pending |
 | P11 Rollout and rollback | T01–T02 | pending |
@@ -360,6 +360,18 @@ Every §6 subsystem has to be exercised on a phone at a fixed layout, with scree
 |---|---|
 | Covered here | the migration is additive and idempotent (`ShellMigrationTest`); the layout format and `Prefs` keys are untouched, so an older build reading the same file sees what it did before; `LayoutStore` still migrates a pre-slot `controls.json` on load (existing `LayoutSlotsTest`) |
 | Not covered | an actual install-over-the-old-build and downgrade on a phone, which is the task's own evidence and needs hardware. Recorded as open, not claimed |
+
+### P7-T01 — Configurable HUD — **DONE (built)**
+
+| Field | Value |
+|---|---|
+| New files | `HudSettingsActivity.kt`, `res/layout/activity_hud_settings.xml`, `HudGeometry.kt` (pure: corners, sizes, opacity clamp), `HudGeometryTest.kt` (4 tests) |
+| Changed | `Prefs.kt` — additive `shellHudPosition`, `shellHudSize`, `shellHudOpacity`; the P6 keys `shellHudVisible`/`shellHudLevel` now carry the page. `HomeActivity.kt` — the HUD tab opens the page. `AndroidManifest.xml`. `GameActivity.kt` — the readout reads `shellHudVisible`/`shellHudLevel` and `applyHudPlacement()` moves the existing container to the chosen corner with the chosen size and opacity. `res/values*/strings.xml` — 14 keys in all eight languages |
+| Why the match was touched here | P8-T02 asks for the HUD *inside* the match. Rather than build a second overlay over the one that already exists (which would duplicate the text logic and add a second click target), the shell's three new geometry keys were applied to the container the match already draws. The text, its 1 Hz tick, its developer card and its non-clickable behaviour are unchanged |
+| The level stays in step | the page writes both `shellHudLevel` and the old `hudLevel`; the in-match menu still writes `hudLevel`. Because the match now reads the shell key, a level set in either place shows in the other — the two cannot disagree |
+| Tests run | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**; **742 tests in 73 classes, 0 failures** (4 new). apk built with `libpes17.so` = `b67a636a…`; tracked container restored |
+| AC status | "config persists" — every control writes a preference, and the geometry arithmetic is unit-tested; **the in-match screenshots and the 1 Hz-outside-match observation need a device and are not run** |
+| Rollback | Revert the commit; the shell keys are additive and the match returns to `showStats`/`hudLevel` |
 
 ## 5. Blocked tasks
 

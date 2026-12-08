@@ -941,4 +941,18 @@
     <string name="layouts_empty_hint">अभी कोई सहेजा लेआउट नहीं है। पैड व्यवस्थित करें, फिर उसे पाँच में से किसी एक जगह सहेजें।</string>
     <string name="profile_delete_hint">यह सहेजा लेआउट हटाएँ? उपयोग में लिया पैड नहीं बदलेगा।</string>
     <string name="save">सहेजें</string>
+    <string name="hud_settings_visible">प्रदर्शन HUD दिखाएँ</string>
+    <string name="hud_settings_visible_hint">मैच के दौरान प्रदर्शन मीटर। इसे पॉज़ मेन्यू से कभी भी बदला जा सकता है।</string>
+    <string name="hud_settings_detail">विवरण</string>
+    <string name="hud_settings_position">कोना</string>
+    <string name="hud_position_tl">ऊपर बाएँ</string>
+    <string name="hud_position_tr">ऊपर दाएँ</string>
+    <string name="hud_position_bl">नीचे बाएँ</string>
+    <string name="hud_position_br">नीचे दाएँ</string>
+    <string name="hud_settings_size">आकार</string>
+    <string name="hud_size_small">छोटा</string>
+    <string name="hud_size_normal">सामान्य</string>
+    <string name="hud_size_large">बड़ा</string>
+    <string name="hud_opacity_value">अपारदर्शिता: %1$d%%</string>
+    <string name="hud_settings_opacity_hint">HUD की पृष्ठभूमि कितनी ठोस है। 40% से नीचे मैदान पर पाठ पढ़ा नहीं जाता, इसलिए उतना कम नहीं दिया जाता।</string>
 </resources>

@@ -941,4 +941,18 @@
     <string name="layouts_empty_hint">Aucune disposition enregistrée. Arrangez le pad, puis enregistrez-le dans l\'un des cinq emplacements.</string>
     <string name="profile_delete_hint">Supprimer cette disposition enregistrée ? Le pad utilisé n\'est pas modifié.</string>
     <string name="save">Enregistrer</string>
+    <string name="hud_settings_visible">Afficher le HUD de performance</string>
+    <string name="hud_settings_visible_hint">Le compteur de performance pendant un match. Il peut aussi être modifié à tout moment depuis la pause.</string>
+    <string name="hud_settings_detail">Détail</string>
+    <string name="hud_settings_position">Coin</string>
+    <string name="hud_position_tl">HAUT GAUCHE</string>
+    <string name="hud_position_tr">HAUT DROITE</string>
+    <string name="hud_position_bl">BAS GAUCHE</string>
+    <string name="hud_position_br">BAS DROITE</string>
+    <string name="hud_settings_size">Taille</string>
+    <string name="hud_size_small">PETIT</string>
+    <string name="hud_size_normal">NORMAL</string>
+    <string name="hud_size_large">GRAND</string>
+    <string name="hud_opacity_value">Opacité : %1$d %%</string>
+    <string name="hud_settings_opacity_hint">La solidité du fond du HUD. En dessous de 40 %, le texte n\'est plus lisible sur le terrain : ce n\'est donc pas proposé.</string>
 </resources>

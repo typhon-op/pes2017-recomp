@@ -941,4 +941,18 @@
     <string name="layouts_empty_hint">Ainda não há disposições guardadas. Ajuste o comando e guarde-o num dos cinco lugares.</string>
     <string name="profile_delete_hint">Eliminar esta disposição guardada? O comando em uso não é alterado.</string>
     <string name="save">Guardar</string>
+    <string name="hud_settings_visible">Mostrar o HUD de desempenho</string>
+    <string name="hud_settings_visible_hint">O medidor de desempenho durante o jogo. Também pode ser alterado a qualquer momento a partir da pausa.</string>
+    <string name="hud_settings_detail">Detalhe</string>
+    <string name="hud_settings_position">Canto</string>
+    <string name="hud_position_tl">CIMA ESQ.</string>
+    <string name="hud_position_tr">CIMA DIR.</string>
+    <string name="hud_position_bl">BAIXO ESQ.</string>
+    <string name="hud_position_br">BAIXO DIR.</string>
+    <string name="hud_settings_size">Tamanho</string>
+    <string name="hud_size_small">PEQUENO</string>
+    <string name="hud_size_normal">NORMAL</string>
+    <string name="hud_size_large">GRANDE</string>
+    <string name="hud_opacity_value">Opacidade: %1$d%%</string>
+    <string name="hud_settings_opacity_hint">A solidez do fundo do HUD. Abaixo de 40 % o texto deixa de ser legível sobre o relvado, por isso não é oferecido menos.</string>
 </resources>

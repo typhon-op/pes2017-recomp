@@ -941,4 +941,18 @@
     <string name="layouts_empty_hint">Сохранённых раскладок пока нет. Настройте панель и сохраните её в одно из пяти мест.</string>
     <string name="profile_delete_hint">Удалить эту сохранённую раскладку? Используемая панель не изменится.</string>
     <string name="save">Сохранить</string>
+    <string name="hud_settings_visible">Показывать HUD производительности</string>
+    <string name="hud_settings_visible_hint">Счётчик производительности во время матча. Его также можно изменить в любой момент из меню паузы.</string>
+    <string name="hud_settings_detail">Подробность</string>
+    <string name="hud_settings_position">Угол</string>
+    <string name="hud_position_tl">СЛЕВА СВЕРХУ</string>
+    <string name="hud_position_tr">СПРАВА СВЕРХУ</string>
+    <string name="hud_position_bl">СЛЕВА СНИЗУ</string>
+    <string name="hud_position_br">СПРАВА СНИЗУ</string>
+    <string name="hud_settings_size">Размер</string>
+    <string name="hud_size_small">МАЛЕНЬКИЙ</string>
+    <string name="hud_size_normal">ОБЫЧНЫЙ</string>
+    <string name="hud_size_large">БОЛЬШОЙ</string>
+    <string name="hud_opacity_value">Непрозрачность: %1$d%%</string>
+    <string name="hud_settings_opacity_hint">Насколько плотный фон HUD. Ниже 40 % текст перестаёт читаться на поле, поэтому меньше не предлагается.</string>
 </resources>
