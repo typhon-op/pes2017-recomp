@@ -2,7 +2,7 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-08 (tfix20: P2-T02 complete)
+Last updated: 2026-12-08 (tfix20: P2-T03 complete)
 Document version: 3
 
 ---
@@ -14,13 +14,13 @@ Document version: 3
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
 | Current phase | P1 — shell skeleton (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
-| Current task | P2-T02 — complete |
-| Next task | **P2-T03** (options transport audit, `ApplyOptionsCoverageTest`) |
+| Current task | P2-T03 — complete |
+| Next task | **P3-T01 ∥ P3-T02** (native capability struct; GPU profile JSON + matcher) |
 | Branch | `tfix20` (from `tfix13` @ `257934d`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
 | Builds | JVM/Gradle only — `:app:testDebugUnitTest` (no NDK / no `ppc/` in this workspace, so no native or APK build) |
-| Tests | 685 unit tests in 64 classes, 0 failures; the engine's host checks build and pass with `g++` (see §4); `tools/fetch_engine.sh` against the pinned container |
+| Tests | 690 unit tests in 65 classes, 0 failures; the engine's host checks build and pass with `g++` (see §4); `tools/fetch_engine.sh` against the pinned container |
 | Release | none |
 
 **Implementation approval status:** **Given** — the owner's 2026-12-08 instruction explicitly authorizes execution of P0–P11, one task at a time, each committed and pushed to `origin/tfix20`.
@@ -46,7 +46,7 @@ Document version: 3
 |---|---|---|
 | P0 Baseline, pin, attribution | T01–T04 | T01 **done**; T02 blocked (native toolchain + `ppc/`); T03 blocked (G95 evidence); T04 blocked (T01–T03) |
 | P1 Shell skeleton | T01–T04 | **all four done** (JVM-validated and built; the shell owns the LAUNCHER filter; device checks outstanding) |
-| P2 Imagem | T01–T03 | T01 **done**; T02 **done** (built, cooler bias host-tested); T03 pending |
+| P2 Imagem | T01–T03 | **all three done** (T02 built with a host-tested native policy; T03's coverage test green) |
 | P3 Capability router + profile DB | T01–T05 | pending |
 | P4 GPU/Driver | T01–T03 | pending |
 | P5 Controles hub, editor, left stick, layouts | T01–T05 | pending |
@@ -176,6 +176,18 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 | AC status | "Each option changes its `PES17_*` value" — the transports are in `applyOptions()` and the two new rules are covered by `ImageOptionsTest`; the cooler bias's arithmetic is covered by the host check. **No on-screen change was observed and crowd reduced/none was not compared on a device** (none here), so the visual half of the AC is unverified. |
 | Rollback | Revert the commit; `shadows` defaults to on and `coolerBias` to off, so an older build reads the same behaviour it had. `PES17_NO_SHADOW` keeps its old value when low-memory is on. |
 
+### P2-T03 — Options transport audit — **DONE**
+
+| Field | Value |
+|---|---|
+| Commit | see §11 ("P2-T03"); pushed to `origin/tfix20` |
+| New file | `ApplyOptionsCoverageTest.kt` (5 tests). `GameActivity.kt` needed no change — the audit found no orphan; `Prefs.kt` was read only. |
+| What the test holds | (1) every `prefs.x =` the IMAGE page writes has an entry in the transport table, or is one of the two the app itself consumes (`resolutionScale`, `stretchToScreen`: the SurfaceView's buffer scale and stretch, no `PES17_*` on purpose); (2) every preference in the table is declared by `Prefs.kt`; (3) every preference with a switch is actually sent; (4) every `PES17_*` name the Kotlin sources send is a quoted literal somewhere under `runtime/` — the orphan-typo check; (5) every switch is set inside `applyOptions()` except the driver pair, which `applyDriverChoice()` sets and which is named in the test with its reason. |
+| Coverage table (preference → switch) | `renderScale`→`PES17_SCALE`; `sceneScalePercent`→`PES17_SCENE_SCALE`; `ballScalePercent`→`PES17_BALL_SCALE`; `widescreen`→`PES17_ASPECT`; `fsr`→`PES17_UPSCALER`; `fsrSharpness`→`PES17_FSR_SHARPNESS`; `heatScale`→`PES17_HEAT_SCALE`; `loadScale`→`PES17_LOAD_SCALE`; `coolerBias`→`PES17_COOLER_BIAS`; `fpsLimit`→`PES17_FPS_LIMIT`; `frameGeneration`→`PES17_FRAMEGEN`; `shadows`→`PES17_NO_SHADOW`; `lowMemory`→`PES17_NO_SHADOW`; `crowd`→`PES17_NO_CROWD`; `multisampling`→`PES17_NO_MSAA`; `maxAniso`→`PES17_MAX_ANISO`; `maliCompat`→`PES17_MALI_COMPAT`; `audioEnabled`→`PES17_NO_AUDIO`; `textureBudgetMB`→`PES17_TEXTURE_BUDGET_MB`; `blackGuard`→`PES17_BLACK_GUARD`; `perfHint`→`PES17_HINT`; `framePacing`→`PES17_PACING`; `cpuPinning`→`PES17_PINNING`; `prewarmAllShaders`→`PES17_SHADER_PREWARM_ALL`; `arenaMB`→`PES17_ARENA_MB`; `resolutionScale`/`stretchToScreen`→ the app's own SurfaceView. |
+| Tests run | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**; **690 tests in 65 result classes, 0 failures** (5 new). The first run failed with `PES17_* set somewhere other than applyOptions(): [PES17_DRIVER_EXPECT_DEVICE, PES17_DRIVER_EXPECT_VENDOR]`; the driver pair is set by `applyDriverChoice()`, which is correct, so the test now names that exception instead of the code being bent to the test. apk unchanged (`f03c237a…`, 58,714,913 B, `libpes17.so` = `b67a636a…`) — the task added no product code. |
+| AC status | "Test green; no orphan keys" — met against the source. It audits what the app sends, not what the engine does with it: whether a value changes the picture is still device work (P9). |
+| Rollback | Delete the test; nothing else changed. |
+
 ## 5. Blocked tasks
 
 | Task | Blocked on |
@@ -271,6 +283,24 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 ---
 
 ## 11. Session log
+
+### 2026-12-08 — tfix20: P2-T03
+
+**P2-T03 — the audit, and it found nothing to fix.** `ApplyOptionsCoverageTest`
+now fails when a shell control stores a preference no switch carries, when a
+preference in the table does not exist, and when the app sends a `PES17_*` name
+that appears nowhere under `runtime/`. It also pins `applyOptions()` as the one
+place the switches are set, with the driver's vendor/device pair named as the
+intentional exception.
+
+The one failing assertion this produced was that driver pair, and the test was
+corrected rather than the code: `applyDriverChoice()` is where a driver's
+expected identity belongs.
+
+**Evidence.** 690 tests / 0 failures, 65 classes; apk byte-identical to P2-T02's
+because this task added only the test.
+
+**Next.** P3-T01 ∥ P3-T02 (capability struct; GPU profile JSON and matcher).
 
 ### 2026-12-08 — tfix20: P2-T02
 
