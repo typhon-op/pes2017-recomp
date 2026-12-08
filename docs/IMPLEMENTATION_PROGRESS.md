@@ -2,7 +2,7 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-08 (tfix20: P3-T04 complete)
+Last updated: 2026-12-08 (tfix20: P3-T05 complete, phase P3 done)
 Document version: 3
 
 ---
@@ -14,13 +14,13 @@ Document version: 3
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
 | Current phase | P1 — shell skeleton (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
-| Current task | P3-T04 — complete for the two options that have a real path; FXAA and CAS deliberately not added (see §4) |
-| Next task | **P3-T05** (overrides, economy mode, reset to automatic) |
+| Current task | P3-T05 — complete (phase P3 done) |
+| Next task | **P4-T01** (PowerVR and Xclipse in `DriverVendor`) then P4-T02 (`GpuSettingsActivity`) |
 | Branch | `tfix20` (from `tfix13` @ `257934d`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
 | Builds | JVM/Gradle only — `:app:testDebugUnitTest` (no NDK / no `ppc/` in this workspace, so no native or APK build) |
-| Tests | 708 unit tests in 67 classes, 0 failures; the engine's host checks build and pass with `g++` (see §4); the changed native translation units compile for `aarch64-linux-android28` with NDK r28c (`-Wall -Wextra`); `tools/fetch_engine.sh` against the pinned container |
+| Tests | 715 unit tests in 68 classes, 0 failures; the engine's host checks build and pass with `g++` (see §4); the changed native translation units compile for `aarch64-linux-android28` with NDK r28c (`-Wall -Wextra`); `tools/fetch_engine.sh` against the pinned container |
 | Release | none |
 
 **Implementation approval status:** **Given** — the owner's 2026-12-08 instruction explicitly authorizes execution of P0–P11, one task at a time, each committed and pushed to `origin/tfix20`.
@@ -47,7 +47,7 @@ Document version: 3
 | P0 Baseline, pin, attribution | T01–T04 | T01 **done**; T02 blocked (native toolchain + `ppc/`); T03 blocked (G95 evidence); T04 blocked (T01–T03) |
 | P1 Shell skeleton | T01–T04 | **all four done** (JVM-validated and built; the shell owns the LAUNCHER filter; device checks outstanding) |
 | P2 Imagem | T01–T03 | **all three done** (T02 built with a host-tested native policy; T03's coverage test green) |
-| P3 Capability router + profile DB | T01–T05 | T01 **done**; T02 **done**; T03 **done**; T04 **done for `PES17_CROWD_LEVEL` and `PES17_COOLER_BIAS`** (FXAA/CAS not added, reasons recorded); T05 pending |
+| P3 Capability router + profile DB | T01–T05 | **T01–T05 done** (T01 compiled + host-tested, device parity outstanding; T02–T05 built, T04 without FXAA/CAS by decision) |
 | P4 GPU/Driver | T01–T03 | pending |
 | P5 Controles hub, editor, left stick, layouts | T01–T05 | pending |
 | P6 Migration | T01–T03 | pending |
@@ -240,6 +240,20 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 | AC status | "Each option changes output/behaviour on device; unset = today's behaviour" — unset is 2 and 0-change for settings, which the code states; **no device accepted it**. `PES17_CROWD_LEVEL=1` visibly thinning the stands is unverified. |
 | Rollback | Delete `CrowdLevel`/`CrowdSkipped` and restore the old one-line crowd test; Kotlin side: `crowdLevel` defaults to 2, and the old `crowd` key is still written. |
 
+### P3-T05 — Overrides, economy mode, reset — **DONE (built; no device)**
+
+| Field | Value |
+|---|---|
+| Commit | see §11 ("P3-T05"); pushed to `origin/tfix20` |
+| New file | `CapabilityDefaultsTest.kt` (7 tests) |
+| Changed | `Prefs.kt` (`shellProfileId`, `shellProfileOverrides`, both additive), `GpuProfiles.kt` (`Overrides`: the same optional fields as `Settings`, stored as `key=value;…`), `GpuRouter.kt` (`economy(memoryMB)`, the four-layer `resolve`, `economy=` in the log), `GameActivity.kt` (reads the phone's RAM, parses the overrides, honours a hand-chosen profile id, logs `economy=`) |
+| Layer order | stored preference → economy mode → matched profile → the player's overrides. Reasoning recorded in the code: economy mode is about the RAM (so only ever lowers), a profile is about *this GPU* (so it outranks the RAM rule), and the player is the most specific thing there is. |
+| Economy mode | Automatic at **≤ 4096 MB**; an unreadable memory value (0) is **not** economy. It takes the cheapest value of each choice — scene 50%, 30 FPS, no crowd, no FSR, no multisampling — and never raises a cheaper choice the player already stored. |
+| Reset | `shellProfileOverrides = ""` and `shellProfileId = ""`; there is no second copy of a value, so "reset to automatic" is the absence of an override, and the test pins that it produces the same run as never having overridden anything. A `shellProfileId` that no longer exists in the database is ignored rather than leaving the phone with no profile. |
+| Tests run | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**; **715 tests in 68 result classes, 0 failures** (7 new). apk 58,729,727 B (`3f1e1e61…`) with `libpes17.so` = `b67a636a…`; tracked container restored. |
+| AC status | "Overriding one field leaves the others profile-driven; reset restores; downgrade unaffected" — the first two are tests (`overridingOneFieldLeavesTheOthersProfileDriven`, `resettingToAutomaticIs…`); downgrade safety is by construction (`Prefs` keys are additive and nothing existing is rewritten). **No device check**: the economy threshold on a real 4 GB phone is unverified. |
+| Rollback | Delete the two tests' assumptions by reverting the commit; both new preference keys default to empty, so an older build ignores them. |
+
 ## 5. Blocked tasks
 
 | Task | Blocked on |
@@ -335,6 +349,22 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 ---
 
 ## 11. Session log
+
+### 2026-12-08 — tfix20: P3-T05
+
+**P3-T05 — the router has layers, and phase P3 closes.** `resolve` now applies
+four layers least-to-most specific: the stored preference, economy mode (≤ 4 GB
+RAM, only ever cheaper), the matched profile, and the player's own per-field
+overrides. `Prefs.shellProfileId` and `Prefs.shellProfileOverrides` are additive
+and default to empty, so "reset to automatic" is the absence of an override
+rather than an undo, and a removed profile id is ignored instead of leaving the
+phone with nothing.
+
+**Evidence.** 715 tests / 0 failures, 68 classes; apk with the pinned engine. No
+device: the 4 GB threshold and the log line are unverified on hardware.
+
+**Next.** P4-T01 (PowerVR and Xclipse in `DriverVendor`), P4-T02
+(`GpuSettingsActivity` — the page that writes those two new keys).
 
 ### 2026-12-08 — tfix20: P3-T04
 

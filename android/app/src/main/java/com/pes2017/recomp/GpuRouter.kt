@@ -44,22 +44,76 @@ object GpuRouter {
         val shadows: Boolean,
     )
 
-    /** [profile]'s stated fields over [stored]; everything else is the player's. */
-    fun resolve(profile: GpuProfiles.Profile?, stored: Values): Values {
-        val settings = profile?.settings ?: return stored
-        return Values(
-            sceneScalePercent = settings.sceneScalePercent ?: stored.sceneScalePercent,
-            multisampling = settings.multisampling ?: stored.multisampling,
-            fsr = settings.fsr ?: stored.fsr,
-            fpsLimit = settings.fpsLimit ?: stored.fpsLimit,
-            lowMemory = settings.lowMemory ?: stored.lowMemory,
-            heatScale = settings.heatScale ?: stored.heatScale,
-            loadScale = settings.loadScale ?: stored.loadScale,
-            maxAniso = settings.maxAniso ?: stored.maxAniso,
-            crowdLevel = settings.crowdLevel ?: stored.crowdLevel,
-            shadows = settings.shadows ?: stored.shadows,
-        )
+    /** Economy mode's ceiling: 4 GB of RAM, the phones it exists for (P3-T05). */
+    const val ECONOMY_MEMORY_MB = 4096L
+
+    /** The smallest scene and frame rate the pages offer, which economy mode picks. */
+    const val ECONOMY_SCENE_PERCENT = 50
+    const val ECONOMY_FPS_LIMIT = 30
+
+    /** Whether a device with this much RAM runs economy mode. An unknown (0) does not. */
+    fun economy(totalMemoryMB: Long): Boolean = totalMemoryMB in 1..ECONOMY_MEMORY_MB
+
+    /**
+     * The values a run starts with, layered from the least to the most specific:
+     *
+     *   1. what the player has stored — today's behaviour, and all there is on a
+     *      device with no database;
+     *   2. economy mode, on a phone with 4 GB or less: it only ever lowers (a scene
+     *      above 50%, a limit above 30, the crowd, FSR and multisampling), and never
+     *      raises a cheaper choice the player already made;
+     *   3. the matched profile's stated fields — a profile is about this GPU, so it
+     *      outranks the RAM rule;
+     *   4. the player's own overrides — the most specific thing there is.
+     *
+     * A layer that states nothing leaves the one below it alone, which is why an
+     * empty override list and "reset to automatic" are the same run.
+     */
+    fun resolve(
+        profile: GpuProfiles.Profile?,
+        stored: Values,
+        overrides: GpuProfiles.Overrides = GpuProfiles.Overrides(),
+        economy: Boolean = false,
+    ): Values {
+        var values = if (economy) cheaper(stored) else stored
+        profile?.settings?.let { values = values.with(it) }
+        return values.with(overrides)
     }
+
+    /** Economy mode: the cheaper of each choice, never the dearer. */
+    private fun cheaper(values: Values): Values = values.copy(
+        sceneScalePercent = minOf(values.sceneScalePercent, ECONOMY_SCENE_PERCENT),
+        fpsLimit = minOf(values.fpsLimit, ECONOMY_FPS_LIMIT),
+        multisampling = false,
+        fsr = false,
+        crowdLevel = minOf(values.crowdLevel, 0),
+    )
+
+    private fun Values.with(settings: GpuProfiles.Settings): Values = copy(
+        sceneScalePercent = settings.sceneScalePercent ?: sceneScalePercent,
+        multisampling = settings.multisampling ?: multisampling,
+        fsr = settings.fsr ?: fsr,
+        fpsLimit = settings.fpsLimit ?: fpsLimit,
+        lowMemory = settings.lowMemory ?: lowMemory,
+        heatScale = settings.heatScale ?: heatScale,
+        loadScale = settings.loadScale ?: loadScale,
+        maxAniso = settings.maxAniso ?: maxAniso,
+        crowdLevel = settings.crowdLevel ?: crowdLevel,
+        shadows = settings.shadows ?: shadows,
+    )
+
+    private fun Values.with(overrides: GpuProfiles.Overrides): Values = copy(
+        sceneScalePercent = overrides.sceneScalePercent ?: sceneScalePercent,
+        multisampling = overrides.multisampling ?: multisampling,
+        fsr = overrides.fsr ?: fsr,
+        fpsLimit = overrides.fpsLimit ?: fpsLimit,
+        lowMemory = overrides.lowMemory ?: lowMemory,
+        heatScale = overrides.heatScale ?: heatScale,
+        loadScale = overrides.loadScale ?: loadScale,
+        maxAniso = overrides.maxAniso ?: maxAniso,
+        crowdLevel = overrides.crowdLevel ?: crowdLevel,
+        shadows = overrides.shadows ?: shadows,
+    )
 
     /**
      * The router's line for `game.log`: which profile, whether it was measured, and
@@ -67,15 +121,15 @@ object GpuRouter {
      * database, no match, or a probe that never ran — and means the stored values
      * were used as they are.
      */
-    fun log(profile: GpuProfiles.Profile?, values: Values): String {
+    fun log(profile: GpuProfiles.Profile?, values: Values, economy: Boolean = false): String {
         val id = profile?.id ?: "none"
         val unverified = if (profile == null || profile.unverified) 1 else 0
         return String.format(
             Locale.US,
-            "gpu: profile=%s unverified=%d scene=%d msaa=%d fsr=%d fps=%d lowMemory=%d heat=%d load=%d aniso=%d crowd=%d shadows=%d",
-            id, unverified, values.sceneScalePercent, bit(values.multisampling), bit(values.fsr),
-            values.fpsLimit, bit(values.lowMemory), bit(values.heatScale), bit(values.loadScale),
-            values.maxAniso, values.crowdLevel, bit(values.shadows),
+            "gpu: profile=%s unverified=%d economy=%d scene=%d msaa=%d fsr=%d fps=%d lowMemory=%d heat=%d load=%d aniso=%d crowd=%d shadows=%d",
+            id, unverified, bit(economy), values.sceneScalePercent, bit(values.multisampling),
+            bit(values.fsr), values.fpsLimit, bit(values.lowMemory), bit(values.heatScale),
+            bit(values.loadScale), values.maxAniso, values.crowdLevel, bit(values.shadows),
         )
     }
 

@@ -74,6 +74,72 @@ object GpuProfiles {
         val settings: Settings = Settings(),
     )
 
+    /**
+     * A player's own answer to one or more of the same fields (P3-T05): what the GPU
+     * page's per-field controls write and `"reset to automatic"` clears. Stored as a
+     * handful of `key=value` pairs rather than JSON so a value the app cannot read is
+     * one pair dropped, and a field that is absent means "the profile decides".
+     */
+    data class Overrides(
+        val sceneScalePercent: Int? = null,
+        val multisampling: Boolean? = null,
+        val fsr: Boolean? = null,
+        val fpsLimit: Int? = null,
+        val lowMemory: Boolean? = null,
+        val heatScale: Boolean? = null,
+        val loadScale: Boolean? = null,
+        val maxAniso: Int? = null,
+        val crowdLevel: Int? = null,
+        val shadows: Boolean? = null,
+    ) {
+        val empty: Boolean
+            get() = sceneScalePercent == null && multisampling == null && fsr == null &&
+                fpsLimit == null && lowMemory == null && heatScale == null && loadScale == null &&
+                maxAniso == null && crowdLevel == null && shadows == null
+
+        /** The stored form: `key=value` pairs separated by `;`, in a fixed order. */
+        fun encode(): String = buildList {
+            sceneScalePercent?.let { add("scene=$it") }
+            fpsLimit?.let { add("fps=$it") }
+            maxAniso?.let { add("aniso=$it") }
+            crowdLevel?.let { add("crowd=$it") }
+            multisampling?.let { add("msaa=${bit(it)}") }
+            fsr?.let { add("fsr=${bit(it)}") }
+            lowMemory?.let { add("lowMemory=${bit(it)}") }
+            heatScale?.let { add("heat=${bit(it)}") }
+            loadScale?.let { add("load=${bit(it)}") }
+            shadows?.let { add("shadows=${bit(it)}") }
+        }.joinToString(";")
+
+        companion object {
+            fun parse(text: String?): Overrides {
+                if (text.isNullOrEmpty()) return Overrides()
+                val values = HashMap<String, String>()
+                for (pair in text.split(';')) {
+                    val at = pair.indexOf('=')
+                    if (at <= 0) continue
+                    values[pair.substring(0, at).trim()] = pair.substring(at + 1).trim()
+                }
+                fun number(key: String) = values[key]?.toIntOrNull()
+                fun flag(key: String) = values[key]?.toIntOrNull()?.let { it != 0 }
+                return Overrides(
+                    sceneScalePercent = number("scene"),
+                    fpsLimit = number("fps"),
+                    maxAniso = number("aniso"),
+                    crowdLevel = number("crowd"),
+                    multisampling = flag("msaa"),
+                    fsr = flag("fsr"),
+                    lowMemory = flag("lowMemory"),
+                    heatScale = flag("heat"),
+                    loadScale = flag("load"),
+                    shadows = flag("shadows"),
+                )
+            }
+
+            private fun bit(value: Boolean) = if (value) 1 else 0
+        }
+    }
+
     /** What the phone reports about its GPU, in the form the matcher reads. */
     data class Identity(
         val vendorId: Int,

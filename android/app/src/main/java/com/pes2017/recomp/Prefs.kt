@@ -859,6 +859,25 @@ class Prefs(context: Context) {
         get() = store.getString(KEY_GPU_NAME_PROBE, "") ?: ""
         set(value) = store.edit().putString(KEY_GPU_NAME_PROBE, value).apply()
 
+    /**
+     * The profile the player chose by hand (P3-T05), or "" for automatic — which is
+     * the matched profile, and on a phone with 4 GB or less, economy mode under it.
+     * An id that is no longer in the database is ignored, so a removed profile cannot
+     * leave a phone with nothing.
+     */
+    var shellProfileId: String
+        get() = store.getString(KEY_SHELL_PROFILE, "") ?: ""
+        set(value) = store.edit().putString(KEY_SHELL_PROFILE, value).apply()
+
+    /**
+     * The player's per-field answers on top of the profile, as `GpuProfiles.Overrides`
+     * encodes them (P3-T05). Empty is "the profile decides every field", which is also
+     * what "reset to automatic" writes — there is no second copy of a value to undo.
+     */
+    var shellProfileOverrides: String
+        get() = store.getString(KEY_SHELL_OVERRIDES, "") ?: ""
+        set(value) = store.edit().putString(KEY_SHELL_OVERRIDES, value).apply()
+
     /** The build the probe was taken on, so an app update asks again. */
     var gpuProbedBuild: String
         get() = store.getString(KEY_GPU_BUILD_PROBE, "") ?: ""
@@ -1138,6 +1157,8 @@ class Prefs(context: Context) {
         const val STAGE_TWO = 2
         private const val KEY_DRIVER_DIR = "driverDirectory"
         private const val KEY_DRIVER_LIB = "driverLibrary"
+        private const val KEY_SHELL_PROFILE = "shellProfileId"
+        private const val KEY_SHELL_OVERRIDES = "shellProfileOverrides"
         private const val KEY_GPU_VENDOR = "gpuVendorId"
         private const val KEY_GPU_DEVICE = "gpuDeviceId"
         private const val KEY_GPU_DRIVER = "gpuDriverId"

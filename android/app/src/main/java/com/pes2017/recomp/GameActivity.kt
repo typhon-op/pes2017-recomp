@@ -961,6 +961,9 @@ class GameActivity : LocalizedActivity(), NativeListener {
         // mistaken for the player's own choice and removing it restores the stored
         // one. No profile, no database or no probe leaves every value as it was.
         val profile = gpuProfile()
+        // Economy mode (P3-T05) is automatic on a 4 GB phone, and the player's own
+        // per-field overrides sit on top of the profile.
+        val economy = GpuRouter.economy(totalMemoryMB())
         val routed = GpuRouter.resolve(
             profile,
             GpuRouter.Values(
@@ -975,8 +978,10 @@ class GameActivity : LocalizedActivity(), NativeListener {
                 crowdLevel = prefs.crowdLevel,
                 shadows = prefs.shadows,
             ),
+            overrides = GpuProfiles.Overrides.parse(prefs.shellProfileOverrides),
+            economy = economy,
         )
-        Log.i("PES17", GpuRouter.log(profile, routed))
+        Log.i("PES17", GpuRouter.log(profile, routed, economy))
         NativeBridge.nativeSetOption("PES17_FULLSCREEN", "1")
         NativeBridge.nativeSetOption("PES17_NO_AUDIO", if (prefs.audioEnabled) "" else "1")
         NativeBridge.nativeSetOption("PES17_NO_MSAA", if (routed.multisampling) "0" else "1")   // "0", not unset: perf.cpp defaults an unset one to 1
@@ -1103,14 +1108,26 @@ class GameActivity : LocalizedActivity(), NativeListener {
      * or missing file can never be the reason a match will not start.
      */
     private fun gpuProfile(): GpuProfiles.Profile? = try {
+        val profiles = GpuProfiles.load(assets)
+        // A profile chosen by hand wins over the match; an id that is no longer in the
+        // database is ignored rather than leaving the phone with nothing (P3-T05).
+        val chosen = prefs.shellProfileId
+        if (chosen.isNotEmpty()) profiles?.firstOrNull { it.id == chosen }?.let { return it }
         val info = prefs.gpuInfo()
         if (info == null) null
-        else GpuProfiles.match(
-            GpuProfiles.load(assets),
-            GpuProfiles.Identity(info.vendorId, info.deviceId, info.name),
-        )
+        else GpuProfiles.match(profiles, GpuProfiles.Identity(info.vendorId, info.deviceId, info.name))
     } catch (_: Throwable) {
         null
+    }
+
+    /** The phone's RAM in MB, for economy mode; 0 when it cannot be read. */
+    private fun totalMemoryMB(): Long = try {
+        val manager = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+        val info = android.app.ActivityManager.MemoryInfo()
+        manager.getMemoryInfo(info)
+        info.totalMem / (1024L * 1024L)
+    } catch (_: Throwable) {
+        0L
     }
 
     /**
