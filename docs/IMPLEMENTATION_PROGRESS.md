@@ -2,7 +2,7 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-08 (tfix20: P3-T01 complete)
+Last updated: 2026-12-08 (tfix20: P3-T03 complete)
 Document version: 3
 
 ---
@@ -14,13 +14,13 @@ Document version: 3
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
 | Current phase | P1 — shell skeleton (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
-| Current task | P3-T01 — complete (compile-checked; device parity outstanding) |
-| Next task | **P3-T03** (profile → engine options, `gpu: profile=<id>` log line) |
+| Current task | P3-T03 — complete |
+| Next task | **P3-T04** (new native options: `PES17_CROWD_LEVEL`, `PES17_FXAA`, `PES17_CAS`, `PES17_COOLER_BIAS` wiring) |
 | Branch | `tfix20` (from `tfix13` @ `257934d`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
 | Builds | JVM/Gradle only — `:app:testDebugUnitTest` (no NDK / no `ppc/` in this workspace, so no native or APK build) |
-| Tests | 702 unit tests in 66 classes, 0 failures; the engine's host checks build and pass with `g++` (see §4); the changed native translation units compile for `aarch64-linux-android28` with NDK r28c (`-Wall -Wextra`); `tools/fetch_engine.sh` against the pinned container |
+| Tests | 708 unit tests in 67 classes, 0 failures; the engine's host checks build and pass with `g++` (see §4); the changed native translation units compile for `aarch64-linux-android28` with NDK r28c (`-Wall -Wextra`); `tools/fetch_engine.sh` against the pinned container |
 | Release | none |
 
 **Implementation approval status:** **Given** — the owner's 2026-12-08 instruction explicitly authorizes execution of P0–P11, one task at a time, each committed and pushed to `origin/tfix20`.
@@ -47,7 +47,7 @@ Document version: 3
 | P0 Baseline, pin, attribution | T01–T04 | T01 **done**; T02 blocked (native toolchain + `ppc/`); T03 blocked (G95 evidence); T04 blocked (T01–T03) |
 | P1 Shell skeleton | T01–T04 | **all four done** (JVM-validated and built; the shell owns the LAUNCHER filter; device checks outstanding) |
 | P2 Imagem | T01–T03 | **all three done** (T02 built with a host-tested native policy; T03's coverage test green) |
-| P3 Capability router + profile DB | T01–T05 | T01 **done** (compiled, host-tested, device parity outstanding); T02 **done**; T03–T05 pending |
+| P3 Capability router + profile DB | T01–T05 | T01 **done** (compiled, host-tested, device parity outstanding); T02 **done**; T03 **done** (routed values + log line, no device); T04–T05 pending |
 | P4 GPU/Driver | T01–T03 | pending |
 | P5 Controles hub, editor, left stick, layouts | T01–T05 | pending |
 | P6 Migration | T01–T03 | pending |
@@ -214,6 +214,18 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 | AC status | "Values match `vulkaninfo`/`nativeProbeGpu` on two devices; no crash without Vulkan" — **unverified**: no device. The code paths that answer "no Vulkan" are the existing ones (`ok=false`, nothing logged) and are unchanged; the added fields are additive and the app's parser ignores unknown keys (checked against `GpuProbe.parse`). |
 | Rollback | Delete the two new sources and the three edits; `Probe::caps` disappears with `android.h`. |
 
+### P3-T03 — Router → engine options — **DONE (built; no device)**
+
+| Field | Value |
+|---|---|
+| Commit | see §11 ("P3-T03"); pushed to `origin/tfix20` |
+| New files | `GpuRouter.kt` (pure `Values`, `resolve`, `log`), `GpuRouterTest.kt` (6 tests) |
+| Changed | `GameActivity.kt` — `applyOptions()` resolves a profile first and sends the routed values for `PES17_SCENE_SCALE`, `PES17_NO_MSAA`, `PES17_HEAT_SCALE`, `PES17_LOAD_SCALE`, `PES17_NO_CROWD`, `PES17_UPSCALER`, `PES17_FPS_LIMIT`, `PES17_NO_SHADOW`, `PES17_MAX_ANISO`, and logs `gpu: profile=… unverified=… scene=… …`; new `gpuProfile()` reads the cached probe identity (`Prefs.gpuInfo`) and matches the shipped asset. |
+| Rule | A profile field that is stated replaces the stored value **for this run only**; nothing is written back, so there is no second copy of any option and no override to undo. No profile, no database, no probe answer, or an unparsable asset all resolve to the stored values — the same run as before the router existed. Every value stays overridable by the command line because the PES17_* switch is still the only transport (`ApplyOptionsCoverageTest` still passes). |
+| Tests run | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**; **708 tests in 67 result classes, 0 failures** (6 new). One compile error caught and fixed en route: the test helper passed a `Profile` where `Settings` was meant. apk 58,722,505 B (`ce5c6d7c…`) carrying `libpes17.so` = `b67a636a…`; the tracked container was restored. |
+| AC status | "With DB present, the log shows the profile and the resulting values; with DB absent, behaviour equals today" — the second half is a unit test (`noProfileLeavesEveryStoredValueAlone`); the first half is implemented and compiled but **the log line has not been read on a device**, and no profile has been shown to change a run (that needs a phone: P9). |
+| Rollback | Delete `GpuRouter.kt` and revert the `applyOptions` call sites; the preferences were never written by the router, so no data needs undoing. |
+
 ## 5. Blocked tasks
 
 | Task | Blocked on |
@@ -309,6 +321,25 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 ---
 
 ## 11. Session log
+
+### 2026-12-08 — tfix20: P3-T03
+
+**P3-T03 — a profile now reaches the engine.** `GpuRouter` resolves the matched
+profile against the stored options at start-up and `applyOptions()` sends the
+routed values for the nine switches a profile may state, then logs one line:
+`gpu: profile=… unverified=… scene=… msaa=… …`. Nothing is written back, so an
+override is never mistaken for the player's choice — which is what makes P3-T05's
+"reset to automatic" a removal rather than an undo.
+
+The absent-database case is the important one and it is a unit test: no profile,
+no asset and no probe answer all leave every stored value exactly as it was.
+
+**Evidence.** 708 tests / 0 failures, 67 classes; apk built with the pinned
+`libpes17.so`. The log line itself was not read on a device, and no profile has
+been seen to change a run.
+
+**Next.** P3-T04 (the native options a profile still has no switch for:
+`PES17_CROWD_LEVEL`, `PES17_FXAA`, a real `PES17_CAS` if one exists).
 
 ### 2026-12-08 — tfix20: P3-T01
 

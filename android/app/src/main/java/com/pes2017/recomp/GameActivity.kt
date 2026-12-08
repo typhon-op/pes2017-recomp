@@ -954,9 +954,32 @@ class GameActivity : LocalizedActivity(), NativeListener {
     private fun applyOptions() {
         // Everything here is one of the runtime's own switches
         // (docs/switches.md); the app just fills them in.
+        //
+        // The capability router (P3-T03) resolves first: a matched GPU profile may
+        // state some of these options, and what it states replaces the stored value
+        // for this run only -- nothing is written back, so an override is never
+        // mistaken for the player's own choice and removing it restores the stored
+        // one. No profile, no database or no probe leaves every value as it was.
+        val profile = gpuProfile()
+        val routed = GpuRouter.resolve(
+            profile,
+            GpuRouter.Values(
+                sceneScalePercent = prefs.sceneScalePercent,
+                multisampling = prefs.multisampling,
+                fsr = prefs.fsr,
+                fpsLimit = prefs.fpsLimit,
+                lowMemory = prefs.lowMemory,
+                heatScale = prefs.heatScale,
+                loadScale = prefs.loadScale,
+                maxAniso = prefs.maxAniso,
+                crowd = prefs.crowd,
+                shadows = prefs.shadows,
+            ),
+        )
+        Log.i("PES17", GpuRouter.log(profile, routed))
         NativeBridge.nativeSetOption("PES17_FULLSCREEN", "1")
         NativeBridge.nativeSetOption("PES17_NO_AUDIO", if (prefs.audioEnabled) "" else "1")
-        NativeBridge.nativeSetOption("PES17_NO_MSAA", if (prefs.multisampling) "0" else "1")   // "0", not unset: perf.cpp defaults an unset one to 1
+        NativeBridge.nativeSetOption("PES17_NO_MSAA", if (routed.multisampling) "0" else "1")   // "0", not unset: perf.cpp defaults an unset one to 1
         NativeBridge.nativeSetOption(
             "PES17_SCALE", String.format(Locale.US, "%.2f", prefs.renderScale / 100.0))
         NativeBridge.nativeSetOption("PES17_STUTTERS", "1")
@@ -974,16 +997,16 @@ class GameActivity : LocalizedActivity(), NativeListener {
         // the same picture it always did, so only an explicit choice is sent
         // there; the heat rule is still free to lower it.
         val scenePercent = if (prefs.renderScale > 100 && !prefs.sceneScaleExplicit) 100
-                           else prefs.sceneScalePercent
+                           else routed.sceneScalePercent
         NativeBridge.nativeSetOption("PES17_SCENE_SCALE", String.format(Locale.US, "%.4f", scenePercent / 100.0))
         NativeBridge.nativeSetOption("PES17_BALL_SCALE", String.format(Locale.US, "%.2f", prefs.ballScalePercent / 100.0))
-        NativeBridge.nativeSetOption("PES17_HEAT_SCALE", if (prefs.heatScale) "1" else "")
+        NativeBridge.nativeSetOption("PES17_HEAT_SCALE", if (routed.heatScale) "1" else "")
         // The heat rule one thermal status earlier (dynamic_scale.h SetCooler); inert on its own.
         NativeBridge.nativeSetOption("PES17_COOLER_BIAS", if (prefs.coolerBias) "1" else "")
-        NativeBridge.nativeSetOption("PES17_LOAD_SCALE", if (prefs.loadScale) "1" else "")
+        NativeBridge.nativeSetOption("PES17_LOAD_SCALE", if (routed.loadScale) "1" else "")
         NativeBridge.nativeSetOption("PES17_HINT", if (prefs.perfHint) "" else "0")
-        NativeBridge.nativeSetOption("PES17_NO_CROWD", if (prefs.crowd) "" else "1")
-        NativeBridge.nativeSetOption("PES17_UPSCALER", if (prefs.fsr) "fsr" else "")
+        NativeBridge.nativeSetOption("PES17_NO_CROWD", if (routed.crowd) "" else "1")
+        NativeBridge.nativeSetOption("PES17_UPSCALER", if (routed.fsr) "fsr" else "")
         // Mali compatibility (runtime/gpu/vulkan/mali_compat.h): the runtime reads
         // the device's BC and ASTC support once and decides; Off and Auto-on-Adreno
         // leave the original upload path untouched.
@@ -1006,7 +1029,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
         NativeBridge.nativeSetOption("PES17_FRAMEGEN", if (prefs.frameGeneration) "1" else "")
         val fpsLimit = when {
             prefs.frameGeneration -> "30"
-            prefs.fpsLimit < 60 -> prefs.fpsLimit.toString()
+            routed.fpsLimit < 60 -> routed.fpsLimit.toString()
             else -> ""
         }
         NativeBridge.nativeSetOption("PES17_FPS_LIMIT", fpsOverride?.takeIf { it.isNotEmpty() } ?: fpsLimit)
@@ -1018,7 +1041,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
         // away, and so does the shadow switch on its own (ImageOptions.shadowsOff).
         NativeBridge.nativeSetOption(
             "PES17_NO_SHADOW",
-            if (ImageOptions.shadowsOff(prefs.lowMemory, prefs.shadows)) "1" else "",
+            if (ImageOptions.shadowsOff(routed.lowMemory, routed.shadows)) "1" else "",
         )
         // Full synchronous precompile at boot when the player asked for it in
         // Settings; otherwise the tiered instant-boot budget + background warmup.
@@ -1029,7 +1052,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
         )
         // The title's own anisotropic request, capped (PES17_MAX_ANISO). Android's
         // default is 4x; a phone that cannot hold the frame can go lower.
-        NativeBridge.nativeSetOption("PES17_MAX_ANISO", prefs.maxAniso.toString())
+        NativeBridge.nativeSetOption("PES17_MAX_ANISO", routed.maxAniso.toString())
         // Presentation pacing for the 30 FPS limit (runtime/pacing.h). It is
         // read once as the run starts, like every other PES17_* switch; both
         // Settings pages say the change takes effect at the next match.
@@ -1068,6 +1091,23 @@ class GameActivity : LocalizedActivity(), NativeListener {
         NativeBridge.nativeSetOption("PES17_TEXTURE_STORE", "${filesDir.absolutePath}/texture_store.bin")
 
         applyInputSettings()
+    }
+
+    /**
+     * The GPU profile for this device (P3), or null when there is nothing to match:
+     * no database in the apk, a probe that never answered, or an asset that will not
+     * parse. All three are the same answer -- the stored options stand -- so a broken
+     * or missing file can never be the reason a match will not start.
+     */
+    private fun gpuProfile(): GpuProfiles.Profile? = try {
+        val info = prefs.gpuInfo()
+        if (info == null) null
+        else GpuProfiles.match(
+            GpuProfiles.load(assets),
+            GpuProfiles.Identity(info.vendorId, info.deviceId, info.name),
+        )
+    } catch (_: Throwable) {
+        null
     }
 
     /**
