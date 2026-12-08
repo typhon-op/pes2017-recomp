@@ -935,4 +935,10 @@
     <string name="gpu_auto_value">AUTO · %1$s</string>
     <string name="gpu_reset">إعادة إلى التلقائي</string>
     <string name="gpu_field_scene">مقياس المشهد</string>
+
+    <string name="controls_hub_title">التحكم</string>
+    <string name="controls_hub_hint">كل أسطح التحكم في مكان واحد. تحتفظ قائمة الإيقاف أثناء المباراة بإدخالاتها.</string>
+    <string name="layouts_empty_hint">لا توجد تخطيطات محفوظة بعد. رتّب لوحة التحكم ثم احفظها في أحد المواضع الخمسة.</string>
+    <string name="profile_delete_hint">حذف هذا التخطيط المحفوظ؟ لن تتغير لوحة التحكم المستخدمة.</string>
+    <string name="save">حفظ</string>
 </resources>

@@ -935,4 +935,10 @@
     <string name="gpu_auto_value">AUTO · %1$s</string>
     <string name="gpu_reset">Volver a automático</string>
     <string name="gpu_field_scene">Escala de la escena</string>
+
+    <string name="controls_hub_title">Controles</string>
+    <string name="controls_hub_hint">Todas las superficies de control en un solo lugar. El menú de pausa del partido conserva sus propias entradas.</string>
+    <string name="layouts_empty_hint">Aún no hay diseños guardados. Ajusta el mando y guárdalo en uno de los cinco huecos.</string>
+    <string name="profile_delete_hint">¿Eliminar este diseño guardado? El mando en uso no cambia.</string>
+    <string name="save">Guardar</string>
 </resources>

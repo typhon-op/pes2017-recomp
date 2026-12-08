@@ -935,4 +935,10 @@
     <string name="gpu_auto_value">AUTO · %1$s</string>
     <string name="gpu_reset">Voltar a automático</string>
     <string name="gpu_field_scene">Escala da cena</string>
+
+    <string name="controls_hub_title">Controlos</string>
+    <string name="controls_hub_hint">Todas as superfícies de controlo num só lugar. O menu de pausa do jogo mantém as suas próprias entradas.</string>
+    <string name="layouts_empty_hint">Ainda não há disposições guardadas. Ajuste o comando e guarde-o num dos cinco lugares.</string>
+    <string name="profile_delete_hint">Eliminar esta disposição guardada? O comando em uso não é alterado.</string>
+    <string name="save">Guardar</string>
 </resources>

@@ -1112,4 +1112,11 @@
     <string name="gpu_auto_value">AUTO · %1$s</string>
     <string name="gpu_reset">Reset to automatic</string>
     <string name="gpu_field_scene">Scene scale</string>
+
+    <!-- Controls hub and layouts page (P5). -->
+    <string name="controls_hub_title">Controls</string>
+    <string name="controls_hub_hint">Every control surface in one place. The in-match pause menu keeps its own entries.</string>
+    <string name="layouts_empty_hint">No saved layouts yet. Arrange the pad, then save it into one of the five places.</string>
+    <string name="profile_delete_hint">Delete this saved layout? The pad in use is not changed.</string>
+    <string name="save">Save</string>
 </resources>

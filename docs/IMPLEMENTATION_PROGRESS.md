@@ -2,7 +2,7 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-08 (tfix21: phase P4 complete; P5-T01 next)
+Last updated: 2026-12-08 (tfix21: phase P5 complete except the device parity run; P6-T01 next)
 Document version: 3
 
 ---
@@ -14,8 +14,8 @@ Document version: 3
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
 | Current phase | P4 — GPU / Driver (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
-| Current task | P4-T03 — complete |
-| Next task | **P5-T01** (`ControlsHubActivity`: one place for every control surface) |
+| Current task | P5-T01…T04 — complete (P5-T05 device run outstanding) |
+| Next task | **P6-T01** (additive shell keys and `ShellMigration`) |
 | Branch | `tfix20` (from `tfix13` @ `257934d`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
@@ -49,7 +49,7 @@ Document version: 3
 | P2 Imagem | T01–T03 | **all three done** (T02 built with a host-tested native policy; T03's coverage test green) |
 | P3 Capability router + profile DB | T01–T05 | **T01–T05 done** (T01 compiled + host-tested, device parity outstanding; T02–T05 built, T04 without FXAA/CAS by decision) |
 | P4 GPU/Driver | T01–T03 | T01 **done** (four families, page not locked out); T02 **done** (GPU page, built + tested); T03 **done** (bare `.so` import, validated) |
-| P5 Controles hub, editor, left stick, layouts | T01–T05 | pending |
+| P5 Controles hub, editor, left stick, layouts | T01–T05 | T01–T04 **done** (built and tested); T05 (touch parity on a device) **blocked** |
 | P6 Migration | T01–T03 | pending |
 | P7 HUD, background, locales, licences | T01–T04 | pending |
 | P8 In-match cohesion | T01–T02 | pending |
@@ -296,6 +296,45 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 | Tests run | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**; **731 tests in 71 result classes, 0 failures** (3 new). apk built with `libpes17.so` = `b67a636a…`; tracked container restored |
 | AC status | "Wrong family refused; system restore offline; failed load falls back with a message" — the first two are covered by unit tests and existing code; **the device run with an imported driver and a refusal case was not possible here (no phone, no adb)** |
 | Rollback | Revert the commit; `import`/`importStream` are unchanged in behaviour, the bare-library path is additive |
+
+### P5-T01 — ControlsHubActivity — **DONE (built)**
+
+| Field | Value |
+|---|---|
+| Commit | see §11 ("P5"); pushed to `origin/tfix21` |
+| New files | `ControlsHubActivity.kt`, `res/layout/activity_controls_hub.xml` |
+| Changed | `HomeActivity.kt` (the CONTROLS tab opens the hub, `TAB_CONTROLS = 3`), `AndroidManifest.xml` |
+| Cards | EDIT CONTROLS (`ControlsEditorActivity`), LEFT STICK (`LeftStickActivity`, with the mode it will use appended on resume), PREVIEW (`LeftStickPreviewActivity`), LAYOUTS (`LayoutsActivity`), SETTINGS (`SettingsActivity`) |
+| Nothing reimplemented | every card opens the screen that already existed; the in-match pause menu keeps its own entries |
+
+### P5-T02 — Editor in shell chrome — **DONE (built, styling only)**
+
+| Field | Value |
+|---|---|
+| New file | `res/layout/view_editor_bar.xml` (BACK + the editor's title on a translucent strip) |
+| Changed | `ControlsEditorActivity.kt` — inflates and adds the strip above the canvas; `finish()` on BACK |
+| What is untouched | the pad canvas, `TouchOverlayView`, `ControlEditPanel`, every control coordinate, the `Theme.PES17.Game` theme and the full-screen handling — the strip is additive and no touch path was altered |
+
+### P5-T03 — Left Stick screens in the shell — **DONE (built)**
+
+| Field | Value |
+|---|---|
+| Change | both stick screens are cards on the hub (P5-T01); the screens themselves, their `Prefs` keys and the preview view are unmodified |
+| AC status | "all stick settings round-trip" is covered by the existing `LeftStickFeelTest`/`StickVectorTest`/`StickPreviewSizeTest` (unmodified, green); **before/after screenshots need a device: not run** |
+
+### P5-T04 — LayoutsActivity over LayoutStore — **DONE (built)**
+
+| Field | Value |
+|---|---|
+| New files | `LayoutsActivity.kt`, `res/layout/activity_layouts.xml` |
+| Changed | `AndroidManifest.xml` |
+| The page | the five numbered places always listed (empty ones say so), then named layouts sorted by name; tapping an empty place saves the pad in use into it; tapping a saved one offers Load / Rename / Duplicate / Export / Delete; EXPORT CURRENT shares the pad in use; IMPORT reads a file through `LayoutEnvelope` and stores it in a free place without applying it |
+| Storage | only `LayoutStore`/`ControlLayout` slot helpers — no second scheme, no format change, ids stay the file names and names stay inside the file |
+| AC status | five slots always listed and named layouts sorted — both are the code's own ordering and the existing `LayoutSlotsTest` covers the store. **Screenshots and a file-listing check on a device were not possible** |
+
+### P5-T05 — Touch parity evidence — **BLOCKED (device)**
+
+Every §6 subsystem has to be exercised on a phone at a fixed layout, with screenshots and the 58 original test files re-run. The unit suite (731 tests, all 58 original files unmodified) is green here, but **there is no device or emulator in this workspace**, so the parity report is not produced and the phase's device gate stays open.
 
 ## 5. Blocked tasks
 

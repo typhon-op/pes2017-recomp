@@ -935,4 +935,10 @@
     <string name="gpu_auto_value">АВТО · %1$s</string>
     <string name="gpu_reset">Вернуть автоматически</string>
     <string name="gpu_field_scene">Масштаб сцены</string>
+
+    <string name="controls_hub_title">Управление</string>
+    <string name="controls_hub_hint">Все элементы управления в одном месте. Меню паузы в матче сохраняет свои пункты.</string>
+    <string name="layouts_empty_hint">Сохранённых раскладок пока нет. Настройте панель и сохраните её в одно из пяти мест.</string>
+    <string name="profile_delete_hint">Удалить эту сохранённую раскладку? Используемая панель не изменится.</string>
+    <string name="save">Сохранить</string>
 </resources>

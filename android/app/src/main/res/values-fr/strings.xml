@@ -935,4 +935,10 @@
     <string name="gpu_auto_value">AUTO · %1$s</string>
     <string name="gpu_reset">Revenir à automatique</string>
     <string name="gpu_field_scene">Échelle de la scène</string>
+
+    <string name="controls_hub_title">Contrôles</string>
+    <string name="controls_hub_hint">Toutes les surfaces de contrôle au même endroit. Le menu pause du match garde ses propres entrées.</string>
+    <string name="layouts_empty_hint">Aucune disposition enregistrée. Arrangez le pad, puis enregistrez-le dans l\'un des cinq emplacements.</string>
+    <string name="profile_delete_hint">Supprimer cette disposition enregistrée ? Le pad utilisé n\'est pas modifié.</string>
+    <string name="save">Enregistrer</string>
 </resources>

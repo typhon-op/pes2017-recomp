@@ -935,4 +935,10 @@
     <string name="gpu_auto_value">OTOMATIS · %1$s</string>
     <string name="gpu_reset">Kembali ke otomatis</string>
     <string name="gpu_field_scene">Skala pemandangan</string>
+
+    <string name="controls_hub_title">Kontrol</string>
+    <string name="controls_hub_hint">Semua permukaan kontrol di satu tempat. Menu jeda saat pertandingan tetap punya entrinya sendiri.</string>
+    <string name="layouts_empty_hint">Belum ada tata letak tersimpan. Atur pad, lalu simpan ke salah satu dari lima tempat.</string>
+    <string name="profile_delete_hint">Hapus tata letak tersimpan ini? Pad yang dipakai tidak berubah.</string>
+    <string name="save">Simpan</string>
 </resources>

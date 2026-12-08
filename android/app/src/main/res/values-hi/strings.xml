@@ -935,4 +935,10 @@
     <string name="gpu_auto_value">AUTO · %1$s</string>
     <string name="gpu_reset">स्वचालित पर लौटाएँ</string>
     <string name="gpu_field_scene">दृश्य स्केल</string>
+
+    <string name="controls_hub_title">कंट्रोल</string>
+    <string name="controls_hub_hint">हर कंट्रोल सतह एक ही जगह। मैच के पॉज़ मेन्यू की अपनी प्रविष्टियाँ बनी रहती हैं।</string>
+    <string name="layouts_empty_hint">अभी कोई सहेजा लेआउट नहीं है। पैड व्यवस्थित करें, फिर उसे पाँच में से किसी एक जगह सहेजें।</string>
+    <string name="profile_delete_hint">यह सहेजा लेआउट हटाएँ? उपयोग में लिया पैड नहीं बदलेगा।</string>
+    <string name="save">सहेजें</string>
 </resources>

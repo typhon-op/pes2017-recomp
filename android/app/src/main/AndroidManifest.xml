@@ -85,6 +85,24 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
 
+        <!-- CONTROLS hub and the LAYOUTS page (P5-T01, P5-T04). Both are entry
+             points to screens that already existed; neither owns any state. -->
+        <activity
+            android:name=".ControlsHubActivity"
+            android:exported="false"
+            android:parentActivityName=".HomeActivity"
+            android:screenOrientation="fullUser"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <activity
+            android:name=".LayoutsActivity"
+            android:exported="false"
+            android:parentActivityName=".ControlsHubActivity"
+            android:screenOrientation="fullUser"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
         <!-- GPU / DRIVER (P4-T02): what the probe found, the active profile and
              the per-field overrides the router already reads. -->
         <activity

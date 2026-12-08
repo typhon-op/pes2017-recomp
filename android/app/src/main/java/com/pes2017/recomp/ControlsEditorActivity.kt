@@ -56,6 +56,20 @@ class ControlsEditorActivity : LocalizedActivity() {
         )
         setContentView(root)
 
+        // Shell chrome over the canvas (P5-T02): a title and BACK on a strip
+        // that belongs to the app. The pad keeps its own theme, and no control,
+        // position or touch path changes because of it.
+        val bar = layoutInflater.inflate(R.layout.view_editor_bar, root, false)
+        root.addView(
+            bar,
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP,
+            ),
+        )
+        bar.findViewById<android.widget.Button>(R.id.editor_back).setOnClickListener { finish() }
+
         panel = ControlEditPanel(this, root, overlay) { finish() }
         overlay.editing = true
         panel.attach()
