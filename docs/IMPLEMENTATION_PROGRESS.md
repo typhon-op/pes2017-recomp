@@ -2,8 +2,8 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-08 (planning final review + commit)
-Document version: 2
+Last updated: 2026-12-08 (tfix20: plan restored, P0-T01 complete)
+Document version: 3
 
 ---
 
@@ -11,21 +11,19 @@ Document version: 2
 
 | Field | Value |
 |---|---|
-| Project state | **PLAN_READY — AWAITING_USER_IMPLEMENTATION_APPROVAL** |
-| Implementation started | **No** |
-| Current phase | — (pre-P0) |
-| Current task | — |
-| Next task | **P0-T01** (re-pin the engine) — only after explicit approval |
-| Branch | `freebuff/c9f03414292961fa20dc6a96` |
-| HEAD | `257934d` ("Add Mali Edition project handoff documentation") |
-| Working tree | planning documents only (`docs/IMPLEMENTATION_HANDOFF.md`, `docs/IMPLEMENTATION_TASKS.md`, this file); no source changes |
-| Builds | none run this session |
-| Tests | none run this session |
+| Project state | **IMPLEMENTING** |
+| Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
+| Current phase | P0 — baseline, pin, attribution |
+| Current task | P0-T01 — complete |
+| Next task | **P0-T02** (restore, rebuild, prove reproducibility) — needs the NDK, a player copy of `default.xex` and the generated `ppc/` tree |
+| Branch | `tfix20` (from `tfix13` @ `257934d`) |
+| HEAD | see §11 session log for the latest commit |
+| Working tree | clean at each pushed task |
+| Builds | none run this session (no NDK / no `ppc/` in this workspace) |
+| Tests | `tools/fetch_engine.sh` end-to-end against the pinned container (see §4) |
 | Release | none |
 
-**Implementation approval status:** **Not given** — plan is ready; no P0 or implementation may start until the owner explicitly approves.
-
-**Approval gate:** no implementation, build, commit or push until the owner explicitly approves the plan. Approval has **not** been given.
+**Implementation approval status:** **Given** — the owner's 2026-12-08 instruction explicitly authorizes execution of P0–P11, one task at a time, each committed and pushed to `origin/tfix20`.
 
 ---
 
@@ -37,7 +35,7 @@ Document version: 2
 | Corrected handoff (19 sections) | **Complete** | `docs/IMPLEMENTATION_HANDOFF.md` |
 | Task breakdown P0–P11 (41 tasks) | **Complete** | `docs/IMPLEMENTATION_TASKS.md` |
 | Plan validation | **Complete — 4 internal inconsistencies found and fixed** (see §7) | this file, §7 |
-| P0 — baseline and pin | **Blocked on approval** + G95 evidence | none |
+| P0 — baseline and pin | **In progress** — T01 done; T02 needs NDK + `ppc/`; T03 needs G95 evidence | §4 |
 | P1–P11 | **Not started** | none |
 
 ---
@@ -46,7 +44,7 @@ Document version: 2
 
 | Phase | Tasks | State |
 |---|---|---|
-| P0 Baseline, pin, attribution | T01–T04 | blocked (approval + G95 evidence) |
+| P0 Baseline, pin, attribution | T01–T04 | T01 **done**; T02 blocked (toolchain); T03 blocked (G95 evidence); T04 blocked (T01–T03) |
 | P1 Shell skeleton | T01–T04 | pending |
 | P2 Imagem | T01–T03 | pending |
 | P3 Capability router + profile DB | T01–T05 | pending |
@@ -65,7 +63,20 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 
 ## 4. Completed tasks and evidence
 
-None. No task has been executed.
+### P0-T01 — Re-pin the engine to the shipped build — **DONE**
+
+| Field | Value |
+|---|---|
+| Commit | see §11 ("P0-T01"); pushed to `origin/tfix20` |
+| Files | `tools/engine_pin.sh` |
+| Change | `ENGINE_COMMIT` `90785c4` → `b11aaab`, `ENGINE_REPO_COMMIT` → `b11aaab9c42035b89e80042b3973406ff6b6a101`, `ENGINE_APK_SHA256` `58dc5f88…` → `5933d3a1…`, `ENGINE_SO_SHA256` `1a4e082e…` → `b67a636a…`; comments now name the shipped container. `ENGINE_TAG`, `ENGINE_SOURCE=tree`, `ENGINE_ASSET` unchanged. |
+| Shipped APK | GoFile `PES2017-tfix11-halfstep.apk`, 58,744,771 B, SHA-256 `5933d3a1a797eb5c696d791ac9a45545641324d77022e489430071a8a6122ef2` — **byte-identical** to `android/app/build/outputs/apk/debug/app-debug.apk` at commit `b11aaab` (`git show b11aaab:… | sha256sum` reproduces it) |
+| Shipped engine | `lib/arm64-v8a/libpes17.so`, 139,510,424 B, SHA-256 `b67a636a1d775f007e73c9ef60b93eb474b5c361ebc48b9913dfceb69bb37204`, `ELF 64-bit LSB shared object, ARM aarch64, stripped`, BuildID `fa7b2d353c8d999286f8459e319552b77d6fe228` |
+| Other shipped libs | `libc++_shared.so` 1,253,544 B `cd617628…` (same as the NDK r28c copy); `libarchive-jni.so` 2,031,592 B; `libhook_impl.so` 308,024 B; `libfile_redirect_hook.so` 6,808 B; `libgsl_alloc_hook.so` 8,144 B; `libmain_hook.so` 8,296 B — all `arm64-v8a` only, no 32-bit ABI |
+| Tests run | (1) `tools/fetch_engine.sh /tmp/stage2` — release asset 404, then the committed container at `b11aaab`: `apk sha256 ok` **and** `libpes17.so sha256 ok`, exit 0. (2) `--from=<shipped libpes17.so>` — `sha256 ok`, exit 0. (3) `--from=<libc++_shared.so>` — refused, exit 1. |
+| AC status | Both hashes reproduce from the repository; a deliberately wrong library is refused. Met. |
+| Remaining issue | `ENGINE_TAG=V0.2.5-native` still has no GitHub release asset (GoFile-only container). `ENGINE_SOURCE=tree` plus the committed container covers CI; publishing the asset is P10-T01. |
+| Rollback | `git revert` the pin commit; the previous four values are quoted in §11. |
 
 ---
 
@@ -73,10 +84,10 @@ None. No task has been executed.
 
 | Task | Blocked on |
 |---|---|
-| P0-T01 | owner approval |
-| P0-T02 | P0-T01 |
-| P0-T03 | owner supplying G95 evidence (see §9) |
-| P0-T04 | P0-T01, T02, T03 |
+| P0-T02 | Android NDK r28c + cmake/ninja + the generated `ppc/` tree (or a ~50 min XenonRecomp run from `default.xex`); none present in this workspace |
+| P0-T03 | owner supplying the G95 evidence list in §9 |
+| P0-T04 | P0-T01 (done), T02, T03 |
+| P1 tasks that need a device (P1-T01 checklist) | a real device / emulator; none in this workspace |
 | everything after P0 | P0 completion |
 
 ---
@@ -164,6 +175,48 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 ---
 
 ## 11. Session log
+
+### 2026-12-08 — tfix20: plan restored, P0-T01
+
+**Setup.** `tfix13` verified at `257934d` (`Add Mali Edition project handoff documentation`),
+clean tree, remote `origin` = `https://github.com/typhon-op/pes2017-recomp.git`.
+`tfix20` created from that exact commit, pushed, remote verified
+(`git ls-remote origin tfix20` → `f4750d13dc2823e60774e1dd705aa9aaaf1fa6a1`).
+The plan package was not retrievable from GoFile (the API answers
+`error-notPremium` for guest accounts), so the owner supplied it as
+`plan.zip` on Dropbox; its three documents were restored as
+`docs/IMPLEMENTATION_HANDOFF.md`, `docs/IMPLEMENTATION_TASKS.md`,
+`docs/IMPLEMENTATION_PROGRESS.md` and committed.
+
+**Reference files retrieved this session**
+
+| File | Size | SHA-256 |
+|---|---|---|
+| Our APK `PES2017-tfix11-halfstep.apk` (GoFile `AcolRLrh`) | 58,744,771 B | `5933d3a1a797eb5c696d791ac9a45545641324d77022e489430071a8a6122ef2` |
+| Competitor `PES-2018-PORT-ANDROID-VM-GAMEDROID-1.0-06.12.1803.apk` | 134,399,798 B | `2825a342abc49ec3cdc280269c559b5ba9f0a38a44894175d441f8716556a088` |
+| Guest `default.xex` (PES 2017 Xbox 360 Europe 1.00) | 32,493,568 B | `b914ec9a1abb3a9b42a64255b6aa8ff27312da126f7c18f8c880106b832779e6` |
+
+`default.xex` matches the hash the plan expects (`b914ec9a…`), so the guest
+reference is the right title/version. The competitor APK is retained only as
+an architecture/UX reference; no competitor binary, asset or string is copied
+into this project.
+
+**P0-T01 — re-pin the engine.** The shipped APK is byte-identical to the
+container committed at `b11aaab`, so the pin can name it exactly:
+`tools/engine_pin.sh` now carries `ENGINE_COMMIT=b11aaab`,
+`ENGINE_REPO_COMMIT=b11aaab9c42035b89e80042b3973406ff6b6a101`,
+`ENGINE_APK_SHA256=5933d3a1…`, `ENGINE_SO_SHA256=b67a636a…`.
+Evidence: `tools/fetch_engine.sh /tmp/stage2` verifies both hashes from the
+committed container (exit 0); `--from` with the shipped library passes;
+`--from` with `libc++_shared.so` is refused (exit 1).
+Previous pin values, for rollback: `ENGINE_COMMIT=90785c4`,
+`ENGINE_REPO_COMMIT=90785c4dc72c8f2478bb459465a1ae286228de33`,
+`ENGINE_APK_SHA256=58dc5f8818bd9dddf1128c0acc2fe7b4be6ea01a119f09df16d78c2ba6a7088c`,
+`ENGINE_SO_SHA256=1a4e082e1fff702a1680c76949c774cd3e64ab0cda54a07fab308c8b535a294a`.
+
+**Next.** P0-T02 (rebuild and prove reproducibility) cannot run here: no NDK,
+no `ppc/` tree. Work continues with the tasks that do not need the native
+toolchain, in plan order.
 
 ### 2026-12-08 — planning final review and commit
 - Final technical review of all three planning documents against the repository.
