@@ -936,6 +936,32 @@ class Prefs(context: Context) {
             .putInt(KEY_SHELL_HUD_OPACITY, value.coerceIn(HudGeometry.MIN_OPACITY, 100))
             .apply()
 
+    /**
+     * The home screen's background (P7-T02): the plain gradient, or a clip the
+     * player picked with the system's file picker, kept by the read grant the
+     * picker gave. Additive: a phone that never opens the page keeps the
+     * gradient, and no key that existed before this one is read or written.
+     */
+    var shellBackgroundMode: Int
+        get() = store.getInt(KEY_SHELL_BACKGROUND_MODE, LauncherBackground.MODE_GRADIENT)
+            .coerceIn(LauncherBackground.MODE_GRADIENT, LauncherBackground.MODE_VIDEO)
+        set(value) = store.edit()
+            .putInt(
+                KEY_SHELL_BACKGROUND_MODE,
+                value.coerceIn(LauncherBackground.MODE_GRADIENT, LauncherBackground.MODE_VIDEO),
+            )
+            .apply()
+
+    /** The picked clip's URI, or "" when none was ever picked. */
+    var shellBackgroundUri: String
+        get() = store.getString(KEY_SHELL_BACKGROUND_URI, "") ?: ""
+        set(value) = store.edit().putString(KEY_SHELL_BACKGROUND_URI, value).apply()
+
+    /** Whether the clip plays its own sound; off unless the player turns it on. */
+    var shellBackgroundSound: Boolean
+        get() = store.getBoolean(KEY_SHELL_BACKGROUND_SOUND, false)
+        set(value) = store.edit().putBoolean(KEY_SHELL_BACKGROUND_SOUND, value).apply()
+
     /** The build the probe was taken on, so an app update asks again. */
     var gpuProbedBuild: String
         get() = store.getString(KEY_GPU_BUILD_PROBE, "") ?: ""
@@ -1224,6 +1250,9 @@ class Prefs(context: Context) {
         private const val KEY_SHELL_HUD_POSITION = "shellHudPosition"
         private const val KEY_SHELL_HUD_SIZE = "shellHudSize"
         private const val KEY_SHELL_HUD_OPACITY = "shellHudOpacity"
+        private const val KEY_SHELL_BACKGROUND_MODE = "shellBackgroundMode"
+        private const val KEY_SHELL_BACKGROUND_URI = "shellBackgroundUri"
+        private const val KEY_SHELL_BACKGROUND_SOUND = "shellBackgroundSound"
         private const val KEY_GPU_VENDOR = "gpuVendorId"
         private const val KEY_GPU_DEVICE = "gpuDeviceId"
         private const val KEY_GPU_DRIVER = "gpuDriverId"

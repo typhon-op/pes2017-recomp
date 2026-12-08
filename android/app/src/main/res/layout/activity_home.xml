@@ -8,13 +8,28 @@
   Everything is drawn from the wrapper's palette attributes (?attr/pesPage and
   friends), so Light and Dark Mode come from WrapperTheme rather than from a
   second copy of this file.
+
+  P7-T02 put the background behind the content: the root is a FrameLayout whose
+  first child is the backdrop (a gradient by default, or the clip the player
+  picked), and the page itself is transparent over it. The backdrop view is
+  filled by LauncherBackground; the layout only says where it goes.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="?attr/pesPage"
-    android:orientation="vertical">
+    android:layout_height="match_parent">
+
+    <!-- The background (P7-T02). LauncherBackground adds the clip above this
+         gradient when the player picked one, and hides the gradient then. -->
+    <View
+        android:id="@+id/home_backdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
     <!-- Header: this build, and the hardware it is running on. -->
     <LinearLayout
@@ -161,6 +176,13 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/patches" />
+
+                    <Button
+                        android:id="@+id/extras_licences"
+                        style="@style/PanelButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/licences_title" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -251,4 +273,5 @@
             style="@style/TabEntry"
             android:text="@string/home_tab_extras" />
     </LinearLayout>
-</LinearLayout>
+    </LinearLayout>
+</FrameLayout>

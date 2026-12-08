@@ -156,6 +156,8 @@ class TranslationsTest {
         // Loanwords Indonesian uses unchanged in this UI.
         "menu", "qg_preset", "section_rendering", "hud_minimal", "hud_normal",
         "stick_switch_manual", "source_kind_folder",
+        // P7-T02: "video" is the Indonesian word itself, in either spelling.
+        "background_video",
     )
 
     /**

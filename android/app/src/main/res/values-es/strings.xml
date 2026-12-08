@@ -955,4 +955,21 @@
     <string name="hud_size_large">GRANDE</string>
     <string name="hud_opacity_value">Opacidad: %1$d%%</string>
     <string name="hud_settings_opacity_hint">Lo sólido que es el fondo del HUD. Por debajo del 40 % el texto deja de leerse sobre el campo, así que no se ofrece menos.</string>
+
+    <!-- Licences page (P7-T04). -->
+    <string name="licences_title">Licencias</string>
+    <string name="licences_hint">Los componentes que incluye esta versión y la licencia de cada uno. Los textos completos están en el repositorio del que se hizo la versión.</string>
+    <string name="licences_missing">No se pudo leer la lista de licencias de esta versión. Los componentes son: esta app (GPL-3.0-only), XenonRecomp (MIT), el intérprete de sombreadores derivado de Xenia (BSD-3-Clause), ffmpeg-xenia, las fuentes Barlow (SIL OFL 1.1) y AndroidX/Kotlin (Apache-2.0). El juego y los controladores de la comunidad no se distribuyen.</string>
+
+    <!-- Background page (P7-T02). -->
+    <string name="background_title">Fondo</string>
+    <string name="background_gradient">DEGRADADO</string>
+    <string name="background_video">VÍDEO</string>
+    <string name="background_choose">ELEGIR UN VÍDEO</string>
+    <string name="background_replace">CAMBIAR EL VÍDEO</string>
+    <string name="background_remove">QUITAR EL VÍDEO</string>
+    <string name="background_sound">Reproducir el sonido del vídeo</string>
+    <string name="background_hint">El fondo de la pantalla de inicio. El degradado no cuesta nada y es el valor por defecto; un vídeo se decodifica mientras la pantalla de inicio está delante, así que sigue apagado hasta que elijas uno. El vídeo se lee con el selector de archivos del teléfono: no se copia nada.</string>
+    <string name="background_none">No hay ningún vídeo elegido: se dibuja el degradado.</string>
+    <string name="background_current">Reproduciendo %1$s</string>
 </resources>

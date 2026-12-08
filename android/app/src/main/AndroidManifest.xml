@@ -103,9 +103,27 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
 
-        <!-- HUD (P7-T01): detail, corner, size and solidity of the readout. -->
-        <activity
+        <!-- HUD (P7-T01): detail, corner, size and solidity of the readout. -->        <activity
             android:name=".HudSettingsActivity"
+            android:exported="false"
+            android:parentActivityName=".HomeActivity"
+            android:screenOrientation="fullUser"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <!-- BACKGROUND (P7-T02): the gradient, or a clip the player picked
+             with the system's file picker. -->
+        <activity
+            android:name=".BackgroundSettingsActivity"
+            android:exported="false"
+            android:parentActivityName=".HomeActivity"
+            android:screenOrientation="fullUser"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <!-- LICENCES (P7-T04): the shipped components and their licences. -->
+        <activity
+            android:name=".LicencesActivity"
             android:exported="false"
             android:parentActivityName=".HomeActivity"
             android:screenOrientation="fullUser"

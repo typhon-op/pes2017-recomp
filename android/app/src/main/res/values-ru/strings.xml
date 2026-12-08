@@ -955,4 +955,21 @@
     <string name="hud_size_large">БОЛЬШОЙ</string>
     <string name="hud_opacity_value">Непрозрачность: %1$d%%</string>
     <string name="hud_settings_opacity_hint">Насколько плотный фон HUD. Ниже 40 % текст перестаёт читаться на поле, поэтому меньше не предлагается.</string>
+
+    <!-- Licences page (P7-T04). -->
+    <string name="licences_title">Лицензии</string>
+    <string name="licences_hint">Компоненты, которые поставляются с этой сборкой, и лицензия каждого из них. Полные тексты есть в репозитории, из которого собрана эта версия.</string>
+    <string name="licences_missing">Список лицензий не удалось прочитать из этой сборки. Компоненты: это приложение (GPL-3.0-only), XenonRecomp (MIT), интерпретатор шейдеров на основе Xenia (BSD-3-Clause), ffmpeg-xenia, шрифты Barlow (SIL OFL 1.1) и AndroidX/Kotlin (Apache-2.0). Игра и драйверы сообщества не распространяются.</string>
+
+    <!-- Background page (P7-T02). -->
+    <string name="background_title">Фон</string>
+    <string name="background_gradient">ГРАДИЕНТ</string>
+    <string name="background_video">ВИДЕО</string>
+    <string name="background_choose">ВЫБРАТЬ ВИДЕО</string>
+    <string name="background_replace">ЗАМЕНИТЬ ВИДЕО</string>
+    <string name="background_remove">УБРАТЬ ВИДЕО</string>
+    <string name="background_sound">Воспроизводить звук видео</string>
+    <string name="background_hint">Фон главного экрана. Градиент ничего не стоит и включён по умолчанию; видео декодируется, пока главный экран на переднем плане, поэтому оно выключено, пока вы его не выберете. Видео читается через системный выбор файлов: ничего не копируется.</string>
+    <string name="background_none">Видео не выбрано: рисуется градиент.</string>
+    <string name="background_current">Воспроизведение %1$s</string>
 </resources>

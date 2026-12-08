@@ -955,4 +955,21 @@
     <string name="hud_size_large">BESAR</string>
     <string name="hud_opacity_value">Opasitas: %1$d%%</string>
     <string name="hud_settings_opacity_hint">Seberapa pekat latar HUD. Di bawah 40% teks tidak lagi terbaca di lapangan, jadi tidak disediakan lebih rendah.</string>
+
+    <!-- Licences page (P7-T04). -->
+    <string name="licences_title">Lisensi</string>
+    <string name="licences_hint">Komponen yang disertakan build ini dan lisensi masing-masing. Teks lengkapnya ada di repositori asal build ini.</string>
+    <string name="licences_missing">Daftar lisensi tidak dapat dibaca dari build ini. Komponennya: aplikasi ini (GPL-3.0-only), XenonRecomp (MIT), penerjemah shader turunan Xenia (BSD-3-Clause), ffmpeg-xenia, fonta Barlow (SIL OFL 1.1), dan AndroidX/Kotlin (Apache-2.0). Game dan driver komunitas tidak didistribusikan.</string>
+
+    <!-- Background page (P7-T02). -->
+    <string name="background_title">Latar</string>
+    <string name="background_gradient">GRADASI</string>
+    <string name="background_video">VIDEO</string>
+    <string name="background_choose">PILIH VIDEO</string>
+    <string name="background_replace">GANTI VIDEO</string>
+    <string name="background_remove">HAPUS VIDEO</string>
+    <string name="background_sound">Putar suara video</string>
+    <string name="background_hint">Latar layar utama. Gradasi tidak memakan biaya dan menjadi bawaan; video didekode selama layar utama di depan, jadi video mati sampai Anda memilihnya. Video dibaca lewat pemilih berkas ponsel: tidak ada yang disalin.</string>
+    <string name="background_none">Belum ada video yang dipilih: gradasi yang digambar.</string>
+    <string name="background_current">Memutar %1$s</string>
 </resources>

@@ -955,4 +955,21 @@
     <string name="hud_size_large">GRANDE</string>
     <string name="hud_opacity_value">Opacidade: %1$d%%</string>
     <string name="hud_settings_opacity_hint">A solidez do fundo do HUD. Abaixo de 40 % o texto deixa de ser legível sobre o relvado, por isso não é oferecido menos.</string>
+
+    <!-- Licences page (P7-T04). -->
+    <string name="licences_title">Licenças</string>
+    <string name="licences_hint">Os componentes que esta versão inclui e a licença de cada um. Os textos completos estão no repositório de onde a versão foi feita.</string>
+    <string name="licences_missing">Não foi possível ler a lista de licenças desta versão. Os componentes são: esta aplicação (GPL-3.0-only), o XenonRecomp (MIT), o interpretador de shaders derivado do Xenia (BSD-3-Clause), o ffmpeg-xenia, os tipos de letra Barlow (SIL OFL 1.1) e o AndroidX/Kotlin (Apache-2.0). O jogo e os controladores da comunidade não são distribuídos.</string>
+
+    <!-- Background page (P7-T02). -->
+    <string name="background_title">Fundo</string>
+    <string name="background_gradient">DEGRADÊ</string>
+    <string name="background_video">VÍDEO</string>
+    <string name="background_choose">ESCOLHER UM VÍDEO</string>
+    <string name="background_replace">TROCAR O VÍDEO</string>
+    <string name="background_remove">REMOVER O VÍDEO</string>
+    <string name="background_sound">Reproduzir o som do vídeo</string>
+    <string name="background_hint">O fundo do ecrã inicial. O degradê não custa nada e é a predefinição; um vídeo é descodificado enquanto o ecrã inicial está à frente, por isso fica desligado até escolher um. O vídeo é lido pelo seletor de ficheiros do telemóvel: nada é copiado.</string>
+    <string name="background_none">Nenhum vídeo escolhido: é desenhado o degradê.</string>
+    <string name="background_current">A reproduzir %1$s</string>
 </resources>

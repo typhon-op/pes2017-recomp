@@ -955,4 +955,21 @@
     <string name="hud_size_large">GRAND</string>
     <string name="hud_opacity_value">Opacité : %1$d %%</string>
     <string name="hud_settings_opacity_hint">La solidité du fond du HUD. En dessous de 40 %, le texte n\'est plus lisible sur le terrain : ce n\'est donc pas proposé.</string>
+
+    <!-- Licences page (P7-T04). -->
+    <string name="licences_title">Licences</string>
+    <string name="licences_hint">Les composants fournis par cette version et la licence de chacun. Les textes complets sont dans le dépôt dont la version est tirée.</string>
+    <string name="licences_missing">La liste des licences n’a pas pu être lue depuis cette version. Les composants sont : cette application (GPL-3.0-only), XenonRecomp (MIT), l’interpréteur de shaders dérivé de Xenia (BSD-3-Clause), ffmpeg-xenia, les polices Barlow (SIL OFL 1.1) et AndroidX/Kotlin (Apache-2.0). Le jeu et les pilotes de la communauté ne sont pas distribués.</string>
+
+    <!-- Background page (P7-T02). -->
+    <string name="background_title">Fond</string>
+    <string name="background_gradient">DÉGRADÉ</string>
+    <string name="background_video">VIDÉO</string>
+    <string name="background_choose">CHOISIR UNE VIDÉO</string>
+    <string name="background_replace">CHANGER LA VIDÉO</string>
+    <string name="background_remove">RETIRER LA VIDÉO</string>
+    <string name="background_sound">Lire le son de la vidéo</string>
+    <string name="background_hint">Le fond de l’écran d’accueil. Le dégradé ne coûte rien et c’est la valeur par défaut ; une vidéo est décodée tant que l’écran d’accueil est au premier plan, elle reste donc désactivée jusqu’à ce que vous en choisissiez une. La vidéo est lue par le sélecteur de fichiers du téléphone : rien n’est copié.</string>
+    <string name="background_none">Aucune vidéo choisie : le dégradé est dessiné.</string>
+    <string name="background_current">Lecture de %1$s</string>
 </resources>

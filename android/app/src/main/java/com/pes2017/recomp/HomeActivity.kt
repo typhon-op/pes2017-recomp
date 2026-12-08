@@ -47,6 +47,7 @@ class HomeActivity : LocalizedActivity() {
     private var quitReturnedAt = 0L
     private var relaunchRequested = false
     private var pendingTree: Uri? = null
+    private var background: LauncherBackground? = null
 
     private val pickTree = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) onFolderPicked(uri)
@@ -77,6 +78,12 @@ class HomeActivity : LocalizedActivity() {
         }
 
         setContentView(R.layout.activity_home)
+        // P7-T02: the background behind the cards. The gradient is already on
+        // screen when this returns; a clip the player picked starts decoding
+        // from here and is stopped again in onPause.
+        background = LauncherBackground(this, prefs).also {
+            it.attach(findViewById(R.id.home_backdrop))
+        }
         // P6-T01: seed the shell's own state from the keys this build already
         // had, once. It never overwrites a value the player chose, and it never
         // touches the old keys.
@@ -120,6 +127,8 @@ class HomeActivity : LocalizedActivity() {
                     TAB_GPU -> startActivity(Intent(this, GpuSettingsActivity::class.java))
                     TAB_CONTROLS -> startActivity(Intent(this, ControlsHubActivity::class.java))
                     TAB_HUD -> startActivity(Intent(this, HudSettingsActivity::class.java))
+                    TAB_BACKGROUND ->
+                        startActivity(Intent(this, BackgroundSettingsActivity::class.java))
                     else -> showTab(index)
                 }
             }
@@ -164,6 +173,14 @@ class HomeActivity : LocalizedActivity() {
         resumePendingFolder()
         refresh()
         UpdateUi.resume(this)
+        // Back from the background page: the choice may have changed.
+        background?.refresh()
+    }
+
+    override fun onPause() {
+        // No clip is decoded behind the match or behind another screen.
+        background?.release()
+        super.onPause()
     }
 
     override fun onDestroy() {
@@ -214,6 +231,9 @@ class HomeActivity : LocalizedActivity() {
         }
         findViewById<Button>(R.id.extras_log).setOnClickListener {
             LogUi.show(this, nativeReady)
+        }
+        findViewById<Button>(R.id.extras_licences).setOnClickListener {
+            startActivity(Intent(this, LicencesActivity::class.java))
         }
         // The old launcher, kept one tap away for this release (P1-T04).
         findViewById<Button>(R.id.extras_launcher).setOnClickListener {
@@ -545,6 +565,7 @@ class HomeActivity : LocalizedActivity() {
         const val TAB_GPU = 2
         const val TAB_CONTROLS = 3
         const val TAB_HUD = 4
+        const val TAB_BACKGROUND = 5
         const val TAB_EXTRAS = 6
 
         /** The tab names, in strip order. */

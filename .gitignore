@@ -95,6 +95,8 @@ rad_installer.exe
 *.txt
 !CMakeLists.txt
 !requirements.txt
+# The licences page's only source (P7-T04); it ships inside the APK.
+!android/app/src/main/assets/licences.txt
 
 # ---- local inspection dumps and test artifacts ----
 /ucode_dump/

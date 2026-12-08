@@ -1135,4 +1135,21 @@
     <string name="hud_size_large">LARGE</string>
     <string name="hud_opacity_value">Opacity: %1$d%%</string>
     <string name="hud_settings_opacity_hint">How solid the HUD&#8217;s background is. Below 40 per cent the text stops reading over the pitch, so lower than that is not offered.</string>
+
+    <!-- Licences page (P7-T04). -->
+    <string name="licences_title">Licences</string>
+    <string name="licences_hint">The components this build ships and the licence each one is under. The full texts are in the repository the build was made from.</string>
+    <string name="licences_missing">The licence list could not be read from this build. The components are: this app (GPL-3.0-only), XenonRecomp (MIT), the Xenia-derived shader interpreter (BSD-3-Clause), ffmpeg-xenia, the Barlow fonts (SIL OFL 1.1) and AndroidX/Kotlin (Apache-2.0). The game and the community drivers are not distributed.</string>
+
+    <!-- Background page (P7-T02). -->
+    <string name="background_title">Background</string>
+    <string name="background_gradient">GRADIENT</string>
+    <string name="background_video">VIDEO</string>
+    <string name="background_choose">CHOOSE A VIDEO</string>
+    <string name="background_replace">REPLACE THE VIDEO</string>
+    <string name="background_remove">REMOVE THE VIDEO</string>
+    <string name="background_sound">Play the clip&#8217;s sound</string>
+    <string name="background_hint">The home screen&#8217;s background. The gradient costs nothing and is the default; a clip is decoded while the home screen is in front, so it stays off until you pick one. The clip is read through the phone&#8217;s file picker: nothing is copied.</string>
+    <string name="background_none">No clip chosen: the gradient is drawn.</string>
+    <string name="background_current">Playing %1$s</string>
 </resources>

@@ -955,4 +955,21 @@
     <string name="hud_size_large">كبير</string>
     <string name="hud_opacity_value">الشفافية: %1$d%%</string>
     <string name="hud_settings_opacity_hint">مدى كثافة خلفية HUD. أقل من 40% يصبح النص غير مقروء على الملعب، لذا لا يُعرض أقل من ذلك.</string>
+
+    <!-- Licences page (P7-T04). -->
+    <string name="licences_title">التراخيص</string>
+    <string name="licences_hint">المكوّنات التي تتضمنها هذه النسخة والترخيص الخاص بكل منها. النصوص الكاملة موجودة في المستودع الذي بُنيت منه هذه النسخة.</string>
+    <string name="licences_missing">تعذّرت قراءة قائمة التراخيص من هذه النسخة. المكوّنات هي: هذا التطبيق (GPL-3.0-only)، وXenonRecomp ‏(MIT)، ومفسّر التظليل المشتق من Xenia ‏(BSD-3-Clause)، وffmpeg-xenia، وخطوط Barlow ‏(SIL OFL 1.1)، وAndroidX/Kotlin ‏(Apache-2.0). اللعبة وبرامج تشغيل المجتمع لا تُوزَّع.</string>
+
+    <!-- Background page (P7-T02). -->
+    <string name="background_title">الخلفية</string>
+    <string name="background_gradient">تدرّج</string>
+    <string name="background_video">فيديو</string>
+    <string name="background_choose">اختيار فيديو</string>
+    <string name="background_replace">تغيير الفيديو</string>
+    <string name="background_remove">إزالة الفيديو</string>
+    <string name="background_sound">تشغيل صوت الفيديو</string>
+    <string name="background_hint">خلفية الشاشة الرئيسية. التدرّج لا يستهلك شيئًا وهو الاختيار الافتراضي؛ أما الفيديو فيُفكّ ترميزه ما دامت الشاشة الرئيسية في المقدمة، لذلك يبقى معطّلًا حتى تختار واحدًا. يُقرأ الفيديو عبر منتقي الملفات في الهاتف: لا يُنسخ أي شيء.</string>
+    <string name="background_none">لم يُختر أي فيديو: يُرسم التدرّج.</string>
+    <string name="background_current">جارٍ تشغيل %1$s</string>
 </resources>

@@ -1,0 +1,54 @@
+PES 2017 ANDROID - THIRD-PARTY LICENCES
+
+This build recompiles the PES 2017 Xbox 360 title and runs it on Android. It
+ships the components below. Each one keeps its own licence; the full texts are
+in the repository this build was made from (LICENSE at its root, and the
+licence file inside each component's folder under third_party).
+
+The game itself is not distributed. The player supplies their own disc image,
+and the app checks its hash before a run. Graphics drivers made by the
+community are not distributed either: a player who installs one does so on
+their own phone, and can go back to the system driver at any time.
+
+--------------------------------------------------------------------
+PES 2017 ANDROID (this repository)
+Licence: GNU General Public License, version 3 only (GPL-3.0-only)
+The launcher, the settings screens, the Android glue and the Vulkan layer
+written for this port.
+
+--------------------------------------------------------------------
+XENONRECOMP
+Licence: MIT
+The PowerPC recompiler that turns the title's Xbox 360 code into C++. Its
+bundled libraries are listed separately below.
+
+--------------------------------------------------------------------
+XENIA-DERIVED SHADER INTERPRETER (runtime/gpu/xe)
+Licence: BSD-3-Clause
+The shader translator and the GPU command layer, derived from Xenia.
+
+--------------------------------------------------------------------
+FFMPEG-XENIA
+Licence: as vendored (LGPL-2.1-or-later, with Xenia's XMA codec additions)
+The XMA audio decoder built from Xenia's FFmpeg branch.
+
+--------------------------------------------------------------------
+LIBRARIES BUNDLED WITH XENONRECOMP
+tomlplusplus - MIT
+fmt - MIT
+xxHash - BSD-2-Clause
+libmspack - LGPL-2.1-or-later (LZX decompression)
+simde - MIT
+tiny-AES-c - MIT
+TinySHA1 - zlib
+
+--------------------------------------------------------------------
+BARLOW FONTS (third_party/fonts)
+Licence: SIL Open Font License, version 1.1
+Barlow Semi Condensed and Barlow Condensed, by Jeremy Tribby.
+
+--------------------------------------------------------------------
+ANDROIDX, JETPACK AND KOTLIN
+Licence: Apache License, version 2.0
+The Android support libraries, the Kotlin standard library and the Kotlin
+coroutines this app is written with.
