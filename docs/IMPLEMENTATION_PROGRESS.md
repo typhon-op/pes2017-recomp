@@ -2,7 +2,7 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-08 (tfix21: phase P5 complete except the device parity run; P6-T01 next)
+Last updated: 2026-12-08 (tfix21: phase P6 complete except the device upgrade run; P7-T01 next)
 Document version: 3
 
 ---
@@ -14,8 +14,8 @@ Document version: 3
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
 | Current phase | P4 — GPU / Driver (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
-| Current task | P5-T01…T04 — complete (P5-T05 device run outstanding) |
-| Next task | **P6-T01** (additive shell keys and `ShellMigration`) |
+| Current task | P6-T01…T03 — complete (P6-T03 device run outstanding) |
+| Next task | **P7-T01** (configurable HUD) |
 | Branch | `tfix20` (from `tfix13` @ `257934d`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
@@ -50,7 +50,7 @@ Document version: 3
 | P3 Capability router + profile DB | T01–T05 | **T01–T05 done** (T01 compiled + host-tested, device parity outstanding; T02–T05 built, T04 without FXAA/CAS by decision) |
 | P4 GPU/Driver | T01–T03 | T01 **done** (four families, page not locked out); T02 **done** (GPU page, built + tested); T03 **done** (bare `.so` import, validated) |
 | P5 Controles hub, editor, left stick, layouts | T01–T05 | T01–T04 **done** (built and tested); T05 (touch parity on a device) **blocked** |
-| P6 Migration | T01–T03 | pending |
+| P6 Migration | T01–T03 | T01 **done**, T02 **done** (in the layouts page), T03 tests done / device run blocked |
 | P7 HUD, background, locales, licences | T01–T04 | pending |
 | P8 In-match cohesion | T01–T02 | pending |
 | P9 Device matrix and tuning | T01–T03 | pending |
@@ -335,6 +335,31 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 ### P5-T05 — Touch parity evidence — **BLOCKED (device)**
 
 Every §6 subsystem has to be exercised on a phone at a fixed layout, with screenshots and the 58 original test files re-run. The unit suite (731 tests, all 58 original files unmodified) is green here, but **there is no device or emulator in this workspace**, so the parity report is not produced and the phase's device gate stays open.
+
+### P6-T01 — Additive shell keys and ShellMigration — **DONE (built)**
+
+| Field | Value |
+|---|---|
+| New files | `ShellMigration.kt`, `ShellMigrationTest.kt` (7 tests) |
+| Changed | `Prefs.kt` — **additive only**: `shellVersion`, `shellHudSeeded`, `shellHudVisible`, `shellHudLevel`; no existing key was renamed, retyped or removed. `HomeActivity.kt` — runs the migration once, with the profile the database would match |
+| Rules | runs once (`shellVersion`); seeds the shell's HUD copy from `hudLevel`/`showStats` only when it has never been written; pins the matched profile only when the player has neither chosen one nor overridden a field; never touches an old key |
+| Tests run | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**; **738 tests in 72 classes, 0 failures** (7 new). apk built with `libpes17.so` = `b67a636a…`; tracked container restored |
+| AC status | "running twice changes nothing; old keys untouched" — the second scenario is exactly what `aFreshVersionPlansNothing` / `runningTwicePlansTheSameNothing` assert, and the plan never writes `hudLevel`. The **key dump before/after on a device was not possible** |
+
+### P6-T02 — Export and import in the new page — **DONE (built)**
+
+| Field | Value |
+|---|---|
+| Where | `LayoutsActivity` (P5-T04): EXPORT CURRENT shares `LayoutEnvelope.export` of the pad in use; IMPORT reads through `LayoutTransfer`, validates with `LayoutEnvelope.import` and stores into a free place |
+| Rejections | the envelope's own reasons are shown verbatim in a dialog; nothing is applied unless the whole file reads |
+| AC status | the envelope round-trip and its rejections are covered by the unmodified `LayoutEnvelopeTest`; the on-device share/import sheet is **not run** (no device) |
+
+### P6-T03 — Upgrade and downgrade evidence — **PARTIAL (tests only)**
+
+| Field | Value |
+|---|---|
+| Covered here | the migration is additive and idempotent (`ShellMigrationTest`); the layout format and `Prefs` keys are untouched, so an older build reading the same file sees what it did before; `LayoutStore` still migrates a pre-slot `controls.json` on load (existing `LayoutSlotsTest`) |
+| Not covered | an actual install-over-the-old-build and downgrade on a phone, which is the task's own evidence and needs hardware. Recorded as open, not claimed |
 
 ## 5. Blocked tasks
 

@@ -878,6 +878,38 @@ class Prefs(context: Context) {
         get() = store.getString(KEY_SHELL_OVERRIDES, "") ?: ""
         set(value) = store.edit().putString(KEY_SHELL_OVERRIDES, value).apply()
 
+    /**
+     * The shell migration's own version (P6-T01): 0 until [ShellMigration] has
+     * run, and the class's VERSION afterwards. Nothing else reads it.
+     */
+    var shellVersion: Int
+        get() = store.getInt(KEY_SHELL_VERSION, 0)
+        set(value) = store.edit().putInt(KEY_SHELL_VERSION, value).apply()
+
+    /** Whether the shell has ever written its own HUD copy, seeded or by hand. */
+    var shellHudSeeded: Boolean
+        get() = store.contains(KEY_SHELL_HUD_SEEDED)
+        set(value) = store.edit().putBoolean(KEY_SHELL_HUD_SEEDED, value).apply()
+
+    /**
+     * The shell's own HUD state (P7-T01). Seeded once from [showStats]/[hudLevel]
+     * by [ShellMigration] and owned by the HUD page afterwards; the old keys stay
+     * as they were, so the in-match HUD keeps reading them until P8-T02.
+     */
+    var shellHudVisible: Boolean
+        get() = store.getBoolean(KEY_SHELL_HUD_VISIBLE, true)
+        set(value) {
+            store.edit().putBoolean(KEY_SHELL_HUD_VISIBLE, value)
+                .putBoolean(KEY_SHELL_HUD_SEEDED, true).apply()
+        }
+
+    var shellHudLevel: Int
+        get() = store.getInt(KEY_SHELL_HUD_LEVEL, HUD_NORMAL).coerceIn(HUD_OFF, HUD_COMPLETE)
+        set(value) {
+            store.edit().putInt(KEY_SHELL_HUD_LEVEL, value.coerceIn(HUD_OFF, HUD_COMPLETE))
+                .putBoolean(KEY_SHELL_HUD_SEEDED, true).apply()
+        }
+
     /** The build the probe was taken on, so an app update asks again. */
     var gpuProbedBuild: String
         get() = store.getString(KEY_GPU_BUILD_PROBE, "") ?: ""
@@ -1159,6 +1191,10 @@ class Prefs(context: Context) {
         private const val KEY_DRIVER_LIB = "driverLibrary"
         private const val KEY_SHELL_PROFILE = "shellProfileId"
         private const val KEY_SHELL_OVERRIDES = "shellProfileOverrides"
+        private const val KEY_SHELL_VERSION = "shellVersion"
+        private const val KEY_SHELL_HUD_SEEDED = "shellHudSeeded"
+        private const val KEY_SHELL_HUD_VISIBLE = "shellHudVisible"
+        private const val KEY_SHELL_HUD_LEVEL = "shellHudLevel"
         private const val KEY_GPU_VENDOR = "gpuVendorId"
         private const val KEY_GPU_DEVICE = "gpuDeviceId"
         private const val KEY_GPU_DRIVER = "gpuDriverId"

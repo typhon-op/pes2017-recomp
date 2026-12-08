@@ -77,6 +77,20 @@ class HomeActivity : LocalizedActivity() {
         }
 
         setContentView(R.layout.activity_home)
+        // P6-T01: seed the shell's own state from the keys this build already
+        // had, once. It never overwrites a value the player chose, and it never
+        // touches the old keys.
+        try {
+            val info = runCatching { prefs.gpuInfo() }.getOrNull()
+            val profiles = runCatching { GpuProfiles.load(assets) }.getOrNull()
+            val matched = if (info == null) null
+            else GpuProfiles.match(
+                profiles,
+                GpuProfiles.Identity(info.vendorId, info.deviceId, info.name),
+            )?.id
+            ShellMigration.run(prefs, matched)
+        } catch (_: Throwable) {
+        }
         relaunchRequested = QuickGraphics.takeRelaunch(intent, prefs)
         try { DeviceProfile.ensurePreset(this, prefs) } catch (_: Throwable) {}
         try { DeviceProfile.ensureAniso(prefs) } catch (_: Throwable) {}
