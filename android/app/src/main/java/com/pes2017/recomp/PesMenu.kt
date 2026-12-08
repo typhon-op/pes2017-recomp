@@ -228,7 +228,9 @@ class PesMenu(
         heading.setTextColor(Color.WHITE)
         heading.textSize = 18f
         heading.typeface = headingType
-        heading.letterSpacing = if (rtl) 0f else 0.02f
+        // The shell's tab strip tracks its capitals by 0.06; the panel's title
+        // takes the same spacing so the two screens read as one design.
+        heading.letterSpacing = if (rtl) 0f else 0.06f
         // No all-caps transformation in Arabic: it rewrites the string before
         // shaping and can drop the last glyph of a run.
         heading.isAllCaps = false
@@ -774,14 +776,23 @@ class PesMenu(
         private const val COLOR_HEADER_NAME = 0xFFEAF4FF.toInt()
         private const val COLOR_HEADER_BAR = 0x9957C7FF.toInt()
 
-        /** The panel: opaque navy, so nothing behind it reads through a row. */
-        private const val PANEL = 0xFF0B1420.toInt()
-        private const val PANEL_EDGE = 0xFF1B2A3D.toInt()
+        /**
+         * The panel: opaque navy, so nothing behind it reads through a row.
+         *
+         * P8-T01 aligned these with the launcher's palette (`colors.xml`): the
+         * panel is the shell's `pes_navy`, the title bar its `pes_blue`, and the
+         * foot the same navy a shade deeper. The menu and the shell it is
+         * reached from now look like one app. Only colours and typography moved:
+         * the rows, their order, their actions and the paused/resumed
+         * transitions are untouched.
+         */
+        private const val PANEL = 0xFF0A1B45.toInt()
+        private const val PANEL_EDGE = 0xFF14306B.toInt()
 
         /** The title bar, and the strip along the foot that names the keys. */
-        private const val HEADER = 0xFF1D5B93.toInt()
+        private const val HEADER = 0xFF004D98.toInt()
         private const val HEADER_TEXT = 0xFFD6E9FF.toInt()
-        private const val FOOT = 0xFF0E1A27.toInt()
+        private const val FOOT = 0xFF071233.toInt()
         private const val PROMPT = 0xFF7FD2F5.toInt()
         private const val HINT = 0xFF8FA9CC.toInt()
         private const val BRAND = 0xFFBFE4FF.toInt()
