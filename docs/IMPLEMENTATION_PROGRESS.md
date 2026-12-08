@@ -2,7 +2,7 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-08 (tfix21: P7-T01, P7-T02, P7-T04 and P8-T01 done; P7-T03 open — it needs three complete translations)
+Last updated: 2026-12-08 (tfix21: P7-T01, P7-T02, P7-T04, P8-T01 done, P7-T03's Italian done; German and Turkish left)
 Document version: 3
 
 ---
@@ -13,9 +13,9 @@ Document version: 3
 |---|---|
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
-| Current phase | P7 — HUD, background, locales, licences (T01, T02 and T04 done; T03 open) |
-| Current task | P7-T02, P7-T04 and P8-T01 — complete and pushed; P7-T03 open |
-| Next task | **P7-T03** (values-it, values-de, values-tr) — blocked on translation, see §4 |
+| Current phase | P7 — HUD, background, locales, licences (T01, T02, T04 done; T03 one third done) |
+| Current task | P7-T03 — **Italian done**; German and Turkish left |
+| Next task | **P7-T03 (German)**: a complete `values-de`, `"de"` in `Localization.TAGS`, the autonym in all ten folders, `de` in `locale_config.xml`, the set in `TranslationsTest` — then the same for Turkish |
 | Branch | `tfix21` (from `tfix20` @ `55ab589`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
@@ -51,7 +51,7 @@ Document version: 3
 | P4 GPU/Driver | T01–T03 | T01 **done** (four families, page not locked out); T02 **done** (GPU page, built + tested); T03 **done** (bare `.so` import, validated) |
 | P5 Controles hub, editor, left stick, layouts | T01–T05 | T01–T04 **done** (built and tested); T05 (touch parity on a device) **blocked** |
 | P6 Migration | T01–T03 | T01 **done**, T02 **done** (in the layouts page), T03 tests done / device run blocked |
-| P7 HUD, background, locales, licences | T01–T04 | T01, T02 and T04 **done** (built and tested; every device check outstanding); **T03 open** — three complete translations are needed, see §4 |
+| P7 HUD, background, locales, licences | T01–T04 | T01, T02 and T04 **done** (built and tested; every device check outstanding); T03 **Italian done**, German and Turkish open — see §4 |
 | P8 In-match cohesion | T01–T02 | T01 **done** (palette and typography only; not viewed on a device); T02's HUD placement **wired** (device D2/D3 outstanding) |
 | P9 Device matrix and tuning | T01–T03 | pending |
 | P10 Packaging | T01–T03 | pending |
@@ -407,14 +407,17 @@ Every §6 subsystem has to be exercised on a phone at a fixed layout, with scree
 | AC status | "every row does what it did" rests on the diff being constants; **the menu was not looked at** (no device or emulator), so the before/after screenshots and the walkthrough are outstanding |
 | Rollback | Revert the commit; four constants and one line of tracking |
 
-### P7-T03 — Locales: it, de, tr — **OPEN (not started)**
+### P7-T03 — Locales: it, de, tr — **PARTIAL: Italian done** (commit `204ca53`)
 
 | Field | Value |
 |---|---|
-| Why it is not done | every string must exist in a new `values-it`, `values-de` and `values-tr` or `TranslationsTest` fails — a partially translated folder cannot be committed at all. The base set is **1,033 keys / 44,952 characters** of English text (measured, `python3` over `values/strings.xml`), so this task is three full translations, not a wiring job |
-| What was checked | no translation service is reachable from this workspace: `translate.googleapis.com` answers an HTML block page, `lingva.ml` and `lingva.garudalinux.org` answer a Cloudflare challenge, `mymemory` answers 200 but its anonymous quota is a few thousand characters a day against ~45,000 characters per language |
-| What is left to do | translate all 1,033 keys into Italian, add `"it"` to `Localization.TAGS`, `language_name_it` to every folder, `it` to `res/xml/locale_config.xml` and to the set in `TranslationsTest.everyLanguageIsSupported`; run the suite; repeat for `de` and `tr`. The three autonyms (`Italiano`, `Deutsch`, `Türkçe`) join the existing autonyms in `technicalEnglish` |
-| Note kept from the plan | machine translation is a recorded risk; review the three files with a speaker before P10 |
+| Done (Italian) | `res/values-it/strings.xml` with **all 1,033 keys**, checked against the base by a script: no key missing, none extra, none duplicated, and every `%1$s`/`%1$d`/`%%` in the same place as its English text. The 69 strings marked `translatable="false"` (the capture/debug tool) are copied as they are: they are English on purpose |
+| Wired | `"it"` added to `Localization.TAGS` and handled in `normalizeTag` and `label`; `language_name_it` (`Italiano`) in all nine folders including English; `<locale android:name="it" />` in `res/xml/locale_config.xml`; `TranslationsTest`'s own folder set gained `it`, so a missing key there now fails the suite |
+| Tests run | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**, **746 tests, 0 failures**; the APK still packages `libpes17.so` = `b67a636a…`; tracked container restored |
+| Still open | `values-de` and `values-tr`: each is another 1,033 keys, then the same four wiring edits and the same suite. Nothing in the build blocks them: adding one folder at a time keeps every commit green |
+| Why one at a time | `TranslationsTest` refuses a folder that is missing a key, so a locale lands complete or not at all. One language per commit is the smallest change that is honest and testable |
+| Note kept from the plan | these are machine-quality translations of long hints; have a speaker review them before P10 |
+| Rollback | Revert the commit; `values-it` disappears and the language screen stops offering Italian |
 
 ## 5. Blocked tasks
 
@@ -424,7 +427,7 @@ Every §6 subsystem has to be exercised on a phone at a fixed layout, with scree
 | P0-T03 | owner supplying the G95 evidence list in §9 |
 | P0-T04 | P0-T01 (done), T02, T03 |
 | P1 tasks that need a device (P1-T01 checklist) | a real device / emulator; none in this workspace |
-| P7-T03 | three complete translations (1,033 keys each); no translation service is reachable here (see §4) |
+| P7-T03 (German, Turkish) | two more complete translations (1,033 keys each); no translation service is reachable here (see §4) |
 | P7-T01/P7-T02/P7-T04/P8-T01 screenshots, the 200 ms timing, and P8-T02's D2/D3 | a real device / emulator; none in this workspace |
 | everything after P0 | P0 completion |
 
@@ -513,6 +516,26 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 ---
 
 ## 11. Session log
+
+### 2026-12-08 — tfix21: P7-T03, Italian
+
+**One language, complete.** `res/values-it/strings.xml` carries all 1,033
+strings. A script compared it with the base: no missing key, no extra key, no
+duplicate, and every format placeholder in the same place. The sixty-nine
+strings that are `translatable="false"` (the capture tool) are the English
+text on purpose, and the same file also carries them so that a build never
+falls back for a missing one.
+
+**Wiring.** `"it"` in `Localization.TAGS`, in `normalizeTag` and in `label`;
+`Italiano` as its own name in all nine folders; `<locale android:name="it" />`
+in `locale_config.xml` so Android 13+ keeps the choice; `TranslationsTest`'s
+folder set grew by one.
+
+**Evidence.** BUILD SUCCESSFUL, **746 tests, 0 failures**; `libpes17.so` =
+`b67a636a…`; tracked container restored. Commit `204ca53`, pushed to
+`origin/tfix21`.
+
+**Next.** The same for German, then Turkish — one complete folder per commit.
 
 ### 2026-12-08 — tfix21: P7-T02, P7-T04, P8-T01
 
@@ -857,6 +880,7 @@ commit, and the tracker section for it (§4) carries the evidence.
 | `e9ca94c` | P3-T05 — economy mode, overrides, reset |
 | `ea56fbb` | P7-T04 (licences page) + P7-T02 (shell background) |
 | `86011d2` | P8-T01 — pause menu in the shell's palette |
+| `204ca53` | P7-T03 — Italian (`values-it`, complete; language screen offers it) |
 
 Phases **P1, P2 and P3 are complete** (23 of the plan's 41 tasks done).
 
