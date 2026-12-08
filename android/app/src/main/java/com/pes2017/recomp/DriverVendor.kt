@@ -10,10 +10,42 @@ package com.pes2017.recomp
  */
 enum class DriverVendor(val key: String, val vendorId: Int, val folder: String) {
     ADRENO("adreno", 0x5143, "adreno"),
-    MALI("mali", 0x13B5, "mali");
+    MALI("mali", 0x13B5, "mali"),
+    /** Imagination PowerVR: recognised so a package can be refused, no driver shipped. */
+    POWERVR("powervr", 0x1010, "powervr"),
+
+    /**
+     * Samsung's Xclipse, which is an AMD RDNA part: the vendor id is AMD's (0x1002),
+     * so the id alone cannot tell it from a desktop Radeon. A phone reporting AMD is
+     * an Xclipse, and the name is required before anything is claimed (see [of]).
+     */
+    XCLIPSE("xclipse", 0x1002, "xclipse");
 
     companion object {
-        fun fromVendorId(vendorId: Int): DriverVendor? = values().firstOrNull { it.vendorId == vendorId }
+        /** The vendor whose id is unambiguous. AMD's is shared, so it is not here. */
+        private val BY_ID = listOf(ADRENO, MALI, POWERVR)
+
+        /**
+         * By vendor id alone. 0x1002 is **not** answered here: it is AMD's id, and an
+         * AMD GPU on a phone is an Xclipse only because it is on a phone, which is
+         * what [of] decides from the name.
+         */
+        fun fromVendorId(vendorId: Int): DriverVendor? = BY_ID.firstOrNull { it.vendorId == vendorId }
+
+        /** Whether [name] is a Samsung Xclipse ("Xclipse 920", "Xclipse-940"). */
+        fun isXclipse(name: String): Boolean {
+            val lower = name.lowercase()
+            return lower.contains("xclipse")
+        }
+
+        /**
+         * The family of a device: the name first, because one vendor id is shared, then
+         * the id. This is the only place the app turns a probe answer into a family.
+         */
+        fun of(info: GpuInfo): DriverVendor? {
+            if (isXclipse(info.name)) return XCLIPSE
+            return fromVendorId(info.vendorId)
+        }
 
         /** "5143", "0x5143", "13b5"; anything else is unknown, never guessed. */
         fun fromText(text: String?): DriverVendor? {
@@ -44,7 +76,7 @@ data class GpuInfo(
     val apiVersion: Int,
     val name: String,
 ) {
-    val vendor: DriverVendor? get() = DriverVendor.fromVendorId(vendorId)
+    val vendor: DriverVendor? get() = DriverVendor.of(this)
 
     /**
      * Midgard, the Mali generations PanVK does not support. Blocked for a
@@ -99,8 +131,17 @@ object GpuProbe {
  * installed in that state.
  */
 object DriverSections {
-    fun enabled(detected: DriverVendor?, section: DriverVendor): Boolean =
-        detected == null || detected == section
+    /** The families the Drivers page has a section for. */
+    val SECTIONS = listOf(DriverVendor.ADRENO, DriverVendor.MALI)
+
+    fun enabled(detected: DriverVendor?, section: DriverVendor): Boolean {
+        // A family this page has no section for (PowerVR, Xclipse) leaves both sections
+        // usable, exactly as an undetected GPU does: recognising a family must never
+        // lock a player out of the only screen that can change a driver. The package
+        // check still refuses a file for the wrong family, so nothing wrong installs.
+        val known = detected != null && SECTIONS.contains(detected)
+        return !known || detected == section
+    }
 }
 
 /**

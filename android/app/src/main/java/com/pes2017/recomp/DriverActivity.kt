@@ -320,6 +320,10 @@ class DriverActivity : LocalizedActivity() {
     private fun vendorLabel(vendor: DriverVendor?): String = when (vendor) {
         DriverVendor.ADRENO -> getString(R.string.driver_section_adreno)
         DriverVendor.MALI -> getString(R.string.driver_section_mali)
+        // Recognised so a package can be refused and the header can name the GPU; this
+        // page has no section of its own for either (P4-T01).
+        DriverVendor.POWERVR -> getString(R.string.driver_section_powervr)
+        DriverVendor.XCLIPSE -> getString(R.string.driver_section_xclipse)
         null -> getString(R.string.driver_vendor_unknown_short)
     }
 

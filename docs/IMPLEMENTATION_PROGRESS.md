@@ -2,7 +2,7 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-08 (tfix20: P3-T05 complete, phase P3 done)
+Last updated: 2026-12-08 (tfix20: P4-T01 complete; handover in §12)
 Document version: 3
 
 ---
@@ -13,14 +13,14 @@ Document version: 3
 |---|---|
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
-| Current phase | P1 — shell skeleton (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
-| Current task | P3-T05 — complete (phase P3 done) |
-| Next task | **P4-T01** (PowerVR and Xclipse in `DriverVendor`) then P4-T02 (`GpuSettingsActivity`) |
+| Current phase | P4 — GPU / Driver (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
+| Current task | P4-T01 — complete |
+| Next task | **P4-T02** (`GpuSettingsActivity`: detected facts, active profile, per-field overrides, reset) |
 | Branch | `tfix20` (from `tfix13` @ `257934d`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
-| Builds | JVM/Gradle only — `:app:testDebugUnitTest` (no NDK / no `ppc/` in this workspace, so no native or APK build) |
-| Tests | 715 unit tests in 68 classes, 0 failures; the engine's host checks build and pass with `g++` (see §4); the changed native translation units compile for `aarch64-linux-android28` with NDK r28c (`-Wall -Wextra`); `tools/fetch_engine.sh` against the pinned container |
+| Builds | JVM/Gradle **and** debug APK: `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=<staged pin>` with JDK 17 + Android SDK 35 + NDK r28c in `~/toolchain`. No full `libpes17.so` build: that still needs the generated `ppc/` tree (P0-T02). Single native translation units are compile-checked with the NDK's `clang++ -fsyntax-only`. |
+| Tests | 723 unit tests in 69 classes, 0 failures; the engine's host checks build and pass with `g++` (see §4); the changed native translation units compile for `aarch64-linux-android28` with NDK r28c (`-Wall -Wextra`); `tools/fetch_engine.sh` against the pinned container |
 | Release | none |
 
 **Implementation approval status:** **Given** — the owner's 2026-12-08 instruction explicitly authorizes execution of P0–P11, one task at a time, each committed and pushed to `origin/tfix20`.
@@ -48,7 +48,7 @@ Document version: 3
 | P1 Shell skeleton | T01–T04 | **all four done** (JVM-validated and built; the shell owns the LAUNCHER filter; device checks outstanding) |
 | P2 Imagem | T01–T03 | **all three done** (T02 built with a host-tested native policy; T03's coverage test green) |
 | P3 Capability router + profile DB | T01–T05 | **T01–T05 done** (T01 compiled + host-tested, device parity outstanding; T02–T05 built, T04 without FXAA/CAS by decision) |
-| P4 GPU/Driver | T01–T03 | pending |
+| P4 GPU/Driver | T01–T03 | T01 **done** (four families, page not locked out); T02–T03 pending |
 | P5 Controles hub, editor, left stick, layouts | T01–T05 | pending |
 | P6 Migration | T01–T03 | pending |
 | P7 HUD, background, locales, licences | T01–T04 | pending |
@@ -254,6 +254,19 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 | AC status | "Overriding one field leaves the others profile-driven; reset restores; downgrade unaffected" — the first two are tests (`overridingOneFieldLeavesTheOthersProfileDriven`, `resettingToAutomaticIs…`); downgrade safety is by construction (`Prefs` keys are additive and nothing existing is rewritten). **No device check**: the economy threshold on a real 4 GB phone is unverified. |
 | Rollback | Delete the two tests' assumptions by reverting the commit; both new preference keys default to empty, so an older build ignores them. |
 
+### P4-T01 — Vendor recognition for PowerVR and Xclipse — **DONE (built)**
+
+| Field | Value |
+|---|---|
+| Commit | see §11 ("P4-T01"); pushed to `origin/tfix20` |
+| New file | `DriverVendorFamilyTest.kt` (8 tests). The existing `DriverVendorTest.kt` was **not** modified (the 58 original test files stay untouched). |
+| Changed | `DriverVendor.kt`: `POWERVR("powervr", 0x1010, "powervr")`, `XCLIPSE("xclipse", 0x1002, "xclipse")`, `isXclipse(name)`, `of(info)`, `GpuInfo.vendor` now uses `of`, and `DriverSections.SECTIONS` with an `enabled()` that does not lock the page for a family it has no section for. `DriverActivity.kt`: the `when` gained the two branches (labels are brand names, `translatable="false"`). `res/values/strings.xml`: the two non-translatable labels. |
+| Why the name comes first | Xclipse is an AMD RDNA part, so its vendor id is AMD's `0x1002` — the same id a desktop Radeon reports. `fromVendorId(0x1002)` therefore answers **null**: a phone is an Xclipse because of its name, and `of()` checks the name before the id. A test pins that an unnamed AMD device claims nothing. |
+| The regression the tests caught before it shipped | `DriverSections.enabled(detected, section)` was `detected == null || detected == section`. With PowerVR recognised and no PowerVR section on the Drivers page, both sections would have been disabled on exactly the phones this task recognises — locking the player out of the only screen that can change a driver. It now treats a family with no section as "not detected" for that purpose, and the package guard still refuses the wrong family's folder. |
+| Tests run | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**; **723 tests in 69 result classes, 0 failures** (8 new). One compile error en route: the non-exhaustive `when` in `DriverActivity` (caught by the compiler, fixed with the two branches). apk 58,730,843 B (`eee5e3f5…`) with `libpes17.so` = `b67a636a…`; tracked container restored. |
+| AC status | "Ids parsed from text and vendor; mismatch refused" — tests cover both, plus the store-path guard and the probe record. **No PowerVR or Xclipse device exists here**, so neither family has been seen recognised on hardware. |
+| Rollback | Delete the two enum values and the `SECTIONS` gate; the folders were never written to. |
+
 ## 5. Blocked tasks
 
 | Task | Blocked on |
@@ -349,6 +362,25 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 ---
 
 ## 11. Session log
+
+### 2026-12-08 — tfix20: P4-T01
+
+**P4-T01 — four families, and one lock-out avoided.** `DriverVendor` gained
+PowerVR (0x1010) and Xclipse; the latter is keyed on its **name** because its
+vendor id is AMD's 0x1002, which a desktop Radeon reports too, so
+`fromVendorId(0x1002)` deliberately answers null.
+
+The interesting half was a regression the tests raised: recognising a family the
+Drivers page has no section for would have disabled both sections on those
+phones. `DriverSections.enabled` now treats such a family as "not detected" for
+that purpose, while the package guard still refuses the wrong family's folder.
+
+**Evidence.** 723 tests / 0 failures, 69 classes; the compiler caught a
+non-exhaustive `when` in `DriverActivity` and the two branches were added. No
+PowerVR or Xclipse hardware here, so neither is verified on a device.
+
+**Next.** P4-T02 (`GpuSettingsActivity`: the page that shows the detected facts,
+the active profile and the per-field overrides P3-T05 already stores).
 
 ### 2026-12-08 — tfix20: P3-T05
 
@@ -611,3 +643,72 @@ toolchain, in plan order.
 - Validation findings recorded in §7; eight corrections applied to the plan.
 - Owner approval: **not given**. Next action stays blocked on approval.
 - Next task when approved: **P0-T01** — obtain the shipped APK and its `lib/arm64-v8a/libpes17.so`, compute both SHA-256 values, and update the six pinned values in `tools/engine_pin.sh`, then verify with `tools/fetch_engine.sh` in a scratch directory.
+
+---
+
+## 12. Handover — state at the end of 2026-12-08
+
+Everything below is on `origin/tfix20`; each task was built and tested before its
+commit, and the tracker section for it (§4) carries the evidence.
+
+### What is done and pushed
+
+| Commit | Task |
+|---|---|
+| `f4750d1` | plan restored (`docs/IMPLEMENTATION_*.md`) |
+| `667744e` | P0-T01 — engine re-pinned to the shipped build (`b11aaab`, `5933d3a1…`, `b67a636a…`) |
+| `f4c7ade` | P1-T01 — launcher logic extracted (`GameLocator`, `DriverApplier`, `PreRunActions`, `UpdatePresenter`) |
+| `45b491d` | P1-T02 — `HomeActivity` shell, seven tabs, `Theme.PES17.Shell` |
+| `1dbcdf3` | P1-T03 — the shell launches and configures a match (`UpdateUi` extracted) |
+| `53a9b06` | P1-T04 — LAUNCHER moved to the shell, parity table recorded (`LogUi` extracted) |
+| `ce1b4aa` | P2-T01 — IMAGE screen, named resolutions and fit |
+| `9963ef0` | P2-T02 — dynamic resolution, 30/60, FSR sharpening, shadow buffer, crowd |
+| `64e3619` | P2-T03 — `ApplyOptionsCoverageTest` (no orphan transports) |
+| `a434492` | P3-T02 — profile database + matcher |
+| `04c3006` | P3-T01 — `vk::caps::Capabilities`, probe + one log line |
+| `4432fa3` | P3-T03 — router → engine options, `gpu: profile=…` |
+| `3876a4a` | P3-T04 — `PES17_CROWD_LEVEL`; FXAA/CAS refused with reasons |
+| `e9ca94c` | P3-T05 — economy mode, overrides, reset |
+| this commit | P4-T01 — PowerVR and Xclipse recognised |
+
+Phases **P1, P2 and P3 are complete** (23 of the plan's 41 tasks done).
+
+### What is left, in order
+
+1. **P4-T02 — `GpuSettingsActivity`.** The page for keys P3-T05 already stores:
+   detected facts (`Prefs.gpuInfo()`), the active profile and its `unverified`
+   badge (`GpuProfiles.match` + `GpuRouter.log` gives the same string the log
+   has), per-field override controls writing `GpuProfiles.Overrides.encode()`
+   into `Prefs.shellProfileOverrides`, a profile picker writing
+   `Prefs.shellProfileId`, and "reset to automatic" writing both to `""`. New
+   layout + manifest entry + strings in all eight languages. First step: read
+   `GpuRouter.Values`/`Overrides` and reuse the IMAGE page's control pattern.
+2. **P4-T03** — driver import/validation/revert inside the shell card (the store,
+   package validator and downloader already exist; this is the UI and the refusal
+   messages).
+3. **P5** — controls hub, editor chrome, left-stick screens, layouts page, then
+   the touch parity evidence (P5-T05 needs a device).
+4. **P6 → P8** — migration, HUD/background/locales/licences, in-match cohesion.
+5. **P9–P11** remain blocked on hardware (the 7 fps baseline, device matrix,
+   packaging checks and rollout all need a phone).
+
+### What is blocked, and exactly on what
+
+| Task | Needs |
+|---|---|
+| P0-T02 | the generated `ppc/` guest tree (a ~50 min XenonRecomp run from `default.xex`): without it neither `libpes17.so` nor `renderer_draw.cpp` compiles here |
+| P0-T03 | the owner's G95 evidence list (§9) |
+| P0-T04 | T02 + T03 |
+| every device gate (touch parity, screenshots, thermal, P9) | a real phone or emulator |
+
+### How to work in this workspace
+
+* **Toolchain:** `export JAVA_HOME=$HOME/toolchain/jdk-17 ANDROID_HOME=$HOME/toolchain/sdk ANDROID_SDK_ROOT=$HOME/toolchain/sdk`. Android SDK 35 + build-tools 35.0.0 and **NDK r28c** are installed there; `~/toolchain` is not part of the checkpoint, so a restored sandbox may need them reinstalled.
+* **Pinned engine for a build:** `tools/fetch_engine.sh /tmp/prebuilt` stages `lib/arm64-v8a/` from the committed container (verifies both hashes). `/tmp` does not survive archiving — restage it.
+* **Build + test (detached, or the tool call kills it):**
+  `setsid nohup ./gradlew :app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt --no-daemon --max-workers=2 -x lint > /tmp/log 2>&1 < /dev/null &`
+* **Restore the tracked APK after every build:** `git checkout -- android/app/build/outputs/apk/debug/app-debug.apk` (it is the pinned container, never build output to commit).
+* **Engine host tests:** `g++ -std=c++20 -Wall -Wextra -I runtime tests/<name>_test.cpp [runtime/gpu/<name>.cpp]`. `dynamic_scale` (213 checks) and `capability` (36 checks) both run this way.
+* **Native single-TU compile check:** `$HOME/toolchain/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-linux-android28 -std=c++20 -Wall -Wextra -Wno-missing-field-initializers -fsyntax-only -I runtime -I <ndk sysroot>/usr/include -D PES17_ANDROID -D PES17_HAVE_VULKAN <file>`. Anything including `kernel/kernel.h` needs the `ppc/` tree and cannot be checked.
+* **Strings:** every new key goes into all eight `values*/strings.xml`, and an Indonesian string identical to its English one fails `TranslationsTest` — translate, do not allow-list. Brand names go in `values/` with `translatable="false"`.
+* **Tests are scanned from source:** `TranslationsTest`, `ApplyOptionsCoverageTest` and `GpuProfileMatchTest` read files, so they run without a device — keep the transport table in `ApplyOptionsCoverageTest` up to date when a screen gains a control.
