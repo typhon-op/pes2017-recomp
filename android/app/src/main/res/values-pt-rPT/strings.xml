@@ -918,4 +918,21 @@
     <string name="image_crowd_half">METADE</string>
     <string name="image_crowd_none">NENHUM</string>
     <string name="image_crowd_hint">As bancadas. NENHUM retira o desenho do público (PES17_CROWD_LEVEL=0) e deixa-as vazias; METADE desenha um em cada dois (1), pelo que as bancadas parecem mais vazias sem cintilar; CHEIO desenha todos (2). O jogo continua a animar o público que fica.</string>
+
+    <string name="gpu_settings_title">GPU e perfis</string>
+    <string name="gpu_detected_heading">GPU detetada</string>
+    <string name="gpu_no_vulkan">Este telemóvel ainda não comunicou uma GPU Vulkan. A sonda é executada ao iniciar um jogo; até lá, são usadas as definições guardadas.</string>
+    <string name="gpu_facts">%1$s · fabricante %2$d · dispositivo %3$d</string>
+    <string name="gpu_driver_line">API Vulkan %1$d · versão do controlador %2$d</string>
+    <string name="gpu_profile_heading">Perfil ativo</string>
+    <string name="gpu_profile_auto">AUTOMÁTICO</string>
+    <string name="gpu_profile_none">Nenhum perfil corresponde; são usadas as definições guardadas.</string>
+    <string name="gpu_profile_line">%1$s · %2$s</string>
+    <string name="gpu_unverified">não verificado</string>
+    <string name="gpu_economy">O modo económico está ativo: este telemóvel tem 4 GB de RAM ou menos.</string>
+    <string name="gpu_overrides_heading">Definições por campo</string>
+    <string name="gpu_overrides_hint">AUTO segue o perfil. O valor escolhido aqui substitui-o e mantém-se até escolher AUTO novamente. Voltar a automático limpa a escolha de perfil e todas as definições por campo.</string>
+    <string name="gpu_auto_value">AUTO · %1$s</string>
+    <string name="gpu_reset">Voltar a automático</string>
+    <string name="gpu_field_scene">Escala da cena</string>
 </resources>

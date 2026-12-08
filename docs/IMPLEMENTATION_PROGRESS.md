@@ -2,7 +2,7 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-08 (tfix20: P4-T01 complete; handover in §12)
+Last updated: 2026-12-08 (tfix21: P4-T02 complete; P4-T03 next)
 Document version: 3
 
 ---
@@ -14,8 +14,8 @@ Document version: 3
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
 | Current phase | P4 — GPU / Driver (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
-| Current task | P4-T01 — complete |
-| Next task | **P4-T02** (`GpuSettingsActivity`: detected facts, active profile, per-field overrides, reset) |
+| Current task | P4-T02 — complete |
+| Next task | **P4-T03** (driver import, validation and revert, reachable from the shell) |
 | Branch | `tfix20` (from `tfix13` @ `257934d`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
@@ -48,7 +48,7 @@ Document version: 3
 | P1 Shell skeleton | T01–T04 | **all four done** (JVM-validated and built; the shell owns the LAUNCHER filter; device checks outstanding) |
 | P2 Imagem | T01–T03 | **all three done** (T02 built with a host-tested native policy; T03's coverage test green) |
 | P3 Capability router + profile DB | T01–T05 | **T01–T05 done** (T01 compiled + host-tested, device parity outstanding; T02–T05 built, T04 without FXAA/CAS by decision) |
-| P4 GPU/Driver | T01–T03 | T01 **done** (four families, page not locked out); T02–T03 pending |
+| P4 GPU/Driver | T01–T03 | T01 **done** (four families, page not locked out); T02 **done** (GPU page, built + tested); T03 pending |
 | P5 Controles hub, editor, left stick, layouts | T01–T05 | pending |
 | P6 Migration | T01–T03 | pending |
 | P7 HUD, background, locales, licences | T01–T04 | pending |
@@ -266,6 +266,21 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 | Tests run | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**; **723 tests in 69 result classes, 0 failures** (8 new). One compile error en route: the non-exhaustive `when` in `DriverActivity` (caught by the compiler, fixed with the two branches). apk 58,730,843 B (`eee5e3f5…`) with `libpes17.so` = `b67a636a…`; tracked container restored. |
 | AC status | "Ids parsed from text and vendor; mismatch refused" — tests cover both, plus the store-path guard and the probe record. **No PowerVR or Xclipse device exists here**, so neither family has been seen recognised on hardware. |
 | Rollback | Delete the two enum values and the `SECTIONS` gate; the folders were never written to. |
+
+### P4-T02 — GpuSettingsActivity — **DONE (built)**
+
+| Field | Value |
+|---|---|
+| Commit | see §11 ("P4-T02"); pushed to `origin/tfix21` |
+| New files | `GpuSettingsActivity.kt` (the screen), `GpuSettings.kt` (pure: the ten fields, the override cycle, the effective-value reader), `res/layout/activity_gpu_settings.xml`, `view_gpu_row.xml`, `view_gpu_choice.xml`, `GpuSettingsTest.kt` (4 tests) |
+| Changed | `HomeActivity.kt` (the GPU / DRIVER tab now opens the page, `TAB_GPU = 2`), `AndroidManifest.xml` (`.GpuSettingsActivity`, `exported=false`, parent `HomeActivity`), `res/values*/strings.xml` (16 keys in all eight languages) |
+| What the page shows | the probe's facts (`Prefs.gpuInfo()`: name, vendor id, device id, Vulkan API, driver version) or a plain "the probe has not run yet" when there is none; the active profile (`mali-g57 · unverified`-style, `AUTO` = the match) with the economy-mode notice on a 4 GB phone; the driver in use (`DriverApplier.label`); one cycle per field — scene, frame rate, anisotropy, crowd, MSAA, FSR, low memory, heat rule, load rule, shadows — each reading `AUTO · <value>` when the profile decides and the value itself when overridden; RESET TO AUTOMATIC writes `shellProfileId=""` and `shellProfileOverrides=""`; GRAPHICS DRIVER opens the existing `DriverActivity` |
+| Why it cannot disagree with a run | the effective values are `GpuRouter.resolve(profile, stored, overrides, economy)` with the same stored values `GameActivity.applyOptions()` reads, and a test pins that the page's reader returns exactly those values; the profile line is built from the same `GpuProfiles.Profile` the run routes (`unverified` flag included) |
+| Override semantics | AUTO is the absence of a field in `shellProfileOverrides`, never a copy of the profile's value, so a later database fix still reaches a player who overrides nothing. A tap cycles from the value **in force** (`GpuSettings.next`): AUTO → next offered value → … → AUTO, so the first tap is always a visible change and the last returns the field to the profile |
+| Tests run | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**; **728 tests in 70 result classes, 0 failures** (4 new in `GpuSettingsTest`). apk 58,754,962 B with `libpes17.so` = `b67a636a…` (pin intact); tracked container restored. |
+| Environment | the sandbox was rebuilt: JDK 17 (Temurin 17.0.21.1), Android SDK 35 + build-tools 35.0.0 + NDK r28c installed under `~/toolchain`. `gradle.properties` asks for `-Xmx4g`, which an OOM kill takes down on this 4 GB host, so the build ran with `-Dorg.gradle.jvmargs="-Xmx1400m …" -Dkotlin.daemon.jvm.options=-Xmx900m --no-parallel --max-workers=1` (no tracked file changed). |
+| AC status | "Shows the same values the log reports; no Vulkan → clear message" — the value path is unit-tested against `GpuRouter`, and the no-probe path is a text line. **Screenshots and a real tap-through need a device: not run.** |
+| Rollback | Revert the commit; the manifest entry, the theme-free layout and the `TAB_GPU` branch are the only touch points outside the new files. |
 
 ## 5. Blocked tasks
 

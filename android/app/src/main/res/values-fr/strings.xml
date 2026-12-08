@@ -918,4 +918,21 @@
     <string name="image_crowd_half">MOITIÉ</string>
     <string name="image_crowd_none">AUCUN</string>
     <string name="image_crowd_hint">Les tribunes. AUCUN supprime le dessin du public (PES17_CROWD_LEVEL=0) et laisse les tribunes vides ; MOITIÉ dessine un dessin sur deux (1), si bien que les tribunes paraissent plus clairsemées sans scintiller ; PLEIN les dessine tous (2). Le jeu continue d’animer le public restant.</string>
+
+    <string name="gpu_settings_title">GPU et profils</string>
+    <string name="gpu_detected_heading">GPU détectée</string>
+    <string name="gpu_no_vulkan">Ce téléphone n\'a pas encore signalé de GPU Vulkan. La sonde s\'exécute au lancement d\'un match ; d\'ici là, les réglages enregistrés sont utilisés.</string>
+    <string name="gpu_facts">%1$s · fabricant %2$d · appareil %3$d</string>
+    <string name="gpu_driver_line">API Vulkan %1$d · version du pilote %2$d</string>
+    <string name="gpu_profile_heading">Profil actif</string>
+    <string name="gpu_profile_auto">AUTOMATIQUE</string>
+    <string name="gpu_profile_none">Aucun profil ne correspond ; les réglages enregistrés sont utilisés.</string>
+    <string name="gpu_profile_line">%1$s · %2$s</string>
+    <string name="gpu_unverified">non vérifié</string>
+    <string name="gpu_economy">Le mode économie est activé : ce téléphone a 4 Go de RAM ou moins.</string>
+    <string name="gpu_overrides_heading">Réglages par champ</string>
+    <string name="gpu_overrides_hint">AUTO suit le profil. La valeur choisie ici le remplace et reste jusqu\'à ce que vous choisissiez AUTO à nouveau. Revenir à automatique efface le choix du profil et tous les réglages par champ.</string>
+    <string name="gpu_auto_value">AUTO · %1$s</string>
+    <string name="gpu_reset">Revenir à automatique</string>
+    <string name="gpu_field_scene">Échelle de la scène</string>
 </resources>

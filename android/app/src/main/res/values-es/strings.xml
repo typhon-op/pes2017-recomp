@@ -918,4 +918,21 @@
     <string name="image_crowd_half">MITAD</string>
     <string name="image_crowd_none">NADIE</string>
     <string name="image_crowd_hint">Las gradas. NADIE elimina el dibujo del público (PES17_CROWD_LEVEL=0) y las deja vacías; MITAD dibuja uno de cada dos (1), así que las gradas se ven más vacías sin parpadear; LLENO los dibuja todos (2). El juego sigue animando al público que se queda.</string>
+
+    <string name="gpu_settings_title">GPU y perfiles</string>
+    <string name="gpu_detected_heading">GPU detectada</string>
+    <string name="gpu_no_vulkan">Este teléfono aún no ha informado de una GPU Vulkan. La sonda se ejecuta al iniciar un partido; hasta entonces se usan los ajustes guardados.</string>
+    <string name="gpu_facts">%1$s · fabricante %2$d · dispositivo %3$d</string>
+    <string name="gpu_driver_line">API Vulkan %1$d · versión del controlador %2$d</string>
+    <string name="gpu_profile_heading">Perfil activo</string>
+    <string name="gpu_profile_auto">AUTOMÁTICO</string>
+    <string name="gpu_profile_none">Ningún perfil coincide; se usan los ajustes guardados.</string>
+    <string name="gpu_profile_line">%1$s · %2$s</string>
+    <string name="gpu_unverified">sin verificar</string>
+    <string name="gpu_economy">El modo económico está activo: este teléfono tiene 4 GB de RAM o menos.</string>
+    <string name="gpu_overrides_heading">Ajustes por campo</string>
+    <string name="gpu_overrides_hint">AUTO sigue el perfil. El valor que elijas aquí lo sustituye y se mantiene hasta que vuelvas a elegir AUTO. Volver a automático borra la elección de perfil y todos los ajustes por campo.</string>
+    <string name="gpu_auto_value">AUTO · %1$s</string>
+    <string name="gpu_reset">Volver a automático</string>
+    <string name="gpu_field_scene">Escala de la escena</string>
 </resources>

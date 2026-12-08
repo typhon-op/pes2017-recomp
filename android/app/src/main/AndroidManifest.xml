@@ -85,6 +85,16 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
 
+        <!-- GPU / DRIVER (P4-T02): what the probe found, the active profile and
+             the per-field overrides the router already reads. -->
+        <activity
+            android:name=".GpuSettingsActivity"
+            android:exported="false"
+            android:parentActivityName=".HomeActivity"
+            android:screenOrientation="fullUser"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
         <!-- The launcher this shell replaced (P1-T04). It keeps every path and is
              still exported so the shell's EXTRAS tab can open it for one
              release, but it no longer claims the LAUNCHER filter. -->

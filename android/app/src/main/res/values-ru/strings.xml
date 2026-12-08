@@ -918,4 +918,21 @@
     <string name="image_crowd_half">ПОЛОВИНА</string>
     <string name="image_crowd_none">ПУСТЫЕ</string>
     <string name="image_crowd_hint">Трибуны. ПУСТЫЕ убирает отрисовку зрителей (PES17_CROWD_LEVEL=0) и оставляет трибуны пустыми; ПОЛОВИНА рисует каждую вторую отрисовку зрителей (1), поэтому трибуны выглядят реже, но не мерцают; ПОЛНЫЕ рисуют всех (2). Игра продолжает анимировать оставшихся зрителей.</string>
+
+    <string name="gpu_settings_title">GPU и профили</string>
+    <string name="gpu_detected_heading">Обнаруженная GPU</string>
+    <string name="gpu_no_vulkan">Телефон ещё не сообщил о GPU с поддержкой Vulkan. Проверка выполняется при запуске матча; до этого используются сохранённые настройки.</string>
+    <string name="gpu_facts">%1$s · производитель %2$d · устройство %3$d</string>
+    <string name="gpu_driver_line">Vulkan API %1$d · версия драйвера %2$d</string>
+    <string name="gpu_profile_heading">Активный профиль</string>
+    <string name="gpu_profile_auto">АВТО</string>
+    <string name="gpu_profile_none">Подходящий профиль не найден; используются сохранённые настройки.</string>
+    <string name="gpu_profile_line">%1$s · %2$s</string>
+    <string name="gpu_unverified">не проверено</string>
+    <string name="gpu_economy">Экономный режим включён: в телефоне 4 ГБ ОЗУ или меньше.</string>
+    <string name="gpu_overrides_heading">Переопределения по полям</string>
+    <string name="gpu_overrides_hint">АВТО следует профилю. Выбранное здесь значение заменяет его и сохраняется, пока вы снова не выберете АВТО. Возврат к автоматическим настройкам очищает и выбор профиля, и все переопределения.</string>
+    <string name="gpu_auto_value">АВТО · %1$s</string>
+    <string name="gpu_reset">Вернуть автоматически</string>
+    <string name="gpu_field_scene">Масштаб сцены</string>
 </resources>

@@ -1093,4 +1093,23 @@
     <string name="image_crowd_half">HALF</string>
     <string name="image_crowd_none">NONE</string>
     <string name="image_crowd_hint">The stands. NONE drops the crowd&#8217;s drawing (PES17_CROWD_LEVEL=0) and leaves them empty; HALF draws every other crowd draw (1), so the stands look sparser rather than flickering; FULL draws all of them (2). The game still animates the crowd it keeps.</string>
+
+    <!-- GPU page (P4-T02): the probe's facts, the active profile and the
+         per-field overrides. -->
+    <string name="gpu_settings_title">GPU and profiles</string>
+    <string name="gpu_detected_heading">Detected GPU</string>
+    <string name="gpu_no_vulkan">This phone has not reported a Vulkan GPU yet. The probe runs when a match starts; until then the stored settings are used.</string>
+    <string name="gpu_facts">%1$s · vendor %2$d · device %3$d</string>
+    <string name="gpu_driver_line">Vulkan API %1$d · driver version %2$d</string>
+    <string name="gpu_profile_heading">Active profile</string>
+    <string name="gpu_profile_auto">AUTOMATIC</string>
+    <string name="gpu_profile_none">No profile matched; the stored settings are used.</string>
+    <string name="gpu_profile_line">%1$s · %2$s</string>
+    <string name="gpu_unverified">unverified</string>
+    <string name="gpu_economy">Economy mode is on: this phone has 4 GB of RAM or less.</string>
+    <string name="gpu_overrides_heading">Per-field overrides</string>
+    <string name="gpu_overrides_hint">AUTO follows the profile. A value you pick here replaces it and stays until you pick AUTO again. Resetting to automatic clears both the profile choice and every override.</string>
+    <string name="gpu_auto_value">AUTO · %1$s</string>
+    <string name="gpu_reset">Reset to automatic</string>
+    <string name="gpu_field_scene">Scene scale</string>
 </resources>

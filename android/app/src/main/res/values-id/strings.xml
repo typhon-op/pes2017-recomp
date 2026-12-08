@@ -918,4 +918,21 @@
     <string name="image_crowd_half">SEPARUH</string>
     <string name="image_crowd_none">TANPA</string>
     <string name="image_crowd_hint">Tribun. TANPA menghapus gambar penonton (PES17_CROWD_LEVEL=0) dan membiarkannya kosong; SEPARUH menggambar satu dari dua gambar penonton (1), jadi tribun tampak lebih renggang tanpa berkedip; PENUH menggambar semuanya (2). Gim tetap menganimasikan penonton yang tersisa.</string>
+
+    <string name="gpu_settings_title">GPU dan profil</string>
+    <string name="gpu_detected_heading">GPU terdeteksi</string>
+    <string name="gpu_no_vulkan">Ponsel ini belum melaporkan GPU Vulkan. Pemeriksaan berjalan saat pertandingan dimulai; sampai saat itu pengaturan tersimpan yang dipakai.</string>
+    <string name="gpu_facts">%1$s · vendor %2$d · perangkat %3$d</string>
+    <string name="gpu_driver_line">Vulkan API %1$d · versi driver %2$d</string>
+    <string name="gpu_profile_heading">Profil aktif</string>
+    <string name="gpu_profile_auto">OTOMATIS</string>
+    <string name="gpu_profile_none">Tidak ada profil yang cocok; pengaturan tersimpan yang dipakai.</string>
+    <string name="gpu_profile_line">%1$s (%2$s)</string>
+    <string name="gpu_unverified">belum diverifikasi</string>
+    <string name="gpu_economy">Mode hemat aktif: RAM ponsel ini 4 GB atau kurang.</string>
+    <string name="gpu_overrides_heading">Penimpaan per kolom</string>
+    <string name="gpu_overrides_hint">AUTO mengikuti profil. Nilai yang dipilih di sini menggantikannya dan bertahan sampai Anda memilih AUTO lagi. Mengembalikan ke otomatis menghapus pilihan profil dan semua penimpaan.</string>
+    <string name="gpu_auto_value">OTOMATIS · %1$s</string>
+    <string name="gpu_reset">Kembali ke otomatis</string>
+    <string name="gpu_field_scene">Skala pemandangan</string>
 </resources>

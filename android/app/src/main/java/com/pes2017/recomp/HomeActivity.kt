@@ -98,12 +98,13 @@ class HomeActivity : LocalizedActivity() {
 
         tabs.forEachIndexed { index, button ->
             button.setOnClickListener {
-                // IMAGE is a page of its own from P2-T01 on; the rest are
-                // sections until their phase gives them one.
-                if (index == TAB_IMAGE) {
-                    startActivity(Intent(this, ImageSettingsActivity::class.java))
-                } else {
-                    showTab(index)
+                // IMAGE is a page of its own from P2-T01 on and GPU / DRIVER
+                // from P4-T02; the rest are sections until their phase gives
+                // them one.
+                when (index) {
+                    TAB_IMAGE -> startActivity(Intent(this, ImageSettingsActivity::class.java))
+                    TAB_GPU -> startActivity(Intent(this, GpuSettingsActivity::class.java))
+                    else -> showTab(index)
                 }
             }
         }
@@ -525,6 +526,7 @@ class HomeActivity : LocalizedActivity() {
 
         const val TAB_GAME = 0
         const val TAB_IMAGE = 1
+        const val TAB_GPU = 2
         const val TAB_EXTRAS = 6
 
         /** The tab names, in strip order. */

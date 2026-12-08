@@ -918,4 +918,21 @@
     <string name="image_crowd_half">نصف</string>
     <string name="image_crowd_none">بلا</string>
     <string name="image_crowd_hint">المدرجات. «بلا» يلغي رسم الجمهور (PES17_CROWD_LEVEL=0) ويتركها فارغة؛ «نصف» يرسم رسمًا من كل اثنين (1) فتبدو المدرجات أقل ازدحامًا دون وميض؛ «كامل» يرسمها كلها (2). واللعبة تستمر في تحريك الجمهور الباقي.</string>
+
+    <string name="gpu_settings_title">وحدة GPU والملفات</string>
+    <string name="gpu_detected_heading">وحدة GPU المكتشفة</string>
+    <string name="gpu_no_vulkan">لم يُبلغ هذا الهاتف بعد عن وحدة GPU تدعم Vulkan. يعمل الفحص عند بدء المباراة؛ وإلى ذلك الحين تُستخدم الإعدادات المحفوظة.</string>
+    <string name="gpu_facts">%1$s · الشركة %2$d · الجهاز %3$d</string>
+    <string name="gpu_driver_line">Vulkan API %1$d · إصدار برنامج التشغيل %2$d</string>
+    <string name="gpu_profile_heading">الملف النشط</string>
+    <string name="gpu_profile_auto">تلقائي</string>
+    <string name="gpu_profile_none">لا يوجد ملف مطابق؛ تُستخدم الإعدادات المحفوظة.</string>
+    <string name="gpu_profile_line">%1$s · %2$s</string>
+    <string name="gpu_unverified">غير مُتحقَّق منه</string>
+    <string name="gpu_economy">الوضع الاقتصادي مفعّل: ذاكرة هذا الهاتف 4 غيغابايت أو أقل.</string>
+    <string name="gpu_overrides_heading">تجاوزات لكل حقل</string>
+    <string name="gpu_overrides_hint">يتبع AUTO الملف. القيمة التي تختارها هنا تحل محله وتبقى حتى تختار AUTO مرة أخرى. إعادة الضبط إلى التلقائي تمحو اختيار الملف وكل التجاوزات.</string>
+    <string name="gpu_auto_value">AUTO · %1$s</string>
+    <string name="gpu_reset">إعادة إلى التلقائي</string>
+    <string name="gpu_field_scene">مقياس المشهد</string>
 </resources>

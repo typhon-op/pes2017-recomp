@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  GPU / DRIVER (P4-T02): what the probe found, which profile the run will use,
+  and one cycle control per field the profile may state.
+
+  Nothing on this page is new state: the facts come from Prefs.gpuInfo(), the
+  profile from assets/gpu_profiles.json, and the two controls write exactly the
+  keys P3-T05 already reads — Prefs.shellProfileId and
+  Prefs.shellProfileOverrides. The summary line is GpuRouter.log(), the same
+  string the run writes to game.log.
+-->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/pesPage"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="14dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="18dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/gpu_back"
+                style="@style/BackButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/back" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="sans-serif-condensed"
+                android:gravity="end|center_vertical"
+                android:text="@string/gpu_settings_title"
+                android:textAllCaps="true"
+                android:textColor="?attr/pesText"
+                android:textSize="18sp"
+                android:textStyle="bold|italic" />
+        </LinearLayout>
+
+        <!-- What the probe answered. A phone that never ran a match has not
+             probed yet, and says so instead of showing zeroes. -->
+        <TextView
+            style="@style/SectionHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/gpu_detected_heading" />
+
+        <TextView
+            android:id="@+id/gpu_facts"
+            style="@style/SettingLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="Adreno (TM) 650 · vendor 20803 · device 0" />
+
+        <TextView
+            android:id="@+id/gpu_driver_name"
+            style="@style/SettingLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="The phone's own driver" />
+
+        <TextView
+            android:id="@+id/gpu_no_vulkan"
+            style="@style/SettingHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:text="@string/gpu_no_vulkan" />
+
+        <!-- The profile the next run will use: automatic (the match) or a
+             profile the player picked by hand. -->
+        <TextView
+            style="@style/SectionHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/gpu_profile_heading" />
+
+        <TextView
+            android:id="@+id/gpu_profile"
+            style="@style/SettingLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="mali-g57 · unverified" />
+
+        <LinearLayout
+            android:id="@+id/gpu_profile_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/gpu_driver"
+            style="@style/PanelButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/graphics_driver" />
+
+        <!-- One cycle per field: AUTO follows the profile, a value replaces it. -->
+        <TextView
+            style="@style/SectionHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/gpu_overrides_heading" />
+
+        <LinearLayout
+            android:id="@+id/gpu_overrides"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            style="@style/SettingHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/gpu_overrides_hint" />
+
+        <Button
+            android:id="@+id/gpu_reset"
+            style="@style/PanelButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/gpu_reset" />
+    </LinearLayout>
+</ScrollView>

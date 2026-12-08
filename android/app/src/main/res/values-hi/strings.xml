@@ -918,4 +918,21 @@
     <string name="image_crowd_half">आधे</string>
     <string name="image_crowd_none">कोई नहीं</string>
     <string name="image_crowd_hint">स्टैंड। «कोई नहीं» दर्शकों का चित्रण हटा देता है (PES17_CROWD_LEVEL=0) और स्टैंड खाली रह जाते हैं; «आधे» हर दूसरा दर्शक चित्र बनाता है (1), इसलिए स्टैंड टिमटिमाए बिना कम भरे दिखते हैं; «पूरे» सब बनाते हैं (2)। गेम बचे दर्शकों को फिर भी एनिमेट करता है।</string>
+
+    <string name="gpu_settings_title">GPU और प्रोफ़ाइल</string>
+    <string name="gpu_detected_heading">पहचाना गया GPU</string>
+    <string name="gpu_no_vulkan">इस फ़ोन ने अभी तक Vulkan GPU की सूचना नहीं दी है। जाँच मैच शुरू होने पर चलती है; तब तक सहेजी गई सेटिंग्स लागू होती हैं।</string>
+    <string name="gpu_facts">%1$s · विक्रेता %2$d · डिवाइस %3$d</string>
+    <string name="gpu_driver_line">Vulkan API %1$d · ड्राइवर संस्करण %2$d</string>
+    <string name="gpu_profile_heading">सक्रिय प्रोफ़ाइल</string>
+    <string name="gpu_profile_auto">स्वचालित</string>
+    <string name="gpu_profile_none">कोई प्रोफ़ाइल नहीं मिली; सहेजी गई सेटिंग्स लागू होती हैं।</string>
+    <string name="gpu_profile_line">%1$s · %2$s</string>
+    <string name="gpu_unverified">असत्यापित</string>
+    <string name="gpu_economy">इकोनॉमी मोड चालू है: इस फ़ोन में 4 GB या कम RAM है।</string>
+    <string name="gpu_overrides_heading">प्रति-फ़ील्ड ओवरराइड</string>
+    <string name="gpu_overrides_hint">AUTO प्रोफ़ाइल का पालन करता है। यहाँ चुना गया मान उसे बदल देता है और तब तक रहता है जब तक आप फिर AUTO न चुनें। स्वचालित पर लौटाने से प्रोफ़ाइल का चयन और सभी ओवरराइड मिट जाते हैं।</string>
+    <string name="gpu_auto_value">AUTO · %1$s</string>
+    <string name="gpu_reset">स्वचालित पर लौटाएँ</string>
+    <string name="gpu_field_scene">दृश्य स्केल</string>
 </resources>
