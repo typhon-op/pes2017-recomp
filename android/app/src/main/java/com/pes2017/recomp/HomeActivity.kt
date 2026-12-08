@@ -97,7 +97,15 @@ class HomeActivity : LocalizedActivity() {
         ).map { findViewById(it) }
 
         tabs.forEachIndexed { index, button ->
-            button.setOnClickListener { showTab(index) }
+            button.setOnClickListener {
+                // IMAGE is a page of its own from P2-T01 on; the rest are
+                // sections until their phase gives them one.
+                if (index == TAB_IMAGE) {
+                    startActivity(Intent(this, ImageSettingsActivity::class.java))
+                } else {
+                    showTab(index)
+                }
+            }
         }
 
         findViewById<Button>(R.id.kick_off).setOnClickListener { kickOff() }
@@ -516,6 +524,7 @@ class HomeActivity : LocalizedActivity() {
         const val KEY_TAB = "homeTab"
 
         const val TAB_GAME = 0
+        const val TAB_IMAGE = 1
         const val TAB_EXTRAS = 6
 
         /** The tab names, in strip order. */

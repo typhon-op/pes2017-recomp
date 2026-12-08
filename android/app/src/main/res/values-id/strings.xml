@@ -895,4 +895,12 @@
     <string name="home_tab_extras">EKSTRA</string>
     <string name="home_section_body">Layar ini sedang dibuat.</string>
     <string name="home_old_launcher">MENU LAMA</string>
+    <string name="image_widescreen">Lebarkan tampilan ke layar</string>
+    <string name="image_widescreen_hint">Mengisi layar yang lebih lebar dari 16:9 dengan melebarkan kamera game, bukan meninggalkan bilah hitam di sisi (PES17_ASPECT).</string>
+    <string name="image_fill">Isi layar</string>
+    <string name="image_fill_hint">Menggambar gambar sesuai bentuk layar dan membiarkan sistem memperbesarnya ke panel. Jika mati, bingkai tetap pada proporsinya dan muncul bilah bila layar berbentuk lain.</string>
+    <string name="image_advanced">Lanjutan: skala numerik</string>
+    <string name="image_summary">Internal %1$d%% · penyangga %2$d%% · isi layar: %3$s</string>
+    <string name="image_on">aktif</string>
+    <string name="image_off">mati</string>
 </resources>

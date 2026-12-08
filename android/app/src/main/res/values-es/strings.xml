@@ -895,4 +895,12 @@
     <string name="home_tab_extras">EXTRAS</string>
     <string name="home_section_body">Esta pantalla está en construcción.</string>
     <string name="home_old_launcher">MENÚ ANTIGUO</string>
+    <string name="image_widescreen">Ampliar la vista a la pantalla</string>
+    <string name="image_widescreen_hint">Rellena una pantalla más ancha que 16:9 ampliando las cámaras del juego en lugar de dejar bandas negras a los lados (PES17_ASPECT).</string>
+    <string name="image_fill">Llenar la pantalla</string>
+    <string name="image_fill_hint">Dibuja la imagen con la forma de la pantalla y deja que el sistema la escale al panel. Desactivado muestra el fotograma con sus proporciones y bandas donde la pantalla tiene otra forma.</string>
+    <string name="image_advanced">Avanzado: la escala numérica</string>
+    <string name="image_summary">Interno %1$d%% · búfer %2$d%% · relleno: %3$s</string>
+    <string name="image_on">sí</string>
+    <string name="image_off">no</string>
 </resources>

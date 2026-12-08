@@ -895,4 +895,12 @@
     <string name="home_tab_extras">إضافات</string>
     <string name="home_section_body">هذه الشاشة قيد الإنشاء.</string>
     <string name="home_old_launcher">القائمة القديمة</string>
+    <string name="image_widescreen">توسيع العرض لملء الشاشة</string>
+    <string name="image_widescreen_hint">يملأ شاشة أعرض من 16:9 بتوسيع كاميرات اللعبة بدل ترك أشرطة سوداء على الجانبين (PES17_ASPECT).</string>
+    <string name="image_fill">ملء الشاشة</string>
+    <string name="image_fill_hint">يرسم الصورة بشكل الشاشة ويترك النظام يكبّرها إلى اللوحة. عند الإيقاف يحتفظ الإطار بنسبه وتظهر أشرطة حيث تختلف شكل الشاشة.</string>
+    <string name="image_advanced">متقدم: المقياس الرقمي</string>
+    <string name="image_summary">داخلي %1$d%% · المخزن %2$d%% · الملء: %3$s</string>
+    <string name="image_on">مفعّل</string>
+    <string name="image_off">متوقف</string>
 </resources>

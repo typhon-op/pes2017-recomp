@@ -1068,4 +1068,12 @@
     <!-- Shown in a tab whose screen a later phase has not filled in yet. -->
     <string name="home_section_body">This screen is being built.</string>
     <string name="home_old_launcher">OLD LAUNCHER</string>
+    <string name="image_widescreen">Widen the view to the screen</string>
+    <string name="image_widescreen_hint">Fills a screen wider than 16:9 by widening the game’s cameras instead of leaving black bars at the sides (PES17_ASPECT).</string>
+    <string name="image_fill">Fill the screen</string>
+    <string name="image_fill_hint">Draws the picture at the display’s own shape and lets the system scale it to the panel. Off shows the frame at its own proportions with bars where the screen is a different shape.</string>
+    <string name="image_advanced">Advanced: the numeric scale</string>
+    <string name="image_summary">Internal %1$d%% · buffer %2$d%% · screen fill: %3$s</string>
+    <string name="image_on">on</string>
+    <string name="image_off">off</string>
 </resources>

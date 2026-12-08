@@ -895,4 +895,12 @@
     <string name="home_tab_extras">ДОПОЛНИТЕЛЬНО</string>
     <string name="home_section_body">Этот экран ещё в разработке.</string>
     <string name="home_old_launcher">СТАРОЕ МЕНЮ</string>
+    <string name="image_widescreen">Растянуть вид на экран</string>
+    <string name="image_widescreen_hint">Заполняет экран шире 16:9, расширяя камеры игры вместо чёрных полос по бокам (PES17_ASPECT).</string>
+    <string name="image_fill">Заполнить экран</string>
+    <string name="image_fill_hint">Рисует кадр по форме экрана и позволяет системе растянуть его на панель. Выключено — кадр сохраняет пропорции, а по краям остаются полосы.</string>
+    <string name="image_advanced">Дополнительно: числовой масштаб</string>
+    <string name="image_summary">Внутренний %1$d%% · буфер %2$d%% · заполнение: %3$s</string>
+    <string name="image_on">вкл</string>
+    <string name="image_off">выкл</string>
 </resources>

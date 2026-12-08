@@ -76,6 +76,15 @@
             </intent-filter>
         </activity>
 
+        <!-- IMAGE (P2-T01): named resolutions and the picture's fit. -->
+        <activity
+            android:name=".ImageSettingsActivity"
+            android:exported="false"
+            android:parentActivityName=".HomeActivity"
+            android:screenOrientation="fullUser"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
         <!-- The launcher this shell replaced (P1-T04). It keeps every path and is
              still exported so the shell's EXTRAS tab can open it for one
              release, but it no longer claims the LAUNCHER filter. -->

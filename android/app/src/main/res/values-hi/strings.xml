@@ -895,4 +895,12 @@
     <string name="home_tab_extras">अतिरिक्त</string>
     <string name="home_section_body">यह स्क्रीन बन रही है।</string>
     <string name="home_old_launcher">पुराना मेन्यू</string>
+    <string name="image_widescreen">दृश्य को स्क्रीन तक फैलाएँ</string>
+    <string name="image_widescreen_hint">16:9 से चौड़ी स्क्रीन पर किनारों की काली पट्टियों की जगह गेम के कैमरे चौड़े करके भरता है (PES17_ASPECT)।</string>
+    <string name="image_fill">स्क्रीन भरें</string>
+    <string name="image_fill_hint">तस्वीर को स्क्रीन के आकार में बनाकर सिस्टम से पैनल तक बढ़ाता है। बंद होने पर फ़्रेम अपने अनुपात में रहता है और अलग आकार की स्क्रीन पर पट्टियाँ दिखती हैं।</string>
+    <string name="image_advanced">उन्नत: संख्यात्मक स्केल</string>
+    <string name="image_summary">आंतरिक %1$d%% · बफ़र %2$d%% · स्क्रीन भरना: %3$s</string>
+    <string name="image_on">चालू</string>
+    <string name="image_off">बंद</string>
 </resources>

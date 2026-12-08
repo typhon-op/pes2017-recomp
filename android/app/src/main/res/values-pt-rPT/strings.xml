@@ -895,4 +895,12 @@
     <string name="home_tab_extras">EXTRAS</string>
     <string name="home_section_body">Este ecrã está em construção.</string>
     <string name="home_old_launcher">MENU ANTIGO</string>
+    <string name="image_widescreen">Alargar a vista ao ecrã</string>
+    <string name="image_widescreen_hint">Preenche um ecrã mais largo que 16:9 alargando as câmaras do jogo em vez de deixar barras negras nas laterais (PES17_ASPECT).</string>
+    <string name="image_fill">Preencher o ecrã</string>
+    <string name="image_fill_hint">Desenha a imagem com a forma do ecrã e deixa o sistema ampliá-la até ao painel. Desligado, a imagem mantém as proporções e mostra barras quando o ecrã tem outra forma.</string>
+    <string name="image_advanced">Avançado: a escala numérica</string>
+    <string name="image_summary">Interno %1$d%% · memória %2$d%% · preenchimento: %3$s</string>
+    <string name="image_on">sim</string>
+    <string name="image_off">não</string>
 </resources>

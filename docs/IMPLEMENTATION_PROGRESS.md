@@ -14,8 +14,8 @@ Document version: 3
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
 | Current phase | P1 — shell skeleton (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
-| Current task | P1-T04 — complete (P1 finished) |
-| Next task | **P2-T01** (Image screen: preset resolution and picture format) |
+| Current task | P2-T01 — complete |
+| Next task | **P2-T02** (dynamic resolution, FPS, sharpening, shadows, crowd) |
 | Branch | `tfix20` (from `tfix13` @ `257934d`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
@@ -46,7 +46,7 @@ Document version: 3
 |---|---|---|
 | P0 Baseline, pin, attribution | T01–T04 | T01 **done**; T02 blocked (native toolchain + `ppc/`); T03 blocked (G95 evidence); T04 blocked (T01–T03) |
 | P1 Shell skeleton | T01–T04 | **all four done** (JVM-validated and built; the shell owns the LAUNCHER filter; device checks outstanding) |
-| P2 Imagem | T01–T03 | pending |
+| P2 Imagem | T01–T03 | T01 **done** (built); T02–T03 pending |
 | P3 Capability router + profile DB | T01–T05 | pending |
 | P4 GPU/Driver | T01–T03 | pending |
 | P5 Controles hub, editor, left stick, layouts | T01–T05 | pending |
@@ -149,6 +149,20 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 | Status/detail text | header + status line in the shell |
 | OLD LAUNCHER | EXTRAS → OLD LAUNCHER (kept one release, as the plan asks) |
 
+### P2-T01 — Image screen scaffold, resolution and format — **DONE (built)**
+
+| Field | Value |
+|---|---|
+| Commit | see §11 ("P2-T01"); pushed to `origin/tfix20` |
+| New files | `ImagePresets.kt` (pure: what each named resolution writes), `ImageSettingsActivity.kt`, `res/layout/activity_image_settings.xml`, `ImagePresetsTest.kt` |
+| Changed | `AndroidManifest.xml` (`.ImageSettingsActivity`), `HomeActivity.kt` (the IMAGE tab opens the page), `res/values*/strings.xml` (8 keys in all 8 languages) |
+| Controls | 360p / 540p / 720p / NATIVE / SCREEN (→ `Prefs.renderScale`, `Prefs.resolutionScale`, `Prefs.stretchToScreen`); WIDEN THE VIEW (→ `Prefs.widescreen`, PES17_ASPECT); FILL THE SCREEN (→ `Prefs.stretchToScreen`); SHARPER UPSCALING (FSR, → `Prefs.fsr`); the numeric scale behind an "Advanced" disclosure, stepping the runtime's own ladder (`GraphicsOptions.INTERNAL_SCALE`, 50–300%) |
+| No new state | Every control writes a key that existed and is carried to the engine by `GameActivity.applyOptions()`; the preset table is a name for those same numbers |
+| Tests run | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**; **681 tests in 63 classes, 0 failures** (7 new in `ImagePresetsTest`); apk 58,688,757 B with `libpes17.so` = `b67a636a…` |
+| AC status | "Each control writes the same key it writes today" — verified by reading the writers (the same `Prefs` properties the old Settings page uses) and by the build. **No on-screen change was observed**: no device, so the claim that a restart applies the new scale is unverified. |
+| Note for P2-T02 | The `PES17_SCALE` ladder the slider uses is the app's existing one; whether the engine reports the applied step is `nativeScaleReport`, not re-measured here. |
+| Rollback | Hide the IMAGE tab's `startActivity`; the page is otherwise unreferenced. |
+
 ## 5. Blocked tasks
 
 | Task | Blocked on |
@@ -244,6 +258,16 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 ---
 
 ## 11. Session log
+
+### 2026-12-08 — tfix20: P2-T01
+
+**P2-T01 — the IMAGE screen exists.** Five named resolutions, the widen/fill
+switches, FSR, and the numeric scale behind a disclosure. `ImagePresets` holds
+the arithmetic as a pure object so the names are testable, and every control
+writes a preference the app already had. 681 tests / 0 failures; apk built with
+`libpes17.so` = `b67a636a…`.
+
+**Next.** P2-T02 (dynamic resolution, FPS, sharpening, shadows, crowd).
 
 ### 2026-12-08 — tfix20: P1-T04
 
