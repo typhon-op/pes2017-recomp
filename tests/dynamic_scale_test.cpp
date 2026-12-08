@@ -152,6 +152,51 @@ namespace
         Check(w.ThermalCeiling() == 12, "half of eight");
     }
 
+    // Cooler mode (PES17_COOLER_BIAS): the same heat table read one thermal status
+    // earlier. It has to lower the picture where the bias-less rule does nothing
+    // (LIGHT) and take all of the room where that rule takes half (SEVERE), while a
+    // cool phone keeps its scale and the bias stays inert with the heat rule off.
+    void Cooler()
+    {
+        Controller plain;
+        plain.Configure(16, 8, 13.0);
+        plain.SetThermal(1);
+        Check(plain.ThermalCeiling() == 16, "setup: LIGHT is no limit without the bias");
+        plain.SetThermal(2);
+        Check(plain.ThermalCeiling() == 14, "setup: MODERATE takes a quarter");
+
+        Controller c;
+        c.Configure(16, 8, 13.0);
+        c.SetCooler(true);
+        Check(c.Cooler(), "the bias reads back");
+        c.SetThermal(0);
+        Check(c.ThermalCeiling() == 16, "a cool phone keeps the picture");
+        c.SetThermal(1);
+        Check(c.ThermalCeiling() == 14, "cooler: LIGHT already takes a quarter of the room");
+        c.SetThermal(2);
+        Check(c.ThermalCeiling() == 12, "cooler: MODERATE takes half");
+        c.SetThermal(3);
+        Check(c.ThermalCeiling() == 8, "cooler: SEVERE takes all of it, to the floor");
+        c.SetThermal(6);
+        Check(c.ThermalCeiling() == 8, "and a phone past the table stays at the floor");
+
+        // It moves the picture on the frame the status arrives, like the rule it biases.
+        Controller d;
+        d.Configure(12, 8, 13.0);
+        d.SetCooler(true);
+        d.SetThermal(1);
+        Check(d.Note(5.0) && d.Current() == 11, "the biased ceiling moves the scale at once");
+
+        // With the heat rule off there is no ceiling to bias.
+        Controller e;
+        e.Configure(12, 8, 13.0);
+        e.SetCooler(true);
+        e.SetRules(false, false);
+        e.SetThermal(4);
+        Check(e.ThermalCeiling() == 12, "cooler is a property of the heat rule");
+        Check(!e.Note(5.0) && e.Current() == 12, "and moves nothing while that rule is off");
+    }
+
     void Rules()
     {
         // Heat alone: the GPU time says nothing, the status moves the picture and brings it back.
@@ -295,6 +340,7 @@ int main()
     Sudden();
     NoFlapping();
     Heat();
+    Cooler();
     Rules();
     EveryInternalScale();
     HeatAboveOne();

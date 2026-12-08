@@ -57,6 +57,14 @@ namespace vk::dynscale
         bool Heat() const { return heat_; }
         bool Load() const { return load_; }
 
+        // PES17_COOLER_BIAS: the heat rule reads the same table one thermal status earlier, so a
+        // phone Android calls merely LIGHT already gives a quarter of the room and a SEVERE one all
+        // of it. For a phone in a case, in a warm room, or held at the edge of throttling: it gives
+        // the picture up before the GPU is clocked down rather than after. It is a property of the
+        // heat rule, so it does nothing while that rule is off.
+        void SetCooler(bool cooler) { cooler_ = cooler; }
+        bool Cooler() const { return cooler_; }
+
         // android.os.PowerManager.THERMAL_STATUS_*: 0 none, 1 light, 2 moderate,
         // 3 severe, 4 critical, 5 emergency, 6 shutdown.
         void SetThermal(int status) { thermal_ = std::clamp(status, 0, 6); }
@@ -70,8 +78,11 @@ namespace vk::dynscale
         {
             if (!heat_) return ceiling_;
             static constexpr int kQuarters[7] = { 0, 0, 1, 2, 4, 4, 4 };
+            // The cooler bias is this table read one status early; the last statuses stay at "all
+            // of it", so a phone already at SEVERE is not told to go below the floor.
+            const int status = std::min(6, thermal_ + (cooler_ ? 1 : 0));
             const int range = ceiling_ - floor_;
-            return ceiling_ - (range * kQuarters[thermal_] + 3) / 4;
+            return ceiling_ - (range * kQuarters[status] + 3) / 4;
         }
 
         int Current() const { return current_; }
@@ -193,7 +204,7 @@ namespace vk::dynscale
 
         void ResetWindow() { sum_ = 0; frames_ = 0; }
 
-        bool heat_ = true, load_ = true;
+        bool heat_ = true, load_ = true, cooler_ = false;
         int recover_ = 0;
         int floor_ = 8, ceiling_ = 12, current_ = 12;
         double budget_ = 13.0;

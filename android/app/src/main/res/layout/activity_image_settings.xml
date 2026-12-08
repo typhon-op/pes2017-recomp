@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  IMAGE (P2-T01): named resolutions and the picture's fit. Every control writes
-  the preference the existing screens already write (PES17_SCALE,
-  resolutionScale, PES17_ASPECT, stretchToScreen, PES17_UPSCALER), so nothing
-  here is new state.
+  IMAGE (P2-T01, P2-T02): named resolutions and the picture's fit, then
+  sharpening, dynamic resolution, the frame-rate choice, shadows and the crowd.
+  Every control writes a preference the app already had (PES17_SCALE,
+  resolutionScale, PES17_ASPECT, stretchToScreen, PES17_UPSCALER,
+  PES17_HEAT_SCALE, PES17_LOAD_SCALE, PES17_COOLER_BIAS, PES17_FPS_LIMIT,
+  PES17_NO_SHADOW, PES17_NO_CROWD), so nothing here is new state.
 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -132,6 +134,14 @@
             android:layout_height="wrap_content"
             android:text="@string/image_fill_hint" />
 
+        <!-- Sharpening: FSR 1 is the runtime's only sharpener (P2-T02 resolved U6);
+             there is no standalone CAS pass, so none is offered. -->
+        <TextView
+            style="@style/SectionHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/image_sharpen_heading" />
+
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/image_fsr"
             style="@style/SettingSwitch"
@@ -141,10 +151,165 @@
             android:text="@string/fsr" />
 
         <TextView
+            android:id="@+id/image_fsr_label"
+            style="@style/SettingLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="Sharpness: 0.2" />
+
+        <SeekBar
+            android:id="@+id/image_sharpness"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="40dp" />
+
+        <TextView
             style="@style/SettingHint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/fsr_hint" />
+            android:text="@string/image_sharpen_hint" />
+
+        <!-- Dynamic resolution: the two rules the runtime already has, and the
+             cooler bias that makes the heat one act a status earlier. -->
+        <TextView
+            style="@style/SectionHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/image_dynres_heading" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/image_heat"
+            style="@style/SettingSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="44dp"
+            android:text="@string/heat_scale" />
+
+        <TextView
+            style="@style/SettingHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/heat_scale_hint" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/image_load"
+            style="@style/SettingSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="44dp"
+            android:text="@string/load_scale" />
+
+        <TextView
+            style="@style/SettingHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/load_scale_hint" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/image_cooler"
+            style="@style/SettingSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="44dp"
+            android:text="@string/image_cooler" />
+
+        <TextView
+            style="@style/SettingHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/image_cooler_hint" />
+
+        <!-- Frame rate: the title draws at 60, so 30 and 60 are the whole list. -->
+        <TextView
+            style="@style/SectionHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/image_fps_heading" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/image_fps_30"
+                style="@style/TabEntry"
+                android:text="30"
+                android:textColor="?attr/pesText" />
+
+            <Button
+                android:id="@+id/image_fps_60"
+                style="@style/TabEntry"
+                android:text="60"
+                android:textColor="?attr/pesText" />
+
+            <TextView
+                android:id="@+id/image_fps_value"
+                style="@style/SettingLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end|center_vertical"
+                tools:text="Frame rate limit: 60 FPS" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SettingHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/image_fps_hint" />
+
+        <!-- Shadows: decoupled from low-memory mode (both still turn the buffer off). -->
+        <TextView
+            style="@style/SectionHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/image_shadows_heading" />
+
+        <androidx.appcompat.widget.SwitchCompat
+            android:id="@+id/image_shadows"
+            style="@style/SettingSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="44dp"
+            android:text="@string/image_shadows" />
+
+        <TextView
+            style="@style/SettingHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/image_shadows_hint" />
+
+        <!-- Crowd: full or none, because PES17_NO_CROWD is one switch. -->
+        <TextView
+            style="@style/SectionHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/image_crowd_heading" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/image_crowd_full"
+                style="@style/TabEntry"
+                android:text="@string/image_crowd_full"
+                android:textColor="?attr/pesText" />
+
+            <Button
+                android:id="@+id/image_crowd_none"
+                style="@style/TabEntry"
+                android:text="@string/image_crowd_none"
+                android:textColor="?attr/pesText" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SettingHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/image_crowd_hint" />
 
         <!-- The numeric scale itself, behind a disclosure: the presets are the
              normal way in, and this is for the steps between them. -->

@@ -903,4 +903,18 @@
     <string name="image_summary">Interne %1$d%% · tampon %2$d%% · remplissage : %3$s</string>
     <string name="image_on">oui</string>
     <string name="image_off">non</string>
+    <string name="image_sharpen_heading">Netteté</string>
+    <string name="image_sharpen_hint">FSR 1 affine l’image en la mettant à l’échelle : EASU reconstruit les bords perdus par la résolution interne, puis RCAS les accentue. RCAS lit la sortie d’EASU : il n’y a donc pas de passe d’accentuation adaptative séparée à activer.</string>
+    <string name="image_dynres_heading">Résolution dynamique</string>
+    <string name="image_cooler">Plus frais : un cran de chauffe plus tôt</string>
+    <string name="image_cooler_hint">Avec la règle thermique active, l’image baisse d’un état thermique Android plus tôt : un téléphone simplement tiède cède déjà un quart de la marge et un téléphone chaud la totalité. Pour une pièce chaude, une coque épaisse ou un téléphone au bord du throttling (PES17_COOLER_BIAS).</string>
+    <string name="image_fps_heading">Fréquence d’images</string>
+    <string name="image_fps_hint">Limite le match à 30 ou 60 images par seconde (PES17_FPS_LIMIT). Le jeu dessine à 60 : rien au-dessus n’est proposé, ce serait un nombre sans rien à plafonner.</string>
+    <string name="image_shadows_heading">Tampon d’ombres</string>
+    <string name="image_shadows">Dessiner le tampon d’ombres du jeu</string>
+    <string name="image_shadows_hint">Le tampon d’ombres de sommets et la passe qui le remplit (PES17_NO_SHADOW). Le mode faible mémoire l’éteint aussi, mais ce sont deux réglages distincts : désactiver faible mémoire laisse celui-ci tel que vous l’avez mis.</string>
+    <string name="image_crowd_heading">Public</string>
+    <string name="image_crowd_full">PLEIN</string>
+    <string name="image_crowd_none">AUCUN</string>
+    <string name="image_crowd_hint">Les tribunes. AUCUN supprime le dessin du public (PES17_NO_CROWD) et laisse les tribunes vides ; le jeu continue de l’animer. Le moteur n’a qu’un interrupteur de public : il n’y a pas encore de niveau intermédiaire.</string>
 </resources>

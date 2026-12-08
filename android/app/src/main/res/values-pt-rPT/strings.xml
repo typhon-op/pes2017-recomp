@@ -903,4 +903,18 @@
     <string name="image_summary">Interno %1$d%% · memória %2$d%% · preenchimento: %3$s</string>
     <string name="image_on">sim</string>
     <string name="image_off">não</string>
+    <string name="image_sharpen_heading">Nitidez</string>
+    <string name="image_sharpen_hint">O FSR 1 aumenta a nitidez ao escalar: o EASU reconstrói os contornos que a resolução interna descartou e o RCAS afia-os depois. O RCAS lê a saída do EASU, por isso não há uma passagem de contraste adaptativo separada para ligar.</string>
+    <string name="image_dynres_heading">Resolução dinâmica</string>
+    <string name="image_cooler">Mais frio: um passo de calor mais cedo</string>
+    <string name="image_cooler_hint">Com a regra de calor ligada, a imagem desce um estado térmico do Android mais cedo: um telemóvel apenas morno já cede um quarto da margem e um quente cede-a toda. Para uma sala quente, uma capa grossa ou um telemóvel no limite do throttling (PES17_COOLER_BIAS).</string>
+    <string name="image_fps_heading">Taxa de imagens</string>
+    <string name="image_fps_hint">Limita o jogo a 30 ou 60 imagens por segundo (PES17_FPS_LIMIT). O jogo desenha a 60, por isso não se oferece mais do que isso: seria um número sem nada para limitar.</string>
+    <string name="image_shadows_heading">Memória de sombras</string>
+    <string name="image_shadows">Desenhar a memória de sombras do jogo</string>
+    <string name="image_shadows_hint">A memória de sombras de vértices e a passagem que a preenche (PES17_NO_SHADOW). O modo de pouca memória também a desliga, mas são duas escolhas separadas: desligar a pouca memória deixa esta como a deixou.</string>
+    <string name="image_crowd_heading">Público</string>
+    <string name="image_crowd_full">CHEIO</string>
+    <string name="image_crowd_none">NENHUM</string>
+    <string name="image_crowd_hint">As bancadas. NENHUM retira o desenho do público (PES17_NO_CROWD) e deixa as bancadas vazias; o jogo continua a animá-lo. O motor tem um único interruptor de público, por isso ainda não há um nível intermédio.</string>
 </resources>

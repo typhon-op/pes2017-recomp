@@ -903,4 +903,18 @@
     <string name="image_summary">داخلي %1$d%% · المخزن %2$d%% · الملء: %3$s</string>
     <string name="image_on">مفعّل</string>
     <string name="image_off">متوقف</string>
+    <string name="image_sharpen_heading">الحدّة</string>
+    <string name="image_sharpen_hint">يزيد FSR 1 الحدّة أثناء التحجيم: يعيد EASU بناء الحواف التي أضاعتها الدقة الداخلية ثم يحدّها RCAS. يقرأ RCAS مخرجات EASU، لذا لا توجد مرحلة تكيّف تباين منفصلة لتشغيلها.</string>
+    <string name="image_dynres_heading">دقة ديناميكية</string>
+    <string name="image_cooler">أبرد: خطوة حرارة أبكر</string>
+    <string name="image_cooler_hint">مع تفعيل قاعدة الحرارة تُخفَّض الصورة قبل حالة حرارية أندرويد واحدة: الهاتف الدافئ فقط يتنازل عن ربع الهامش والساخن عن كله. لغرفة دافئة أو غطاء سميك أو هاتف على حد الخنق (PES17_COOLER_BIAS).</string>
+    <string name="image_fps_heading">معدل الإطارات</string>
+    <string name="image_fps_hint">يحدّ المباراة عند 30 أو 60 إطارًا في الثانية (PES17_FPS_LIMIT). اللعبة ترسم عند 60، لذلك لا يُعرض أعلى من ذلك: سيكون رقمًا بلا شيء ليحدّه.</string>
+    <string name="image_shadows_heading">مخزن الظلال</string>
+    <string name="image_shadows">رسم مخزن ظلال اللعبة</string>
+    <string name="image_shadows_hint">مخزن ظلال الرؤوس والمرحلة التي تملؤه (PES17_NO_SHADOW). وضع الذاكرة المنخفضة يطفئه أيضًا، لكنهما خياران منفصلان: إيقاف الذاكرة المنخفضة يترك هذا كما ضبطته.</string>
+    <string name="image_crowd_heading">الجمهور</string>
+    <string name="image_crowd_full">كامل</string>
+    <string name="image_crowd_none">بلا</string>
+    <string name="image_crowd_hint">المدرجات. «بلا» يلغي رسم الجمهور (PES17_NO_CROWD) ويترك المدرجات فارغة، واللعبة تستمر في تحريكه. للمحرك مفتاح جمهور واحد، لذا لا يوجد مستوى بيني بعد.</string>
 </resources>

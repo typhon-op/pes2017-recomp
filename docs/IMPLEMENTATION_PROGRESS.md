@@ -2,7 +2,7 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-08 (tfix20: plan restored, P0-T01 complete)
+Last updated: 2026-12-08 (tfix20: P2-T02 complete)
 Document version: 3
 
 ---
@@ -14,13 +14,13 @@ Document version: 3
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
 | Current phase | P1 — shell skeleton (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
-| Current task | P2-T01 — complete |
-| Next task | **P2-T02** (dynamic resolution, FPS, sharpening, shadows, crowd) |
+| Current task | P2-T02 — complete |
+| Next task | **P2-T03** (options transport audit, `ApplyOptionsCoverageTest`) |
 | Branch | `tfix20` (from `tfix13` @ `257934d`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
 | Builds | JVM/Gradle only — `:app:testDebugUnitTest` (no NDK / no `ppc/` in this workspace, so no native or APK build) |
-| Tests | 674 unit tests in 62 classes, 0 failures; `tools/fetch_engine.sh` against the pinned container (see §4) |
+| Tests | 685 unit tests in 64 classes, 0 failures; the engine's host checks build and pass with `g++` (see §4); `tools/fetch_engine.sh` against the pinned container |
 | Release | none |
 
 **Implementation approval status:** **Given** — the owner's 2026-12-08 instruction explicitly authorizes execution of P0–P11, one task at a time, each committed and pushed to `origin/tfix20`.
@@ -46,7 +46,7 @@ Document version: 3
 |---|---|---|
 | P0 Baseline, pin, attribution | T01–T04 | T01 **done**; T02 blocked (native toolchain + `ppc/`); T03 blocked (G95 evidence); T04 blocked (T01–T03) |
 | P1 Shell skeleton | T01–T04 | **all four done** (JVM-validated and built; the shell owns the LAUNCHER filter; device checks outstanding) |
-| P2 Imagem | T01–T03 | T01 **done** (built); T02–T03 pending |
+| P2 Imagem | T01–T03 | T01 **done**; T02 **done** (built, cooler bias host-tested); T03 pending |
 | P3 Capability router + profile DB | T01–T05 | pending |
 | P4 GPU/Driver | T01–T03 | pending |
 | P5 Controles hub, editor, left stick, layouts | T01–T05 | pending |
@@ -163,6 +163,19 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 | Note for P2-T02 | The `PES17_SCALE` ladder the slider uses is the app's existing one; whether the engine reports the applied step is `nativeScaleReport`, not re-measured here. |
 | Rollback | Hide the IMAGE tab's `startActivity`; the page is otherwise unreferenced. |
 
+### P2-T02 — Dynamic resolution, FPS, sharpening, shadows, crowd — **DONE (built; native policy host-tested)**
+
+| Field | Value |
+|---|---|
+| Commit | see §11 ("P2-T02"); pushed to `origin/tfix20` |
+| New files | `ImageOptions.kt` (pure: what the page can offer and what it cannot), `ImageOptionsTest.kt` (4 tests) |
+| Changed | `ImageSettingsActivity.kt` (sharpening + smartness slider, the two dynamic-resolution rules + cooler, 30/60, shadows, crowd), `activity_image_settings.xml` (five sections), `Prefs.kt` (`shadows`, `coolerBias`, two keys), `GameActivity.kt` (`PES17_COOLER_BIAS`, `PES17_NO_SHADOW` now `ImageOptions.shadowsOff(...)`), `runtime/gpu/vulkan/dynamic_scale.h` (`SetCooler`), `runtime/gpu/vulkan/renderer.cpp` (reads `PES17_COOLER_BIAS`, logs it), `tests/dynamic_scale_test.cpp` (new `Cooler()`), `res/values*/strings.xml` (14 keys in all 8 languages) |
+| Controls that exist | sharpening `Prefs.fsr` + `Prefs.fsrSharpness` (`PES17_UPSCALER`, `PES17_FSR_SHARPNESS`); heat rule `Prefs.heatScale` (`PES17_HEAT_SCALE`); GPU-load rule `Prefs.loadScale` (`PES17_LOAD_SCALE`); **cooler mode** `Prefs.coolerBias` (`PES17_COOLER_BIAS`) — the heat table read one Android status earlier, disabled unless the heat rule is on; frame rate 30 / 60 (`Prefs.fpsLimit` → `PES17_FPS_LIMIT`); shadows `Prefs.shadows` (`PES17_NO_SHADOW`, now decoupled: low-memory mode still forces it off, but turning low-memory off no longer forces it on); crowd full / none (`Prefs.crowd` → `PES17_NO_CROWD`) |
+| Three choices NOT offered, with the evidence | **120 FPS** — `runtime/frame_rate.h` caps a frame limit at the console's 60 and the guest draws 60, so 120 would be a number with nothing to cap; the only doubled-rate path is frame generation (`framegen.h`), its own switch. **CAS** — U6 resolved: `upscaler.cpp` builds EASU and RCAS together and RCAS samples EASU's output, so no sharpening pass exists without the upscale (§7.6). **A crowd level between full and none** — the runtime has one switch; `PES17_CROWD_LEVEL` is P3-T04's. |
+| Tests run | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**; **685 tests in 64 result classes, 0 failures** (4 new). Native policy: `g++ -std=c++20 -I runtime tests/dynamic_scale_test.cpp` → **213 checks, 0 failures** (the 10 new cooler-bias checks are in that run; the rest of the engine suite needs CMake/Vulkan headers and was not run). APK 58,714,913 B with `lib/arm64-v8a/libpes17.so` = `b67a636a…`; the tracked prebuilt container was restored afterwards. |
+| AC status | "Each option changes its `PES17_*` value" — the transports are in `applyOptions()` and the two new rules are covered by `ImageOptionsTest`; the cooler bias's arithmetic is covered by the host check. **No on-screen change was observed and crowd reduced/none was not compared on a device** (none here), so the visual half of the AC is unverified. |
+| Rollback | Revert the commit; `shadows` defaults to on and `coolerBias` to off, so an older build reads the same behaviour it had. `PES17_NO_SHADOW` keeps its old value when low-memory is on. |
+
 ## 5. Blocked tasks
 
 | Task | Blocked on |
@@ -198,7 +211,7 @@ Verified against the repository and corrected in the handoff/tasks:
 3. **Test count was wrong.** There are **58** test files in `android/app/src/test/java/com/pes2017/recomp/`, not 61.
 4. **Locale arithmetic was wrong.** The app ships 8 languages (`values`, `ar`, `es`, `fr`, `hi`, `id`, `pt-rPT`, `ru`); the competitor ships 9 (pt, en, es, fr, it, de, ru, tr, id). To cover their set we must add **it, de, tr** (P7-T03), reaching **11** total — not 9 or 10. `pt-PT` is European Portuguese; their `pt` is Brazilian and is out of scope unless requested.
 5. **Engine pin has six values, not five** (`ENGINE_TAG`, `ENGINE_SOURCE`, `ENGINE_COMMIT`, `ENGINE_REPO_COMMIT`, `ENGINE_APK_SHA256`, `ENGINE_SO_SHA256`). Current pins `1a4e082e…` / `58dc5f88…` / `90785c4`; shipped engine is `b67a636a…` → P0-T01.
-6. **U6 partially resolved:** `runtime/gpu/vulkan/ffx/guest_output_ffx_fsr_rcas_ps.h` exists and `runtime/gpu/vulkan/upscaler.cpp` reads `PES17_UPSCALER`. A standalone CAS toggle may be a rename of FSR's RCAS pass rather than new work — to confirm in P2-T02, and not to be advertised as CAS until confirmed.
+6. **U6 resolved in P2-T02 — there is no standalone CAS path.** `upscaler.cpp` builds exactly two passes: EASU (`guest_output_ffx_fsr_easu_ps`) writes `slot.easu`, and RCAS (`guest_output_ffx_fsr_rcas_ps`) samples that image (`s.easuSet`) and writes `slot.rcas`, which the presenter blits. `PES17_UPSCALER` accepts the single word `fsr` and nothing else, and both pipelines are created together in `Initialise()`. Sharpening therefore cannot be run without the upscale, so the IMAGE page labels it "FSR 1 (RCAS)" and offers no CAS switch; a real contrast-adaptive pass is P3-T04's, if ever.
 7. **Gradle file is `android/app/build.gradle.kts` (Kotlin DSL), not `build.gradle`.** `BuildConfig.PES_XEX_SHA256` is consumed at `MainActivity.kt:486` and `InstallActivity.kt:503`; P0-T02/P10-T01 must name `build.gradle.kts` accurately.
 8. No contradictions found in: architecture vs. objective (competitor engine approach + their app experience + our touch system + PES 2017 1.00), the preservation contract vs. the touch call graph, or the licensing position.
 
@@ -213,7 +226,7 @@ Verified against the repository and corrected in the handoff/tasks:
 | U3 | Their shader path / pipeline-cache design | nothing | not needed unless a stutter survives P9 |
 | U4 | Which engine/APK produced "7 fps", and on which screen | P0-T03/T04, P3 defaults | G95 evidence list §9 below |
 | U5 | G95's real GPU identity (G76 MC4 vs G57/G52) | P3 profile row | `nativeProbeGpu()` output |
-| U6 | Standalone CAS vs. FSR RCAS | P2-T02 wording | confirm in `upscaler.cpp` |
+| U6 | Standalone CAS vs. FSR RCAS | nothing | **Resolved (P2-T02)**: no standalone CAS exists — RCAS samples EASU's output inside FSR 1. Not offered; see §7.6 |
 | U7 | PowerVR/Xclipse real behaviour | two profile rows | hardware needed |
 | U8 | Competitor's exact launcher visuals | polish only | view public footage; reproduce structure, not assets |
 | U9 | Whether their profiles are data or code | nothing | not actionable |
@@ -258,6 +271,27 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 ---
 
 ## 11. Session log
+
+### 2026-12-08 — tfix20: P2-T02
+
+**P2-T02 — the IMAGE tab's second half, and three choices honestly left out.**
+Sharpening (FSR 1 plus the sharpness slider), the two dynamic-resolution rules,
+30/60 frame rate, the shadow buffer and the crowd are now on the page, each
+writing a preference that already had a transport. The shadow buffer is its own
+switch instead of a side effect of low-memory mode. Cooler mode is new code:
+`dynamic_scale.h` reads its thermal table one Android status earlier when
+`PES17_COOLER_BIAS` is set, and `renderer.cpp` reads that switch.
+
+U6 resolved: the runtime has no standalone CAS — RCAS samples EASU's output
+inside FSR 1 — so the page says "FSR 1 (RCAS)" and offers no CAS. 120 FPS and an
+intermediate crowd level are not offered either, for the reasons in §4.
+
+**Evidence.** 685 tests / 0 failures, 64 classes; `g++` host run of
+`tests/dynamic_scale_test.cpp` → 213 checks / 0 failures; apk 58,714,913 B with
+`libpes17.so` = `b67a636a…`. Nothing was seen on a screen: no device.
+
+**Next.** P2-T03 (options transport audit, `ApplyOptionsCoverageTest`), which
+owns `GameActivity.kt` next.
 
 ### 2026-12-08 — tfix20: P2-T01
 

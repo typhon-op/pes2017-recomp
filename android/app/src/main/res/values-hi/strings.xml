@@ -903,4 +903,18 @@
     <string name="image_summary">आंतरिक %1$d%% · बफ़र %2$d%% · स्क्रीन भरना: %3$s</string>
     <string name="image_on">चालू</string>
     <string name="image_off">बंद</string>
+    <string name="image_sharpen_heading">तीक्ष्णता</string>
+    <string name="image_sharpen_hint">FSR 1 स्केल करते हुए तीक्ष्णता बढ़ाता है: EASU उन किनारों को फिर बनाता है जो आंतरिक रिज़ॉल्यूशन ने छोड़े थे और फिर RCAS उन्हें तेज़ करता है। RCAS, EASU का आउटपुट पढ़ता है, इसलिए अलग कॉन्ट्रास्ट-अनुकूली पास चालू करने को नहीं है।</string>
+    <string name="image_dynres_heading">गतिशील रिज़ॉल्यूशन</string>
+    <string name="image_cooler">ठंडा: एक ताप चरण पहले</string>
+    <string name="image_cooler_hint">ताप नियम चालू होने पर तस्वीर एक Android थर्मल स्थिति पहले घटती है: थोड़ा गर्म फ़ोन भी जगह का एक चौथाई छोड़ देता है और गर्म फ़ोन पूरी। गर्म कमरे, मोटे केस या थ्रॉटलिंग की सीमा पर बैठे फ़ोन के लिए (PES17_COOLER_BIAS)।</string>
+    <string name="image_fps_heading">फ़्रेम दर</string>
+    <string name="image_fps_hint">मैच को 30 या 60 फ़्रेम प्रति सेकंड तक सीमित करता है (PES17_FPS_LIMIT)। गेम 60 पर बनता है, इसलिए उससे ऊपर कुछ नहीं दिया जाता: वह ऐसी संख्या होगी जिसे सीमित करने को कुछ नहीं।</string>
+    <string name="image_shadows_heading">शैडो बफ़र</string>
+    <string name="image_shadows">गेम का शैडो बफ़र बनाएँ</string>
+    <string name="image_shadows_hint">वर्टेक्स शैडो बफ़र और उसे भरने वाला पास (PES17_NO_SHADOW)। कम-मेमोरी मोड भी इसे बंद करता है, पर दोनों अलग विकल्प हैं: कम-मेमोरी बंद करने पर यह वैसा ही रहता है जैसा आपने रखा था।</string>
+    <string name="image_crowd_heading">दर्शक</string>
+    <string name="image_crowd_full">पूरे</string>
+    <string name="image_crowd_none">कोई नहीं</string>
+    <string name="image_crowd_hint">स्टैंड। «कोई नहीं» दर्शकों का चित्रण हटा देता है (PES17_NO_CROWD) और स्टैंड खाली रह जाते हैं; गेम उन्हें फिर भी एनिमेट करता है। रनटाइम में दर्शकों के लिए एक ही स्विच है, इसलिए बीच का स्तर अभी नहीं है।</string>
 </resources>

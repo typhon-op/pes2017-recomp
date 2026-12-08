@@ -978,6 +978,8 @@ class GameActivity : LocalizedActivity(), NativeListener {
         NativeBridge.nativeSetOption("PES17_SCENE_SCALE", String.format(Locale.US, "%.4f", scenePercent / 100.0))
         NativeBridge.nativeSetOption("PES17_BALL_SCALE", String.format(Locale.US, "%.2f", prefs.ballScalePercent / 100.0))
         NativeBridge.nativeSetOption("PES17_HEAT_SCALE", if (prefs.heatScale) "1" else "")
+        // The heat rule one thermal status earlier (dynamic_scale.h SetCooler); inert on its own.
+        NativeBridge.nativeSetOption("PES17_COOLER_BIAS", if (prefs.coolerBias) "1" else "")
         NativeBridge.nativeSetOption("PES17_LOAD_SCALE", if (prefs.loadScale) "1" else "")
         NativeBridge.nativeSetOption("PES17_HINT", if (prefs.perfHint) "" else "0")
         NativeBridge.nativeSetOption("PES17_NO_CROWD", if (prefs.crowd) "" else "1")
@@ -1012,7 +1014,12 @@ class GameActivity : LocalizedActivity(), NativeListener {
             "PES17_ASPECT",
             if (prefs.widescreen) String.format(Locale.US, "%.4f", screenAspect()) else "",
         )
-        NativeBridge.nativeSetOption("PES17_NO_SHADOW", if (prefs.lowMemory) "1" else "")
+        // Two writers, one switch: low-memory mode takes the title's vertex shadow buffer
+        // away, and so does the shadow switch on its own (ImageOptions.shadowsOff).
+        NativeBridge.nativeSetOption(
+            "PES17_NO_SHADOW",
+            if (ImageOptions.shadowsOff(prefs.lowMemory, prefs.shadows)) "1" else "",
+        )
         // Full synchronous precompile at boot when the player asked for it in
         // Settings; otherwise the tiered instant-boot budget + background warmup.
         NativeBridge.nativeSetOption("PES17_SHADER_PREWARM_ALL", if (prefs.prewarmAllShaders) "1" else "")

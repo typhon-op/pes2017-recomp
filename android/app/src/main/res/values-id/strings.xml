@@ -903,4 +903,18 @@
     <string name="image_summary">Internal %1$d%% · penyangga %2$d%% · isi layar: %3$s</string>
     <string name="image_on">aktif</string>
     <string name="image_off">mati</string>
+    <string name="image_sharpen_heading">Ketajaman</string>
+    <string name="image_sharpen_hint">FSR 1 mempertajam sambil menskalakan: EASU menyusun ulang tepi yang hilang karena resolusi internal lalu RCAS mempertajamnya. RCAS membaca keluaran EASU, jadi tidak ada tahap kontras adaptif tersendiri untuk dinyalakan.</string>
+    <string name="image_dynres_heading">Resolusi dinamis</string>
+    <string name="image_cooler">Lebih dingin: satu langkah panas lebih awal</string>
+    <string name="image_cooler_hint">Saat aturan panas aktif, gambar diturunkan satu status termal Android lebih awal: ponsel yang baru hangat sudah melepas seperempat ruang dan yang panas seluruhnya. Untuk ruangan hangat, casing tebal, atau ponsel di ambang throttling (PES17_COOLER_BIAS).</string>
+    <string name="image_fps_heading">Laju bingkai</string>
+    <string name="image_fps_hint">Membatasi pertandingan pada 30 atau 60 bingkai per detik (PES17_FPS_LIMIT). Gim menggambar pada 60, jadi tidak ada pilihan di atasnya: angkanya tidak akan membatasi apa pun.</string>
+    <string name="image_shadows_heading">Penyangga bayangan</string>
+    <string name="image_shadows">Gambar penyangga bayangan gim</string>
+    <string name="image_shadows_hint">Penyangga bayangan verteks dan tahap yang mengisinya (PES17_NO_SHADOW). Mode memori rendah juga mematikannya, tetapi keduanya pilihan terpisah: mematikan memori rendah membiarkan ini sesuai pilihan Anda.</string>
+    <string name="image_crowd_heading">Penonton</string>
+    <string name="image_crowd_full">PENUH</string>
+    <string name="image_crowd_none">TANPA</string>
+    <string name="image_crowd_hint">Tribun. TANPA menghapus gambar penonton (PES17_NO_CROWD) dan membiarkan tribun kosong; gim tetap menganimasikannya. Runtime hanya punya satu sakelar penonton, jadi belum ada tingkat di antaranya.</string>
 </resources>

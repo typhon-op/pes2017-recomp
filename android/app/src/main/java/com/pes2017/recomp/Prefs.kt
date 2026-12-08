@@ -159,6 +159,26 @@ class Prefs(context: Context) {
         set(value) = store.edit().putBoolean(KEY_CROWD, value).apply()
 
     /**
+     * The title's vertex shadow buffer (PES17_NO_SHADOW, sent when this is off). It is
+     * its own switch now: low-memory mode still turns the buffer off, but turning
+     * low-memory off no longer decides shadows for the player, which is what happened
+     * while the only writer of PES17_NO_SHADOW was the low-memory mode.
+     */
+    var shadows: Boolean
+        get() = store.getBoolean(KEY_SHADOWS, true)
+        set(value) = store.edit().putBoolean(KEY_SHADOWS, value).apply()
+
+    /**
+     * Cooler mode for the heat rule (PES17_COOLER_BIAS): the rule reads its thermal
+     * table one Android status earlier, so a phone that is only warm already gives up a
+     * quarter of the room and a hot one all of it. A property of the heat rule, so it
+     * does nothing while [heatScale] is off. Off by default.
+     */
+    var coolerBias: Boolean
+        get() = store.getBoolean(KEY_COOLER_BIAS, false)
+        set(value) = store.edit().putBoolean(KEY_COOLER_BIAS, value).apply()
+
+    /**
      * The internal scale in percent the player had before a preset pinned one (0 when
      * no preset is pinning it). DeviceProfile.Tier.LOWEST pins 100%; this is what
      * the next preset that does not pin one puts back, so a switch away from Lowest
@@ -995,6 +1015,8 @@ class Prefs(context: Context) {
         private const val KEY_LOAD_SCALE = "loadScale"
         private const val KEY_PERF_HINT = "perfHint"
         private const val KEY_CROWD = "crowd"
+        private const val KEY_SHADOWS = "shadows"
+        private const val KEY_COOLER_BIAS = "coolerBias"
         private const val KEY_FSR_SHARP = "fsrSharpness"
         private const val KEY_MALI_COMPAT = "mali_compat_mode"
         private const val KEY_CAP30 = "cap30"

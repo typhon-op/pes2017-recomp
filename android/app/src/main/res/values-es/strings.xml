@@ -903,4 +903,18 @@
     <string name="image_summary">Interno %1$d%% · búfer %2$d%% · relleno: %3$s</string>
     <string name="image_on">sí</string>
     <string name="image_off">no</string>
+    <string name="image_sharpen_heading">Nitidez</string>
+    <string name="image_sharpen_hint">FSR 1 da nitidez mientras escala: EASU reconstruye los bordes que la resolución interna descartó y RCAS los afila después. RCAS lee la salida de EASU, así que no hay un paso de contraste adaptativo separado que activar.</string>
+    <string name="image_dynres_heading">Resolución dinámica</string>
+    <string name="image_cooler">Más frío: un paso de calor antes</string>
+    <string name="image_cooler_hint">Con la regla de calor activa, la imagen baja un estado térmico de Android antes: un móvil que solo está templado ya cede un cuarto del margen y uno caliente todo. Para una habitación cálida, una funda gruesa o un móvil al borde del throttling (PES17_COOLER_BIAS).</string>
+    <string name="image_fps_heading">Frecuencia de imagen</string>
+    <string name="image_fps_hint">Limita el partido a 30 o 60 imágenes por segundo (PES17_FPS_LIMIT). El juego dibuja a 60, así que no se ofrece nada por encima: sería un número sin nada que limitar.</string>
+    <string name="image_shadows_heading">Búfer de sombras</string>
+    <string name="image_shadows">Dibujar el búfer de sombras del juego</string>
+    <string name="image_shadows_hint">El búfer de sombras de vértices y el paso que lo llena (PES17_NO_SHADOW). El modo de poca memoria también lo apaga, pero son dos ajustes distintos: al desactivar poca memoria este se queda como lo dejaste.</string>
+    <string name="image_crowd_heading">Público</string>
+    <string name="image_crowd_full">LLENO</string>
+    <string name="image_crowd_none">NADIE</string>
+    <string name="image_crowd_hint">Las gradas. NADIE elimina el dibujo del público (PES17_NO_CROWD) y las deja vacías; el juego sigue animándolo. El motor tiene un solo interruptor de público, así que todavía no hay un nivel intermedio.</string>
 </resources>

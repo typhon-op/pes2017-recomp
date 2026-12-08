@@ -303,11 +303,15 @@ bool vk::renderer::Initialise()
                 const double period = 1000.0 / double(limit ? std::min(limit, 240u) : 60u);
                 g.dynScale.Configure(int(std::lround(g.sceneScale * 16.0f)), 8, period * 0.78);
                 g.dynScale.SetRules(g.heatScale, g.loadScale);
+                // PES17_COOLER_BIAS (dynamic_scale.h SetCooler): the heat rule one status earlier.
+                g.dynScale.SetCooler(env::Flag("PES17_COOLER_BIAS"));
                 g.dynScale.SetThermal(g.thermalStatus.load());
                 LOGI("renderer: the scene scale moves with %s%s%s: %u/16 to %u/16, passes under %.1f ms",
                      g.heatScale ? "the phone's heat" : "", g.heatScale && g.loadScale ? " and " : "",
                      g.loadScale ? "the GPU time" : "", unsigned(g.dynScale.Floor()),
                      unsigned(g.dynScale.Ceiling()), g.dynScale.Budget());
+                if (g.dynScale.Cooler())
+                    LOGI("renderer: cooler bias: the heat rule acts one thermal status earlier");
             }
         }
     }

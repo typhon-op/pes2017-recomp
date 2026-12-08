@@ -6,19 +6,32 @@ import android.widget.Button
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.widget.SwitchCompat
+import kotlin.math.roundToInt
 
 /**
- * The IMAGE section (P2-T01): named resolutions, the picture's fit, and the
- * numeric scale behind a disclosure.
+ * The IMAGE section: named resolutions and the picture's fit (P2-T01), then
+ * sharpening, dynamic resolution, the frame-rate choice, shadows and the crowd
+ * (P2-T02).
  *
  * Every control writes a preference the engine already reads, with the same
  * writer the existing screens use, so this page owns no state of its own:
  *
- *   presets           -> Prefs.renderScale, Prefs.resolutionScale, Prefs.stretchToScreen
- *   "Widen the view"  -> Prefs.widescreen        (PES17_ASPECT)
- *   "Fill the screen" -> Prefs.stretchToScreen   (SurfaceSizing)
- *   "Sharper (FSR)"   -> Prefs.fsr               (PES17_UPSCALER)
- *   the slider        -> Prefs.renderScale       (PES17_SCALE)
+ *   presets            -> Prefs.renderScale, Prefs.resolutionScale, Prefs.stretchToScreen
+ *   "Widen the view"   -> Prefs.widescreen        (PES17_ASPECT)
+ *   "Fill the screen"  -> Prefs.stretchToScreen   (SurfaceSizing)
+ *   "Sharper (FSR)"    -> Prefs.fsr               (PES17_UPSCALER)
+ *   the sharpness bar  -> Prefs.fsrSharpness      (PES17_FSR_SHARPNESS)
+ *   the heat rule      -> Prefs.heatScale         (PES17_HEAT_SCALE)
+ *   the GPU-load rule  -> Prefs.loadScale         (PES17_LOAD_SCALE)
+ *   "Cooler"           -> Prefs.coolerBias        (PES17_COOLER_BIAS)
+ *   30 / 60            -> Prefs.fpsLimit          (PES17_FPS_LIMIT)
+ *   shadows            -> Prefs.shadows           (PES17_NO_SHADOW)
+ *   crowd              -> Prefs.crowd             (PES17_NO_CROWD)
+ *   the slider         -> Prefs.renderScale       (PES17_SCALE)
+ *
+ * [ImageOptions] is what the page can and cannot offer: 120 FPS, a standalone
+ * CAS pass and a crowd level between full and none have no switch behind them
+ * yet, and the page does not pretend otherwise.
  *
  * A switch is registered only after its state is written, so rebuilding the
  * screen cannot overwrite the player's choice with what a fresh view happens to
@@ -31,10 +44,21 @@ class ImageSettingsActivity : LocalizedActivity() {
     private lateinit var advancedPanel: View
     private lateinit var advancedValue: TextView
     private lateinit var scaleBar: SeekBar
+    private lateinit var fpsValue: TextView
+    private lateinit var sharpnessBar: SeekBar
+    private lateinit var cooler: SwitchCompat
 
     private val presetButtons: List<Button> by lazy {
         listOf(R.id.preset_360, R.id.preset_540, R.id.preset_720, R.id.preset_native, R.id.preset_screen)
             .map { findViewById(it) }
+    }
+
+    private val fpsButtons: List<Button> by lazy {
+        listOf(R.id.image_fps_30, R.id.image_fps_60).map { findViewById(it) }
+    }
+
+    private val crowdButtons: List<Button> by lazy {
+        listOf(R.id.image_crowd_full, R.id.image_crowd_none).map { findViewById(it) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,6 +71,8 @@ class ImageSettingsActivity : LocalizedActivity() {
         advancedPanel = findViewById(R.id.image_advanced_panel)
         advancedValue = findViewById(R.id.image_advanced_value)
         scaleBar = findViewById(R.id.image_scale)
+        fpsValue = findViewById(R.id.image_fps_value)
+        sharpnessBar = findViewById(R.id.image_sharpness)
 
         findViewById<Button>(R.id.image_back).setOnClickListener { finish() }
         findViewById<Button>(R.id.image_advanced).setOnClickListener {
@@ -60,7 +86,6 @@ class ImageSettingsActivity : LocalizedActivity() {
 
         val widescreen = findViewById<SwitchCompat>(R.id.image_widescreen)
         val stretch = findViewById<SwitchCompat>(R.id.image_stretch)
-        val fsr = findViewById<SwitchCompat>(R.id.image_fsr)
 
         widescreen.isChecked = prefs.widescreen
         widescreen.setOnCheckedChangeListener { _, checked -> prefs.widescreen = checked }
@@ -71,8 +96,42 @@ class ImageSettingsActivity : LocalizedActivity() {
             updateSummary()
         }
 
-        fsr.isChecked = prefs.fsr
-        fsr.setOnCheckedChangeListener { _, checked -> prefs.fsr = checked }
+        // ---- sharpening: FSR 1 is the only sharpener the runtime has ----------
+        bindSwitch(R.id.image_fsr, prefs.fsr) { prefs.fsr = it; updateSummary() }
+
+        // The runtime's own scale, 0 (sharpest) to 2 (softest), in tenths.
+        sharpnessBar.max = SHARPNESS_STEPS
+        sharpnessBar.progress = (prefs.fsrSharpness * SHARPNESS_STEPS / SHARPNESS_MAX).roundToInt()
+            .coerceIn(0, SHARPNESS_STEPS)
+        sharpnessBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                prefs.fsrSharpness = progress * SHARPNESS_MAX / SHARPNESS_STEPS
+                updateSummary()
+            }
+
+            override fun onStartTrackingTouch(bar: SeekBar) {}
+
+            override fun onStopTrackingTouch(bar: SeekBar) {}
+        })
+
+        // ---- dynamic resolution: the two rules, and the cooler bias ----------
+        bindSwitch(R.id.image_heat, prefs.heatScale) { prefs.heatScale = it; updateSummary() }
+        bindSwitch(R.id.image_load, prefs.loadScale) { prefs.loadScale = it }
+        cooler = bindSwitch(R.id.image_cooler, prefs.coolerBias) { prefs.coolerBias = it }
+
+        // ---- frame rate: 30 or 60, never above what the title draws ----------
+        fpsButtons.forEachIndexed { index, button ->
+            button.setOnClickListener {
+                prefs.fpsLimit = ImageOptions.FRAME_RATES[index]
+                updateSummary()
+            }
+        }
+
+        // ---- shadows and crowd -----------------------------------------------
+        bindSwitch(R.id.image_shadows, prefs.shadows) { prefs.shadows = it }
+        crowdButtons[0].setOnClickListener { prefs.crowd = true; updateSummary() }
+        crowdButtons[1].setOnClickListener { prefs.crowd = false; updateSummary() }
 
         // The steps the runtime accepts, not an arbitrary 0..100 range.
         scaleBar.max = GraphicsOptions.INTERNAL_SCALE.size - 1
@@ -92,6 +151,17 @@ class ImageSettingsActivity : LocalizedActivity() {
         })
 
         updateSummary()
+    }
+
+    /**
+     * Sets a switch to the stored value and registers the writer afterwards, so
+     * showing the value cannot be mistaken for the player changing it.
+     */
+    private fun bindSwitch(id: Int, value: Boolean, onChange: (Boolean) -> Unit): SwitchCompat {
+        val view = findViewById<SwitchCompat>(id)
+        view.isChecked = value
+        view.setOnCheckedChangeListener { _, checked -> onChange(checked) }
+        return view
     }
 
     private fun applyPreset(preset: Int) {
@@ -115,9 +185,27 @@ class ImageSettingsActivity : LocalizedActivity() {
         advancedValue.text = getString(R.string.resolution, prefs.renderScale)
         val fill = if (prefs.stretchToScreen) getString(R.string.image_on) else getString(R.string.image_off)
         current.text = getString(R.string.image_summary, prefs.renderScale, buffer, fill)
+
         presetButtons.forEachIndexed { preset, button ->
             button.isSelected = isPresetActive(preset)
         }
+
+        findViewById<TextView>(R.id.image_fsr_label).text =
+            getString(R.string.fsr_sharp, prefs.fsrSharpness)
+
+        // Cooler mode biases the heat rule, so it is only usable with that rule on
+        // (the same test [ImageOptions] states, with the bias itself ignored).
+        val coolerUsable = ImageOptions.coolerActive(prefs.heatScale, coolerBias = true)
+        cooler.isEnabled = coolerUsable
+        cooler.alpha = if (coolerUsable) 1f else DISABLED_ALPHA
+
+        fpsValue.text = getString(R.string.fps_limit, prefs.fpsLimit)
+        fpsButtons.forEachIndexed { index, button ->
+            button.isSelected = prefs.fpsLimit == ImageOptions.FRAME_RATES[index]
+        }
+
+        crowdButtons[0].isSelected = prefs.crowd
+        crowdButtons[1].isSelected = !prefs.crowd
     }
 
     /**
@@ -132,5 +220,12 @@ class ImageSettingsActivity : LocalizedActivity() {
             ImagePresets.NATIVE -> !prefs.stretchToScreen
             else -> !prefs.stretchToScreen || prefs.renderScale != ImagePresets.nativePercent(screenHeight())
         }
+    }
+
+    private companion object {
+        /** PES17_FSR_SHARPNESS runs 0 (sharpest) to 2 (softest) in tenths. */
+        const val SHARPNESS_MAX = 2f
+        const val SHARPNESS_STEPS = 20
+        const val DISABLED_ALPHA = 0.4f
     }
 }

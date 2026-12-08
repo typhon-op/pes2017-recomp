@@ -1076,4 +1076,18 @@
     <string name="image_summary">Internal %1$d%% · buffer %2$d%% · screen fill: %3$s</string>
     <string name="image_on">on</string>
     <string name="image_off">off</string>
+    <string name="image_sharpen_heading">Sharpening</string>
+    <string name="image_sharpen_hint">FSR 1 sharpens as it scales: EASU rebuilds the edges the internal resolution threw away and RCAS then sharpens them. RCAS reads EASU&#8217;s output, so there is no separate contrast-adaptive pass to switch on.</string>
+    <string name="image_dynres_heading">Dynamic resolution</string>
+    <string name="image_cooler">Cooler: act one heat step earlier</string>
+    <string name="image_cooler_hint">With the heat rule on, the picture is lowered one Android thermal status sooner: a phone that is merely warm already gives up a quarter of the room and a hot one all of it. For a warm room, a thick case, or a phone that sits at the edge of throttling (PES17_COOLER_BIAS).</string>
+    <string name="image_fps_heading">Frame rate</string>
+    <string name="image_fps_hint">Limits the match to 30 or 60 frames a second (PES17_FPS_LIMIT). The title draws at 60, so nothing above that is offered: it would be a number with nothing to cap.</string>
+    <string name="image_shadows_heading">Shadow buffer</string>
+    <string name="image_shadows">Draw the title&#8217;s shadow buffer</string>
+    <string name="image_shadows_hint">The vertex shadow buffer and the pass that fills it (PES17_NO_SHADOW). Low-memory mode turns this off as well, but the two are separate choices, so turning low-memory off leaves this one where you put it.</string>
+    <string name="image_crowd_heading">Crowd</string>
+    <string name="image_crowd_full">FULL</string>
+    <string name="image_crowd_none">NONE</string>
+    <string name="image_crowd_hint">The stands. NONE drops the crowd&#8217;s drawing (PES17_NO_CROWD) and leaves them empty; the game still animates them. The runtime has one crowd switch, so there is no half-drawn level yet.</string>
 </resources>

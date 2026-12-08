@@ -903,4 +903,18 @@
     <string name="image_summary">Внутренний %1$d%% · буфер %2$d%% · заполнение: %3$s</string>
     <string name="image_on">вкл</string>
     <string name="image_off">выкл</string>
+    <string name="image_sharpen_heading">Резкость</string>
+    <string name="image_sharpen_hint">FSR 1 повышает резкость при масштабировании: EASU восстанавливает края, потерянные внутренним разрешением, а RCAS затем их подчёркивает. RCAS читает выход EASU, поэтому отдельного прохода контрастно-адаптивного повышения резкости здесь нет.</string>
+    <string name="image_dynres_heading">Динамическое разрешение</string>
+    <string name="image_cooler">Прохладнее: на шаг раньше</string>
+    <string name="image_cooler_hint">При включённом тепловом правиле картинка снижается на один тепловой статус Android раньше: уже тёплый телефон отдаёт четверть запаса, а горячий — весь. Для тёплой комнаты, толстого чехла или телефона на грани троттлинга (PES17_COOLER_BIAS).</string>
+    <string name="image_fps_heading">Частота кадров</string>
+    <string name="image_fps_hint">Ограничивает матч 30 или 60 кадрами в секунду (PES17_FPS_LIMIT). Игра рисует 60, поэтому выше не предлагается: это число нечего было бы ограничивать.</string>
+    <string name="image_shadows_heading">Буфер теней</string>
+    <string name="image_shadows">Рисовать буфер теней игры</string>
+    <string name="image_shadows_hint">Буфер теней вершин и проход, который его заполняет (PES17_NO_SHADOW). Режим малой памяти тоже его отключает, но это два отдельных выбора: выключение малой памяти оставляет этот как вы его поставили.</string>
+    <string name="image_crowd_heading">Трибуны</string>
+    <string name="image_crowd_full">ПОЛНЫЕ</string>
+    <string name="image_crowd_none">ПУСТЫЕ</string>
+    <string name="image_crowd_hint">Трибуны. ПУСТЫЕ убирает отрисовку зрителей (PES17_NO_CROWD) и оставляет трибуны пустыми; игра продолжает их анимировать. В движке один переключатель зрителей, поэтому промежуточного уровня пока нет.</string>
 </resources>
