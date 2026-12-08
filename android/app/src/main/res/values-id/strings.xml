@@ -886,4 +886,12 @@
     <string name="act_lt_hold">Tahan LT</string>
     <string name="act_lb_hold">Tahan LB</string>
     <string name="act_rb_hold">Tahan RB</string>
+    <string name="home_tab_game">PERMAINAN</string>
+    <string name="home_tab_image">GAMBAR</string>
+    <string name="home_tab_gpu">GPU / PENGANDAR</string>
+    <string name="home_tab_controls">KONTROL</string>
+    <string name="home_tab_hud">TAMPILAN</string>
+    <string name="home_tab_background">LATAR</string>
+    <string name="home_tab_extras">EKSTRA</string>
+    <string name="home_section_body">Layar ini sedang dibuat.</string>
 </resources>

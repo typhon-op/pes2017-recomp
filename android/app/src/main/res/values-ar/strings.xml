@@ -886,4 +886,12 @@
     <string name="act_lt_hold">استمرار LT</string>
     <string name="act_lb_hold">استمرار LB</string>
     <string name="act_rb_hold">استمرار RB</string>
+    <string name="home_tab_game">اللعبة</string>
+    <string name="home_tab_image">الصورة</string>
+    <string name="home_tab_gpu">GPU / المشغل</string>
+    <string name="home_tab_controls">التحكم</string>
+    <string name="home_tab_hud">HUD</string>
+    <string name="home_tab_background">الخلفية</string>
+    <string name="home_tab_extras">إضافات</string>
+    <string name="home_section_body">هذه الشاشة قيد الإنشاء.</string>
 </resources>

@@ -14,8 +14,8 @@ Document version: 3
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
 | Current phase | P1 — shell skeleton (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
-| Current task | P1-T01 — complete |
-| Next task | **P1-T02** (HomeActivity skeleton, layout, theme) |
+| Current task | P1-T02 — complete |
+| Next task | **P1-T03** (wire the real launcher paths into the shell) |
 | Branch | `tfix20` (from `tfix13` @ `257934d`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
@@ -45,7 +45,7 @@ Document version: 3
 | Phase | Tasks | State |
 |---|---|---|
 | P0 Baseline, pin, attribution | T01–T04 | T01 **done**; T02 blocked (native toolchain + `ppc/`); T03 blocked (G95 evidence); T04 blocked (T01–T03) |
-| P1 Shell skeleton | T01–T04 | T01 **done** (JVM-validated; device checklist outstanding); T02–T04 pending |
+| P1 Shell skeleton | T01–T04 | T01, T02 **done** (JVM-validated and built into an apk; screenshots/device checks outstanding); T03–T04 pending |
 | P2 Imagem | T01–T03 | pending |
 | P3 Capability router + profile DB | T01–T05 | pending |
 | P4 GPU/Driver | T01–T03 | pending |
@@ -92,6 +92,19 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 | AC status | "`./gradlew test` green" — met. The per-path device checklist (cold start, folder pick, auto-detect, auto-launch, quit-return guard) is **not run**: no device or emulator in this workspace. |
 | Remaining issue | Device checklist for P1-T01 outstanding, tracked in §9 of the plan's device gates; it must be run before P10. |
 | Rollback | Revert the commit; `MainActivity` returns to inline logic, the four new files are unused. |
+
+### P1-T02 — HomeActivity skeleton, layout, theme — **DONE (built)**
+
+| Field | Value |
+|---|---|
+| Commit | see §11 ("P1-T02"); pushed to `origin/tfix20` |
+| New files | `HomeActivity.kt`, `res/layout/activity_home.xml` |
+| Changed | `AndroidManifest.xml` (`.HomeActivity`, `exported=false`, `Theme.PES17.Shell`, **no** LAUNCHER filter yet), `res/values/themes.xml` (`Theme.PES17.Shell` added; `Theme.PES17`, `.Dark`, `.Game`, `.Menu` untouched), `res/values*/strings.xml` (8 new keys in all 8 shipped languages) |
+| Screen | Header (build + GPU + driver), JOGAR card, status line, section area, tab strip GAME · IMAGE · GPU/DRIVER · CONTROLS · HUD · BACKGROUND · EXTRAS. Back from any tab returns to GAME; the tab survives rotation (`onSaveInstanceState`). JOGAR opens `MainActivity` until P1-T03 wires the real paths. |
+| Tests run | `./gradlew :app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**; 674 tests in 62 classes, 0 failures. `TranslationsTest` was the guard that caught two untranslated Indonesian labels (`GPU / DRIVER`, `HUD`), fixed in `values-id` rather than by relaxing the test. |
+| Build evidence | `app-debug.apk` 58,662,597 B, sha256 `48274b72…`, containing `lib/arm64-v8a/libpes17.so` = `b67a636a…` — i.e. the P0-T01 pin is what gets packaged. The tracked prebuilt container `android/app/build/outputs/apk/debug/app-debug.apk` was restored unchanged after the build (`git checkout`), so build output is not committed. |
+| AC status | Tabs open and return, layout compiles and packages, no crash path on missing game/GPU/runtime (each is a text line). Screenshots and a real rotate/back check need a device: **not run**. |
+| Rollback | Revert the commit; the manifest entry and the theme block are the only touch points outside the two new files. |
 
 ## 5. Blocked tasks
 
@@ -188,6 +201,23 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 ---
 
 ## 11. Session log
+
+### 2026-12-08 — tfix20: P1-T02
+
+**P1-T02 — the shell exists.** `HomeActivity` + `activity_home.xml` +
+`Theme.PES17.Shell`, with the seven-tab strip, the JOGAR card, the build/GPU/
+driver header and a section area the later phases fill in. The LAUNCHER filter
+stays on `MainActivity` until P1-T04. Eight new strings were added to all eight
+shipped languages; `TranslationsTest` caught two Indonesian labels still in
+English and they were translated rather than allow-listed.
+
+**Build evidence.** `:app:testDebugUnitTest :app:assembleDebug
+-PprebuiltNative=<staged pin>` → BUILD SUCCESSFUL, 674 tests / 0 failures, and
+the built `app-debug.apk` (58,662,597 B) carries `libpes17.so` = `b67a636a…`,
+which proves the P0-T01 pin is what a build packages. The tracked prebuilt
+container was restored afterwards so the commit carries no build output.
+
+**Next.** P1-T03.
 
 ### 2026-12-08 — tfix20: P1-T01
 

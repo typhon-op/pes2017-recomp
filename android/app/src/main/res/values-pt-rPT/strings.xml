@@ -886,4 +886,12 @@
     <string name="act_lt_hold">Manter LT</string>
     <string name="act_lb_hold">Manter LB</string>
     <string name="act_rb_hold">Manter RB</string>
+    <string name="home_tab_game">JOGO</string>
+    <string name="home_tab_image">IMAGEM</string>
+    <string name="home_tab_gpu">GPU / CONTROLADOR</string>
+    <string name="home_tab_controls">CONTROLOS</string>
+    <string name="home_tab_hud">HUD</string>
+    <string name="home_tab_background">FUNDO</string>
+    <string name="home_tab_extras">EXTRAS</string>
+    <string name="home_section_body">Este ecrã está em construção.</string>
 </resources>

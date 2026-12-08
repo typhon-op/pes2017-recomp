@@ -886,4 +886,12 @@
     <string name="act_lt_hold">Mantener LT</string>
     <string name="act_lb_hold">Mantener LB</string>
     <string name="act_rb_hold">Mantener RB</string>
+    <string name="home_tab_game">JUEGO</string>
+    <string name="home_tab_image">IMAGEN</string>
+    <string name="home_tab_gpu">GPU / CONTROLADOR</string>
+    <string name="home_tab_controls">CONTROLES</string>
+    <string name="home_tab_hud">HUD</string>
+    <string name="home_tab_background">FONDO</string>
+    <string name="home_tab_extras">EXTRAS</string>
+    <string name="home_section_body">Esta pantalla está en construcción.</string>
 </resources>

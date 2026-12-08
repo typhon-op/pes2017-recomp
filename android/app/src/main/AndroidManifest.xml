@@ -59,6 +59,18 @@
             android:name="android.game_mode_config"
             android:resource="@xml/game_mode_config" />
 
+        <!-- THE SHELL (P1-T02): the card/tab home screen the later phases fill
+             in. It does not carry the LAUNCHER filter yet. P1-T04 moves that
+             here, once P1-T03 has wired every path the old launcher had, so
+             today it is reachable from the launcher only. -->
+        <activity
+            android:name=".HomeActivity"
+            android:exported="false"
+            android:theme="@style/Theme.PES17.Shell"
+            android:screenOrientation="fullUser"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

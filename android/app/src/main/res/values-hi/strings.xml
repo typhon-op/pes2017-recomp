@@ -886,4 +886,12 @@
     <string name="act_lt_hold">LT होल्ड</string>
     <string name="act_lb_hold">LB होल्ड</string>
     <string name="act_rb_hold">RB होल्ड</string>
+    <string name="home_tab_game">गेम</string>
+    <string name="home_tab_image">छवि</string>
+    <string name="home_tab_gpu">GPU / ड्राइवर</string>
+    <string name="home_tab_controls">नियंत्रण</string>
+    <string name="home_tab_hud">HUD</string>
+    <string name="home_tab_background">पृष्ठभूमि</string>
+    <string name="home_tab_extras">अतिरिक्त</string>
+    <string name="home_section_body">यह स्क्रीन बन रही है।</string>
 </resources>

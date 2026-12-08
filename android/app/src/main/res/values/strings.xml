@@ -1057,4 +1057,14 @@
     <string name="act_lt_hold">LT Hold</string>
     <string name="act_lb_hold">LB Hold</string>
     <string name="act_rb_hold">RB Hold</string>
+    <!-- The shell's tab strip (P1-T02). Seven sections, in strip order. -->
+    <string name="home_tab_game">GAME</string>
+    <string name="home_tab_image">IMAGE</string>
+    <string name="home_tab_gpu">GPU / DRIVER</string>
+    <string name="home_tab_controls">CONTROLS</string>
+    <string name="home_tab_hud">HUD</string>
+    <string name="home_tab_background">BACKGROUND</string>
+    <string name="home_tab_extras">EXTRAS</string>
+    <!-- Shown in a tab whose screen a later phase has not filled in yet. -->
+    <string name="home_section_body">This screen is being built.</string>
 </resources>

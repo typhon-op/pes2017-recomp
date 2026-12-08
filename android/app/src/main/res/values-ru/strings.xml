@@ -886,4 +886,12 @@
     <string name="act_lt_hold">Удержание LT</string>
     <string name="act_lb_hold">Удержание LB</string>
     <string name="act_rb_hold">Удержание RB</string>
+    <string name="home_tab_game">ИГРА</string>
+    <string name="home_tab_image">ИЗОБРАЖЕНИЕ</string>
+    <string name="home_tab_gpu">GPU / ДРАЙВЕР</string>
+    <string name="home_tab_controls">УПРАВЛЕНИЕ</string>
+    <string name="home_tab_hud">HUD</string>
+    <string name="home_tab_background">ФОН</string>
+    <string name="home_tab_extras">ДОПОЛНИТЕЛЬНО</string>
+    <string name="home_section_body">Этот экран ещё в разработке.</string>
 </resources>
