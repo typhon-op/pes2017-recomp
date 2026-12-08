@@ -1,42 +1,89 @@
 package com.pes2017.recomp
 
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import kotlin.concurrent.thread
 
 /**
- * The card/tab shell (P1-T02).
+ * The card/tab shell.
  *
- * It is not the launcher yet: `MainActivity` still holds the LAUNCHER intent
- * filter until P1-T04, and JOGAR opens it so nothing a player can do today is
- * out of reach from here. What exists now is the structure the later phases fill
- * in -- a header that names the build and the GPU, the JOGAR card, and seven
- * tabs whose sections are the screens P2, P3, P4, P5, P6 and P7 add.
+ * P1-T02 built the structure; P1-T03 is this file doing everything the old
+ * launcher did from the shell: JOGAR verifies the installation and starts the
+ * match, SELECT FOLDER takes a tree through the same access and disc-hash
+ * checks, the status line is the engine's own answer, a run that asked to be
+ * restarted is honoured, and a match the player quit does not auto-start on the
+ * way back. The rules themselves are in [GameLocator], [DriverApplier],
+ * [PreRunActions] and [UpdateUi], so the two screens share them rather than
+ * re-deriving them.
  *
- * It must not crash on a phone with no game, no probed GPU or no loaded runtime:
- * each of those is a line of text here, not an exception.
+ * `MainActivity` still carries the LAUNCHER filter until P1-T04 moves it here,
+ * which is also why the shell's EXTRAS tab can point at the existing pages
+ * instead of holding copies of them.
  */
 class HomeActivity : LocalizedActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var sectionTitle: TextView
     private lateinit var sectionBody: TextView
+    private lateinit var extras: View
     private lateinit var status: TextView
     private lateinit var tabs: List<Button>
 
     private var selected = TAB_GAME
+    private var nativeReady = false
+    private var detectedSource: GameSource? = null
+    private var detectedSources: List<GameSource> = emptyList()
+    private var hasAutoLaunched = false
+    private var coldStart = false
+    private var quitReturnedAt = 0L
+    private var relaunchRequested = false
+    private var pendingTree: Uri? = null
+
+    private val pickTree = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) onFolderPicked(uri)
+    }
+
+    private val legacyPermission = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions(),
+    ) { resumePendingFolder() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WrapperTheme.apply(this)
+        coldStart = savedInstanceState == null
         prefs = Prefs(this)
+
+        // A fresh install opens on setup, as before: there is no game to play
+        // and every row here is about one. The old launcher stays the one the
+        // icon opens until P1-T04, but a player who reaches the shell first gets
+        // the same first run.
+        if (coldStart && !prefs.seenWelcome && prefs.gameDirectory.isEmpty()) {
+            prefs.seenWelcome = true
+            startActivity(
+                Intent(this, InstallActivity::class.java)
+                    .putExtra(InstallActivity.EXTRA_REQUIRED, true)
+            )
+            finish()
+            return
+        }
+
         setContentView(R.layout.activity_home)
+        relaunchRequested = QuickGraphics.takeRelaunch(intent, prefs)
+        try { DeviceProfile.ensurePreset(this, prefs) } catch (_: Throwable) {}
+        try { DeviceProfile.ensureAniso(prefs) } catch (_: Throwable) {}
 
         sectionTitle = findViewById(R.id.section_title)
         sectionBody = findViewById(R.id.section_body)
+        extras = findViewById(R.id.extras_panel)
         status = findViewById(R.id.home_status)
 
         tabs = listOf(
@@ -53,14 +100,12 @@ class HomeActivity : LocalizedActivity() {
             button.setOnClickListener { showTab(index) }
         }
 
-        // JOGAR: until P1-T03 wires the real start, the old launcher is one tap
-        // away rather than a dead card. The label is the same one it uses.
-        findViewById<Button>(R.id.kick_off).setOnClickListener {
-            startActivity(Intent(this, MainActivity::class.java))
-        }
-
-        showHeader()
+        findViewById<Button>(R.id.kick_off).setOnClickListener { kickOff() }
+        wireExtras()
         showTab(savedInstanceState?.getInt(KEY_TAB) ?: TAB_GAME)
+
+        // A shelf that never had its library loaded still opens, and says why.
+        nativeReady = NativeBridge.ensureInitialized(this)
 
         // Back from a section returns to GAME; back from GAME leaves the shell.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -73,6 +118,8 @@ class HomeActivity : LocalizedActivity() {
                 }
             }
         })
+
+        UpdateUi.check(this, manual = false) { }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -80,12 +127,69 @@ class HomeActivity : LocalizedActivity() {
         outState.putInt(KEY_TAB, selected)
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (QuickGraphics.takeRelaunch(intent, prefs)) relaunchRequested = true
+    }
+
     override fun onResume() {
         super.onResume()
-        // The hardware line and the status can change while a section or the
-        // old launcher was open (a game folder picked, a driver imported).
-        showHeader()
+        // Back from the all-files permission screen with a folder waiting.
+        resumePendingFolder()
+        refresh()
+        UpdateUi.resume(this)
     }
+
+    override fun onDestroy() {
+        UpdateUi.release(this)
+        super.onDestroy()
+    }
+
+    // ---- the tab strip -------------------------------------------------------
+
+    private fun showTab(index: Int) {
+        selected = index.coerceIn(0, tabs.size - 1)
+        tabs.forEachIndexed { at, button ->
+            // The selected tab carries the accent band the old menu's cursor used.
+            button.isSelected = at == selected
+            button.setBackgroundResource(
+                if (at == selected) R.drawable.bg_entry_selected else android.graphics.Color.TRANSPARENT,
+            )
+        }
+        sectionTitle.setText(TAB_TITLES[selected])
+        // EXTRAS is the one section that already has somewhere to go: the
+        // pages the old launcher opened. The rest are P2, P3, P4, P5 and P7.
+        extras.visibility = if (selected == TAB_EXTRAS) View.VISIBLE else View.GONE
+        sectionBody.visibility = if (selected == TAB_EXTRAS) View.GONE else View.VISIBLE
+        if (selected != TAB_EXTRAS) sectionBody.text = getString(R.string.home_section_body)
+    }
+
+    private fun wireExtras() {
+        findViewById<Button>(R.id.extras_settings).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+        findViewById<Button>(R.id.extras_install).setOnClickListener {
+            startActivity(Intent(this, InstallActivity::class.java))
+        }
+        findViewById<Button>(R.id.extras_driver).setOnClickListener {
+            startActivity(Intent(this, DriverActivity::class.java))
+        }
+        findViewById<Button>(R.id.extras_patches).setOnClickListener {
+            startActivity(Intent(this, PatchesActivity::class.java))
+        }
+        findViewById<Button>(R.id.extras_language).setOnClickListener {
+            LanguagePicker.show(this, prefs)
+        }
+        findViewById<Button>(R.id.extras_updates).setOnClickListener {
+            UpdateUi.check(this, manual = true) { text -> message(text) }
+        }
+        findViewById<Button>(R.id.extras_folder).setOnClickListener {
+            selectGameFolder()
+        }
+    }
+
+    // ---- the header ----------------------------------------------------------
 
     /** This build, this GPU, this driver -- read defensively, never assumed. */
     private fun showHeader() {
@@ -107,35 +211,305 @@ class HomeActivity : LocalizedActivity() {
         val gpuName = gpu?.name?.takeIf { it.isNotEmpty() } ?: getString(R.string.unknown_reason)
         val driver = DriverApplier.label(prefs.driverDirectory, getString(R.string.driver_system))
         findViewById<TextView>(R.id.home_hardware).text = "$gpuName · $driver"
+    }
 
+    // ---- JOGAR and the installation -----------------------------------------
+
+    /**
+     * KICK OFF, from the shell: a fresh quit-return may still carry the finger
+     * that confirmed Exit, so the card is inert for that instant.
+     */
+    private fun kickOff() {
+        if (SystemClock.uptimeMillis() - quitReturnedAt < QUIT_INPUT_GUARD_MS) return
         val directory = prefs.gameDirectory
-        val loaded = runCatching { NativeBridge.isLoaded() }.getOrDefault(false)
-        status.text = when {
-            !loaded -> getString(R.string.status_library_missing, getString(R.string.unknown_reason))
-            directory.isEmpty() -> getString(R.string.status_not_installed)
-            runCatching { NativeBridge.nativeGameInstalled(directory) }.getOrDefault(false) ->
-                getString(R.string.status_ready, directory)
-            else -> getString(R.string.status_not_installed)
+        val installed = directory.isNotEmpty() && safely(false) {
+            NativeBridge.nativeGameInstalled(directory)
+        }
+        if (installed) {
+            startGame()
+        } else if (detectedSource?.isFolder == true) {
+            // Already extracted: played where it is, nothing copied.
+            useFolder(detectedSource!!.file, null)
+        } else if (detectedSource != null) {
+            startActivity(
+                Intent(this, InstallActivity::class.java).apply {
+                    putExtra(InstallActivity.EXTRA_INITIAL_PATH, detectedSource!!.file.absolutePath)
+                    putExtra(InstallActivity.EXTRA_AUTO_START, true)
+                },
+            )
+        } else {
+            selectGameFolder()
         }
     }
 
-    private fun showTab(index: Int) {
-        selected = index.coerceIn(0, tabs.size - 1)
-        tabs.forEachIndexed { at, button ->
-            // The selected tab carries the accent band the old menu's cursor used.
-            button.isSelected = at == selected
-            button.setBackgroundResource(
-                if (at == selected) R.drawable.bg_entry_selected else android.graphics.Color.TRANSPARENT,
-            )
+    private fun selectGameFolder() {
+        try {
+            pickTree.launch(null)
+        } catch (_: Throwable) {
+            message(getString(R.string.folder_unreadable_path))
         }
-        sectionTitle.setText(TAB_TITLES[selected])
-        sectionBody.text = getString(R.string.home_section_body)
+    }
+
+    private fun onFolderPicked(tree: Uri) {
+        val picked = GameFolder.pathOf(tree)
+        if (picked == null) {
+            offerCopy(tree)
+            return
+        }
+        if (!GameFolder.hasAccess(this)) {
+            pendingTree = tree
+            prefs.pendingFolder = picked.absolutePath
+            askForAccess(tree)
+            return
+        }
+        useFolder(picked, tree)
+    }
+
+    private fun askForAccess(tree: Uri) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.access_title)
+            .setMessage(R.string.access_explained)
+            .setNegativeButton(R.string.cancel) { _, _ ->
+                pendingTree = null
+                prefs.pendingFolder = ""
+            }
+            .setNeutralButton(R.string.copy_instead) { _, _ ->
+                pendingTree = null
+                prefs.pendingFolder = ""
+                offerCopy(tree)
+            }
+            .setPositiveButton(R.string.allow_storage) { _, _ -> requestAccess() }
+            .show()
+    }
+
+    private fun requestAccess() {
+        val intent = GameFolder.accessIntent(this)
+        if (intent == null) {
+            legacyPermission.launch(GameFolder.legacyPermissions)
+            return
+        }
+        try {
+            startActivity(intent)
+        } catch (_: Throwable) {
+            try {
+                startActivity(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
+    /** Back from the permission screen: carry on with the folder that was waiting. */
+    private fun resumePendingFolder() {
+        val path = prefs.pendingFolder
+        if (path.isEmpty() || !GameFolder.hasAccess(this)) return
+        val tree = pendingTree
+        prefs.pendingFolder = ""
+        pendingTree = null
+        useFolder(java.io.File(path), tree)
+    }
+
+    /** Looks for default.xex in the folder (or one level down) and offers to use it. */
+    private fun useFolder(picked: java.io.File, tree: Uri?) {
+        thread(name = "folder-check") {
+            val game = try {
+                GameFolder.locate(picked)
+            } catch (_: Throwable) {
+                null
+            }
+            runOnUiThread {
+                when {
+                    game == null && picked.listFiles() == null && tree != null -> offerCopy(tree)
+                    game == null -> message(getString(R.string.folder_no_xex))
+                    else -> verifyAndSet(game, picked)
+                }
+            }
+        }
+    }
+
+    private fun verifyAndSet(game: java.io.File, picked: java.io.File) {
+        thread(name = "folder-hash") {
+            val matches = GameLocator.verify(
+                java.io.File(game, GameFolder.XEX),
+                BuildConfig.PES_XEX_SHA256,
+                GameFolder::sha256,
+            )
+            runOnUiThread {
+                if (matches) {
+                    setGameFolder(game, picked)
+                } else {
+                    AlertDialog.Builder(this)
+                        .setTitle(R.string.folder_title)
+                        .setMessage(getString(R.string.folder_wrong_game) + "\n\n" + game.absolutePath)
+                        .setNegativeButton(R.string.cancel, null)
+                        .setPositiveButton(R.string.folder_use_anyway) { _, _ -> setGameFolder(game, picked) }
+                        .show()
+                }
+            }
+        }
+    }
+
+    private fun setGameFolder(game: java.io.File, picked: java.io.File) {
+        prefs.gameDirectory = game.absolutePath
+        refresh()
+    }
+
+    private fun offerCopy(tree: Uri) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.folder_title)
+            .setMessage(R.string.folder_unreadable_path)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.copy_instead) { _, _ ->
+                startActivity(
+                    Intent(this, InstallActivity::class.java).apply {
+                        data = tree
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    },
+                )
+            }
+            .show()
+    }
+
+    // ---- what the status line says, and when a match starts by itself -------
+
+    private fun refresh() {
+        showHeader()
+
+        if (!nativeReady) {
+            status.text = getString(
+                R.string.status_library_missing,
+                NativeBridge.loadError() ?: getString(R.string.unknown_reason),
+            )
+            return
+        }
+
+        val resolution = GameLocator.resolve(
+            stored = prefs.gameDirectory,
+            installed = { safely(false) { NativeBridge.nativeGameInstalled(it) } },
+            autoDetect = { GameFolder.autoDetect(this)?.absolutePath },
+        )
+        if (resolution.autoFound) prefs.gameDirectory = resolution.directory
+
+        if (resolution.installed) {
+            status.text = getString(
+                if (resolution.autoFound) R.string.status_ready_auto else R.string.status_ready,
+                resolution.directory,
+            )
+            if (relaunchRequested) {
+                // An explicit "apply & restart" is a new match, so it wins over
+                // the quit latch: QuickGraphics starts this screen and ends the
+                // run in the same breath.
+                relaunchRequested = false
+                hasAutoLaunched = true
+                prefs.clearMatchQuit()
+                startGameWhenPreviousRunIsGone()
+                return
+            }
+            // Back from a match the player quit: the Main Menu is where Quit
+            // Game asked to be. Only this screen being rebuilt or resumed is
+            // held back -- opening the app again is "opening the app".
+            if (!coldStart && prefs.matchQuitRecently()) {
+                hasAutoLaunched = true
+                if (quitReturnedAt == 0L) quitReturnedAt = SystemClock.uptimeMillis()
+                return
+            }
+            if (prefs.autoLaunch && !hasAutoLaunched && coldStart) {
+                hasAutoLaunched = true
+                prefs.clearMatchQuit()
+                startGame()
+                return
+            }
+            return
+        }
+
+        // Nothing installed: whatever disc images and extracted folders can be
+        // seen, the one the player last picked first.
+        detectedSources = GameSources.find(this, java.io.File(resolution.directory.ifEmpty { "/nonexistent" }))
+        detectedSource = detectedSources.firstOrNull { it.file.absolutePath == prefs.lastSource }
+            ?: detectedSources.firstOrNull()
+        status.text = when {
+            resolution.directory.isNotEmpty() -> getString(
+                if (!GameFolder.hasAccess(this) && !resolution.directory.startsWith(filesDirParent()))
+                    R.string.status_needs_access else R.string.status_folder_missing,
+                resolution.directory,
+            )
+            detectedSource != null -> getString(
+                R.string.source_found,
+                getString(if (detectedSource!!.isFolder) R.string.source_kind_folder else R.string.source_kind_iso),
+                detectedSource!!.file.name,
+                getString(
+                    if (detectedSource!!.isFolder) R.string.source_plays_here else R.string.source_ready_setup,
+                ),
+            )
+            else -> getString(R.string.status_not_installed)
+        }
+        applyDriverChoice()
+    }
+
+    private fun filesDirParent(): String = (getExternalFilesDir(null) ?: filesDir).absolutePath
+
+    private fun applyDriverChoice() {
+        val directory = prefs.driverDirectory
+        val library = prefs.driverLibrary
+        val decision = DriverApplier.decide(
+            directory = directory,
+            library = library,
+            expectedVendor = prefs.gpuInfo()?.vendor,
+            storedVendor = DriverVendor.ofStorePath(directory),
+            libraryExists = directory.isNotEmpty() && java.io.File(directory, library).exists(),
+        )
+        when (decision) {
+            DriverDecision.CLEAR_FOREIGN, DriverDecision.CLEAR_MISSING -> {
+                prefs.driverDirectory = ""
+                prefs.driverLibrary = ""
+                safely(Unit) { NativeBridge.nativeSelectDriver("", "") }
+            }
+            DriverDecision.APPLY -> safely(Unit) { NativeBridge.nativeSelectDriver(directory, library) }
+            DriverDecision.NOTHING -> safely(Unit) { NativeBridge.nativeSelectDriver("", "") }
+        }
+    }
+
+    /**
+     * The run that asked to be restarted is being killed as this is called: a
+     * start now would find its activity still there and lose it a moment later.
+     */
+    private fun startGameWhenPreviousRunIsGone(attempt: Int = 0) {
+        val manager = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+        val alive = manager.runningAppProcesses?.any { it.processName == "$packageName:game" } == true
+        if (PreRunActions.keepWaiting(attempt, alive)) {
+            window.decorView.postDelayed(
+                { startGameWhenPreviousRunIsGone(attempt + 1) },
+                PreRunActions.RESTART_WAIT_MS,
+            )
+        } else {
+            startGame()
+        }
+    }
+
+    private fun startGame() {
+        if (!nativeReady) return
+        prefs.clearMatchQuit()
+        val context = applicationContext
+        PreRunActions.backupThenStart(
+            backup = { SaveBackup.automatic(context, prefs) },
+            start = { GameActivity.start(this) },
+        )
+    }
+
+    private fun message(text: String) {
+        AlertDialog.Builder(this).setMessage(text).setPositiveButton(R.string.close, null).show()
+    }
+
+    private fun <T> safely(fallback: T, call: () -> T): T = try {
+        call()
+    } catch (_: Throwable) {
+        fallback
     }
 
     private companion object {
         const val KEY_TAB = "homeTab"
 
         const val TAB_GAME = 0
+        const val TAB_EXTRAS = 6
 
         /** The tab names, in strip order. */
         val TAB_TITLES = intArrayOf(
@@ -149,3 +523,10 @@ class HomeActivity : LocalizedActivity() {
         )
     }
 }
+
+/**
+ * How long KICK OFF ignores its first press after a match was quit, as the old
+ * launcher has it: the confirmation that left the match can arrive as a click on
+ * the screen that appears.
+ */
+private const val QUIT_INPUT_GUARD_MS = 700L

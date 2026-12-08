@@ -74,8 +74,6 @@ class MainActivity : LocalizedActivity() {
     /** The match asked to be started again with new settings (QuickGraphics). */
     private var relaunchRequested = false
     private var installRequired = false
-    private var pendingInstallId: Long = -1
-    private var pendingUpdateUrl: String? = null
 
     /** The tree the player picked while the app still lacked storage access. */
     private var pendingTree: Uri? = null
@@ -87,15 +85,6 @@ class MainActivity : LocalizedActivity() {
     private val legacyPermission = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { resumePendingFolder() }
-
-    private val downloadDone = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            val id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1)
-            if (id != pendingInstallId) return
-            pendingInstallId = -1
-            installDownloadedApk(id)
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -287,11 +276,6 @@ class MainActivity : LocalizedActivity() {
         Trail.note(this, "launcher: loading the runtime library")
         nativeReady = NativeBridge.ensureInitialized(this)
         Trail.clear(this)
-        ContextCompat.registerReceiver(
-            this, downloadDone,
-            android.content.IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE),
-            ContextCompat.RECEIVER_NOT_EXPORTED,
-        )
         checkForUpdates()
         predownloadDriver()
         seedBundledDrivers()
@@ -360,10 +344,7 @@ class MainActivity : LocalizedActivity() {
     }
 
     override fun onDestroy() {
-        try {
-            unregisterReceiver(downloadDone)
-        } catch (_: Throwable) {
-        }
+        UpdateUi.release(this)
         super.onDestroy()
     }
 
@@ -380,10 +361,7 @@ class MainActivity : LocalizedActivity() {
         // (and what direct launch would start).
         resumePendingFolder()
         refresh()
-        pendingUpdateUrl?.let { url ->
-            pendingUpdateUrl = null
-            if (packageManager.canRequestPackageInstalls()) startUpdateDownload(url)
-        }
+        UpdateUi.resume(this)
     }
 
     // ---- choosing the game folder ------------------------------------------------
@@ -814,122 +792,9 @@ class MainActivity : LocalizedActivity() {
      * stopped the check -- never "up to date" because a request failed.
      */
     private fun checkForUpdates(manual: Boolean = false) {
-        thread(name = "update-check", isDaemon = true) {
-            val info = try {
-                packageManager.getPackageInfo(packageName, 0)
-            } catch (_: Throwable) {
-                null
-            }
-            val installedCode = when {
-                info == null -> 0
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.P -> info.longVersionCode.toInt()
-                else -> info.versionCode
-            }
-            val installedName = info?.versionName.orEmpty()
-            val result = UpdateCheck.check(installedCode, installedName)
-            // Which of those answers is worth showing is UpdatePresenter's rule:
-            // the start-up check only speaks when there is something newer the
-            // player has not skipped, the one they asked for always answers.
-            val action = UpdatePresenter.decide(result, manual, prefs.seenUpdateTag)
-            runOnUiThread {
-                when (action) {
-                    is UpdateAction.Offer -> showUpdateDialog(action.update, installedName, installedCode)
-                    is UpdateAction.UpToDate -> message(getString(R.string.up_to_date, action.installed))
-                    UpdateAction.NoReleases -> message(getString(R.string.update_check_none))
-                    UpdateAction.RateLimited -> message(getString(R.string.update_check_rate_limited))
-                    is UpdateAction.Unreachable -> message(getString(R.string.update_check_offline))
-                    is UpdateAction.Unreadable -> message(getString(R.string.update_check_failed, action.detail))
-                    // An automatic check with nothing to say.
-                    UpdateAction.Silence -> Unit
-                }
-            }
-        }
-    }
-
-    private fun showUpdateDialog(update: UpdateResult.Newer, installedName: String, installedCode: Int) {
-        val body = TextView(this)
-        body.setPadding(32, 8, 32, 8)
-        body.textSize = 12f
-        val installedText = getString(R.string.build_label, installedName, installedCode)
-        val releaseText = if (update.releaseCode > 0) {
-            getString(R.string.build_label, update.versionName, update.releaseCode)
-        } else {
-            update.versionName
-        }
-        body.text = getString(R.string.update_message, installedText, releaseText) + "\n\n" + update.notes
-        val scroll = ScrollView(this)
-        scroll.addView(body)
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.update_title, update.versionName))
-            .setView(scroll)
-            .setPositiveButton(R.string.update_download) { _, _ ->
-                if (update.apkUrl.isNotEmpty()) downloadAndInstall(update.apkUrl)
-                else openPage(update.page)
-            }
-            .setNeutralButton(R.string.skip_version) { _, _ -> prefs.seenUpdateTag = update.tag }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
-
-    private fun openPage(page: String) {
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page)))
-        } catch (_: Throwable) {
-        }
-    }
-
-    private fun downloadAndInstall(apkUrl: String) {
-        if (!packageManager.canRequestPackageInstalls()) {
-            // System sends the user to allow installs from this app; the
-            // download starts when they come back (onResume).
-            pendingUpdateUrl = apkUrl
-            try {
-                startActivity(
-                    Intent(
-                        android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        Uri.parse("package:$packageName"),
-                    )
-                )
-            } catch (_: Throwable) {
-                pendingUpdateUrl = null
-            }
-            return
-        }
-        startUpdateDownload(apkUrl)
-    }
-
-    private fun startUpdateDownload(apkUrl: String) {
-        try {
-            val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
-            val request = DownloadManager.Request(Uri.parse(apkUrl))
-                .setTitle(getString(R.string.update_download_name))
-                .setDescription(getString(R.string.update_download_description))
-                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "pes17-update.apk")
-                .setAllowedOverMetered(true)
-            pendingInstallId = manager.enqueue(request)
-            Toast.makeText(this, R.string.update_downloading, Toast.LENGTH_SHORT).show()
-        } catch (_: Throwable) {
-            openPage(UpdateCheck.PAGE)
-        }
-    }
-
-    private fun installDownloadedApk(id: Long) {
-        try {
-            val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
-            val uri = manager.getUriForDownloadedFile(id) ?: return
-            val intent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(uri, "application/vnd.android.package-archive")
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            startActivity(intent)
-        } catch (_: Throwable) {
-            AlertDialog.Builder(this)
-                .setMessage(R.string.update_failed)
-                .setPositiveButton(R.string.open_page) { _, _ -> openPage(UpdateCheck.PAGE) }
-                .setNegativeButton(R.string.cancel, null)
-                .show()
-        }
+        // The screens and the download live in UpdateUi now (P1-T03), so the
+        // shell and this launcher ask the feed the same way.
+        UpdateUi.check(this, manual) { text -> message(text) }
     }
 
     private fun showLastCrash(crash: String) {

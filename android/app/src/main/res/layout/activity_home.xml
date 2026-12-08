@@ -118,6 +118,79 @@
                 android:textSize="12sp"
                 android:lineSpacingExtra="2dp"
                 tools:text="This screen is being built." />
+
+            <!-- EXTRAS (P1-T03): the pages that already exist, reached from the
+                 shell instead of only from the old launcher. -->
+            <LinearLayout
+                android:id="@+id/extras_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <Button
+                        android:id="@+id/extras_settings"
+                        style="@style/PanelButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/entry_settings" />
+
+                    <Button
+                        android:id="@+id/extras_install"
+                        style="@style/PanelButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/entry_install" />
+
+                    <Button
+                        android:id="@+id/extras_driver"
+                        style="@style/PanelButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/graphics_driver" />
+
+                    <Button
+                        android:id="@+id/extras_patches"
+                        style="@style/PanelButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/patches" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <Button
+                        android:id="@+id/extras_folder"
+                        style="@style/PanelButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/entry_select_folder" />
+
+                    <Button
+                        android:id="@+id/extras_language"
+                        style="@style/PanelButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/language" />
+
+                    <Button
+                        android:id="@+id/extras_updates"
+                        style="@style/PanelButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/check_updates" />
+                </LinearLayout>
+            </LinearLayout>
         </LinearLayout>
     </FrameLayout>
 

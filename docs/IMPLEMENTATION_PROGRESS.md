@@ -14,8 +14,8 @@ Document version: 3
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
 | Current phase | P1 — shell skeleton (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
-| Current task | P1-T02 — complete |
-| Next task | **P1-T03** (wire the real launcher paths into the shell) |
+| Current task | P1-T03 — complete |
+| Next task | **P1-T04** (launcher parity audit, then move the LAUNCHER filter) |
 | Branch | `tfix20` (from `tfix13` @ `257934d`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
@@ -45,7 +45,7 @@ Document version: 3
 | Phase | Tasks | State |
 |---|---|---|
 | P0 Baseline, pin, attribution | T01–T04 | T01 **done**; T02 blocked (native toolchain + `ppc/`); T03 blocked (G95 evidence); T04 blocked (T01–T03) |
-| P1 Shell skeleton | T01–T04 | T01, T02 **done** (JVM-validated and built into an apk; screenshots/device checks outstanding); T03–T04 pending |
+| P1 Shell skeleton | T01–T04 | T01, T02, T03 **done** (JVM-validated and built into an apk; device checks outstanding); T04 pending |
 | P2 Imagem | T01–T03 | pending |
 | P3 Capability router + profile DB | T01–T05 | pending |
 | P4 GPU/Driver | T01–T03 | pending |
@@ -105,6 +105,18 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 | Build evidence | `app-debug.apk` 58,662,597 B, sha256 `48274b72…`, containing `lib/arm64-v8a/libpes17.so` = `b67a636a…` — i.e. the P0-T01 pin is what gets packaged. The tracked prebuilt container `android/app/build/outputs/apk/debug/app-debug.apk` was restored unchanged after the build (`git checkout`), so build output is not committed. |
 | AC status | Tabs open and return, layout compiles and packages, no crash path on missing game/GPU/runtime (each is a text line). Screenshots and a real rotate/back check need a device: **not run**. |
 | Rollback | Revert the commit; the manifest entry and the theme block are the only touch points outside the two new files. |
+
+### P1-T03 — Wire the real launcher paths into the shell — **DONE (built)**
+
+| Field | Value |
+|---|---|
+| Commit | see §11 ("P1-T03"); pushed to `origin/tfix20` |
+| New file | `UpdateUi.kt` — the update dialog, the download, the “install unknown apps” return path and the install hand-off, moved out of `MainActivity` verbatim so both screens share one implementation instead of a copy |
+| Changed | `HomeActivity.kt` — JOGAR (installed check → save copy → `GameActivity.start`), folder pick with the all-files-access flow, disc-hash verification, auto-detect and adoption, auto-launch latch, quit-return guard, `QuickGraphics` relaunch, driver application, live status line; the EXTRAS tab opens SETTINGS, INSTALL, GRAPHICS DRIVER, PATCHES, LANGUAGE, CHECK UPDATES and SELECT FOLDER. `MainActivity.kt` — `checkForUpdates`/`onResume`/`onDestroy` now delegate to `UpdateUi`, the duplicate download receiver and dialog code deleted. `activity_home.xml` — extras panel. |
+| Tests run | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**; 674 tests, 0 failures. Built `app-debug.apk` 58,669,805 B, packaged `libpes17.so` = `b67a636a…` (pin intact). |
+| AC status | Every path in the P1-T01 checklist is now reachable from the shell in code, and the apk builds. **Not exercised on a device** (no emulator/hardware here), so cold start, folder pick, auto-detect, auto-launch and the quit guard are unverified at runtime. |
+| Known gap for P1-T04's parity table | The shell has no LOG viewer yet (the old launcher's summary/whole-log export lives in `MainActivity.showLog`); it must be moved to a shared screen before the LAUNCHER filter moves, or recorded explicitly in the parity table. |
+| Rollback | Revert the commit; `MainActivity` returns to its own update code and `HomeActivity` to the P1-T02 skeleton. |
 
 ## 5. Blocked tasks
 
@@ -201,6 +213,22 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 ---
 
 ## 11. Session log
+
+### 2026-12-08 — tfix20: P1-T03
+
+**P1-T03 — the shell can launch.** JOGAR now checks the installation, copies the
+saves and starts the match; SELECT FOLDER runs the same access/permission and
+`default.xex` hash checks as the old launcher; auto-detect, the auto-launch
+latch, the quit-return guard, `QuickGraphics` relaunch and the driver choice all
+run from the shell. The update check moved its screens and download into
+`UpdateUi` so both launchers share one implementation rather than two copies.
+EXTRAS opens the existing pages.
+
+Build: 674 tests / 0 failures; `app-debug.apk` 58,669,805 B carrying
+`libpes17.so` = `b67a636a…`. Device paths unverified — no hardware here.
+
+**Next.** P1-T04, starting with the parity table (the shell still lacks the log
+viewer, which must move before the LAUNCHER filter does).
 
 ### 2026-12-08 — tfix20: P1-T02
 
