@@ -13,14 +13,14 @@ Document version: 3
 |---|---|
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
-| Current phase | P0 — baseline, pin, attribution |
-| Current task | P0-T01 — complete |
-| Next task | **P0-T02** (restore, rebuild, prove reproducibility) — needs the NDK, a player copy of `default.xex` and the generated `ppc/` tree |
+| Current phase | P1 — shell skeleton (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
+| Current task | P1-T01 — complete |
+| Next task | **P1-T02** (HomeActivity skeleton, layout, theme) |
 | Branch | `tfix20` (from `tfix13` @ `257934d`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
-| Builds | none run this session (no NDK / no `ppc/` in this workspace) |
-| Tests | `tools/fetch_engine.sh` end-to-end against the pinned container (see §4) |
+| Builds | JVM/Gradle only — `:app:testDebugUnitTest` (no NDK / no `ppc/` in this workspace, so no native or APK build) |
+| Tests | 674 unit tests in 62 classes, 0 failures; `tools/fetch_engine.sh` against the pinned container (see §4) |
 | Release | none |
 
 **Implementation approval status:** **Given** — the owner's 2026-12-08 instruction explicitly authorizes execution of P0–P11, one task at a time, each committed and pushed to `origin/tfix20`.
@@ -44,8 +44,8 @@ Document version: 3
 
 | Phase | Tasks | State |
 |---|---|---|
-| P0 Baseline, pin, attribution | T01–T04 | T01 **done**; T02 blocked (toolchain); T03 blocked (G95 evidence); T04 blocked (T01–T03) |
-| P1 Shell skeleton | T01–T04 | pending |
+| P0 Baseline, pin, attribution | T01–T04 | T01 **done**; T02 blocked (native toolchain + `ppc/`); T03 blocked (G95 evidence); T04 blocked (T01–T03) |
+| P1 Shell skeleton | T01–T04 | T01 **done** (JVM-validated; device checklist outstanding); T02–T04 pending |
 | P2 Imagem | T01–T03 | pending |
 | P3 Capability router + profile DB | T01–T05 | pending |
 | P4 GPU/Driver | T01–T03 | pending |
@@ -79,6 +79,19 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 | Rollback | `git revert` the pin commit; the previous four values are quoted in §11. |
 
 ---
+
+### P1-T01 — Extract launcher logic into testable classes — **DONE (JVM side)**
+
+| Field | Value |
+|---|---|
+| Commit | see §11 ("P1-T01"); pushed to `origin/tfix20` |
+| New files | `GameLocator.kt` (which installation a refresh believes, and the disc-hash check), `DriverApplier.kt` (+ `DriverDecision`, the saved-driver rules), `PreRunActions.kt` (the save-copy/start ordering and the bounded restart wait), `UpdatePresenter.kt` (+ `UpdateAction`, which update answers are worth showing) |
+| Changed | `MainActivity.kt` — `refresh()` installation resolution, `verifyAndSet()` hash check, `applyDriverChoice()`, `currentDriverName()`, `startGame()`, `startGameWhenPreviousRunIsGone()`, `checkForUpdates()` now call those classes. No behaviour change was intended, and none of the comments' reasoning was dropped — each rule moved with its explanation. |
+| New test | `LauncherLogicTest.kt` — 22 tests over all four classes. The 58 existing test files were **not modified**. |
+| Tests run | `./gradlew :app:testDebugUnitTest` → **BUILD SUCCESSFUL**, 674 tests in 62 result classes, 0 failures, 0 errors, 0 skipped (XML totals). |
+| AC status | "`./gradlew test` green" — met. The per-path device checklist (cold start, folder pick, auto-detect, auto-launch, quit-return guard) is **not run**: no device or emulator in this workspace. |
+| Remaining issue | Device checklist for P1-T01 outstanding, tracked in §9 of the plan's device gates; it must be run before P10. |
+| Rollback | Revert the commit; `MainActivity` returns to inline logic, the four new files are unused. |
 
 ## 5. Blocked tasks
 
@@ -175,6 +188,22 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 ---
 
 ## 11. Session log
+
+### 2026-12-08 — tfix20: P1-T01
+
+**P1-T01 — launcher logic extracted.** `MainActivity` keeps its views and its
+comments; the four decisions moved into `GameLocator`, `DriverApplier`,
+`PreRunActions` and `UpdatePresenter` with no behaviour change. New
+`LauncherLogicTest` (22 tests); the 58 existing test files untouched.
+`./gradlew :app:testDebugUnitTest` after provisioning JDK 17 + Android SDK 35
+(build-tools 35.0.0): **674 tests, 0 failures**.
+
+Toolchain note: this workspace is capped at 2 vCPUs (`--max-workers=2`), and the
+chat exposes no sandbox-resize control; the JVM suite completes in ~2.5 min
+anyway. A native/APK build is still impossible here: no NDK and no regenerated
+`ppc/` tree.
+
+**Next.** P1-T02 (HomeActivity skeleton).
 
 ### 2026-12-08 — tfix20: plan restored, P0-T01
 

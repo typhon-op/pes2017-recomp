@@ -482,11 +482,11 @@ class MainActivity : LocalizedActivity() {
 
     private fun verifyAndSet(game: File, picked: File) {
         thread(name = "folder-hash") {
-            val matches = try {
-                GameFolder.sha256(File(game, GameFolder.XEX)).equals(BuildConfig.PES_XEX_SHA256, ignoreCase = true)
-            } catch (_: Throwable) {
-                false
-            }
+            val matches = GameLocator.verify(
+                File(game, GameFolder.XEX),
+                BuildConfig.PES_XEX_SHA256,
+                GameFolder::sha256,
+            )
             runOnUiThread {
                 if (matches) {
                     setGameFolder(game, picked)
@@ -547,20 +547,17 @@ class MainActivity : LocalizedActivity() {
 
         // The chosen folder first; when there is none, or it has gone, look for
         // the game ourselves. Only when that finds nothing does the player
-        // have to point at it.
-        var gameDirectory = prefs.gameDirectory
-        var autoFound = false
-        if (gameDirectory.isEmpty() || !safely(false) { NativeBridge.nativeGameInstalled(gameDirectory) }) {
-            val found = GameFolder.autoDetect(this)?.absolutePath
-            if (found != null && safely(false) { NativeBridge.nativeGameInstalled(found) }) {
-                gameDirectory = found
-                prefs.gameDirectory = found
-                autoFound = true
-            }
-        }
-        val installed = gameDirectory.isNotEmpty() && safely(false) {
-            NativeBridge.nativeGameInstalled(gameDirectory)
-        }
+        // have to point at it. The rule itself lives in GameLocator so it can
+        // be tested without a screen (P1-T01).
+        val resolution = GameLocator.resolve(
+            stored = prefs.gameDirectory,
+            installed = { safely(false) { NativeBridge.nativeGameInstalled(it) } },
+            autoDetect = { GameFolder.autoDetect(this)?.absolutePath },
+        )
+        if (resolution.autoFound) prefs.gameDirectory = resolution.directory
+        val gameDirectory = resolution.directory
+        val autoFound = resolution.autoFound
+        val installed = resolution.installed
 
         if (installed) {
             play.isEnabled = true
@@ -723,33 +720,34 @@ class MainActivity : LocalizedActivity() {
     private fun applyDriverChoice() {
         val directory = prefs.driverDirectory
         val library = prefs.driverLibrary
-        val expected = prefs.gpuInfo()?.vendor
-        val storedVendor = DriverVendor.ofStorePath(directory)
-        // The other family's package can never be the active driver, even if a
-        // preference came from an older build or a restored backup.
-        if (directory.isNotEmpty() && expected != null && storedVendor != null && storedVendor != expected) {
-            prefs.driverDirectory = ""
-            prefs.driverLibrary = ""
-            safely(Unit) { NativeBridge.nativeSelectDriver("", "") }
-            return
-        }
-        if (directory.isNotEmpty() && library.isNotEmpty() && File(directory, library).exists()) {
-            safely(Unit) { NativeBridge.nativeSelectDriver(directory, library) }
-        } else {
-            // A driver that was deleted from underneath the setting.
-            if (directory.isNotEmpty()) {
+        val decision = DriverApplier.decide(
+            directory = directory,
+            library = library,
+            expectedVendor = prefs.gpuInfo()?.vendor,
+            storedVendor = DriverVendor.ofStorePath(directory),
+            libraryExists = directory.isNotEmpty() && File(directory, library).exists(),
+        )
+        when (decision) {
+            // The other family's package can never be the active driver, even if
+            // a preference came from an older build or a restored backup.
+            DriverDecision.CLEAR_FOREIGN -> {
                 prefs.driverDirectory = ""
                 prefs.driverLibrary = ""
+                safely(Unit) { NativeBridge.nativeSelectDriver("", "") }
             }
-            safely(Unit) { NativeBridge.nativeSelectDriver("", "") }
+            DriverDecision.APPLY -> safely(Unit) { NativeBridge.nativeSelectDriver(directory, library) }
+            DriverDecision.CLEAR_MISSING -> {
+                // A driver that was deleted from underneath the setting.
+                prefs.driverDirectory = ""
+                prefs.driverLibrary = ""
+                safely(Unit) { NativeBridge.nativeSelectDriver("", "") }
+            }
+            DriverDecision.NOTHING -> safely(Unit) { NativeBridge.nativeSelectDriver("", "") }
         }
     }
 
-    private fun currentDriverName(): String {
-        val directory = prefs.driverDirectory
-        if (directory.isEmpty()) return getString(R.string.driver_system)
-        return File(directory).name
-    }
+    private fun currentDriverName(): String =
+        DriverApplier.label(prefs.driverDirectory, getString(R.string.driver_system))
 
     /**
      * The run that asked to be restarted is being killed as this is called: a
@@ -759,8 +757,11 @@ class MainActivity : LocalizedActivity() {
     private fun startGameWhenPreviousRunIsGone(attempt: Int = 0) {
         val manager = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
         val alive = manager.runningAppProcesses?.any { it.processName == "$packageName:game" } == true
-        if (alive && attempt < 40) {
-            window.decorView.postDelayed({ startGameWhenPreviousRunIsGone(attempt + 1) }, 100)
+        if (PreRunActions.keepWaiting(attempt, alive)) {
+            window.decorView.postDelayed(
+                { startGameWhenPreviousRunIsGone(attempt + 1) },
+                PreRunActions.RESTART_WAIT_MS,
+            )
         } else {
             startGame()
         }
@@ -773,10 +774,10 @@ class MainActivity : LocalizedActivity() {
         // A copy of the saves before every run (SaveBackup), taken before the
         // game's process exists, so nothing is writing them while they are read.
         val context = applicationContext
-        thread(name = "save-backup", isDaemon = true) {
-            try { SaveBackup.automatic(context, prefs) } catch (_: Throwable) {}
-        }.join(3000)
-        GameActivity.start(this)
+        PreRunActions.backupThenStart(
+            backup = { SaveBackup.automatic(context, prefs) },
+            start = { GameActivity.start(this) },
+        )
     }
 
     private fun showDetail(title: String, text: String) {
@@ -826,24 +827,20 @@ class MainActivity : LocalizedActivity() {
             }
             val installedName = info?.versionName.orEmpty()
             val result = UpdateCheck.check(installedCode, installedName)
+            // Which of those answers is worth showing is UpdatePresenter's rule:
+            // the start-up check only speaks when there is something newer the
+            // player has not skipped, the one they asked for always answers.
+            val action = UpdatePresenter.decide(result, manual, prefs.seenUpdateTag)
             runOnUiThread {
-                when (result) {
-                    is UpdateResult.Newer ->
-                        // A version the player skipped stays skipped for the
-                        // start-up check; a check they asked for offers it again.
-                        if (manual || result.tag != prefs.seenUpdateTag) {
-                            showUpdateDialog(result, installedName, installedCode)
-                        }
-                    is UpdateResult.Current ->
-                        if (manual) message(getString(R.string.up_to_date, result.installed))
-                    UpdateResult.NoReleases ->
-                        if (manual) message(getString(R.string.update_check_none))
-                    UpdateResult.RateLimited ->
-                        if (manual) message(getString(R.string.update_check_rate_limited))
-                    is UpdateResult.Unreachable ->
-                        if (manual) message(getString(R.string.update_check_offline))
-                    is UpdateResult.Unreadable ->
-                        if (manual) message(getString(R.string.update_check_failed, result.detail))
+                when (action) {
+                    is UpdateAction.Offer -> showUpdateDialog(action.update, installedName, installedCode)
+                    is UpdateAction.UpToDate -> message(getString(R.string.up_to_date, action.installed))
+                    UpdateAction.NoReleases -> message(getString(R.string.update_check_none))
+                    UpdateAction.RateLimited -> message(getString(R.string.update_check_rate_limited))
+                    is UpdateAction.Unreachable -> message(getString(R.string.update_check_offline))
+                    is UpdateAction.Unreadable -> message(getString(R.string.update_check_failed, action.detail))
+                    // An automatic check with nothing to say.
+                    UpdateAction.Silence -> Unit
                 }
             }
         }
