@@ -2,7 +2,7 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-08 (tfix21: P7-T01 done and the HUD half of P8-T02 wired; P7-T02 next)
+Last updated: 2026-12-08 (tfix21: P7-T01, P7-T02, P7-T04 and P8-T01 done; P7-T03 open — it needs three complete translations)
 Document version: 3
 
 ---
@@ -13,14 +13,14 @@ Document version: 3
 |---|---|
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
-| Current phase | P4 — GPU / Driver (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
-| Current task | P7-T01 — complete; P8-T02's HUD placement wired |
-| Next task | **P7-T02** (launcher background) |
-| Branch | `tfix20` (from `tfix13` @ `257934d`) |
+| Current phase | P7 — HUD, background, locales, licences (T01, T02 and T04 done; T03 open) |
+| Current task | P7-T02, P7-T04 and P8-T01 — complete and pushed; P7-T03 open |
+| Next task | **P7-T03** (values-it, values-de, values-tr) — blocked on translation, see §4 |
+| Branch | `tfix21` (from `tfix20` @ `55ab589`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
 | Builds | JVM/Gradle **and** debug APK: `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=<staged pin>` with JDK 17 + Android SDK 35 + NDK r28c in `~/toolchain`. No full `libpes17.so` build: that still needs the generated `ppc/` tree (P0-T02). Single native translation units are compile-checked with the NDK's `clang++ -fsyntax-only`. |
-| Tests | 723 unit tests in 69 classes, 0 failures; the engine's host checks build and pass with `g++` (see §4); the changed native translation units compile for `aarch64-linux-android28` with NDK r28c (`-Wall -Wextra`); `tools/fetch_engine.sh` against the pinned container |
+| Tests | 746 unit tests in 75 classes, 0 failures; the engine's host checks build and pass with `g++` (see §4); the changed native translation units compile for `aarch64-linux-android28` with NDK r28c (`-Wall -Wextra`); `tools/fetch_engine.sh` against the pinned container |
 | Release | none |
 
 **Implementation approval status:** **Given** — the owner's 2026-12-08 instruction explicitly authorizes execution of P0–P11, one task at a time, each committed and pushed to `origin/tfix20`.
@@ -51,8 +51,8 @@ Document version: 3
 | P4 GPU/Driver | T01–T03 | T01 **done** (four families, page not locked out); T02 **done** (GPU page, built + tested); T03 **done** (bare `.so` import, validated) |
 | P5 Controles hub, editor, left stick, layouts | T01–T05 | T01–T04 **done** (built and tested); T05 (touch parity on a device) **blocked** |
 | P6 Migration | T01–T03 | T01 **done**, T02 **done** (in the layouts page), T03 tests done / device run blocked |
-| P7 HUD, background, locales, licences | T01–T04 | T01 **done**; T02–T04 pending |
-| P8 In-match cohesion | T01–T02 | T02's HUD placement **wired** (device D2/D3 outstanding); T01 pending |
+| P7 HUD, background, locales, licences | T01–T04 | T01, T02 and T04 **done** (built and tested; every device check outstanding); **T03 open** — three complete translations are needed, see §4 |
+| P8 In-match cohesion | T01–T02 | T01 **done** (palette and typography only; not viewed on a device); T02's HUD placement **wired** (device D2/D3 outstanding) |
 | P9 Device matrix and tuning | T01–T03 | pending |
 | P10 Packaging | T01–T03 | pending |
 | P11 Rollout and rollback | T01–T02 | pending |
@@ -373,6 +373,49 @@ Every §6 subsystem has to be exercised on a phone at a fixed layout, with scree
 | AC status | "config persists" — every control writes a preference, and the geometry arithmetic is unit-tested; **the in-match screenshots and the 1 Hz-outside-match observation need a device and are not run** |
 | Rollback | Revert the commit; the shell keys are additive and the match returns to `showStats`/`hudLevel` |
 
+### P7-T04 — Licences screen — **DONE (built)**
+
+| Field | Value |
+|---|---|
+| New files | `Licences.kt` (the asset name, the components the page must name and the names it must never carry), `LicencesActivity.kt`, `res/layout/activity_licences.xml`, `assets/licences.txt`, `LicencesTest.kt` (4 tests) |
+| Changed | `AndroidManifest.xml` (`.LicencesActivity`), `activity_home.xml` + `HomeActivity.kt` (an EXTRAS button), `res/values*/strings.xml` (3 keys in all eight languages), `.gitignore` (one exception: `*.txt` was ignoring the asset) |
+| What the page lists | this repository (GPL-3.0-only), XenonRecomp (MIT), the Xenia-derived shader interpreter in `runtime/gpu/xe` (BSD-3-Clause), ffmpeg-xenia, the libraries bundled with XenonRecomp (tomlplusplus, fmt, xxHash, libmspack, simde, tiny-AES-c, TinySHA1), the Barlow fonts (SIL OFL 1.1) and AndroidX/Jetpack/Kotlin (Apache-2.0) |
+| What it states | the game is not distributed (the player supplies the disc image and its hash is checked) and community drivers are not distributed |
+| Tests run | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**; **746 tests, 0 failures**. The APK contains `assets/licences.txt` (2,243 B) and `lib/arm64-v8a/libpes17.so` = `b67a636a…` (pin intact); tracked container restored |
+| AC status | "every shipped third-party component listed" — enforced by `LicencesTest` against the asset, not by memory; "no competitor name used as a component" — the same test fails on `pes 2018`, `efootball` or `1.05`. The screenshot needs a device: **not taken** |
+| Rollback | Revert the commit; the manifest entry, the template button and the asset are the only touch points |
+
+### P7-T02 — Launcher background — **DONE (built)**
+
+| Field | Value |
+|---|---|
+| New files | `LauncherBackground.kt` (gradient or picked clip, and the grant check), `BackgroundSettingsActivity.kt`, `res/layout/activity_background_settings.xml` |
+| Changed | `activity_home.xml` — the root is a `FrameLayout` whose first child is `@id/home_backdrop`; the page is transparent over it. `HomeActivity.kt` — the BACKGROUND tab opens the page, `attach` in `onCreate`, `refresh` in `onResume`, `release` in `onPause`. `Prefs.kt` — additive `shellBackgroundMode`, `shellBackgroundUri`, `shellBackgroundSound`. `AndroidManifest.xml`. `res/values*/strings.xml` (10 keys in all eight languages) |
+| Defaults | gradient (`MODE_GRADIENT`), built from the theme's own `pesPage`/`pesPanel` colours so Light and Dark Mode both hold. A clip is opt-in, its sound is off unless turned on, and the gradient shows whenever the grant is gone, the file is unreadable or the clip will not open |
+| Tests run | built and tested with the P7-T04 commit above; 0 failures |
+| AC status | "survives restart" and "revocation handled" are code paths (a persisted read grant, and a `persistedUriPermissions` check before every play), **not device observations**. The 200 ms JOGAR-readiness limit is **not measured**: the gradient is one drawable and a clip only decodes after `setVideoURI`, but no timing was taken here |
+| Risk recorded | a clip behind the cards is a battery cost the player chose; it is off by default on every install |
+| Rollback | Revert the commit; the three keys are additive and the home layout returns to a single `LinearLayout` |
+
+### P8-T01 — Pause-menu styling alignment — **DONE (built, not viewed)**
+
+| Field | Value |
+|---|---|
+| Changed | `PesMenu.kt` — the palette constants only: `PANEL` `0xFF0B1420` → `0xFF0A1B45` (`pes_navy`), `PANEL_EDGE` → `0xFF14306B`, `HEADER` `0xFF1D5B93` → `0xFF004D98` (`pes_blue`), `FOOT` → `0xFF071233`; the page title tracks its capitals by 0.06 like the shell's tab strip |
+| Not changed | row order, row actions, `releaseEverything()` and every `paused` transition — the task allows colours and typography only |
+| Tests run | built with the P7 commits; 746 tests, 0 failures. There is no test for a colour, so the build is the only check |
+| AC status | "every row does what it did" rests on the diff being constants; **the menu was not looked at** (no device or emulator), so the before/after screenshots and the walkthrough are outstanding |
+| Rollback | Revert the commit; four constants and one line of tracking |
+
+### P7-T03 — Locales: it, de, tr — **OPEN (not started)**
+
+| Field | Value |
+|---|---|
+| Why it is not done | every string must exist in a new `values-it`, `values-de` and `values-tr` or `TranslationsTest` fails — a partially translated folder cannot be committed at all. The base set is **1,033 keys / 44,952 characters** of English text (measured, `python3` over `values/strings.xml`), so this task is three full translations, not a wiring job |
+| What was checked | no translation service is reachable from this workspace: `translate.googleapis.com` answers an HTML block page, `lingva.ml` and `lingva.garudalinux.org` answer a Cloudflare challenge, `mymemory` answers 200 but its anonymous quota is a few thousand characters a day against ~45,000 characters per language |
+| What is left to do | translate all 1,033 keys into Italian, add `"it"` to `Localization.TAGS`, `language_name_it` to every folder, `it` to `res/xml/locale_config.xml` and to the set in `TranslationsTest.everyLanguageIsSupported`; run the suite; repeat for `de` and `tr`. The three autonyms (`Italiano`, `Deutsch`, `Türkçe`) join the existing autonyms in `technicalEnglish` |
+| Note kept from the plan | machine translation is a recorded risk; review the three files with a speaker before P10 |
+
 ## 5. Blocked tasks
 
 | Task | Blocked on |
@@ -381,6 +424,8 @@ Every §6 subsystem has to be exercised on a phone at a fixed layout, with scree
 | P0-T03 | owner supplying the G95 evidence list in §9 |
 | P0-T04 | P0-T01 (done), T02, T03 |
 | P1 tasks that need a device (P1-T01 checklist) | a real device / emulator; none in this workspace |
+| P7-T03 | three complete translations (1,033 keys each); no translation service is reachable here (see §4) |
+| P7-T01/P7-T02/P7-T04/P8-T01 screenshots, the 200 ms timing, and P8-T02's D2/D3 | a real device / emulator; none in this workspace |
 | everything after P0 | P0 completion |
 
 ---
@@ -468,6 +513,41 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 ---
 
 ## 11. Session log
+
+### 2026-12-08 — tfix21: P7-T02, P7-T04, P8-T01
+
+**P7-T04 — licences.** New page whose only source is `assets/licences.txt`,
+checked in beside the components it names. `LicencesTest` holds it honest: a
+shipped component that stops being listed fails, so does a competitor name or
+`1.05`. The asset was invisible to git — the repository ignores `*.txt` — so
+`.gitignore` gained one exception, which is the only way that file can be
+committed at all.
+
+**P7-T02 — background.** The home screen's root became a `FrameLayout` with a
+backdrop behind the cards. `LauncherBackground` draws a gradient from the
+theme's own colours (so Light and Dark Mode both work) or plays the clip the
+player picked with the system file picker, only while the home screen is in
+front: `refresh` on resume, `release` on pause. Three additive keys; a revoked
+grant, a deleted file or a clip that will not open all fall back to the
+gradient instead of an error.
+
+**P8-T01 — pause menu.** Four palette constants and one tracking value, so the
+in-match menu sits in the same navy and blue as the shell. Nothing else in
+`PesMenu` moved.
+
+**P7-T03 — not started, and why.** The base set is 1,033 keys and 44,952
+characters of English per language. `TranslationsTest` fails on any missing key,
+so a locale folder cannot be committed half-done, and a full translation is not
+something to improvise. Every service that could have helped is unreachable from
+this workspace (Google's endpoint blocked, Lingva behind Cloudflare, MyMemory's
+anonymous quota three orders of magnitude too small). The task is recorded as
+open with its first step in §4.
+
+**Evidence.** `:app:testDebugUnitTest :app:assembleDebug` → BUILD SUCCESSFUL,
+**746 tests, 0 failures** (75 classes); the APK packages `assets/licences.txt`
+and `libpes17.so` = `b67a636a…`; tracked container restored. Commits `ea56fbb`
+(P7) and `86011d2` (P8-T01), pushed to `origin/tfix21`.
+
 
 ### 2026-12-08 — tfix20: P4-T01
 
@@ -775,7 +855,8 @@ commit, and the tracker section for it (§4) carries the evidence.
 | `4432fa3` | P3-T03 — router → engine options, `gpu: profile=…` |
 | `3876a4a` | P3-T04 — `PES17_CROWD_LEVEL`; FXAA/CAS refused with reasons |
 | `e9ca94c` | P3-T05 — economy mode, overrides, reset |
-| this commit | P4-T01 — PowerVR and Xclipse recognised |
+| `ea56fbb` | P7-T04 (licences page) + P7-T02 (shell background) |
+| `86011d2` | P8-T01 — pause menu in the shell's palette |
 
 Phases **P1, P2 and P3 are complete** (23 of the plan's 41 tasks done).
 
@@ -794,7 +875,9 @@ Phases **P1, P2 and P3 are complete** (23 of the plan's 41 tasks done).
    messages).
 3. **P5** — controls hub, editor chrome, left-stick screens, layouts page, then
    the touch parity evidence (P5-T05 needs a device).
-4. **P6 → P8** — migration, HUD/background/locales/licences, in-match cohesion.
+4. **P6 → P8** — migration, HUD/background/licences and the pause menu are done;
+   **P7-T03 (values-it, values-de, values-tr) is the one open task in this span**
+   and needs three complete translations (§4).
 5. **P9–P11** remain blocked on hardware (the 7 fps baseline, device matrix,
    packaging checks and rollout all need a phone).
 
