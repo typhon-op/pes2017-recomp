@@ -16,6 +16,7 @@
 #ifdef PES17_ANDROID
 
 #include "android.h"
+#include "log.h"
 
 #include <dlfcn.h>
 
@@ -45,6 +46,58 @@ namespace
         if (properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_CPU) return false;
         return std::strstr(properties.deviceName, "SwiftShader") == nullptr &&
                std::strstr(properties.deviceName, "llvmpipe") == nullptr;
+    }
+
+    // The capabilities the router reads, as plain facts (gpu/capability.h): the
+    // device's own features and extension list, its limits, and the RAM the phone
+    // reports. Every call here is optional -- a 1.0 driver answers all of them, but
+    // the entry points are looked up, so a missing one leaves its facts false rather
+    // than failing the probe.
+    vk::caps::Facts Facts(const VkPhysicalDevice& device, const VkPhysicalDeviceProperties& properties,
+                          PFN_vkGetPhysicalDeviceFeatures features,
+                          PFN_vkEnumerateDeviceExtensionProperties extensions)
+    {
+        vk::caps::Facts facts;
+        facts.vendorID = properties.vendorID;
+        facts.deviceID = properties.deviceID;
+        facts.driverVersion = properties.driverVersion;
+        facts.apiVersion = properties.apiVersion;
+        facts.deviceName = properties.deviceName;
+        // maxClipDistances is the one of these that lives in the limits: how many
+        // clip distances the guest may export before the port has to emulate them.
+        facts.maxClipDistances = properties.limits.maxClipDistances;
+        if (features)
+        {
+            VkPhysicalDeviceFeatures supported{};
+            features(device, &supported);
+            facts.geometryShader = supported.geometryShader != 0;
+            facts.textureCompressionBC = supported.textureCompressionBC != 0;
+            // wideLines is a feature bit (a line wider than 1 is rasterised at that
+            // width), not a limit: VkPhysicalDeviceLimits carries its range instead.
+            facts.wideLines = supported.wideLines != 0;
+        }
+        if (extensions)
+        {
+            uint32_t count = 0;
+            // The second argument is the layer name; the device's own extensions are
+            // the ones an instance-level layer cannot add, so it is empty.
+            if (extensions(device, nullptr, &count, nullptr) == VK_SUCCESS && count > 0)
+            {
+                std::vector<VkExtensionProperties> list(count);
+                if (extensions(device, nullptr, &count, list.data()) == VK_SUCCESS)
+                {
+                    for (const VkExtensionProperties& extension : list)
+                    {
+                        if (std::strcmp(extension.extensionName, "VK_KHR_texture_compression_astc_ldr") == 0)
+                            facts.astcLdr = true;
+                        if (std::strcmp(extension.extensionName, "VK_KHR_texture_compression_astc_hdr") == 0)
+                            facts.astcHdr = true;
+                    }
+                }
+            }
+        }
+        facts.memoryMB = android::perf::TotalMemoryMB();
+        return facts;
     }
 }
 
@@ -83,6 +136,12 @@ android::gpu::Probe android::gpu::ProbeSystem()
         getInstanceProcAddr(instance, "vkGetPhysicalDeviceProperties"));
     const auto properties2 = reinterpret_cast<PFN_vkGetPhysicalDeviceProperties2>(
         getInstanceProcAddr(instance, "vkGetPhysicalDeviceProperties2"));
+    // The capabilities the router reads (gpu/capability.h) need the feature bits and
+    // the extension list; the limits and the name are already in the properties above.
+    const auto features = reinterpret_cast<PFN_vkGetPhysicalDeviceFeatures>(
+        getInstanceProcAddr(instance, "vkGetPhysicalDeviceFeatures"));
+    const auto extensions = reinterpret_cast<PFN_vkEnumerateDeviceExtensionProperties>(
+        getInstanceProcAddr(instance, "vkEnumerateDeviceExtensionProperties"));
     const auto destroy =
         reinterpret_cast<PFN_vkDestroyInstance>(getInstanceProcAddr(instance, "vkDestroyInstance"));
 
@@ -125,6 +184,7 @@ android::gpu::Probe android::gpu::ProbeSystem()
                         result.driverVersion = p.driverVersion;
                         result.apiVersion = p.apiVersion;
                         result.deviceName = p.deviceName;
+                        result.caps = vk::caps::Derive(Facts(device, p, features, extensions));
                         found = true;
                         if (known) break;
                     }
@@ -134,6 +194,12 @@ android::gpu::Probe android::gpu::ProbeSystem()
     }
 
     if (destroy) destroy(instance, nullptr);
+    // Logged once per process, by the probe rather than by every caller: this is the
+    // one line a measurement is attributed to (docs/IMPLEMENTATION_PROGRESS.md §9),
+    // and a second instance would only repeat it. A phone without Vulkan logs
+    // nothing here -- the app's own "not detected" is the record there.
+    if (result.ok)
+        LOGI("gpu: %s", vk::caps::Describe(result.caps).c_str());
     // The library stays loaded on purpose: its instance is gone, and unloading a
     // loader the rest of the process may reach for is not worth the risk.
     return result;

@@ -379,16 +379,22 @@ PES17_NATIVE(jstring, nativeDriverDescription)(JNIEnv* env, jobject)
 PES17_NATIVE(jstring, nativeProbeGpu)(JNIEnv* env, jobject)
 {
     const android::gpu::Probe probe = android::gpu::ProbeSystem();
-    char text[512];
+    // Room for the device name and the capability record (gpu/capability.h) beside
+    // the identity lines.
+    char text[1024];
     if (!probe.ok)
     {
         std::snprintf(text, sizeof text, "ok=0\n");
         return FromString(env, text);
     }
+    // `caps=` is the router's input (P3-T01) in the same key=value form the app's
+    // GpuProbe parser already reads; it ignores keys it does not use, so the line
+    // is additive for the Drivers page.
     std::snprintf(text, sizeof text,
-                  "ok=1\nvendor=%04X\ndevice=%04X\ndriver=%u\nversion=%u\napi=%u\nname=%s\n",
+                  "ok=1\nvendor=%04X\ndevice=%04X\ndriver=%u\nversion=%u\napi=%u\nname=%s\ncaps=%s\n",
                   probe.vendorID, probe.deviceID, probe.driverID, probe.driverVersion,
-                  probe.apiVersion, probe.deviceName.c_str());
+                  probe.apiVersion, probe.deviceName.c_str(),
+                  vk::caps::Describe(probe.caps).c_str());
     return FromString(env, text);
 }
 

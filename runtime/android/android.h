@@ -22,6 +22,8 @@
 
 #ifdef PES17_ANDROID
 
+#include "gpu/capability.h"
+
 struct ANativeWindow;
 
 namespace android
@@ -271,6 +273,10 @@ namespace android::gpu
         uint32_t driverVersion = 0;
         uint32_t apiVersion = 0;
         std::string deviceName;
+        // What the device can do, read off the same physical device by the same
+        // enumeration (gpu/capability.h). All zero when nothing was found, which is
+        // what the router treats as "ask nothing of this device".
+        vk::caps::Capabilities caps;
     };
 
     // Opens the system libvulkan.so, creates a throwaway instance, enumerates

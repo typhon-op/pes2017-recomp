@@ -180,6 +180,17 @@ add_executable(frame-pacing-test
 target_include_directories(frame-pacing-test PRIVATE "${PES17_RUNTIME}")
 add_test(NAME frame-pacing COMMAND frame-pacing-test)
 
+# ---- what a GPU's answers mean ----------------------------------------------
+# The capability router's reading of one device's Vulkan answers
+# (runtime/gpu/capability.h): which extensions add up to usable ASTC, which name
+# marks an emulator, and that the record a measurement is attributed to carries
+# every field. Plain C++, so it runs where there is no phone.
+add_executable(capability-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/capability_test.cpp"
+    "${PES17_RUNTIME}/gpu/capability.cpp")
+target_include_directories(capability-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME capability COMMAND capability-test)
+
 # ---- the dynamic scene scale -------------------------------------------------
 # The policy that lowers the match's render scale when its GPU time runs over
 # the frame and when the phone reports heat, and raises it again when there is

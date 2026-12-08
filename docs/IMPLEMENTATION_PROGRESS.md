@@ -2,7 +2,7 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-08 (tfix20: P3-T02 complete)
+Last updated: 2026-12-08 (tfix20: P3-T01 complete)
 Document version: 3
 
 ---
@@ -14,13 +14,13 @@ Document version: 3
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
 | Current phase | P1 — shell skeleton (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
-| Current task | P3-T02 — complete |
-| Next task | **P3-T01** (native capability struct and the one log line), then P3-T03 |
+| Current task | P3-T01 — complete (compile-checked; device parity outstanding) |
+| Next task | **P3-T03** (profile → engine options, `gpu: profile=<id>` log line) |
 | Branch | `tfix20` (from `tfix13` @ `257934d`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
 | Builds | JVM/Gradle only — `:app:testDebugUnitTest` (no NDK / no `ppc/` in this workspace, so no native or APK build) |
-| Tests | 702 unit tests in 66 classes, 0 failures; the engine's host checks build and pass with `g++` (see §4); `tools/fetch_engine.sh` against the pinned container |
+| Tests | 702 unit tests in 66 classes, 0 failures; the engine's host checks build and pass with `g++` (see §4); the changed native translation units compile for `aarch64-linux-android28` with NDK r28c (`-Wall -Wextra`); `tools/fetch_engine.sh` against the pinned container |
 | Release | none |
 
 **Implementation approval status:** **Given** — the owner's 2026-12-08 instruction explicitly authorizes execution of P0–P11, one task at a time, each committed and pushed to `origin/tfix20`.
@@ -47,7 +47,7 @@ Document version: 3
 | P0 Baseline, pin, attribution | T01–T04 | T01 **done**; T02 blocked (native toolchain + `ppc/`); T03 blocked (G95 evidence); T04 blocked (T01–T03) |
 | P1 Shell skeleton | T01–T04 | **all four done** (JVM-validated and built; the shell owns the LAUNCHER filter; device checks outstanding) |
 | P2 Imagem | T01–T03 | **all three done** (T02 built with a host-tested native policy; T03's coverage test green) |
-| P3 Capability router + profile DB | T01–T05 | T02 **done** (matcher, loader, tests, asset packaged); T01 pending (native); T03–T05 pending |
+| P3 Capability router + profile DB | T01–T05 | T01 **done** (compiled, host-tested, device parity outstanding); T02 **done**; T03–T05 pending |
 | P4 GPU/Driver | T01–T03 | pending |
 | P5 Controles hub, editor, left stick, layouts | T01–T05 | pending |
 | P6 Migration | T01–T03 | pending |
@@ -202,6 +202,18 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 | AC status | "All matcher branches covered; unknown GPU → generic" — met: the shipped asset parses, every branch (id, name, vendor, generic) and every failure mode (null, non-JSON, wrong version, no array, broken entry, wrong-typed value) has a test. **Nothing on a device**: no real GPU identity was fed through it yet, and no profile has been shown to change a run (that is P3-T03). |
 | Rollback | Delete the three files (or just the asset): `GpuProfiles.match` returns null and the app is unchanged. No preference and no transport was touched. |
 
+### P3-T01 — Native capability detection — **DONE (compile-checked; device parity outstanding)**
+
+| Field | Value |
+|---|---|
+| Commit | see §11 ("P3-T01"); pushed to `origin/tfix20` |
+| New files | `runtime/gpu/capability.h` (the `Capabilities`/`Facts` structs and the three rules), `runtime/gpu/capability.cpp` (`Software`, `Derive`, `Describe` — no Vulkan header), `tests/capability_test.cpp` (36 checks) |
+| Changed | `runtime/android/gpu_probe.cpp` (reads `vkGetPhysicalDeviceFeatures` and `vkEnumerateDeviceExtensionProperties(device, nullptr, …)`, takes `limits.maxClipDistances` and `android::perf::TotalMemoryMB()`, logs `gpu: …` once per process), `runtime/android/android.h` (`Probe::caps`), `runtime/android/jni.cpp` (`nativeProbeGpu` appends `caps=…`; buffer 512 → 1024), `tests/CMakeLists.txt` (registers `capability-test`). `CMakeLists.txt` needed no edit: both new sources are already covered — `runtime/gpu/*.cpp` and `runtime/android/*.cpp` are globbed into the same target. |
+| The rules | ASTC counts only when **both** `VK_KHR_texture_compression_astc_ldr` and `_hdr` are present (half a path is not a path to convert textures for); BC is `textureCompressionBC`; `wideLines` is a **feature** (`VkPhysicalDeviceFeatures`), not a limit — the first draft put it in `VkPhysicalDeviceLimits`, which does not have the member, and the compiler said so; `maxClipDistances` is a limit; `software` is the device name (`SwiftShader`, `llvmpipe`), matched exactly because a loose fragment could drop a real GPU. |
+| Tests run | `g++ -std=c++20 -Wall -Wextra -I runtime tests/capability_test.cpp runtime/gpu/capability.cpp` → **36 checks, 0 failures**, no warnings. NDK r28c `clang++ --target=aarch64-linux-android28 -std=c++20 -Wall -Wextra -fsyntax-only` over `runtime/android/gpu_probe.cpp`, `runtime/gpu/capability.cpp` and `runtime/android/jni.cpp` → **clean** (no diagnostics). This is a compile check, not a link: a full `libpes17.so` still needs the generated `ppc/` tree (P0-T02). `ctest` was not run (no CMake in this workspace); the test binary was built and run directly. |
+| AC status | "Values match `vulkaninfo`/`nativeProbeGpu` on two devices; no crash without Vulkan" — **unverified**: no device. The code paths that answer "no Vulkan" are the existing ones (`ok=false`, nothing logged) and are unchanged; the added fields are additive and the app's parser ignores unknown keys (checked against `GpuProbe.parse`). |
+| Rollback | Delete the two new sources and the three edits; `Probe::caps` disappears with `android.h`. |
+
 ## 5. Blocked tasks
 
 | Task | Blocked on |
@@ -297,6 +309,27 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 ---
 
 ## 11. Session log
+
+### 2026-12-08 — tfix20: P3-T01
+
+**P3-T01 — one struct that says what the GPU can do.** `vk::caps::Capabilities`
+carries the identity, ASTC (both profiles or none), BC, geometry shader, wide
+lines, clip distances, the memory class and whether the device is a software
+renderer; `runtime/android/gpu_probe.cpp` fills it during the enumeration it
+already does and logs it once as `gpu: vendor=… name=…`. `nativeProbeGpu` gained
+a `caps=…` line, so the app sees the same record the log has.
+
+The rules are plain C++ in `capability.cpp`, which is why they can be checked
+without a driver: 36 checks, 0 failures. The three changed translation units
+compile clean with NDK r28c for `aarch64-linux-android28` — and that check caught
+a real mistake: `wideLines` is a `VkPhysicalDeviceFeatures` bit, not a
+`VkPhysicalDeviceLimits` field.
+
+**Not verified:** that the values match a real phone (no device), and no link:
+the full library still needs the generated `ppc/` tree.
+
+**Next.** P3-T03 (router → engine options), where a matched profile finally
+changes a run.
 
 ### 2026-12-08 — tfix20: P3-T02
 
