@@ -812,106 +812,14 @@ class MainActivity : LocalizedActivity() {
      * whole log, because that is what a bug report needs.
      */
     private fun showLog() {
-        val session = if (nativeReady) safely("") { NativeBridge.nativeLogTail() } else ""
-        val renderer = if (nativeReady) safely("") { NativeBridge.nativeRendererInfo() } else ""
-        showLogText(LogSummary.build(this, renderer, session), 11f)
+        // The log screens moved into LogUi (P1-T04) so the shell shows the same
+        // summary, the same whole log and the same EXPORT REPORT.
+        LogUi.show(this, nativeReady)
     }
 
     /** Everything, as it was, for when the summary is not enough. */
     private fun showWholeLog() {
-        val session = if (nativeReady) safely("") { NativeBridge.nativeLogTail() } else ""
-        showLogText(LogSummary.whole(this, session), 10f)
-    }
-
-    /**
-     * The log dialog: a bounded, scrolling viewer over a note box and the three
-     * actions. Only this chrome is translated -- the lines in the viewer are the
-     * runtime's own, kept exactly as written.
-     *
-     * The viewer has a height of its own rather than growing with its text: an
-     * AlertDialog measures a custom view freely, and a few hundred log lines
-     * used to push the note box and the button row off the screen. The buttons
-     * live in the dialog's own footer, so bounding the scroller is what keeps
-     * CLOSE, THE WHOLE LOG and EXPORT REPORT always reachable.
-     */
-    private fun showLogText(text: String, textSize: Float) {
-        val density = resources.displayMetrics.density
-        val body = TextView(this)
-        body.setPadding(32, 24, 32, 24)
-        body.textSize = textSize
-        body.setTextIsSelectable(true)
-        body.text = text
-        val scroll = ScrollView(this).apply {
-            isFillViewport = false
-            addView(body, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        }
-        val note = EditText(this).apply {
-            hint = getString(R.string.log_note_hint)
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-            minLines = 2
-            maxLines = 3
-            setSingleLine(false)
-        }
-        val column = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, 0, 0, 0)
-            // The viewer takes a fixed share of the window; the note box sits
-            // under it, and both stay above the dialog's own button row.
-            addView(
-                scroll,
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    (resources.displayMetrics.heightPixels * 0.45f).toInt()
-                        .coerceAtLeast((120 * density).toInt()),
-                ),
-            )
-            addView(
-                note,
-                LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                ).apply {
-                    val margin = (12 * density).toInt()
-                    setMargins(margin, (8 * density).toInt(), margin, 0)
-                },
-            )
-        }
-        // CLOSE, THE WHOLE LOG and EXPORT REPORT are the dialog's own actions,
-        // stacked in its content (DialogActions): the stock button bar has no
-        // style here and drew white labels on the white surface.
-        DialogActions.show(
-            this,
-            getString(R.string.view_log),
-            column,
-            listOf(
-                DialogAction(getString(R.string.close), filled = true),
-                DialogAction(getString(R.string.log_everything)) { showWholeLog() },
-                DialogAction(getString(R.string.log_export_report)) {
-                    share(report(note.text.toString(), text))
-                },
-            ),
-        )
-    }
-
-    /**
-     * What EXPORT REPORT sends: the player's note, when there is one, above the
-     * whole log. The log lines themselves are untouched -- a report with a
-     * translated error message would be a report nobody can search for.
-     */
-    private fun report(note: String, summary: String): String {
-        val whole = wholeLog()
-        if (note.isBlank()) return whole
-        return buildString {
-            append(getString(R.string.log_note_label)).append('\n')
-            append(note.trim()).append("\n\n")
-            append(whole.ifBlank { summary })
-        }
-    }
-
-    /** What Share sends: every log and crash file, not the summary. */
-    private fun wholeLog(): String {
-        val session = if (nativeReady) safely("") { NativeBridge.nativeLogTail() } else ""
-        return LogSummary.whole(this, session)
+        LogUi.showWhole(this, nativeReady)
     }
 
     private fun share(text: String) {

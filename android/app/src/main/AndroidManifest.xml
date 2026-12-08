@@ -59,29 +59,32 @@
             android:name="android.game_mode_config"
             android:resource="@xml/game_mode_config" />
 
-        <!-- THE SHELL (P1-T02): the card/tab home screen the later phases fill
-             in. It does not carry the LAUNCHER filter yet. P1-T04 moves that
-             here, once P1-T03 has wired every path the old launcher had, so
-             today it is reachable from the launcher only. -->
+        <!-- THE SHELL (P1-T02, launcher since P1-T04): the card/tab home screen
+             the later phases fill in. It owns the LAUNCHER filter now that P1-T03
+             has wired every path the old launcher had; the old launcher stays
+             installed for one release, reachable from EXTRAS. -->
         <activity
             android:name=".HomeActivity"
-            android:exported="false"
+            android:exported="true"
             android:theme="@style/Theme.PES17.Shell"
             android:screenOrientation="fullUser"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
-            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
-
-        <activity
-            android:name=".MainActivity"
-            android:exported="true"
-            android:screenOrientation="fullUser"
-            android:configChanges="keyboardHidden|uiMode|density"
             tools:ignore="DiscouragedApi,LockedOrientationActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- The launcher this shell replaced (P1-T04). It keeps every path and is
+             still exported so the shell's EXTRAS tab can open it for one
+             release, but it no longer claims the LAUNCHER filter. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="fullUser"
+            android:configChanges="keyboardHidden|uiMode|density"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
 
         <!-- The run lives in its own process. It is ended by killing that
              process, which is the only way to stop a guest that is inside

@@ -14,8 +14,8 @@ Document version: 3
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
 | Current phase | P1 — shell skeleton (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
-| Current task | P1-T03 — complete |
-| Next task | **P1-T04** (launcher parity audit, then move the LAUNCHER filter) |
+| Current task | P1-T04 — complete (P1 finished) |
+| Next task | **P2-T01** (Image screen: preset resolution and picture format) |
 | Branch | `tfix20` (from `tfix13` @ `257934d`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
@@ -45,7 +45,7 @@ Document version: 3
 | Phase | Tasks | State |
 |---|---|---|
 | P0 Baseline, pin, attribution | T01–T04 | T01 **done**; T02 blocked (native toolchain + `ppc/`); T03 blocked (G95 evidence); T04 blocked (T01–T03) |
-| P1 Shell skeleton | T01–T04 | T01, T02, T03 **done** (JVM-validated and built into an apk; device checks outstanding); T04 pending |
+| P1 Shell skeleton | T01–T04 | **all four done** (JVM-validated and built; the shell owns the LAUNCHER filter; device checks outstanding) |
 | P2 Imagem | T01–T03 | pending |
 | P3 Capability router + profile DB | T01–T05 | pending |
 | P4 GPU/Driver | T01–T03 | pending |
@@ -117,6 +117,37 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 | AC status | Every path in the P1-T01 checklist is now reachable from the shell in code, and the apk builds. **Not exercised on a device** (no emulator/hardware here), so cold start, folder pick, auto-detect, auto-launch and the quit guard are unverified at runtime. |
 | Known gap for P1-T04's parity table | The shell has no LOG viewer yet (the old launcher's summary/whole-log export lives in `MainActivity.showLog`); it must be moved to a shared screen before the LAUNCHER filter moves, or recorded explicitly in the parity table. |
 | Rollback | Revert the commit; `MainActivity` returns to its own update code and `HomeActivity` to the P1-T02 skeleton. |
+
+### P1-T04 — Launcher parity audit and retirement — **DONE (built)**
+
+| Field | Value |
+|---|---|
+| Commit | see §11 ("P1-T04"); pushed to `origin/tfix20` |
+| New file | `LogUi.kt` — the log summary, the whole log and EXPORT REPORT, moved out of `MainActivity` verbatim so the shell could show them (this was P1-T03's recorded gap) |
+| Changed | `AndroidManifest.xml` (LAUNCHER filter moved to `.HomeActivity`, `exported=true`; `.MainActivity` keeps every path, stays exported, no filter), `HomeActivity.kt` (+ LOG and OLD LAUNCHER in EXTRAS), `MainActivity.kt` (log delegates to `LogUi`), `activity_home.xml`, `res/values*/strings.xml` (`home_old_launcher` in all 8 languages) |
+| Build evidence | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → BUILD SUCCESSFUL; 674 tests / 0 failures; `aapt2 dump badging` → `launchable-activity: com.pes2017.recomp.HomeActivity`; apk 58,671,745 B with `libpes17.so` = `b67a636a…` |
+| AC status | "Zero missing actions" — met **through the OLD LAUNCHER entry**, not by the shell owning every row yet (see the table). D1 cold boot (the app opening on the shell) builds but is **not run on a device**. |
+| Rollback | Move the `<intent-filter>` back to `.MainActivity` — one edit, no code change. |
+
+#### Parity table (old launcher → shell)
+
+| Old launcher action | In the shell |
+|---|---|
+| KICK OFF | JOGAR card, same rules (`GameLocator`/`PreRunActions`) |
+| SELECT FOLDER (+ access, hash check) | EXTRAS → SELECT FOLDER, same flow |
+| INSTALL | EXTRAS → INSTALL |
+| SETTINGS | EXTRAS → SETTINGS |
+| GRAPHICS DRIVER | EXTRAS → GRAPHICS DRIVER |
+| PATCHES | EXTRAS → PATCHES |
+| LANGUAGE | EXTRAS → LANGUAGE |
+| CHECK UPDATES | EXTRAS → CHECK UPDATES (`UpdateUi`, identical dialog and download) |
+| VIEW LOG | EXTRAS → LOG (`LogUi`, identical). Note: the log **export/share** now lives only in `LogUi`, which has no page of its own yet; P7-T04's diagnostics work must expose it |
+| DARK MODE toggle | only via OLD LAUNCHER. WrapperTheme still honours the stored choice, so the shell is already drawn in both modes; a shell-side toggle is P7 work |
+| QUIT | only via OLD LAUNCHER (system back leaves the shell) |
+| "Kick off straight away" switch | only via OLD LAUNCHER; the shell **honours** the setting (`prefs.autoLaunch` in `refresh()`) |
+| GitHub link | only via OLD LAUNCHER (P7 EXTRAS) |
+| Status/detail text | header + status line in the shell |
+| OLD LAUNCHER | EXTRAS → OLD LAUNCHER (kept one release, as the plan asks) |
 
 ## 5. Blocked tasks
 
@@ -213,6 +244,20 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 ---
 
 ## 11. Session log
+
+### 2026-12-08 — tfix20: P1-T04
+
+**P1-T04 — the shell is the launcher.** The log viewer moved into `LogUi` (the
+gap P1-T03 recorded), the LAUNCHER filter moved to `HomeActivity`, and
+`MainActivity` stays installed and exported with every path intact, opened from
+EXTRAS for one release. `aapt2 dump badging` confirms the new launchable
+activity; 674 tests / 0 failures; apk carries `libpes17.so` = `b67a636a…`.
+
+Parity table recorded above; the four rows that still route through OLD LAUNCHER
+(dark-mode toggle, quit, auto-launch switch, GitHub link) are named rather than
+counted as done, and belong to P6/P7.
+
+**Next.** P2-T01 (Image screen).
 
 ### 2026-12-08 — tfix20: P1-T03
 

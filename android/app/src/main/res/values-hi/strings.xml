@@ -894,4 +894,5 @@
     <string name="home_tab_background">पृष्ठभूमि</string>
     <string name="home_tab_extras">अतिरिक्त</string>
     <string name="home_section_body">यह स्क्रीन बन रही है।</string>
+    <string name="home_old_launcher">पुराना मेन्यू</string>
 </resources>

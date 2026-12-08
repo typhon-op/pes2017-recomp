@@ -1067,4 +1067,5 @@
     <string name="home_tab_extras">EXTRAS</string>
     <!-- Shown in a tab whose screen a later phase has not filled in yet. -->
     <string name="home_section_body">This screen is being built.</string>
+    <string name="home_old_launcher">OLD LAUNCHER</string>
 </resources>

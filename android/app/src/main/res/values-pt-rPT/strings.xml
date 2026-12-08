@@ -894,4 +894,5 @@
     <string name="home_tab_background">FUNDO</string>
     <string name="home_tab_extras">EXTRAS</string>
     <string name="home_section_body">Este ecrã está em construção.</string>
+    <string name="home_old_launcher">MENU ANTIGO</string>
 </resources>

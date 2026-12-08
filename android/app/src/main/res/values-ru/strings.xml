@@ -894,4 +894,5 @@
     <string name="home_tab_background">ФОН</string>
     <string name="home_tab_extras">ДОПОЛНИТЕЛЬНО</string>
     <string name="home_section_body">Этот экран ещё в разработке.</string>
+    <string name="home_old_launcher">СТАРОЕ МЕНЮ</string>
 </resources>

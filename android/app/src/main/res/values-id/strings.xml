@@ -894,4 +894,5 @@
     <string name="home_tab_background">LATAR</string>
     <string name="home_tab_extras">EKSTRA</string>
     <string name="home_section_body">Layar ini sedang dibuat.</string>
+    <string name="home_old_launcher">MENU LAMA</string>
 </resources>

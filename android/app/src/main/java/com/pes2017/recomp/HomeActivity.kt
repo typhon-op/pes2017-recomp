@@ -187,6 +187,13 @@ class HomeActivity : LocalizedActivity() {
         findViewById<Button>(R.id.extras_folder).setOnClickListener {
             selectGameFolder()
         }
+        findViewById<Button>(R.id.extras_log).setOnClickListener {
+            LogUi.show(this, nativeReady)
+        }
+        // The old launcher, kept one tap away for this release (P1-T04).
+        findViewById<Button>(R.id.extras_launcher).setOnClickListener {
+            startActivity(Intent(this, MainActivity::class.java))
+        }
     }
 
     // ---- the header ----------------------------------------------------------
