@@ -53,14 +53,15 @@ object GpuProfiles {
         val heatScale: Boolean? = null,
         val loadScale: Boolean? = null,
         val maxAniso: Int? = null,
-        val crowd: Boolean? = null,
+        /** `PES17_CROWD_LEVEL`: 0 none, 1 half, 2 all. */
+        val crowdLevel: Int? = null,
         val shadows: Boolean? = null,
     ) {
         /** True when the profile changes nothing. */
         val empty: Boolean
             get() = sceneScalePercent == null && multisampling == null && fsr == null &&
                 fpsLimit == null && lowMemory == null && heatScale == null && loadScale == null &&
-                maxAniso == null && crowd == null && shadows == null
+                maxAniso == null && crowdLevel == null && shadows == null
     }
 
     data class Profile(
@@ -158,7 +159,7 @@ object GpuProfiles {
             heatScale = bool(json, "heatScale"),
             loadScale = bool(json, "loadScale"),
             maxAniso = number(json, "maxAniso"),
-            crowd = bool(json, "crowd"),
+            crowdLevel = number(json, "crowdLevel"),
             shadows = bool(json, "shadows"),
         )
     }

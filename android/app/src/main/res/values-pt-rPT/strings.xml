@@ -915,6 +915,7 @@
     <string name="image_shadows_hint">A memória de sombras de vértices e a passagem que a preenche (PES17_NO_SHADOW). O modo de pouca memória também a desliga, mas são duas escolhas separadas: desligar a pouca memória deixa esta como a deixou.</string>
     <string name="image_crowd_heading">Público</string>
     <string name="image_crowd_full">CHEIO</string>
+    <string name="image_crowd_half">METADE</string>
     <string name="image_crowd_none">NENHUM</string>
-    <string name="image_crowd_hint">As bancadas. NENHUM retira o desenho do público (PES17_NO_CROWD) e deixa as bancadas vazias; o jogo continua a animá-lo. O motor tem um único interruptor de público, por isso ainda não há um nível intermédio.</string>
+    <string name="image_crowd_hint">As bancadas. NENHUM retira o desenho do público (PES17_CROWD_LEVEL=0) e deixa-as vazias; METADE desenha um em cada dois (1), pelo que as bancadas parecem mais vazias sem cintilar; CHEIO desenha todos (2). O jogo continua a animar o público que fica.</string>
 </resources>

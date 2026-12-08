@@ -972,7 +972,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
                 heatScale = prefs.heatScale,
                 loadScale = prefs.loadScale,
                 maxAniso = prefs.maxAniso,
-                crowd = prefs.crowd,
+                crowdLevel = prefs.crowdLevel,
                 shadows = prefs.shadows,
             ),
         )
@@ -1005,7 +1005,10 @@ class GameActivity : LocalizedActivity(), NativeListener {
         NativeBridge.nativeSetOption("PES17_COOLER_BIAS", if (prefs.coolerBias) "1" else "")
         NativeBridge.nativeSetOption("PES17_LOAD_SCALE", if (routed.loadScale) "1" else "")
         NativeBridge.nativeSetOption("PES17_HINT", if (prefs.perfHint) "" else "0")
-        NativeBridge.nativeSetOption("PES17_NO_CROWD", if (routed.crowd) "" else "1")
+        // PES17_CROWD_LEVEL (P3-T04): 0 none, 1 half, 2 all. PES17_NO_CROWD is still set for
+        // level 0, so the stands are empty whichever of the two a reader looks at.
+        NativeBridge.nativeSetOption("PES17_CROWD_LEVEL", routed.crowdLevel.toString())
+        NativeBridge.nativeSetOption("PES17_NO_CROWD", if (routed.crowdLevel <= Prefs.NO_CROWD) "1" else "")
         NativeBridge.nativeSetOption("PES17_UPSCALER", if (routed.fsr) "fsr" else "")
         // Mali compatibility (runtime/gpu/vulkan/mali_compat.h): the runtime reads
         // the device's BC and ASTC support once and decides; Off and Auto-on-Adreno

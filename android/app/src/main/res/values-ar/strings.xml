@@ -915,6 +915,7 @@
     <string name="image_shadows_hint">مخزن ظلال الرؤوس والمرحلة التي تملؤه (PES17_NO_SHADOW). وضع الذاكرة المنخفضة يطفئه أيضًا، لكنهما خياران منفصلان: إيقاف الذاكرة المنخفضة يترك هذا كما ضبطته.</string>
     <string name="image_crowd_heading">الجمهور</string>
     <string name="image_crowd_full">كامل</string>
+    <string name="image_crowd_half">نصف</string>
     <string name="image_crowd_none">بلا</string>
-    <string name="image_crowd_hint">المدرجات. «بلا» يلغي رسم الجمهور (PES17_NO_CROWD) ويترك المدرجات فارغة، واللعبة تستمر في تحريكه. للمحرك مفتاح جمهور واحد، لذا لا يوجد مستوى بيني بعد.</string>
+    <string name="image_crowd_hint">المدرجات. «بلا» يلغي رسم الجمهور (PES17_CROWD_LEVEL=0) ويتركها فارغة؛ «نصف» يرسم رسمًا من كل اثنين (1) فتبدو المدرجات أقل ازدحامًا دون وميض؛ «كامل» يرسمها كلها (2). واللعبة تستمر في تحريك الجمهور الباقي.</string>
 </resources>

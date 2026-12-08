@@ -39,7 +39,8 @@ object GpuRouter {
         val heatScale: Boolean,
         val loadScale: Boolean,
         val maxAniso: Int,
-        val crowd: Boolean,
+        /** `PES17_CROWD_LEVEL`: 0 none, 1 half, 2 all (see `Prefs.crowdLevel`). */
+        val crowdLevel: Int,
         val shadows: Boolean,
     )
 
@@ -55,7 +56,7 @@ object GpuRouter {
             heatScale = settings.heatScale ?: stored.heatScale,
             loadScale = settings.loadScale ?: stored.loadScale,
             maxAniso = settings.maxAniso ?: stored.maxAniso,
-            crowd = settings.crowd ?: stored.crowd,
+            crowdLevel = settings.crowdLevel ?: stored.crowdLevel,
             shadows = settings.shadows ?: stored.shadows,
         )
     }
@@ -74,7 +75,7 @@ object GpuRouter {
             "gpu: profile=%s unverified=%d scene=%d msaa=%d fsr=%d fps=%d lowMemory=%d heat=%d load=%d aniso=%d crowd=%d shadows=%d",
             id, unverified, values.sceneScalePercent, bit(values.multisampling), bit(values.fsr),
             values.fpsLimit, bit(values.lowMemory), bit(values.heatScale), bit(values.loadScale),
-            values.maxAniso, bit(values.crowd), bit(values.shadows),
+            values.maxAniso, values.crowdLevel, bit(values.shadows),
         )
     }
 

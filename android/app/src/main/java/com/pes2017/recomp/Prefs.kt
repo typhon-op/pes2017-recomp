@@ -151,12 +151,28 @@ class Prefs(context: Context) {
         set(value) = store.edit().putBoolean(KEY_PERF_HINT, value).apply()
 
     /**
-     * The stadium crowd (off: PES17_NO_CROWD=1). Off drops its draws, which saves the
-     * renderer and the GPU their work and leaves the stands empty. On by default.
+     * The stadium crowd (PES17_CROWD_LEVEL): 0 draws none of it, 1 draws half, 2 draws
+     * all of it. Dropping its draws saves the renderer and the GPU their work; half of
+     * them is the stand-by for a phone that cannot afford the whole crowd and should
+     * not have to lose every spectator.
+     *
+     * A value stored by a build that only had the on/off switch is read from that
+     * switch's key rather than defaulted, so an upgrade keeps the player's answer.
      */
+    var crowdLevel: Int
+        get() = store.getInt(KEY_CROWD_LEVEL, if (store.getBoolean(KEY_CROWD, true)) ALL_CROWD else NO_CROWD)
+            .coerceIn(NO_CROWD, ALL_CROWD)
+        set(value) = store.edit()
+            // The old key is written too: an older build reads it, so a downgrade still
+            // finds a crowd state instead of its default.
+            .putBoolean(KEY_CROWD, value > NO_CROWD)
+            .putInt(KEY_CROWD_LEVEL, value.coerceIn(NO_CROWD, ALL_CROWD))
+            .apply()
+
+    /** Whether any of the crowd is drawn: the on/off view of [crowdLevel]. */
     var crowd: Boolean
-        get() = store.getBoolean(KEY_CROWD, true)
-        set(value) = store.edit().putBoolean(KEY_CROWD, value).apply()
+        get() = crowdLevel > NO_CROWD
+        set(value) { crowdLevel = if (value) ALL_CROWD else NO_CROWD }
 
     /**
      * The title's vertex shadow buffer (PES17_NO_SHADOW, sent when this is off). It is
@@ -1015,6 +1031,11 @@ class Prefs(context: Context) {
         private const val KEY_LOAD_SCALE = "loadScale"
         private const val KEY_PERF_HINT = "perfHint"
         private const val KEY_CROWD = "crowd"
+        private const val KEY_CROWD_LEVEL = "crowdLevel"
+        /** PES17_CROWD_LEVEL's three values. */
+        const val NO_CROWD = 0
+        const val HALF_CROWD = 1
+        const val ALL_CROWD = 2
         private const val KEY_SHADOWS = "shadows"
         private const val KEY_COOLER_BIAS = "coolerBias"
         private const val KEY_FSR_SHARP = "fsrSharpness"

@@ -23,7 +23,7 @@
         "heatScale": true,
         "loadScale": false,
         "maxAniso": 4,
-        "crowd": true,
+        "crowdLevel": 2,
         "shadows": true
       }
     },
@@ -42,7 +42,7 @@
         "heatScale": true,
         "loadScale": false,
         "maxAniso": 4,
-        "crowd": true
+        "crowdLevel": 2
       }
     },
     {
@@ -60,7 +60,7 @@
         "heatScale": true,
         "loadScale": true,
         "maxAniso": 2,
-        "crowd": true
+        "crowdLevel": 2
       }
     },
     {
@@ -78,7 +78,7 @@
         "heatScale": true,
         "loadScale": true,
         "maxAniso": 1,
-        "crowd": false,
+        "crowdLevel": 0,
         "shadows": false
       }
     },
@@ -96,7 +96,7 @@
         "heatScale": true,
         "loadScale": true,
         "maxAniso": 4,
-        "crowd": true
+        "crowdLevel": 2
       }
     },
     {

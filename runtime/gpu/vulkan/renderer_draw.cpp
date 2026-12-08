@@ -42,14 +42,43 @@ namespace vk::renderer::detail
     // that lights them. Only the composite's prefix was ever written down, so all four are
     // matched on their high bits.
     static bool g_crowdFlipped = false;
+
+    // PES17_CROWD_LEVEL (P3-T04): 0 draws none of the crowd, 1 draws half of it, 2
+    // draws all of it. Read once, like every other switch. Level 0 is the same answer
+    // PES17_NO_CROWD gives, so either one empties the stands; absent, nonsense or 2
+    // is today's behaviour, which is why the default is 2 rather than "off".
+    int CrowdLevel()
+    {
+        static const int level = [] {
+            const uint64_t asked = env::Number("PES17_CROWD_LEVEL", 2);
+            return int(asked > 2 ? 2 : asked);
+        }();
+        return level;
+    }
+
+    // The crowd's draws seen so far in this frame, reset with the frame
+    // (FlipCrowdEvery), so the half-drawn level drops the same draws every frame: a
+    // sparser crowd rather than a flickering one.
+    uint32_t g_crowdDrawsThisFrame = 0;
+
     bool CrowdOff()
     {
         static const bool base = env::Flag("PES17_NO_CROWD");
-        return base != g_crowdFlipped;
+        return base != g_crowdFlipped || CrowdLevel() == 0;
     }
+
+    // Every other crowd draw at level 1; nothing at level 2. Counted over the crowd's
+    // own draws, so it halves the crowd and leaves every other draw in the frame alone.
+    bool CrowdSkipped()
+    {
+        if (CrowdLevel() >= 2) return false;
+        return (g_crowdDrawsThisFrame++ & 1u) != 0;
+    }
+
     void FlipCrowdEvery()
     {
         static const uint64_t every = env::Number("PES17_CROWD_ALTERNATE", 0);
+        g_crowdDrawsThisFrame = 0;
         if (every && g.frames && g.frames % every == 0) g_crowdFlipped = !g_crowdFlipped;
     }
 
@@ -753,7 +782,7 @@ void vk::renderer::Draw(const gpu::RegisterFile& r, const DrawCall& call)
     }
     // No crowd (PES17_NO_CROWD, Settings > Performance): its draws are dropped before they cost
     // the recorder or the GPU anything. The title still animates it.
-    if (CrowdOff() && IsCrowdShader(call.pixelHash)) { Skip("crowd off"); return; }
+    if (IsCrowdShader(call.pixelHash) && (CrowdOff() || CrowdSkipped())) { Skip("crowd level"); return; }
     // Bisecting a frame (files/skip_ps: pixel shader hashes, one a line).
     for (uint64_t hash : g_skipPixelShaders)
         if (hash == call.pixelHash) { Skip("skip_ps"); return; }

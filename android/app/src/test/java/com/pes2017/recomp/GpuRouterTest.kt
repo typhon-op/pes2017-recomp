@@ -20,7 +20,7 @@ class GpuRouterTest {
         heatScale = false,
         loadScale = false,
         maxAniso = 4,
-        crowd = true,
+        crowdLevel = 2,
         shadows = true,
     )
 
@@ -65,7 +65,7 @@ class GpuRouterTest {
                 "heatScale" to true,
                 "loadScale" to true,
                 "maxAniso" to 2,
-                "crowd" to false,
+                "crowdLevel" to 0,
                 "shadows" to false,
             ),
             stored,
@@ -74,7 +74,7 @@ class GpuRouterTest {
             GpuRouter.Values(
                 sceneScalePercent = 50, multisampling = false, fsr = true, fpsLimit = 30,
                 lowMemory = true, heatScale = true, loadScale = true, maxAniso = 2,
-                crowd = false, shadows = false,
+                crowdLevel = 0, shadows = false,
             ),
             routed,
         )

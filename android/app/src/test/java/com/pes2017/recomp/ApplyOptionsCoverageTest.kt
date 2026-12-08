@@ -46,7 +46,7 @@ class ApplyOptionsCoverageTest {
         "frameGeneration" to "PES17_FRAMEGEN",
         "shadows" to "PES17_NO_SHADOW",
         "lowMemory" to "PES17_NO_SHADOW",
-        "crowd" to "PES17_NO_CROWD",
+        "crowdLevel" to "PES17_CROWD_LEVEL",
         "multisampling" to "PES17_NO_MSAA",
         "maxAniso" to "PES17_MAX_ANISO",
         "maliCompat" to "PES17_MALI_COMPAT",

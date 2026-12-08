@@ -129,7 +129,7 @@ class GpuProfileMatchTest {
         assertEquals(30, partial.settings.fpsLimit!!)
         assertEquals(true, partial.settings.fsr!!)
         assertNull("a field the profile does not state", partial.settings.sceneScalePercent)
-        assertNull(partial.settings.crowd)
+        assertNull(partial.settings.crowdLevel)
         assertNull(partial.settings.shadows)
         assertFalse("it does state something", partial.settings.empty)
     }
@@ -138,11 +138,11 @@ class GpuProfileMatchTest {
     fun aSettingsValueOfTheWrongTypeIsIgnoredRatherThanThrown() {
         val text = document(
             generic,
-            """{"id":"typo","settings":{"fpsLimit":"thirty","crowd":"yes","maxAniso":2}}""",
+            """{"id":"typo","settings":{"fpsLimit":"thirty","crowdLevel":"half","maxAniso":2}}""",
         )
         val typo = GpuProfiles.parse(text)!!.first { it.id == "typo" }
         assertNull("a string where a number was meant", typo.settings.fpsLimit)
-        assertNull("a string where a boolean was meant", typo.settings.crowd)
+        assertNull("crowdLevel given a string", typo.settings.crowdLevel)
         assertEquals("the readable field still loads", 2, typo.settings.maxAniso!!)
     }
 

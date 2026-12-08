@@ -26,7 +26,7 @@ import kotlin.math.roundToInt
  *   "Cooler"           -> Prefs.coolerBias        (PES17_COOLER_BIAS)
  *   30 / 60            -> Prefs.fpsLimit          (PES17_FPS_LIMIT)
  *   shadows            -> Prefs.shadows           (PES17_NO_SHADOW)
- *   crowd              -> Prefs.crowd             (PES17_NO_CROWD)
+ *   crowd              -> Prefs.crowdLevel        (PES17_CROWD_LEVEL, 0/1/2)
  *   the slider         -> Prefs.renderScale       (PES17_SCALE)
  *
  * [ImageOptions] is what the page can and cannot offer: 120 FPS, a standalone
@@ -57,8 +57,12 @@ class ImageSettingsActivity : LocalizedActivity() {
         listOf(R.id.image_fps_30, R.id.image_fps_60).map { findViewById(it) }
     }
 
+    /** The three crowd levels in the order the buttons are drawn (P3-T04). */
+    private val crowdLevels = intArrayOf(Prefs.ALL_CROWD, Prefs.HALF_CROWD, Prefs.NO_CROWD)
+
     private val crowdButtons: List<Button> by lazy {
-        listOf(R.id.image_crowd_full, R.id.image_crowd_none).map { findViewById(it) }
+        listOf(R.id.image_crowd_full, R.id.image_crowd_half, R.id.image_crowd_none)
+            .map { findViewById(it) }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -130,8 +134,12 @@ class ImageSettingsActivity : LocalizedActivity() {
 
         // ---- shadows and crowd -----------------------------------------------
         bindSwitch(R.id.image_shadows, prefs.shadows) { prefs.shadows = it }
-        crowdButtons[0].setOnClickListener { prefs.crowd = true; updateSummary() }
-        crowdButtons[1].setOnClickListener { prefs.crowd = false; updateSummary() }
+        crowdButtons.forEachIndexed { index, button ->
+            button.setOnClickListener {
+                prefs.crowdLevel = crowdLevels[index]
+                updateSummary()
+            }
+        }
 
         // The steps the runtime accepts, not an arbitrary 0..100 range.
         scaleBar.max = GraphicsOptions.INTERNAL_SCALE.size - 1
@@ -204,8 +212,9 @@ class ImageSettingsActivity : LocalizedActivity() {
             button.isSelected = prefs.fpsLimit == ImageOptions.FRAME_RATES[index]
         }
 
-        crowdButtons[0].isSelected = prefs.crowd
-        crowdButtons[1].isSelected = !prefs.crowd
+        crowdButtons.forEachIndexed { index, button ->
+            button.isSelected = prefs.crowdLevel == crowdLevels[index]
+        }
     }
 
     /**

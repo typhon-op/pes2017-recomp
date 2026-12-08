@@ -915,6 +915,7 @@
     <string name="image_shadows_hint">Penyangga bayangan verteks dan tahap yang mengisinya (PES17_NO_SHADOW). Mode memori rendah juga mematikannya, tetapi keduanya pilihan terpisah: mematikan memori rendah membiarkan ini sesuai pilihan Anda.</string>
     <string name="image_crowd_heading">Penonton</string>
     <string name="image_crowd_full">PENUH</string>
+    <string name="image_crowd_half">SEPARUH</string>
     <string name="image_crowd_none">TANPA</string>
-    <string name="image_crowd_hint">Tribun. TANPA menghapus gambar penonton (PES17_NO_CROWD) dan membiarkan tribun kosong; gim tetap menganimasikannya. Runtime hanya punya satu sakelar penonton, jadi belum ada tingkat di antaranya.</string>
+    <string name="image_crowd_hint">Tribun. TANPA menghapus gambar penonton (PES17_CROWD_LEVEL=0) dan membiarkannya kosong; SEPARUH menggambar satu dari dua gambar penonton (1), jadi tribun tampak lebih renggang tanpa berkedip; PENUH menggambar semuanya (2). Gim tetap menganimasikan penonton yang tersisa.</string>
 </resources>

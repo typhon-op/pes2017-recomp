@@ -1088,6 +1088,7 @@
     <string name="image_shadows_hint">The vertex shadow buffer and the pass that fills it (PES17_NO_SHADOW). Low-memory mode turns this off as well, but the two are separate choices, so turning low-memory off leaves this one where you put it.</string>
     <string name="image_crowd_heading">Crowd</string>
     <string name="image_crowd_full">FULL</string>
+    <string name="image_crowd_half">HALF</string>
     <string name="image_crowd_none">NONE</string>
-    <string name="image_crowd_hint">The stands. NONE drops the crowd&#8217;s drawing (PES17_NO_CROWD) and leaves them empty; the game still animates them. The runtime has one crowd switch, so there is no half-drawn level yet.</string>
+    <string name="image_crowd_hint">The stands. NONE drops the crowd&#8217;s drawing (PES17_CROWD_LEVEL=0) and leaves them empty; HALF draws every other crowd draw (1), so the stands look sparser rather than flickering; FULL draws all of them (2). The game still animates the crowd it keeps.</string>
 </resources>

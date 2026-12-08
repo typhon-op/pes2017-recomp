@@ -280,7 +280,7 @@
             android:layout_height="wrap_content"
             android:text="@string/image_shadows_hint" />
 
-        <!-- Crowd: full or none, because PES17_NO_CROWD is one switch. -->
+        <!-- Crowd: none, half or all (PES17_CROWD_LEVEL, P3-T04). -->
         <TextView
             style="@style/SectionHeading"
             android:layout_width="match_parent"
@@ -296,6 +296,12 @@
                 android:id="@+id/image_crowd_full"
                 style="@style/TabEntry"
                 android:text="@string/image_crowd_full"
+                android:textColor="?attr/pesText" />
+
+            <Button
+                android:id="@+id/image_crowd_half"
+                style="@style/TabEntry"
+                android:text="@string/image_crowd_half"
                 android:textColor="?attr/pesText" />
 
             <Button

@@ -915,6 +915,7 @@
     <string name="image_shadows_hint">Le tampon d’ombres de sommets et la passe qui le remplit (PES17_NO_SHADOW). Le mode faible mémoire l’éteint aussi, mais ce sont deux réglages distincts : désactiver faible mémoire laisse celui-ci tel que vous l’avez mis.</string>
     <string name="image_crowd_heading">Public</string>
     <string name="image_crowd_full">PLEIN</string>
+    <string name="image_crowd_half">MOITIÉ</string>
     <string name="image_crowd_none">AUCUN</string>
-    <string name="image_crowd_hint">Les tribunes. AUCUN supprime le dessin du public (PES17_NO_CROWD) et laisse les tribunes vides ; le jeu continue de l’animer. Le moteur n’a qu’un interrupteur de public : il n’y a pas encore de niveau intermédiaire.</string>
+    <string name="image_crowd_hint">Les tribunes. AUCUN supprime le dessin du public (PES17_CROWD_LEVEL=0) et laisse les tribunes vides ; MOITIÉ dessine un dessin sur deux (1), si bien que les tribunes paraissent plus clairsemées sans scintiller ; PLEIN les dessine tous (2). Le jeu continue d’animer le public restant.</string>
 </resources>

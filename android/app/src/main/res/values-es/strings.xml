@@ -915,6 +915,7 @@
     <string name="image_shadows_hint">El búfer de sombras de vértices y el paso que lo llena (PES17_NO_SHADOW). El modo de poca memoria también lo apaga, pero son dos ajustes distintos: al desactivar poca memoria este se queda como lo dejaste.</string>
     <string name="image_crowd_heading">Público</string>
     <string name="image_crowd_full">LLENO</string>
+    <string name="image_crowd_half">MITAD</string>
     <string name="image_crowd_none">NADIE</string>
-    <string name="image_crowd_hint">Las gradas. NADIE elimina el dibujo del público (PES17_NO_CROWD) y las deja vacías; el juego sigue animándolo. El motor tiene un solo interruptor de público, así que todavía no hay un nivel intermedio.</string>
+    <string name="image_crowd_hint">Las gradas. NADIE elimina el dibujo del público (PES17_CROWD_LEVEL=0) y las deja vacías; MITAD dibuja uno de cada dos (1), así que las gradas se ven más vacías sin parpadear; LLENO los dibuja todos (2). El juego sigue animando al público que se queda.</string>
 </resources>

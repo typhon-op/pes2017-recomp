@@ -915,6 +915,7 @@
     <string name="image_shadows_hint">वर्टेक्स शैडो बफ़र और उसे भरने वाला पास (PES17_NO_SHADOW)। कम-मेमोरी मोड भी इसे बंद करता है, पर दोनों अलग विकल्प हैं: कम-मेमोरी बंद करने पर यह वैसा ही रहता है जैसा आपने रखा था।</string>
     <string name="image_crowd_heading">दर्शक</string>
     <string name="image_crowd_full">पूरे</string>
+    <string name="image_crowd_half">आधे</string>
     <string name="image_crowd_none">कोई नहीं</string>
-    <string name="image_crowd_hint">स्टैंड। «कोई नहीं» दर्शकों का चित्रण हटा देता है (PES17_NO_CROWD) और स्टैंड खाली रह जाते हैं; गेम उन्हें फिर भी एनिमेट करता है। रनटाइम में दर्शकों के लिए एक ही स्विच है, इसलिए बीच का स्तर अभी नहीं है।</string>
+    <string name="image_crowd_hint">स्टैंड। «कोई नहीं» दर्शकों का चित्रण हटा देता है (PES17_CROWD_LEVEL=0) और स्टैंड खाली रह जाते हैं; «आधे» हर दूसरा दर्शक चित्र बनाता है (1), इसलिए स्टैंड टिमटिमाए बिना कम भरे दिखते हैं; «पूरे» सब बनाते हैं (2)। गेम बचे दर्शकों को फिर भी एनिमेट करता है।</string>
 </resources>

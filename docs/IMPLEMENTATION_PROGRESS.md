@@ -2,7 +2,7 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-08 (tfix20: P3-T03 complete)
+Last updated: 2026-12-08 (tfix20: P3-T04 complete)
 Document version: 3
 
 ---
@@ -14,8 +14,8 @@ Document version: 3
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
 | Current phase | P1 — shell skeleton (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
-| Current task | P3-T03 — complete |
-| Next task | **P3-T04** (new native options: `PES17_CROWD_LEVEL`, `PES17_FXAA`, `PES17_CAS`, `PES17_COOLER_BIAS` wiring) |
+| Current task | P3-T04 — complete for the two options that have a real path; FXAA and CAS deliberately not added (see §4) |
+| Next task | **P3-T05** (overrides, economy mode, reset to automatic) |
 | Branch | `tfix20` (from `tfix13` @ `257934d`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
@@ -47,7 +47,7 @@ Document version: 3
 | P0 Baseline, pin, attribution | T01–T04 | T01 **done**; T02 blocked (native toolchain + `ppc/`); T03 blocked (G95 evidence); T04 blocked (T01–T03) |
 | P1 Shell skeleton | T01–T04 | **all four done** (JVM-validated and built; the shell owns the LAUNCHER filter; device checks outstanding) |
 | P2 Imagem | T01–T03 | **all three done** (T02 built with a host-tested native policy; T03's coverage test green) |
-| P3 Capability router + profile DB | T01–T05 | T01 **done** (compiled, host-tested, device parity outstanding); T02 **done**; T03 **done** (routed values + log line, no device); T04–T05 pending |
+| P3 Capability router + profile DB | T01–T05 | T01 **done**; T02 **done**; T03 **done**; T04 **done for `PES17_CROWD_LEVEL` and `PES17_COOLER_BIAS`** (FXAA/CAS not added, reasons recorded); T05 pending |
 | P4 GPU/Driver | T01–T03 | pending |
 | P5 Controles hub, editor, left stick, layouts | T01–T05 | pending |
 | P6 Migration | T01–T03 | pending |
@@ -226,6 +226,20 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 | AC status | "With DB present, the log shows the profile and the resulting values; with DB absent, behaviour equals today" — the second half is a unit test (`noProfileLeavesEveryStoredValueAlone`); the first half is implemented and compiled but **the log line has not been read on a device**, and no profile has been shown to change a run (that needs a phone: P9). |
 | Rollback | Delete `GpuRouter.kt` and revert the `applyOptions` call sites; the preferences were never written by the router, so no data needs undoing. |
 
+### P3-T04 — New native options — **DONE for crowd level and cooler bias; FXAA and CAS not added**
+
+| Field | Value |
+|---|---|
+| Commit | see §11 ("P3-T04"); pushed to `origin/tfix20` |
+| `PES17_CROWD_LEVEL` (0/1/2) | `runtime/gpu/vulkan/renderer_draw.cpp`: `CrowdLevel()` (read once, clamped to 2, default 2); level 0 makes `CrowdOff()` true so either switch empties the stands; level 1 drops every second crowd draw, counted per frame (`g_crowdDrawsThisFrame`, reset in `FlipCrowdEvery`) so the same spectators are missing every frame instead of the crowd flickering. The draw site is now one test — `IsCrowdShader(hash) && (CrowdOff() || CrowdSkipped())`. |
+| App side | `Prefs.crowdLevel` (0/1/2) replaces the on/off `crowd` flag, reading the old `crowd` key on upgrade and writing both keys so a downgrade still finds a crowd state; `crowd` stays as a derived on/off view. `GpuProfiles.Settings.crowdLevel` (the asset's `crowd` booleans became `crowdLevel`), `GpuRouter.Values.crowdLevel`, `PES17_CROWD_LEVEL` in `applyOptions()` (with `PES17_NO_CROWD` still set for level 0), the IMAGE page's crowd row is now FULL / HALF / NONE, and the hint in all eight languages says what the levels do. |
+| `PES17_COOLER_BIAS` | Already implemented in P2-T02 (`dynamic_scale.h SetCooler`, read in `renderer.cpp`, host-tested); nothing further was needed here. |
+| `PES17_FXAA` — **not added** | A new full-screen pass needs a shader, a render pass, a pipeline and a place in the presenter chain, and **none of it can be exercised here**: `renderer_draw.cpp` — the file any crowd or pass change touches — does not even compile without the generated `ppc/` tree (`kernel/kernel.h` includes `../../ppc/ppc_recomp_shared.h`), so there is no build and no GPU to see a frame. The plan itself names "FXAA pass breaking the presenter chain" as the risk; shipping that unverified would be a guess, so it is left for the device phase (P9). |
+| `PES17_CAS` — **not added** | U6 is resolved: there is no standalone CAS in the runtime (RCAS samples EASU's output inside FSR 1, `upscaler.cpp`). Adding one would be new GPU work with no way to verify it, for a label nobody asked for once the truth was known. |
+| Tests run | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**; **708 tests in 67 result classes, 0 failures** (the existing router/profile/coverage tests were updated to the new field). apk 58,771,193 B (`7c680afd…`) with `libpes17.so` = `b67a636a…`; tracked container restored. The native edit was **not compiled**: see the FXAA row for why. |
+| AC status | "Each option changes output/behaviour on device; unset = today's behaviour" — unset is 2 and 0-change for settings, which the code states; **no device accepted it**. `PES17_CROWD_LEVEL=1` visibly thinning the stands is unverified. |
+| Rollback | Delete `CrowdLevel`/`CrowdSkipped` and restore the old one-line crowd test; Kotlin side: `crowdLevel` defaults to 2, and the old `crowd` key is still written. |
+
 ## 5. Blocked tasks
 
 | Task | Blocked on |
@@ -321,6 +335,24 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 ---
 
 ## 11. Session log
+
+### 2026-12-08 — tfix20: P3-T04
+
+**P3-T04 — the crowd gets a level; FXAA and CAS are refused with reasons.**
+`PES17_CROWD_LEVEL` (0/1/2) drops every crowd draw, every second one, or
+none; the half level counts per frame so it thins the stands instead of making
+them flicker. The IMAGE row is now FULL / HALF / NONE, backed by
+`Prefs.crowdLevel` with the old `crowd` key read on upgrade and written on save.
+`PES17_COOLER_BIAS` was already done in P2-T02.
+
+FXAA is not added: `renderer_draw.cpp` cannot even be compiled here without the
+generated `ppc/` tree, and a new render pass that has never drawn a frame is a
+guess. CAS is not added because there is no standalone CAS to switch on (U6).
+
+**Evidence.** 708 tests / 0 failures, 67 classes; apk built with the pinned
+engine. The native change is reviewed, not compiled — recorded as such.
+
+**Next.** P3-T05 (per-field overrides, economy mode, reset to automatic).
 
 ### 2026-12-08 — tfix20: P3-T03
 
