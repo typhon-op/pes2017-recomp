@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The eight languages the app ships (res/values-ar, -fr, -es, -ru, -pt-rPT,
-  -hi, -id).
+  The nine languages the app ships (res/values-ar, -fr, -es, -it, -ru,
+  -pt-rPT, -hi, -id).
 
   Android 13 and later do not take an app's word for what it speaks: the
   framework keeps the chosen language per app and checks it against this list.
@@ -17,6 +17,7 @@
     <locale android:name="ar" />
     <locale android:name="fr" />
     <locale android:name="es" />
+    <locale android:name="it" />
     <locale android:name="ru" />
     <locale android:name="pt-PT" />
     <locale android:name="hi" />

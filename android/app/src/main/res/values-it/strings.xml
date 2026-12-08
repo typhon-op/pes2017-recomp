@@ -1,0 +1,1136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- app_name is set in build.gradle.kts. -->
+    <string name="check_updates">CONTROLLA AGGIORNAMENTI</string>
+    <string name="quit_launcher">ESCI</string>
+    <!-- The launcher's Dark Mode entry: the label carries the state. -->
+    <string name="dark_mode_on">Modalità scura \u00b7 attiva</string>
+    <string name="dark_mode_off">Modalità scura \u00b7 disattivata</string>
+    <string name="up_to_date">Questa è la versione pubblicata più recente (%1$s).</string>
+
+    <!-- launcher -->
+    <string name="graphics_driver">Driver grafico</string>
+    <string name="settings">Impostazioni</string>
+    <string name="view_log">Log</string>
+    <string name="close">Chiudi</string>
+    <string name="cancel">Annulla</string>
+    <string name="reset">Ripristina</string>
+    <string name="qg_menu">Grafica e prestazioni</string>
+    <string name="qg_title">Grafica e prestazioni</string>
+    <string name="qg_preset">Preset</string>
+    <string name="qg_scene">Risoluzione della scena</string>
+    <string name="qg_scale">Risoluzione interna</string>
+    <string name="qg_fps">Limite di fotogrammi</string>
+    <string name="qg_scale_value">%1$s</string>
+    <string name="qg_scale_value_applied">%1$s → %2$s</string>
+    <string name="qg_scale_value_confirmed">%1$s — Applicato</string>
+    <string name="qg_scale_value_unavailable">%1$s richiesto — scala applicata non disponibile</string>
+    <string name="qg_scene_value">%1$d%%</string>
+    <string name="qg_fps_value">%1$d FPS</string>
+    <string name="qg_msaa">Antialiasing (MSAA)</string>
+    <string name="qg_fsr">Upscaler FSR</string>
+    <string name="qg_heat">Riduci l’immagine quando il telefono si scalda</string>
+    <string name="qg_crowd">Pubblico</string>
+    <string name="qg_lowmem">Modalità memoria ridotta (senza buffer d’ombra)</string>
+    <string name="qg_apply">Applica e riavvia</string>
+    <string name="qg_note">Le impostazioni dell’immagine e del ritmo dei fotogrammi si leggono all’avvio di una partita, quindi applicarle riavvia il gioco (circa come avviarlo). Anche le modifiche al ritmo valgono da sole dalla partita successiva. I salvataggi sono conservati.</string>
+    <string name="done">Fatto</string>
+    <string name="share">Condividi</string>
+    <string name="status_library_missing">Impossibile caricare il runtime:\n%1$s</string>
+    <string name="footer">%1$s     ●     Driver: %2$s     ●     Build %3$s, %4$s     ●     PORT NON UFFICIALE PER FAN. NON AFFILIATO A KONAMI. USA UNA TUA COPIA.     ●     tyohon Lhoucine</string>
+
+    <!-- installing -->
+    <string name="choose_source">Esplora la memoria del telefono</string>
+    <string name="allow_all_files">Consenti l’accesso a tutti i file</string>
+    <string name="runtime_preparing">Preparazione del runtime…</string>
+    <string name="runtime_did_not_start">Il runtime non si è avviato.</string>
+    <string name="begin_install">Installa</string>
+    <string name="no_source">Nessuna scelta fatta.</string>
+    <string name="chosen">Installazione da:\n%1$s</string>
+    <string name="installing">%1$s  (%2$d%%)</string>
+    <string name="install_done">I file di gioco sono installati.</string>
+    <string name="install_failed">L’installazione non è terminata:\n%1$s</string>
+    <string name="install_language_hint">Scegli la lingua per questa installazione e per tutte le schermate successive. La scelta resta memorizzata quando i file di gioco sono installati.</string>
+    <string name="install_complete_title">INSTALLAZIONE COMPLETA</string>
+    <string name="install_complete_hint">I file di gioco sono installati. Avvia la partita, oppure chiudi questa finestra e torna al menu.</string>
+    <string name="install_cancelled">Annullato. Ciò che è stato copiato resta, quindi riavviando si riprende da lì.</string>
+    <string name="install_not_recognised">il gioco copiato non è stato riconosciuto</string>
+    <string name="install_running_warning">L’installazione è ancora in corso. Uscire ora la interrompe; si può riprendere più tardi.</string>
+    <string name="no_space">Spazio libero insufficiente: %1$s liberi, servono circa 7 GB.</string>
+
+    <string name="unknown_reason">nessun motivo indicato</string>
+    <string name="last_crash">L’app si è chiusa l’ultima volta</string>
+    <string name="log_empty">Il log è ancora vuoto.</string>
+
+    <!-- the log screen is a summary; the log itself is a button away -->
+    <string name="log_none">Nessun errore o avviso in questa esecuzione.</string>
+    <string name="log_counts">%1$d errori, %2$d avvisi</string>
+    <string name="log_where">Dove è arrivato:</string>
+    <string name="log_stopped">L’ultima esecuzione si è fermata:</string>
+    <string name="log_more">e altri %1$d, contati ma non mostrati</string>
+    <string name="log_everything">Il log completo</string>
+    <string name="log_export_report">Esporta il rapporto</string>
+    <string name="log_note_hint">Cosa è andato storto? (facoltativo)</string>
+    <string name="log_note_label">Cosa è andato storto:</string>
+    <string name="log_share_note">La condivisione invia il log completo, non questo riepilogo.</string>
+
+    <!-- bringing a file in through the system picker -->
+    <string name="pick_with_files">Scegli con l’app File</string>
+    <string name="import_file">Importa</string>
+    <string name="copying_file">Copia di %1$s (%2$d%%)</string>
+    <string name="import_explained">L’app File consegna un documento, non un percorso, quindi il file viene prima copiato dentro questa app: %1$s ora, e altri 7 GB circa per il gioco installato. Lo spazio libero è %2$s.\n\nSe lo spazio è poco, usa «Esplora la memoria del telefono»: legge il file dove si trova.</string>
+    <string name="import_explained_unknown">L’app File consegna un documento, non un percorso, quindi il file viene prima copiato dentro questa app. Un’immagine disco pesa diversi gigabyte e il gioco installato ne vuole altri 7 GB circa.\n\nSe lo spazio è poco, usa «Esplora la memoria del telefono»: legge il file dove si trova.</string>
+    <string name="copying">Copia in corso: %1$s</string>
+
+    <!-- the file browser -->
+    <string name="up_one">..  (su di un livello)</string>
+
+    <!-- the driver screen -->
+    <string name="driver_hint">Un driver Vulkan personalizzato può essere più rapido di quello del telefono e a volte disegna male ciò che sbaglia. Importa lo zip del driver così come è stato scaricato: viene scompattato nella memoria dell’app. Si può usare solo la sezione che corrisponde alla GPU di questo telefono.</string>
+    <string name="import_driver">Importa un driver (.zip)</string>
+    <string name="driver_system">Il driver del telefono</string>
+    <string name="driver_in_use">In uso: %1$s</string>
+    <string name="driver_imported">Importato %1$s.</string>
+    <string name="driver_bad_zip">Questo archivio non sembra un driver: non contiene un meta.json che nomini la libreria al suo interno.</string>
+    <string name="driver_not_arm64">Questo driver non è per questo telefono (serve arm64).</string>
+    <string name="download_driver">Scarica un driver</string>
+    <string name="driver_source_recommended">Consigliato per questa GPU (Turnip, K11MCH1 / StevenMXZ)</string>
+    <string name="driver_source_purple">MrPurple Turnip (unificato, Android 11+)</string>
+    <string name="driver_downloading">Download del driver…</string>
+    <string name="driver_none_for_gpu">Nessun driver scaricabile per la GPU di questo telefono: ne hanno uno solo Adreno 6xx, 7xx e 8xx.</string>
+    <string name="driver_download_failed">Il download non è riuscito. Controlla la connessione e riprova.</string>
+    <string name="driver_downloaded">Scaricato %1$s e impostato come driver.</string>
+    <string name="driver_remove">Rimuovi</string>
+    <string name="driver_section_adreno">Adreno</string>
+    <string name="driver_section_mali">Mali</string>
+    <string name="driver_section_unavailable">Non disponibile su questo dispositivo: la sua GPU è %1$s.</string>
+    <string name="driver_vendor_unknown">Produttore della GPU non rilevato. I pacchetti importati vengono comunque controllati con la famiglia giusta.</string>
+    <string name="driver_vendor_unknown_short">sconosciuto</string>
+    <string name="driver_system_active">In uso il driver del telefono.</string>
+    <string name="driver_mali_stock">Driver stock di sistema</string>
+    <string name="driver_mali_stock_hint">Il driver Mali del telefono. La scelta sicura, sempre disponibile.</string>
+    <string name="driver_mali_stock_active">In uso il driver Mali stock del telefono.</string>
+    <string name="driver_bundled_tag">Incluso · </string>
+    <string name="driver_bundled_note">incluso %1$s %2$s</string>
+    <string name="driver_mali_no_manifest">In questa build non è configurato alcun download verificato di un driver Mali. Importa invece un pacchetto .adpkg.zip.</string>
+    <string name="driver_download_short">Scarica</string>
+    <string name="driver_import_short">Importa</string>
+    <string name="driver_not_android">Quel pacchetto non è un driver Android (è una build per emulatore o desktop).</string>
+    <string name="driver_glibc">Quel driver è una build glibc/desktop, non Android.</string>
+    <string name="driver_wrong_vendor">Quel pacchetto è per un altro produttore di GPU.</string>
+    <string name="driver_unsupported_gpu">Questo driver non indica la GPU di questo telefono tra quelle supportate.</string>
+    <string name="driver_legacy_gpu">Questo driver non supporta le vecchie GPU Mali-T7xx/T8xx (Midgard).</string>
+    <string name="driver_status_fallback">Ultimo avvio: %1$s non è riuscito (%2$s). È stato usato il driver di sistema.</string>
+    <string name="driver_mali_node_note">Il controllo preliminare di /dev/mali0 non ha potuto leggere il nodo (spesso Android lo nasconde alle app). Il driver viene comunque verificato dopo il caricamento; se non riesce ad avviare Vulkan, il driver di sistema viene ripristinato da solo.</string>
+    <string name="driver_removed">Rimosso.</string>
+    <string name="driver_api">Vulkan %1$s, per Android API %2$d e successive</string>
+    <string name="section_storage">Memoria</string>
+    <string name="storage_computing">Misurazione…</string>
+    <string name="back">◀  Indietro</string>
+    <string name="saves_files">Salvataggi</string>
+    <string name="section_saves">Dati di salvataggio</string>
+    <string name="saves_summary">%1$d pacchetti di salvataggio in %2$s: %3$s</string>
+    <string name="saves_none">Nessun salvataggio ancora in %1$s.</string>
+    <string name="backup_saves">Esegui il backup dei salvataggi…</string>
+    <string name="restore_saves">Ripristina i salvataggi…</string>
+    <string name="saves_backup_hint">Master League, Diventa un mito, dati modificati e impostazioni, tutto in uno zip che puoi tenere dove vuoi (Download, Drive). Una copia viene anche presa da sola a ogni avvio dal launcher; si tengono le ultime 5. Il ripristino conserva i salvataggi attuali come saves.before-restore-… accanto a loro.</string>
+    <string name="restore_from_file">Da un file di backup…</string>
+    <string name="restore_auto_entry">Automatico: %1$s</string>
+    <string name="restore_confirm_title">Sostituire i salvataggi?</string>
+    <string name="restore_confirm">I salvataggi ora presenti sul telefono vengono messi da parte (non cancellati) e al loro posto vanno quelli del backup.</string>
+    <string name="restore">Ripristina</string>
+    <string name="backup_done">%1$d file salvati nel backup.</string>
+    <string name="restore_done">%1$d file ripristinati.</string>
+    <string name="backup_failed">Il backup non è riuscito: %1$s</string>
+    <string name="restore_failed">Il ripristino non è riuscito: %1$s</string>
+    <string name="restore_game_running">Chiudi prima il gioco: i suoi salvataggi non si possono sostituire mentre è in esecuzione.</string>
+    <string name="storage_line">%1$s: %2$s</string>
+    <string name="clear_shaders">Svuota la cache degli shader</string>
+    <string name="clear_logs">Svuota i log</string>
+    <string name="shaders_cleared">Cache degli shader svuotata. Gli shader si ricompilano mentre giochi.</string>
+    <string name="logs_cleared">Log svuotati.</string>
+
+    <!-- split-screen (a physical controller means a second player) -->
+
+    <!-- shader prewarming -->
+
+    <!-- network play -->
+
+    <!-- self-update -->
+    <string name="update_title">Aggiornamento disponibile: %1$s</string>
+    <string name="update_message">Questa installazione è %1$s. La versione pubblicata è %2$s.\n\nApri la pagina della versione e installa l’APK sopra questa: nessuna disinstallazione, nessun dato perso.</string>
+    <string name="build_label">%1$s (build %2$d)</string>
+    <string name="update_check_none">Non è stata ancora pubblicata alcuna versione.</string>
+    <string name="update_check_offline">Impossibile controllare gli aggiornamenti: nessuna connessione a Internet.</string>
+    <string name="update_check_failed">Impossibile controllare gli aggiornamenti: %1$s.</string>
+    <string name="update_check_rate_limited">Impossibile controllare gli aggiornamenti: GitHub sta limitando questa rete. Riprova più tardi.</string>
+    <string name="update_download">Scarica e installa</string>
+    <!-- The download manager's own notification, which is outside the app's
+         windows and so needs its own two strings. -->
+    <string name="update_download_name">Aggiornamento di PES 2017</string>
+    <string name="update_download_description">Download dell’APK</string>
+    <string name="update_downloading">Download dell’aggiornamento…</string>
+    <string name="update_failed">Il download non è riuscito. Apri invece la pagina della versione.</string>
+    <string name="open_page">Pagina della versione</string>
+    <string name="skip_version">Salta questa versione</string>
+
+    <!-- in the game -->
+    <string name="menu">Menu</string>
+    <string name="paused">In pausa</string>
+    <string name="resume">Continua</string>
+    <string name="edit_controls">Modifica i comandi</string>
+    <string name="edit_controls_short">Modifica</string>
+
+    <!-- Left stick customizations (LeftStickFeel). Default is the stick this
+         build shipped with; the other presets are new numbers. -->
+    <string name="left_stick_menu">Personalizzazione dello stick sinistro</string>
+    <string name="left_stick_title">Stick sinistro</string>
+    <string name="left_stick_profile">Profilo: %1$s</string>
+    <string name="left_stick_presets_hint">Un preset scrive tutte e cinque le impostazioni in una volta. Modificarne una dopo rende il profilo Personalizzato.</string>
+    <string name="preset_default">Predefinito (stick attuale)</string>
+    <string name="preset_balanced">Bilanciato</string>
+    <string name="preset_tight">Dribbling stretto</string>
+    <string name="preset_quick">Scatto rapido</string>
+    <string name="left_stick_preset_row">%1$s\n%2$s</string>
+    <string name="left_stick_values">zona morta %1$d%% · sensibilità %2$d%% · %3$s · levigatura %4$s · scatto %5$d%%</string>
+    <string name="left_stick_preview">Anteprima</string>
+    <string name="left_stick_preview_hint">Apre lo stick della dimensione con cui il pad lo disegna, su una pagina fissa dove nulla scorre, così ogni direzione si può provare prima di una partita. Nulla su quella pagina preme qualcosa nel gioco.</string>
+    <string name="left_stick_preview_open">Anteprima</string>
+    <string name="left_stick_preview_page_hint">Questo è lo stick del pad della partita, della dimensione che gli dà il tuo layout. Trascinalo in tutte e otto le direzioni e rilascialo per vederlo tornare al centro. La percentuale e lo stato cammina/corri sono esattamente ciò che riceverebbe la partita; questa pagina non invia mai input al gioco.</string>
+    <string name="left_stick_preview_readout">Uscita %1$d%% · %2$s</string>
+    <string name="left_stick_preview_run">corri</string>
+    <string name="left_stick_preview_walk">cammina</string>
+    <string name="left_stick_preview_thresholds">Anello di scatto %1$d%% acceso · %2$d%% spento (RB)</string>
+    <string name="left_stick_preview_profile">%1$s · zona morta %2$d%% · sensibilità %3$d%% · %4$s · scatto %5$d%%</string>
+    <string name="left_stick_preview_back">Torna alle impostazioni</string>
+    <string name="left_stick_preview_size">Dimensione: %1$d dp di diametro, la stessa sede che disegna il pad della partita</string>
+    <string name="left_stick_state_idle">fermo</string>
+    <string name="left_stick_state_walk">cammina</string>
+    <string name="left_stick_state_run">corri / scatto (RB)</string>
+    <string name="left_stick_feel">Sensazione dello stick</string>
+    <string name="left_stick_deadzone">Zona morta interna: %1$d%%</string>
+    <string name="left_stick_deadzone_hint">Un pollice fermo dentro questo cerchio non invia nulla. Il resto della corsa viene riscalato in modo continuo dal bordo fino al passo pieno.</string>
+    <string name="left_stick_sensitivity">Sensibilità: %1$d%%</string>
+    <string name="left_stick_sensitivity_hint">Quanta corsa del pollice serve per il passo pieno. Sopra 100% ci si arriva prima; sotto 100% serve più corsa.</string>
+    <string name="left_stick_curve">Curva di risposta</string>
+    <string name="curve_linear">Lineare</string>
+    <string name="curve_soft">Dribbling morbido</string>
+    <string name="curve_snappy">Pronta</string>
+    <string name="left_stick_curve_hint">Lineare è la mappatura originale. Dribbling morbido è più fine al centro per il controllo ravvicinato; Pronta risponde prima a una spinta piccola.</string>
+    <string name="left_stick_smoothing">Levigatura dell’angolo</string>
+    <string name="smoothing_off">Spenta</string>
+    <string name="smoothing_low">Bassa</string>
+    <string name="smoothing_medium">Media</string>
+    <string name="left_stick_smoothing_hint">Attenua un picco di direzione di un fotogramma su un’inversione brusca. Il passo non viene mai levigato, quindi lo stick continua a rispondere.</string>
+    <string name="left_stick_sprint">Anello di scatto: %1$d%%</string>
+    <string name="left_stick_sprint_hint">Solo in modalità PARTITA: oltre questo anello si corre, e la corsa si stacca qualche punto prima. La modalità MENU non scatta mai.</string>
+    <string name="left_stick_reset">Ripristina il predefinito</string>
+    <string name="left_stick_reset_hint">Il predefinito è lo stick con cui è stata pubblicata questa build, non Bilanciato: nessuna zona morta, nessuna curva, nessuna levigatura, scatto al 92%.</string>
+    <string name="hide_touch_controls">Nascondi i comandi su schermo</string>
+    <string name="show_touch_controls">Mostra i comandi su schermo</string>
+    <string name="disable_gamepad">Ignora i controller fisici</string>
+    <string name="enable_gamepad">Usa i controller fisici</string>
+    <string name="quit">Esci</string>
+    <string name="quit_explained">Il gioco termina ora. Tutto ciò che il gioco non ha salvato va perso.</string>
+    <string name="cannot_start">Il gioco non è partito</string>
+    <string name="error_library">La libreria del runtime non si è caricata:\n%1$s</string>
+    <string name="error_not_installed">I file di gioco non sono installati. Installali prima dal launcher.</string>
+    <string name="error_start">Il runtime non è partito. I dettagli sono nel log.</string>
+
+    <!-- the run's own notification, which is there so the process is not the
+         first thing the system reclaims (GameService.kt) -->
+    <string name="run_channel">Una partita è in corso</string>
+    <string name="run_working">In esecuzione. Uscire dall’app non termina il gioco.</string>
+
+    <!-- editing the pad -->
+    <string name="edit_pick_one">Tocca un comando per prenderlo. Trascina per spostarlo, pizzica per ridimensionarlo.</string>
+    <string name="edit_selected">%1$s — trascina per spostare, pizzica per ridimensionare</string>
+    <string name="edit_hint">I comandi nascosti qui sono mostrati in trasparenza, così si possono riaccendere.</string>
+    <string name="size">Dimensione</string>
+    <string name="opacity">Opacità</string>
+    <string name="shown">Acceso/Spento</string>
+    <string name="toggle">Resta premuto</string>
+    <string name="snap">Aggancia</string>
+    <string name="reset_one">Ripristina questo</string>
+    <string name="reset_all">Ripristina tutto</string>
+    <string name="reset_all_explained">Ogni comando torna dove era, della dimensione originale.</string>
+
+    <!-- identity -->
+    <string name="wordmark">PES17 Ricompilato per Android</string>
+    <string name="wordmark_year">2017</string>
+    <string name="disclaimer">PORT NON UFFICIALE PER FAN. NON AFFILIATO A KONAMI. USA UNA TUA COPIA.</string>
+    <string name="detail_default_title">MENU PRINCIPALE</string>
+    <string name="detail_default_text">Scegli una voce: i suoi dettagli compaiono qui, e sceglierla agisce subito.</string>
+
+    <string name="version_tag">%1$s \u00b7 build %2$d \u00b7 EUROPA</string>
+    <string name="install_and_play">INSTALLA E GIOCA</string>
+
+    <!-- main menu entries -->
+    <string name="play">FISCHIO D’INIZIO</string>
+    <string name="entry_select_folder">SCEGLI LA CARTELLA DI GIOCO</string>
+    <string name="entry_install">INSTALLA DA IMMAGINE DISCO</string>
+    <string name="entry_settings">IMPOSTAZIONI</string>
+    <string name="github_link">GitHub · typhon-op/pes2017-recomp</string>
+    <string name="github_link_failed">Nessuna app può aprire il collegamento al repository.</string>
+    <string name="direct_launch">Avvia subito una partita all’apertura dell’app</string>
+    <string name="direct_launch_on">Aprire l’app avvia una partita</string>
+    <string name="direct_launch_off">Aprire l’app ti lascia su questo menu</string>
+    <string name="select_folder_hint">L’app cerca prima il gioco da sola su questo telefono. Se non lo trova, indicale la cartella che contiene i file di PES 2017 (default.xex e gli archivi .cpk). Se Android non ha ancora permesso all’app di leggere quella parte della memoria, lo chiede prima.</string>
+    <string name="settings_hint">Immagine, prestazioni, comandi e file di gioco per questo port.</string>
+    <string name="install_game">Installa i file di gioco</string>
+    <string name="install_hint">Indica un’immagine disco (.iso) della tua copia di PES 2017, oppure la cartella in cui sono stati estratti i suoi file (default.xex e gli archivi .cpk). Solo i file che servono al gioco vengono copiati nella memoria dell’app; servono circa 7 GB liberi.</string>
+    <string name="status_not_installed">Nessuna cartella di gioco scelta.\n\nQuesta app non contiene dati di gioco. Scegli la cartella con la tua copia di PES 2017, oppure installa da un’immagine disco.</string>
+    <string name="status_ready">Partita pronta.\nCartella di gioco: %1$s</string>
+    <string name="status_ready_auto">Partita pronta. I file di gioco sono stati trovati su questo telefono:\n%1$s</string>
+    <string name="status_folder_missing">La cartella di gioco scelta non c’è più o non è leggibile:\n%1$s\n\nSceglila di nuovo.</string>
+    <string name="status_needs_access">La cartella di gioco è impostata, ma Android non ha dato all’app il permesso di leggerla:\n%1$s</string>
+
+    <!-- What the launcher says about a disc image or folder it found by itself,
+         and the button that picks between several of them. The kind (a folder,
+         an ISO) is a word of its own, so it can be translated: an Arabic screen
+         must not read "folder" in English. -->
+    <string name="source_found">Gioco trovato (%1$s):\n%2$s\n%3$s</string>
+    <string name="source_more">Trovate altre %1$d sorgenti.</string>
+    <string name="source_plays_here">Si gioca da questa cartella, senza copiare nulla.</string>
+    <string name="source_ready_setup">Pronta per l’installazione con un tocco.</string>
+    <string name="source_kind_folder">cartella</string>
+    <string name="source_kind_iso">ISO</string>
+    <string name="choose_game_source">Scegli la sorgente del gioco (%1$d)</string>
+    <string name="choose_another_source">Scegli un’altra sorgente</string>
+
+    <!-- choosing the game folder -->
+    <string name="pick_folder">Copia una cartella di gioco estratta (nessun permesso richiesto)</string>
+    <string name="folder_title">Cartella di gioco</string>
+    <string name="folder_no_xex">Quella cartella non contiene default.xex. Scegli la cartella che contiene default.xex e i file .cpk.</string>
+    <string name="folder_found_inside">Gioco trovato un livello sotto:\n%1$s</string>
+    <string name="folder_wrong_game">Questo default.xex non è l’eseguibile di PES 2017 (Europa) da cui è stata ricompilata questa app. Potrebbe non funzionare.</string>
+    <string name="folder_use_anyway">Usa comunque</string>
+    <string name="folder_use_here">Usa questa cartella</string>
+    <string name="folder_set">Il gioco verrà eseguito da:\n%1$s\n\nSalvataggi e cache sono tenuti nella cartella superiore.</string>
+    <string name="folder_unreadable_path">Android consegna questa cartella come documento, non come percorso, quindi il gioco non può essere eseguito da dove si trova.</string>
+    <string name="folder_import_explained">Copiare %1$s di file di gioco (default.xex, gli archivi .cpk) nell’app? Lo spazio libero è %2$s.</string>
+    <string name="access_title">Serve l’accesso alla memoria</string>
+    <string name="access_explained">Il gioco legge i suoi file per percorso, e Android permette a un’app di farlo fuori dalla propria cartella solo se consenti «Accesso a tutti i file». Consentilo nella schermata successiva e poi torna qui: la cartella scelta è memorizzata.\n\nOppure copia i file nell’app: non serve alcun permesso ma lo spazio viene usato due volte.</string>
+    <string name="allow_storage">Consenti l’accesso alla memoria</string>
+    <string name="copy_instead">Copia nell’app</string>
+    <string name="storage_granted">Accesso alla memoria: consentito</string>
+    <string name="storage_not_granted">Accesso alla memoria: non consentito (serve per giocare da una cartella fuori dall’app)</string>
+    <string name="storage_explained">Android permette a un’app di leggere file fuori dalla propria cartella solo se lo consenti. Senza questo permesso, metti l’immagine disco in Android/data/%1$s/files e sceglila da lì.</string>
+    <string name="use_this_folder">Usa questa cartella</string>
+
+    <!-- settings tabs and sections -->
+    <string name="tab_graphics">GRAFICA E PRESTAZIONI</string>
+    <string name="tab_performance">PRESTAZIONI</string>
+    <string name="tab_controls">COMANDI E AUDIO</string>
+    <string name="tab_advanced">AVANZATE</string>
+    <string name="tab_files">FILE DI GIOCO</string>
+    <string name="section_preset">Preset di qualità</string>
+    <string name="section_display">Schermo</string>
+    <string name="section_image_quality">Qualità dell’immagine</string>
+    <string name="section_frame_rate">Fotogrammi al secondo</string>
+    <string name="section_frame_pacing">Ritmo dei fotogrammi</string>
+    <string name="section_thermal">Calore e batteria</string>
+    <string name="section_rendering">Rendering</string>
+    <string name="section_memory">Memoria e caricamento</string>
+    <string name="section_experiments">Esperimenti (per cercare bug)</string>
+    <string name="experiments_hint">Per telefoni con un difetto d’immagine, come un lampo nero o giocatori neri. Cambia una voce alla volta, riavvia il gioco, gioca una partita e cattura (CATTURA) ciò che hai visto. Rimetti a posto la voce se non aiuta. Vale dall’avvio successivo.</string>
+    <string name="arena_hint">Dimensione in MB dell’arena dei fotogrammi. I telefoni con molta memoria ne usano una grande per impostazione predefinita; una più piccola è quella usata dai telefoni che si vedono bene.</string>
+    <string name="arena_auto">Automatica</string>
+    <string name="exp_legacy">Percorso di rendering classico</string>
+    <string name="exp_legacy_hint">Disegna con render pass e stato precalcolato, come fanno i telefoni più vecchi, invece che con il rendering dinamico.</string>
+    <string name="exp_no_table">Salta la passata della tabella colori</string>
+    <string name="exp_no_table_hint">Mostra il fotogramma senza la tabella colori del gioco.</string>
+    <string name="exp_bc_hw">Decodifica hardware delle texture su Adreno</string>
+    <string name="exp_bc_hw_hint">Lascia che sia la GPU a decodificare le texture BC invece della CPU. Spento per impostazione predefinita su Qualcomm per un vecchio sfarfallio.</string>
+    <string name="exp_dynamic_depth">Stato di profondità per disegno su Adreno</string>
+    <string name="exp_dynamic_depth_hint">Imposta profondità, stencil e culling a ogni disegno invece di precalcolarli nelle pipeline (su Qualcomm il predefinito è precalcolato).</string>
+    <string name="section_testing">Prova</string>
+    <string name="section_developer">Sviluppatore</string>
+    <string name="developer_tools">Strumenti per sviluppatori</string>
+    <string name="developer_tools_hint">Mostra durante una partita gli strumenti solo per il debug: il pulsante CATTURA, il pulsante REG MACRO accanto a Menu, la riproduzione delle macro nel menu di pausa, la scheda di dettaglio e la console dell’HUD, e le opzioni di prova qui sotto. Lascia spento per giocare.</string>
+    <string name="section_hud">HUD delle prestazioni</string>
+    <string name="hud_off">Spento</string>
+    <string name="hud_minimal">Minimo</string>
+    <string name="hud_normal">Normale</string>
+    <string name="hud_complete">Completo</string>
+    <string name="hud_level_hint">Il dato nell’angolo in alto a sinistra di una partita. Minimo: fotogrammi al secondo. Normale: aggiunge tempo per fotogramma e temperatura. Completo: aggiunge CPU, memoria e texture su una seconda riga. Anche in partita: pausa e scegli «HUD delle prestazioni».</string>
+    <string name="hud_menu">HUD delle prestazioni</string>
+    <string name="button_style">Etichette dei pulsanti</string>
+    <string name="button_style_playstation">PlayStation (\u2715 \u25CB \u25A1 \u25B3)</string>
+    <string name="button_style_xbox">Xbox (A B X Y)</string>
+    <string name="arrange_controls">Disponi i comandi su schermo</string>
+    <string name="arrange_controls_hint">Trascina un comando per spostarlo, pizzicalo o usa il cursore della dimensione per ridimensionarlo, e nascondi quelli che non usi. Un comando lasciato su un altro gli fa posto. Anche in partita: pausa e scegli «Modifica i comandi».</string>
+    <string name="arrange_hint">Tocca un comando per prenderlo</string>
+    <string name="advanced_warning">Per sperimentare e risolvere problemi. I valori predefiniti vanno bene per la maggior parte dei telefoni; le schede Grafica e Prestazioni coprono le modifiche abituali.</string>
+    <string name="settings_help_strip">Ogni modifica è conservata appena la fai e vale dall’avvio della partita successiva. Premi Indietro per tornare al menu.</string>
+    <string name="preset_label">Preset: %1$s</string>
+    <string name="preset_low">Basso</string>
+    <string name="preset_medium">Medio</string>
+    <string name="preset_high">Alto</string>
+    <string name="preset_custom">Personalizzato</string>
+    <string name="preset_detected">Questo telefono sembra un %1$s (%2$s; %3$s, %4$d core veloci a %5$d MHz, %6$.1f GB). Un preset imposta la qualità del rendering, le regole su calore e carico della GPU, il multisampling, FSR, il limite di fotogrammi e la modalità memoria ridotta; se ne cambi una dopo, il preset diventa Personalizzato.</string>
+    <string name="preset_gpu_unknown">GPU sconosciuta</string>
+    <string name="section_sound">Audio</string>
+    <string name="section_controls">Comandi</string>
+    <string name="section_files">File di gioco</string>
+    <string name="resolution">Risoluzione dello schermo: %1$d%%</string>
+    <string name="resolution_hint">Quanti pixel vengono disegnati sullo schermo, come quota dello stesso. Lo schermo ingrandisce il risultato. PES disegna a 1280\u00d7720 fissi, quindi questo baratta soprattutto nitidezza con batteria.</string>
+    <string name="render_scale">Scala di rendering interna: %1$s</string>
+    <string name="render_scale_applied">Scala di rendering interna: %1$s (questa esecuzione disegna %2$s)</string>
+    <string name="render_scale_confirmed">Scala di rendering interna: %1$s — applicata</string>
+    <string name="render_scale_unavailable">Scala di rendering interna: %1$s richiesta — scala applicata non disponibile</string>
+    <string name="render_scale_hint">Disegna la partita da metà dei 1280\u00d7720 della console fino al triplo, a passi di un quarto (PES17_SCALE). Sotto 100% la scena è disegnata più piccola e allargata allo schermo; sopra 100% è disegnata più grande e ridotta. Entrambe chiedono GPU o memoria; lascia 100% se il telefono non ha bisogno dell’immagine più leggera o spazio per quella più nitida.</string>
+    <string name="msaa">Bordi lisci (multisampling)</string>
+    <string name="msaa_hint">Evita che le linee sottili del campo si spezzino in trattini. Costa poco sulla maggior parte dei telefoni; spegnilo se la partita scatta.</string>
+    <string name="prefer_60">Blocca lo schermo a 60 Hz</string>
+    <string name="prefer_60_hint">Il fotogramma della console è un fotogramma a 60 Hz. Bloccare evita ritmi irregolari e risparmia batteria su schermi a 90/120 Hz.</string>
+    <string name="scene_scale">Qualità di rendering della partita: %1$d%%</string>
+    <string name="ball_scale">Dimensione del pallone: %1$d%%</string>
+    <string name="ball_scale_hint">Disegna il pallone della partita più grande di questa quota, per seguirlo meglio su uno schermo piccolo (PES17_BALL_SCALE). 100% è la dimensione originale.</string>
+    <string name="scene_scale_hint">Quanto grande viene disegnata la scena 3D prima di essere allargata al fotogramma (PES17_SCENE_SCALE). 75% è il valore predefinito: circa il 44% di pixel in meno per un’immagine che la maggior parte dei giocatori non distingue. Vai a 100% su un telefono potente.</string>
+    <string name="heat_scale">Riduci la qualità quando fa caldo</string>
+    <string name="heat_scale_hint">La qualità di rendering della partita qui sopra diventa il massimo a cui l’immagine viene disegnata. Quando Android segnala che il telefono si scalda (moderato, grave, critico) l’immagine viene abbassata, fino al 50%, prima che la GPU venga limitata, e rialzata quando si raffredda (PES17_HEAT_SCALE). I passi restano fermi qualche secondo; uno si vede come una scena ridisegnata per un istante.</string>
+    <string name="quality_needs_1x">Solo a scala interna 1x e sotto: sopra 1x il moltiplicatore fissa la dimensione disegnata della scena, quindi questa voce è disabilitata.</string>
+    <string name="qg_only_1x">Solo a 1x</string>
+    <string name="load_scale">Riduci la qualità quando la GPU è in ritardo</string>
+    <string name="load_scale_hint">Abbassa l’immagine quando le passate di rendering richiedono troppo tempo per il fotogramma e la rialza quando c’è spazio (PES17_LOAD_SCALE). Vede solo il tempo delle passate GPU, che sullo Snapdragon 865 non era ciò che rallentava una partita lenta, quindi lì agisce raramente. Sperimentale.</string>
+    <string name="perf_hint">Suggerimento di prestazioni di sistema</string>
+    <string name="perf_hint_hint">Dice ad Android quanto è durato ogni fotogramma, così può alzare o abbassare la frequenza di CPU e GPU (PES17_HINT). Non fa nulla su un telefono che lo rifiuta, come lo Snapdragon 865 su Android 13; spegnilo se un telefono si scalda di più con questa voce.</string>
+    <string name="crowd">Pubblico dello stadio</string>
+    <string name="crowd_hint">Spento lascia vuote le tribune e risparmia al renderer e alla GPU il disegno del pubblico, il che tiene il telefono un po’ più fresco in partita. Il gioco lo anima comunque. Vale dal prossimo avvio del gioco.</string>
+    <string name="fsr">Ingrandimento più nitido (FSR)</string>
+    <string name="black_guard">Protezione dal fotogramma nero (sperimentale)</string>
+    <string name="black_guard_hint">Per i telefoni in cui l’immagine lampeggia in nero ogni terzo fotogramma: un fotogramma nero isolato viene sostituito da quello precedente. Rilegge ogni fotogramma, quindi costa velocità. Vale dal prossimo avvio del gioco.</string>
+    <string name="fsr_hint">Usa una passata di ingrandimento e nitidezza AMD FSR invece di un semplice allargamento. Costa qualche fotogramma su un telefono caldo.</string>
+    <string name="frame_gen">Generazione dei fotogrammi (da 30 a 60)</string>
+    <string name="frame_gen_hint">Il gioco disegna 30 fotogrammi al secondo e un fotogramma creato tra ogni coppia riempie i vuoti, così lo schermo a 60 Hz resta fluido con circa metà del lavoro e del calore. I movimenti rapidi possono apparire morbidi. Mentre è acceso imposta il limite a 30 FPS.</string>
+    <string name="fsr_sharp">Nitidezza: %1$.1f</string>
+    <string name="widescreen">Schermo largo (riempi lo schermo)</string>
+    <string name="widescreen_hint">Allarga le camere del gioco alla forma del telefono e riempie tutto lo schermo invece di mostrare barre nere ai lati (PES17_ASPECT). I menu e la barra del punteggio vengono allungati di lato. Vale dal prossimo avvio.</string>
+    <string name="stretch_to_screen">Allarga allo schermo</string>
+    <string name="stretch_to_screen_hint">Riempi tutto lo schermo su tablet e telefoni di forma diversa da 16:9 allargando l’immagine finita. Il gioco mantiene il rendering 16:9, le sue camere e il suo gameplay; cambia solo come viene mostrato l’ultimo fotogramma, e i comandi su schermo restano esattamente dove sono. Spento conserva le barre nere che mantengono la forma dell’immagine.</string>
+    <string name="fps_limit">Limite di fotogrammi: %1$d FPS</string>
+    <string name="fps_limit_off">Limite di fotogrammi: spento (60 FPS)</string>
+    <string name="match_refresh">Adatta lo schermo al limite di fotogrammi</string>
+    <string name="match_refresh_hint">Chiede allo schermo la frequenza con cui la partita è cadenzata: un limite di 30 FPS su una modalità a 30 Hz è un tick di schermo per fotogramma, così il telefono smette di mostrare ogni fotogramma due volte e l’immagine arriva un po’ prima. I telefoni senza una tale modalità tengono quella in uso. Ignorato con la generazione dei fotogrammi attiva, che richiede 60 Hz.</string>
+    <string name="frame_pacing_mode">Modalità di ritmo dei fotogrammi</string>
+    <string name="pacing_auto">Automatica</string>
+    <string name="pacing_smooth">Fluida (ogni limite)</string>
+    <string name="pacing_compatibility">Compatibilità (originale)</string>
+    <string name="frame_pacing_hint">Automatica sceglie il meglio che questo telefono supporta. A ogni limite sotto 60 — 30, 35, 40, 45, 50 o 55 — ogni fotogramma è programmato da un orologio di fotogrammi esatto sul confine di aggiornamento misurato dello schermo: temporizzazione del display (VK_GOOGLE_display_timing) dove il driver la offre, altrimenti un cadenzatore agganciato alla fase dello schermo misurata sui fotogrammi presentati. I limiti che non dividono esattamente il pannello alternano gli intervalli di aggiornamento adiacenti invece di scivolare. Compatibilità riporta la presentazione originale. Vale dall’avvio della partita successiva; un cambio di ritmo non modifica mai il preset di qualità né le sue impostazioni.</string>
+    <string name="frame_pacing_refresh">Preferenza di aggiornamento dello schermo</string>
+    <string name="pacing_refresh_system">Predefinita di sistema</string>
+    <string name="pacing_refresh_prefer60">Preferisci 60 Hz per una partita a 30 FPS</string>
+    <string name="frame_pacing_refresh_hint">Riguarda solo una partita a 30 FPS. La predefinita di sistema mantiene le scelte qui sopra: adatta lo schermo al limite di fotogrammi, oppure il blocco a 60 Hz. Preferisci 60 Hz tiene i 30 FPS su ogni secondo aggiornamento di uno schermo a 60 Hz, che è ciò su cui la temporizzazione del display programma. Disattivato con la generazione dei fotogrammi attiva, che richiede 60 Hz.</string>
+    <string name="aniso">Nitidezza delle texture (anisotropa): %1$dx</string>
+    <string name="aniso_label_short">Nitidezza delle texture (anisotropa)</string>
+    <string name="aniso_value">%1$dx</string>
+    <string name="aniso_hint">Quanto filtro possono usare le texture del gioco di striscio, dove il campo corre verso l’orizzonte (PES17_MAX_ANISO). Android lo limita già a 4x; 2x o 1x costa meno su un telefono che perde fotogrammi nelle inquadrature larghe, 8x o 16x è più nitido su uno che ha spazio.</string>
+    <string name="fps_limit_hint">Toglie la partita dal ritmo a 60 Hz e la limita a questo numero di fotogrammi al secondo (PES17_FPS_LIMIT). Più basso è più fresco e più duraturo. Ogni valore è cadenzato sullo schermo: 30, 40 e 50 dividono esattamente le frequenze comuni, e 35, 45 e 55 alternano gli intervalli di aggiornamento adiacenti invece di scivolare.</string>
+    <string name="low_memory">Modalità memoria ridotta</string>
+    <string name="low_memory_hint">Salta il grande buffer d’ombra dei vertici (PES17_NO_SHADOW). Usala su telefoni con 6 GB o meno, o se la partita viene chiusa in background.</string>
+    <string name="texture_budget_auto">Memoria delle texture: scelta per questo telefono</string>
+    <string name="texture_budget">Memoria delle texture: %1$d MB</string>
+    <string name="texture_hint">Quanto può tenere la cache delle texture prima di lasciare ciò che non è stato disegnato di recente. Se non la tocchi, il runtime sceglie un valore dalla memoria di questo telefono.</string>
+    <string name="prewarm_all">Compila tutti gli shader all’avvio</string>
+    <string name="prewarm_all_hint">Compila ogni pipeline registrata prima della schermata del titolo invece che durante il gioco. L’avvio richiede minuti con una cache vuota, ma poi il fischio d’inizio è libero dagli scatti degli shader.</string>
+    <string name="show_stats">Mostra il contatore FPS</string>
+    <string name="hide_stats">Nascondi i fotogrammi al secondo</string>
+    <string name="audio_on">Audio</string>
+    <string name="touch_controls">Comandi su schermo</string>
+    <string name="use_gamepad">Usa un controller fisico</string>
+    <string name="gamepad_p2">Il controller fisico è il giocatore 2 (prova)</string>
+    <string name="gamepad_p2_hint">I comandi su schermo restano del giocatore 1; il primo controller fisico guida il giocatore 2. Vale quando si avvia una partita.</string>
+    <string name="gamepad_hint">Spegni per ignorare del tutto i controller. Alcuni telefoni segnalano un accessorio come gamepad con uno stick non centrato, il che fa correre un giocatore da solo.</string>
+    <string name="vibration">Vibrazione (tutto il feedback)</string>
+    <string name="dpad_auto_hide">Nascondi la croce direzionale da sola</string>
+    <string name="dpad_auto_hide_hint">Durante una partita la croce direzionale sbiadisce dopo quattro secondi senza tocco e torna appena tocchi dove si trova. Nei menu del titolo resta sempre visibile. Spegni per tenerla sempre sullo schermo.</string>
+    <string name="control_fx">Effetti al tocco</string>
+    <string name="control_fx_hint">Un bagliore morbido e una breve animazione di pressione sul pad. Spegni se il pad sembra pesante o il telefono si scalda.</string>
+    <string name="flick_skill_stick">Scatta lo stick delle abilità</string>
+    <string name="flick_skill_stick_hint">Legge le finte dallo scatto del pollice invece che dalla sua posizione sullo stick. Otto direzioni, con un momento di nulla tra loro, così «sinistra, poi destra» sono due mosse e non un cerchio. Spegni per lo stick più vecchio, che segue il pollice esattamente.</string>
+    <string name="stick_mode">Stick di movimento</string>
+    <string name="stick_mode_move">Mobile</string>
+    <string name="stick_mode_fixed">Fisso</string>
+    <string name="stick_mode_hint">Mobile mette lo stick dove appoggi il pollice a sinistra dello schermo e lo segue, come fa eFootball; Fisso lo tiene dove l’ha messo il layout. In entrambi i casi la manopola che vedi è la corsa.</string>
+    <string name="defending_pad">Pad in difesa</string>
+    <string name="defending_pad_hint">Mostra i comandi disposti per la difesa invece di quelli per l’attacco. Il titolo non dice chi ha la palla, quindi questo è un interruttore tuo.</string>
+    <string name="switch_to_defending_pad">Mostra il pad in difesa</string>
+    <string name="switch_to_attacking_pad">Mostra il pad in attacco</string>
+    <string name="skill_side_attack_left">Direzione della finta, ripiego: sinistra</string>
+    <string name="skill_side_attack_right">Direzione della finta, ripiego: destra</string>
+    <string name="skill_debug_hud_off">Mostra l’HUD di debug delle abilità</string>
+    <string name="skill_debug_hud_on">Nascondi l’HUD di debug delle abilità</string>
+    <string name="arrangement">Disposizione</string>
+    <string name="arrangement_always">Entrambi i pad</string>
+    <string name="arrangement_menus">Solo nei menu</string>
+    <string name="arrangement_match">Entrambi i pad della partita</string>
+    <string name="arrangement_attack">Solo il pad in attacco</string>
+    <string name="arrangement_defend">Solo il pad in difesa</string>
+    <string name="edit_controls_where">Il pad su schermo si modifica in partita: pausa e scegli «Modifica i comandi».</string>
+    <string name="dump_guest_memory">Scarica la memoria del guest</string>
+    <string name="dump_guest_done">Memoria del guest: scrittura dell’intero blocco (480 MB) in %1$s</string>
+    <string name="dump_guest_failed">Memoria del guest: impossibile scrivere la richiesta in %1$s</string>
+    <string name="dump_guest_absent">Memoria del guest: il runtime non è caricato, quindi non c’è nulla da scaricare</string>
+
+    <!-- English on purpose: translatable="false" in the base strings. -->
+    <string name="capture_menu" translatable="false">Find game state</string>
+    <string name="capture_title" translatable="false">Find game state</string>
+    <string name="capture_help" translatable="false">Watches one range of the game\u2019s memory for writes, then ranks what wrote where and reads the values around it. Run it twice with the player facing opposite ways: the float that moves by half a turn is the body heading.</string>
+    <string name="capture_armed_help" translatable="false">The watch is armed and the match is running under it. Turn the player, then pause and stop.</string>
+    <string name="capture_preset_heading" translatable="false">Heading candidates \u00b7 256 KB</string>
+    <string name="capture_preset_player" translatable="false">Player area \u00b7 4 MB</string>
+    <string name="capture_preset_heap" translatable="false">Heap start \u00b7 1 MB</string>
+    <string name="capture_preset_custom" translatable="false">Custom range</string>
+    <string name="capture_start" translatable="false">Start watching</string>
+    <string name="capture_stop" translatable="false">Stop and analyse</string>
+    <string name="capture_watching" translatable="false">Watching %1$s</string>
+    <string name="capture_writes" translatable="false">%1$d writes</string>
+    <string name="capture_seconds" translatable="false">%1$d s</string>
+    <string name="capture_busy" translatable="false">Working\u2026</string>
+    <string name="capture_preparing" translatable="false">Arming the watch\u2026</string>
+    <string name="capture_analysing" translatable="false">Reading the capture\u2026</string>
+    <string name="capture_custom" translatable="false">Custom range\u2026</string>
+    <string name="capture_custom_title" translatable="false">Custom range</string>
+    <string name="capture_custom_help" translatable="false">A start address in the game\u2019s memory (0x80000000 to 0xA0000000) and how many kilobytes to watch.</string>
+    <string name="capture_custom_address" translatable="false">Start address (hex)</string>
+    <string name="capture_custom_size" translatable="false">Size in KB</string>
+    <string name="capture_custom_invalid" translatable="false">That range cannot be watched: check the address and the size.</string>
+    <string name="capture_show_last" translatable="false">Show last results</string>
+    <string name="capture_show_all" translatable="false">Show the whole report</string>
+    <string name="capture_results_title" translatable="false">Capture results</string>
+    <string name="capture_report_title" translatable="false">Report</string>
+    <string name="capture_results_empty" translatable="false">No capture yet: arm one and stop it first.</string>
+    <string name="capture_armed_toast" translatable="false">Watching %1$s \u2014 play, then pause and stop</string>
+    <string name="capture_stopped_toast" translatable="false">%1$d writes ranked \u2014 saved to %2$s</string>
+    <string name="capture_report_failed" translatable="false">The report could not be written: %1$s</string>
+    <string name="capture_report_saved" translatable="false">Saved to %1$s</string>
+    <string name="capture_auto" translatable="false">Start automatic capture</string>
+    <string name="capture_auto_detail" translatable="false">Starts on %1$s \u2014 the range widens by itself if nothing is written</string>
+    <string name="capture_armed_toast_auto" translatable="false">Watching %1$s (auto) \u2014 play, then pause and stop</string>
+    <string name="capture_mode" translatable="false">Looking for: %1$s</string>
+    <string name="capture_mode_orientation" translatable="false">player facing</string>
+    <string name="capture_mode_possession" translatable="false">possession</string>
+    <string name="capture_mode_detail" translatable="false">Tap to switch between facing and possession</string>
+    <string name="capture_help_orientation" translatable="false">One tap starts the watch and closes this menu so the match runs. Play, turn the player, then pause and tap Stop and analyse: TOP PICKS names the heading candidate. If nothing is written, the range widens by itself.</string>
+    <string name="capture_help_possession" translatable="false">One tap starts the watch and closes this menu so the match runs. Play while your player has the ball, pause and stop, then capture again while the opponent has it: TOP PICKS names the values that changed between the two.</string>
+    <string name="capture_second" translatable="false">Capture the opposite case now</string>
+    <string name="capture_second_orientation" translatable="false">Turn the player around, then start</string>
+    <string name="capture_second_possession" translatable="false">Give the ball to the other team, then start</string>
+    <string name="capture_second_generic" translatable="false">Do something different, then start again</string>
+    <string name="capture_profile" translatable="false">Profile: %1$s</string>
+    <string name="capture_profiles_title" translatable="false">Investigation profiles</string>
+    <string name="capture_profiles_help" translatable="false">Each profile is a saved investigation: the memory to watch and which kind of change to rank first. Pick one, or make your own; a saved profile is reused without rebuilding the app.</string>
+    <string name="capture_profile_new" translatable="false">New investigation profile\u2026</string>
+    <string name="capture_profile_delete" translatable="false">Delete this profile</string>
+    <string name="capture_profile_deleted" translatable="false">Profile deleted</string>
+    <string name="capture_profile_saved" translatable="false">Saved profile %1$s</string>
+    <string name="capture_new_title" translatable="false">New investigation profile</string>
+    <string name="capture_new_help" translatable="false">Name the value you are after, pick how it should behave, and give the addresses to watch. The capture widens through them by itself, and the report ranks what changed.</string>
+    <string name="capture_new_name" translatable="false">Name</string>
+    <string name="capture_new_name_hint" translatable="false">stamina, camera, ball owner\u2026</string>
+    <string name="capture_new_ranges" translatable="false">Ranges (address:KB, separated by ;)</string>
+    <string name="capture_new_invalid" translatable="false">That profile cannot be saved: check the name and the ranges.</string>
+    <string name="capture_save_profile" translatable="false">Save profile</string>
+    <string name="capture_mode_generic" translatable="false">any change</string>
+    <string name="capture_help_generic" translatable="false">One tap starts the watch on your profile and closes this menu. Play, do the thing you want to observe, then pause and tap Stop and analyse: TOP PICKS names the values that changed. Run it twice with different actions and compare.</string>
+    <string name="capture_action" translatable="false">What you did: %1$s</string>
+    <string name="capture_action_none" translatable="false">not described</string>
+    <string name="capture_action_title" translatable="false">What did you do?</string>
+    <string name="capture_action_help" translatable="false">Optional: say what happened while the watch ran (turned around, opponent got the ball). It is written into the report and the history so the next capture can be compared with it.</string>
+    <string name="capture_action_label" translatable="false">What you did</string>
+    <string name="capture_action_hint" translatable="false">turned around\u2026</string>
+    <string name="capture_action_save" translatable="false">Save</string>
+    <string name="driver_section_powervr" translatable="false">PowerVR</string>
+    <string name="driver_section_xclipse" translatable="false">Xclipse</string>
+    <string name="forget_install">Dimentica la cartella di gioco</string>
+    <string name="forget_explained">I file restano sul telefono; l’app smette semplicemente di usarli e se ne può scegliere una nuova cartella. Se i file sono ancora in un posto che l’app cerca, li troverà di nuovo da sola.</string>
+    <string name="paths_line">Cartella di gioco:\n%1$s</string>
+    <string name="paths_none">Nessuna cartella di gioco scelta.</string>
+    <string name="backup_game_files">Esegui il backup dei file di gioco…</string>
+    <string name="restore_game_files">Ripristina i file di gioco…</string>
+    <string name="game_backup_folder_none">Cartella di backup: nessuna scelta. Scegline una quando fai il primo backup.</string>
+    <string name="game_backup_folder">Cartella di backup: %1$s</string>
+    <string name="game_backup_choose_folder">Scegli la cartella di backup…</string>
+    <string name="game_backup_no_game">Nessuna cartella di gioco installata da salvare o ripristinare.</string>
+    <string name="game_backup_running">Chiudi il gioco prima di salvare o ripristinare i suoi file.</string>
+    <string name="game_backup_no_access">L’app non riesce a leggere la cartella di gioco. Consenti l’accesso alla memoria qui sopra e riprova.</string>
+    <string name="game_backup_no_folder">impossibile aprire la cartella di backup</string>
+    <string name="game_backup_checking">Controllo dei file di gioco…</string>
+    <string name="game_backup_confirm_title">Eseguire il backup di %1$d file di gioco?</string>
+    <string name="game_backup_confirm_body">%1$s sarà copiato nella cartella di backup %2$s. Un file di controllo viene scritto per ultimo, quindi un backup interrotto non si può ripristinare. I file di gioco sul telefono vengono solo letti.</string>
+    <string name="game_backup_start">BACKUP</string>
+    <string name="game_backup_progress">%1$d di %2$d file</string>
+    <string name="game_backup_done">%1$d file salvati nel backup (%2$s).</string>
+    <string name="game_backup_failed">Il backup non è riuscito: %1$s</string>
+    <string name="game_backup_missing">Nessun backup completo in quella cartella. Esegui prima un backup.</string>
+    <string name="game_restore_confirm_title">Ripristinare %1$d file di gioco?</string>
+    <string name="game_restore_confirm_body">Questo sostituisce i file di gioco in:\n%1$s\ncon il backup fatto %2$s. Ogni file è controllato rispetto al backup prima di scrivere qualsiasi cosa, e un file che il backup non contiene resta com’è.</string>
+    <string name="game_restore_done">%1$d file ripristinati (%2$s).</string>
+    <string name="game_restore_failed">Il ripristino non è riuscito: %1$s</string>
+
+    <!-- controller macros -->
+    <string name="macro_record">Registra una macro del controller</string>
+    <string name="macro_stop_record">Interrompi la registrazione</string>
+    <string name="macro_play">Riproduci la macro</string>
+    <string name="macro_stop_play">Ferma la macro</string>
+    <string name="macro_recording">Registrazione del controller… premi STOP REG per finire.</string>
+    <string name="macro_saved">%1$d eventi salvati come «%2$s».</string>
+    <string name="macro_nothing">Non è stato registrato nulla: premi prima qualcosa sul controller.</string>
+    <string name="macro_none">Nessuna macro registrata.</string>
+    <string name="macro_done">Macro: %1$s</string>
+
+    <string name="macro_name_title">Dai un nome a questa macro</string>
+    <string name="macro_name_hint">Nome della macro</string>
+    <string name="macro_existing">Già salvate: %1$s</string>
+    <string name="macro_save">Salva</string>
+
+    <!-- capture button -->
+    <string name="capture_started">Cattura avviata: gioca e premi STOP quando il problema è avvenuto.</string>
+    <string name="capture_stop_title">Salva la cattura</string>
+    <string name="capture_name_hint">Nome (per esempio lampo-calcio-inizio)</string>
+    <string name="capture_note_hint">Cosa è andato storto?</string>
+    <string name="capture_save">Salva</string>
+    <string name="capture_discard">Scarta</string>
+    <string name="capture_saving">Salvataggio…</string>
+    <string name="captures_title">Catture</string>
+    <string name="captures_open">Gestisci le catture</string>
+    <string name="captures_hint">Tocca una cattura per condividerla, salvarla nella cartella Download o cancellarla. Una pressione lunga la cancella. Ognuna è una cartella con log, impostazioni, rapporti su motore e schermo e fotogrammi.</string>
+    <string name="captures_none">Nessuna cattura. Accendi Impostazioni &gt; Avanzate &gt; Strumenti per sviluppatori, poi premi CATTURA in partita.</string>
+    <string name="captures_summary">%1$d catture, %2$s</string>
+    <string name="captures_row">%1$s, %2$d file</string>
+    <string name="captures_save_folder">Salva in Download</string>
+    <string name="captures_saved_to">Salvato in %1$s</string>
+    <string name="captures_save_failed">Impossibile creare o salvare lo zip.</string>
+    <string name="captures_delete">Elimina</string>
+    <string name="captures_delete_one">Eliminare questa cattura dal telefono?</string>
+    <string name="captures_clear_all">Elimina tutte le catture</string>
+    <string name="captures_clear_all_body">Ogni cattura sul telefono verrà eliminata. Quelle condivise o salvate altrove non vengono toccate.</string>
+    <string name="capture_saved_title">Cattura salvata</string>
+    <string name="capture_saved_body">Salvata come captures/%1$s. Condividila per inviare tutto ciò che è nella cartella (log, impostazioni, rapporto su motore e schermo, fotogrammi) in un solo zip.</string>
+    <string name="capture_share">Condividi</string>
+    <string name="capture_saved">Salvata: captures/%1$s. Comunica il nome.</string>
+    <string name="capture_failed">Cattura non riuscita: %1$s</string>
+
+    <!-- Swipe control bindings -->
+    <string name="swipe_bindings">Direzioni dello swipe</string>
+    <string name="stance_toast_attack">Pad in attacco</string>
+    <string name="stance_toast_defend">Pad in difesa</string>
+    <string name="skill_wheel">Ruota delle abilità</string>
+    <string name="skill_details">Dettagli delle abilità</string>
+    <string name="skill_wheel_sector">%1$s: %2$s</string>
+    <string name="skill_wheel_sector_title">Abilità per questa direzione</string>
+    <string name="skill_sector_up_right">In alto a destra</string>
+    <string name="skill_sector_up_left">In alto a sinistra</string>
+    <string name="skill_sector_down_left">In basso a sinistra</string>
+    <string name="skill_sector_down_right">In basso a destra</string>
+    <string name="swipe_direction">Cosa deve inviare questo swipe?</string>
+    <string name="swipe_group_none">Niente</string>
+    <string name="swipe_group_buttons">Pulsanti</string>
+    <string name="swipe_group_doubles">Doppi tocchi</string>
+    <string name="swipe_group_modifiers">Modificatore + pulsante</string>
+    <string name="swipe_group_holds">Trigger tenuto (tenuto finché il pollice resta giù)</string>
+    <string name="swipe_group_sticks">Scatti dello stick</string>
+    <string name="swipe_group_modifier_sticks">Modificatore + stick</string>
+    <string name="swipe_up">Su</string>
+    <string name="swipe_center">Tocco al centro</string>
+    <string name="swipe_down">Giù</string>
+    <string name="swipe_left">Sinistra</string>
+    <string name="swipe_right">Destra</string>
+    <string name="button_none">Niente</string>
+
+    <!-- Pad editor: the deeper actions, and the corridor warning. -->
+    <string name="edit_more">Altro…</string>
+    <string name="clearance_clear">Tracce degli swipe libere</string>
+    <string name="clearance_blocked">%1$s bloccato da %2$s</string>
+    <string name="nothing_to_undo">Niente da annullare</string>
+    <string name="nothing_to_redo">Niente da ripetere</string>
+    <string name="edit_bind">Cambia l’assegnazione…</string>
+    <string name="edit_rename">Rinomina…</string>
+    <string name="edit_label">Nome del pad</string>
+    <string name="edit_caption">Didascalia con palla</string>
+    <string name="edit_defend_split">Diverso sul pad in difesa</string>
+    <string name="edit_defend_merge">Usa di nuovo la posizione in attacco</string>
+    <string name="edit_add">Aggiungi un comando…</string>
+    <string name="edit_add_toggle">Pulsante a tenuta personalizzato (TG)</string>
+    <string name="edit_add_swipe">Pulsante swipe personalizzato (C)</string>
+    <string name="edit_add_toggle_limit">Non puoi aggiungere altri pulsanti a tenuta personalizzati. Limite massimo: 6.</string>
+    <string name="edit_add_swipe_limit">Non puoi aggiungere altri pulsanti swipe personalizzati. Limite massimo: 10.</string>
+    <string name="edit_add_none">Ogni comando è già sul pad</string>
+    <string name="edit_remove">Togli questo comando</string>
+    <string name="edit_remove_required">Lo stick di movimento è obbligatorio</string>
+    <string name="edit_remove_confirm">Togliere %1$s dal pad? «Ripristina i predefiniti» lo rimette.</string>
+    <string name="edit_undo">Annulla</string>
+    <string name="edit_redo">Ripeti</string>
+    <string name="edit_profiles">Profili…</string>
+    <string name="profile_modern">Pad moderno (predefinito)</string>
+    <string name="profile_classic">Spaziatura classica</string>
+    <string name="profile_save_as">Salva il layout attuale come…</string>
+    <string name="profile_name">Nome del layout</string>
+    <string name="profile_saved">Profilo salvato</string>
+    <string name="profile_failed">Impossibile salvare quel profilo</string>
+    <string name="profile_load">Carica</string>
+    <string name="profile_delete">Elimina</string>
+    <string name="profile_slot">%1$s · %2$s</string>
+    <string name="profile_rename">Rinomina</string>
+    <string name="profile_duplicate">Duplica</string>
+    <string name="profile_overwrite">Sovrascrivi</string>
+    <string name="profile_overwrite_confirm">Esiste già un layout salvato chiamato %1$s. Sostituirlo?</string>
+    <string name="layout_save">Salva il layout</string>
+    <string name="slot_taken_confirm">Lo slot è già occupato. Vuoi sovrascriverlo?</string>
+    <string name="yes">Sì</string>
+    <string name="no">No</string>
+    <string name="profile_full">Tutti e cinque gli slot sono usati e anche quel nome è occupato.</string>
+    <string name="profile_duplicate_full">Tutti e cinque gli slot salvati sono usati. Sovrascrivere %1$s con la copia?</string>
+    <string name="go_back">Torna indietro</string>
+    <string name="profile_copy_name">Copia di %1$s</string>
+    <string name="profile_renamed">Rinominato</string>
+    <string name="profile_duplicated">Duplicato</string>
+    <string name="profile_delete_confirm">Eliminare %1$s? I suoi comandi vanno persi.</string>
+    <string name="layout_menu">Layout…</string>
+    <string name="layout_title">Layout</string>
+    <string name="layout_current">Layout attuale</string>
+    <string name="layout_export_current">Esporta il layout attuale…</string>
+    <string name="layout_switched">Layout cambiato</string>
+    <string name="profile_slot_empty">%1$s · Slot vuoto</string>
+    <string name="profile_default_name">Slot %1$s</string>
+    <string name="profile_overwrite_current">Salva qui il pad attuale</string>
+    <string name="toggle_mapping">Assegnazione TG…</string>
+    <string name="toggle_mapping_title">%1$s attiva</string>
+    <string name="layout_import">Importa un layout…</string>
+    <string name="layout_export">Esporta il layout…</string>
+    <string name="layout_exported">Layout pronto da condividere</string>
+    <string name="layout_export_failed">Impossibile esportare quel layout</string>
+    <string name="layout_imported">Layout importato</string>
+    <string name="layout_import_failed">Impossibile leggere quel file</string>
+
+    <!-- Settings: the failsafe. -->
+    <string name="restore_defaults">Ripristina i comandi predefiniti</string>
+    <string name="restore_defaults_hint">Rimette ogni comando dove lo ha il pad di fabbrica. Il pad attuale viene prima conservato come backup.</string>
+    <string name="restore_defaults_done">Comandi ripristinati</string>
+    <string name="restore_backup">Ripristina l’ultimo backup</string>
+    <string name="restore_backup_hint">Riporta il pad com’era prima dell’ultima modifica o del ripristino.</string>
+    <string name="restore_backup_done">Backup ripristinato</string>
+    <string name="backup_missing">Non c’è ancora alcun backup</string>
+    <string name="restore_controls_confirm_title">Ripristinare i comandi predefiniti?</string>
+    <string name="restore_confirm_text">Ogni comando torna alla posizione, alla dimensione e all’assegnazione di fabbrica. Il pad che hai ora viene salvato come backup, e «Ripristina l’ultimo backup» lo riporta.</string>
+
+    <!-- The language selector, directly under CHECK FOR UPDATES. The names are
+         each language's own, so they read the same whichever one is selected. -->
+    <string name="language">LINGUA</string>
+    <string name="language_title">Lingua</string>
+    <string name="language_hint">Ogni schermata è mostrata in questa lingua. La scelta resta quando l’app viene chiusa e si applica subito quando la cambi.</string>
+    <string name="language_name_en">English</string>
+    <string name="language_name_ar">العربية</string>
+    <string name="language_name_fr">Français</string>
+    <string name="language_name_es">Español</string>
+    <string name="language_name_it">Italiano</string>
+    <string name="language_name_ru">Русский</string>
+    <string name="language_name_pt">Português (Portugal)</string>
+    <string name="language_name_hi">हिन्दी</string>
+    <string name="language_name_id">Bahasa Indonesia</string>
+    <!-- PATCHES: the data pack and the edit save beside the game, the backups
+         each operation keeps, and the game folder every one of them uses
+         (PatchStore, PatchesActivity). -->
+    <string name="patches">PATCH</string>
+    <string name="patches_menu">INSTALLA PATCH</string>
+    <string name="patches_hint">Installa un pacchetto dati e gestisci il salvataggio delle modifiche. Il pacchetto viene scritto in dlc/SYSTEM00000000 accanto al gioco e montato all’avvio successivo; nulla viene cambiato prima di aver conservato una copia.</string>
+    <string name="patches_status_section">GIOCO E DATI DI SALVATAGGIO</string>
+    <string name="patches_no_folder">Nessuna cartella di gioco. Scegli la cartella che contiene default.xex.</string>
+    <string name="patches_folder_set">Cartella di gioco: %1$s</string>
+    <string name="patches_system_present">SYSTEM00000000: %1$s · mai modificato</string>
+    <string name="patches_system_absent">SYSTEM00000000: non presente · mai modificato</string>
+    <string name="patches_patch_section">DATI DEL PATCH</string>
+    <string name="patches_patch_none">Nessun dato di patch installato.</string>
+    <string name="patches_patch_installed">%1$s · %2$s</string>
+    <string name="patches_installed_on">Installato %1$s da %2$s</string>
+    <string name="patches_install">INSTALLA IL PATCH</string>
+    <string name="patches_restore">RIPRISTINA IL PATCH PRECEDENTE</string>
+    <string name="patches_edit_section">DATI MODIFICATI</string>
+    <string name="patches_edit_none">Nessun EDIT00000000 nella cartella dei salvataggi.</string>
+    <string name="patches_edit_present">EDIT00000000 · %1$s</string>
+    <string name="patches_edit_replaced_on">Sostituito %1$s da %2$s</string>
+    <string name="patches_edit_replace">SOSTITUISCI I DATI MODIFICATI</string>
+    <string name="patches_edit_restore">RIPRISTINA I DATI MODIFICATI</string>
+    <string name="patches_backups_section">BACKUP</string>
+    <string name="patches_backups_none">Nessun backup.</string>
+    <string name="patches_backup_line">%1$s\n%2$s\n%3$s · %4$s</string>
+    <string name="patches_files">%1$d file</string>
+    <string name="patches_protection">Ogni file viene copiato in un backup prima di essere sostituito, e un backup viene controllato prima di essere ripristinato. SYSTEM00000000 non viene mai modificato.</string>
+    <string name="patches_change_folder">SCEGLI LA CARTELLA DI GIOCO</string>
+    <string name="patches_install_choose_message">Scegli il patch come archivio .zip, oppure la cartella in cui è stato estratto.</string>
+    <string name="patches_source_folder">CARTELLA ESTRATTA</string>
+    <string name="patches_source_zip">ARCHIVIO ZIP</string>
+    <string name="patches_continue">CONTINUA</string>
+    <string name="patches_edit_confirm">Sostituire EDIT00000000? Il salvataggio attuale viene prima copiato in un backup.</string>
+    <string name="patches_restore_confirm">Ripristinare il patch precedente? Il pacchetto installato ora viene conservato come backup.</string>
+    <string name="patches_edit_restore_confirm">Ripristinare il precedente EDIT00000000? Il salvataggio attuale viene conservato come backup.</string>
+    <string name="patches_busy">Operazione in corso…</string>
+    <string name="patches_installed_done">Patch installato.</string>
+    <string name="patches_installed_kept">Patch installato. Il pacchetto che c’era è conservato come backup.</string>
+    <string name="patches_restored_done">Patch precedente ripristinato.</string>
+    <string name="patches_edit_done">EDIT00000000 sostituito.</string>
+    <string name="patches_edit_done_kept">EDIT00000000 sostituito. Il salvataggio precedente è conservato come backup.</string>
+    <string name="patches_edit_restored">EDIT00000000 ripristinato.</string>
+    <string name="patches_failed">Impossibile completare: %1$s</string>
+    <string name="patches_game_running">Chiudi prima il gioco: i suoi dati non si possono sostituire mentre è in esecuzione.</string>
+    <string name="patches_select_folder_first">Scegli prima la cartella di gioco.</string>
+    <string name="patches_unreadable_path">L’app non può leggere quella cartella o quel file.</string>
+    <string name="patches_need_access">L’app ha bisogno di accedere a quella cartella. Consenti l’accesso a tutti i file e riprova.</string>
+    <string name="patches_wrong_game">Quella cartella non contiene default.xex.</string>
+    <!-- INSTALL PATCH: the full-page import screen (PatchImportActivity). -->
+    <string name="patch_import_title">Installa il patch</string>
+    <string name="patch_import_heading">INSTALLA IL PATCH</string>
+    <string name="patch_import_source_section">SORGENTE DEL PATCH</string>
+    <string name="patch_import_pick_hint">Scegli il patch come è stato scaricato, oppure la cartella in cui è stato estratto. La sorgente viene analizzata prima di scrivere qualsiasi cosa, e nulla viene sostituito prima di aver conservato una copia.</string>
+    <string name="patch_import_instructions">Un pacchetto dati di PES 2017 è composto dagli archivi .cpk più DpFileList.bin, oppure dai pacchetti di contenuto Xbox 360 (CON / LIVE / PIRS) diffusi dalla comunità, per il titolo 0x4A3007D1. I suoi CPK, DpFileList e il salvataggio delle modifiche vengono letti dentro i pacchetti. Il pacchetto viene scritto in dlc/SYSTEM00000000 accanto al gioco, che il runtime monta all’avvio; la cartella di gioco non viene mai cambiata. Un archivio protetto chiede la password, e la password non viene conservata.</string>
+    <string name="patch_import_archive">ARCHIVIO DEL PATCH (.ZIP / .RAR / .7Z)</string>
+    <string name="patch_import_folder">CARTELLA DEL PATCH ESTRATTA</string>
+    <string name="patch_import_multipart">CARTELLA MULTI-PARTE (PARTE 1)</string>
+    <string name="patch_import_multipart_hint">Per un patch diviso in parti: scegli la cartella che contiene tutte le parti e indica la parte 1. Una parte mancante viene rifiutata prima di leggere qualsiasi cosa.</string>
+    <string name="patch_import_source_none">Nessuna sorgente scelta.</string>
+    <string name="patch_import_source">Sorgente: %1$s</string>
+    <string name="patch_import_folder_default">cartella del patch</string>
+    <string name="patch_import_password_title">Password dell’archivio</string>
+    <string name="patch_import_password_hint">Se questo archivio è protetto, scrivi la sua password. Serve solo per questa installazione e non viene conservata.</string>
+    <string name="patch_import_password_field">Password (lascia vuoto se non c’è)</string>
+    <string name="patch_import_password_use">USA LA PASSWORD</string>
+    <string name="patch_import_password_skip">NESSUNA PASSWORD</string>
+    <string name="patch_import_scanning">ANALISI DELLA SORGENTE…</string>
+    <string name="patch_import_scanning_hint">Ricerca del pacchetto dati, del salvataggio delle modifiche e dei file che non appartengono a nessuno dei due.</string>
+    <string name="patch_import_ready">PRONTO PER L’INSTALLAZIONE</string>
+    <string name="patch_import_summary_source">%1$s · %2$s</string>
+    <string name="patch_import_summary_patch">PATCH · %1$s CPK · %2$s · DpFileList: %3$s</string>
+    <string name="patch_import_dp_present">presente</string>
+    <string name="patch_import_dp_missing">mancante</string>
+    <string name="patch_import_skipped">SALTATI · %1$d file che non appartengono ad alcun patch (readme.txt, preview.png)</string>
+    <string name="patch_import_skipped_none">Nulla è stato saltato.</string>
+    <string name="patch_import_warn_no_dpfilelist">Nessun DpFileList.bin nella sorgente: il gioco non vedrà i nuovi file CPK.</string>
+    <string name="patch_import_warn_no_cpk">Nessun file CPK nella sorgente: non c’è nulla da installare.</string>
+    <string name="patch_import_warn_edit">EDIT00000000 è nella sorgente e sarà installato con il pacchetto. Un file di salvataggio sciolto viene saltato; per quello usa SOSTITUISCI I DATI MODIFICATI in PATCH.</string>
+    <string name="patch_import_warn_system">SYSTEM00000000 è nella sorgente. Cambia il salvataggio condiviso di ogni modalità: spunta SALVATAGGIO GLOBALE qui sotto per sostituirlo, altrimenti viene saltato.</string>
+    <string name="patch_import_warn_empty_cpk">Un CPK nella sorgente è vuoto; controlla il download.</string>
+    <string name="patch_import_warn_dp_unreadable">DpFileList.bin non è nel formato che questa app legge. Viene installato così com’è; controlla che corrisponda ai CPK.</string>
+    <string name="patch_import_warn_dp_missing_cpk">DpFileList.bin nomina un CPK che il pacchetto non contiene.</string>
+    <string name="patch_import_warn_dp_order">Le priorità in DpFileList.bin non sono in ordine decrescente.</string>
+    <string name="patch_import_system_toggle">SALVATAGGIO GLOBALE · SYSTEM00000000</string>
+    <string name="patch_import_system_hint">Cambia il salvataggio di sistema condiviso da ogni modalità. Lascialo spento se il patch non dice che serve.</string>
+    <string name="patch_system_confirm_title">Sostituire il salvataggio globale?</string>
+    <string name="patch_system_confirm_body">SYSTEM00000000 contiene impostazioni e progressi di ogni modalità. Installarlo li sostituisce; il salvataggio viene prima copiato in un backup, ma i progressi non vengono uniti. Lascialo spento se il patch non lo richiede.</string>
+    <string name="patch_system_confirm_positive">SOSTITUISCI IL SALVATAGGIO GLOBALE</string>
+    <string name="patch_system_confirm_negative">TIENI IL MIO SALVATAGGIO</string>
+    <string name="patch_import_peak_title">SPAZIO MASSIMO NECESSARIO (NON LA DIMENSIONE FINALE)</string>
+    <string name="patch_import_peak_value">%1$s</string>
+    <string name="patch_import_peak_breakdown">Estrazione %1$s + il pacchetto conservato %2$s, più una riserva di %3$s. La cartella di gioco non viene scritta.</string>
+    <string name="patch_import_low_space">SPAZIO INSUFFICIENTE · %1$s liberi, ne servono %2$s al massimo. Libera spazio e torna qui.</string>
+    <string name="patch_import_backup_note">Il pacchetto installato ora viene spostato in patch-backups prima che il nuovo sia messo al suo posto, e un’installazione fallita o annullata lascia il pacchetto installato com’era. La cartella di gioco non viene mai scritta.</string>
+    <string name="patch_import_install">INSTALLA IL PATCH</string>
+    <string name="patch_import_cancel">ANNULLA</string>
+    <string name="patch_import_installing">INSTALLAZIONE DEL PATCH…</string>
+    <string name="patch_import_phase_extracting">Estrazione della sorgente…</string>
+    <string name="patch_import_phase_staging">Spostamento del pacchetto in dlc/SYSTEM00000000…</string>
+    <string name="patch_import_progress">%1$s %2$s di %3$s</string>
+    <string name="patch_import_progress_unknown">%1$s %2$s</string>
+    <string name="patch_import_stopping">Arresto dopo il file in scrittura…</string>
+    <string name="patch_import_stop">STOP</string>
+    <string name="patch_import_cancel_title">Interrompere l’installazione?</string>
+    <string name="patch_import_cancel_body">La copia preparata viene rimossa. Il patch già installato resta com’era e il suo backup non viene cambiato.</string>
+    <string name="patch_import_cancel_keep">CONTINUA A INSTALLARE</string>
+    <string name="patch_import_cancel_stop">INTERROMPI L’INSTALLAZIONE</string>
+    <string name="patch_import_result_installed">PATCH INSTALLATO</string>
+    <string name="patch_import_result_installed_body">%1$s è installato in dlc/SYSTEM00000000 e viene montato al prossimo avvio del gioco. I dati precedenti sono in RIPRISTINA IL PATCH PRECEDENTE.</string>
+    <string name="patch_import_result_installed_body_nobackup">%1$s è installato. Non c’era un pacchetto precedente, quindi nessun backup era necessario.</string>
+    <string name="patch_import_result_installed_detail">%1$s file CPK · %2$s</string>
+    <string name="patch_import_result_cancelled">INSTALLAZIONE ANNULLATA</string>
+    <string name="patch_import_result_cancelled_body">Nulla è stato cambiato. La sorgente è ancora dove l’hai lasciata.</string>
+    <string name="patch_import_result_failed">INSTALLAZIONE NON RIUSCITA</string>
+    <string name="patch_import_result_failed_body">L’importazione si è fermata: %1$s</string>
+    <string name="patch_import_result_password">SERVE LA PASSWORD</string>
+    <string name="patch_import_result_password_body">L’archivio è protetto e la password non lo ha aperto. Scegli di nuovo la sorgente e scrivi la sua password.</string>
+    <string name="patch_import_result_wrong">NON È UN PATCH DI PES 2017</string>
+    <string name="patch_import_result_wrong_body">Questa sorgente non contiene un pacchetto dati di PES 2017: non ha file .cpk, né DpFileList.bin, né un pacchetto di contenuto Xbox 360 per il titolo 0x4A3007D1. Controlla di aver scelto il patch e non un accessorio per stadi o tabelloni.</string>
+    <string name="patch_import_result_corrupt">SORGENTE DANNEGGIATA</string>
+    <string name="patch_import_result_corrupt_body">La sorgente non è stata letta per intero. Controlla il download o copiala di nuovo sul telefono.</string>
+    <string name="patch_import_result_missing_part">PARTE MANCANTE</string>
+    <string name="patch_import_result_missing_part_body">Alla cartella della sorgente manca una delle sue parti. Metti tutte le parti in una sola cartella e scegli di nuovo la parte 1.</string>
+    <string name="patch_import_result_unsupported">SORGENTE NON SUPPORTATA</string>
+    <string name="patch_import_result_unsupported_body">Questo archivio non si può leggere. Usa un solo .zip, .rar o .7z, oppure estrai il patch in una cartella e scegli quella.</string>
+    <string name="patch_import_result_no_game">NESSUNA CARTELLA DI GIOCO</string>
+    <string name="patch_import_result_no_game_body">Scegli prima in PATCH la cartella che contiene default.xex, poi installa il patch.</string>
+    <string name="patch_import_result_done">FATTO</string>
+    <string name="patch_import_retry">SCEGLI UN’ALTRA SORGENTE</string>
+    <string name="patch_import_badge_installed">INSTALLATO</string>
+    <string name="patch_import_badge_cancelled">ANNULLATO</string>
+    <string name="patch_import_badge_failed">NON RIUSCITO</string>
+    <string name="patch_import_kind_archive">archivio</string>
+    <string name="patch_import_kind_folder">cartella estratta</string>
+    <string name="patch_import_kind_multipart">archivio multi-parte</string>
+    <string name="patch_import_help_strip">NULLA VIENE SCRITTO PRIMA DI INSTALLA IL PATCH · ANNULLA LASCIA IL GIOCO COM’ERA</string>
+    <!--
+      INSTALL FOLDER WITHOUT DPFILIST.BIN: the fourth source, on its own screen.
+      It replaces the game's own files, so its wording never says "patch" as
+      lightly as the wizard's does: risky, not recommended, and reversible.
+    -->
+    <string name="patch_import_game_files">INSTALLA UNA CARTELLA SENZA DPFILIST.BIN</string>
+    <string name="patch_import_game_files_hint">RISCHIOSO, NON CONSIGLIATO: sostituisce i file del gioco invece di installare un pacchetto dati. Usalo solo quando un patch arriva come file sciolti.</string>
+    <string name="game_files_title">Installa una cartella senza DpFileList.bin</string>
+    <string name="game_files_heading">INSTALLA UNA CARTELLA SENZA DPFILIST.BIN</string>
+    <string name="game_files_warning">ATTENZIONE · RISCHIOSO E NON CONSIGLIATO. Questa sorgente sostituisce sul posto i file del gioco invece di installare un pacchetto dati. Un file che il gioco non ha già non viene mai aggiunto, e default.xex non viene mai sostituito. Ogni file sostituito è conservato in patch-backups/game, e un errore o un arresto li rimette tutti a posto.</string>
+    <string name="game_files_section">CARTELLA DA INSTALLARE</string>
+    <string name="game_files_source_none">Nessuna cartella scelta.</string>
+    <string name="game_files_source">Cartella: %1$s</string>
+    <string name="game_files_pick">SCEGLI LA CARTELLA ESTRATTA</string>
+    <string name="game_files_pick_hint">Scegli la cartella in cui è stato estratto un patch a cartella. I suoi file vengono confrontati con la cartella di gioco prima di scrivere qualsiasi cosa, e vengono sostituiti solo i file che esistono già.</string>
+    <string name="game_files_cancel">ANNULLA</string>
+    <string name="game_files_scanning">ANALISI DELLA CARTELLA…</string>
+    <string name="game_files_scanning_hint">Confronto di ogni file per percorso e nome con la cartella di gioco. Non è ancora stato scritto nulla.</string>
+    <string name="game_files_ready">PRONTO PER LA SOSTITUZIONE</string>
+    <string name="game_files_summary_source">%1$s · confrontata con la cartella di gioco</string>
+    <string name="game_files_summary_files">SOSTITUZIONE · %1$d file · %2$s</string>
+    <string name="game_files_nothing_matched">Nulla da sostituire: nessun file della cartella corrisponde a un file che il gioco ha già.</string>
+    <string name="game_files_summary_unmatched">LASCIATI STARE · %1$d file senza corrispondenza nel gioco</string>
+    <string name="game_files_summary_ambiguous">NON ABBINATI · %1$d file con un nome che il gioco ha più di una volta, o richiesto due volte</string>
+    <string name="game_files_summary_refused">MAI SOSTITUITI · %1$d file .xex (il runtime vuole il proprio eseguibile)</string>
+    <string name="game_files_backup_note">Ogni file sostituito viene prima spostato in patch-backups/game. Un errore o un arresto rimette ogni file a posto, quindi la cartella di gioco resta com’era. Nessun file viene aggiunto.</string>
+    <string name="game_files_install">SOSTITUISCI %1$d FILE</string>
+    <string name="game_files_install_none">SOSTITUISCI I FILE</string>
+    <string name="game_files_installing">SOSTITUZIONE DEI FILE DI GIOCO…</string>
+    <string name="game_files_progress">%1$d di %2$d file</string>
+    <string name="game_files_stop">STOP</string>
+    <string name="game_files_stopping">Arresto dopo il file in scrittura…</string>
+    <string name="game_files_confirm_title">Sostituire %1$d file di gioco?</string>
+    <string name="game_files_confirm_body">Questo sovrascrive %1$d file del gioco (%2$s) sul posto. Non si possono unire e il gioco può smettere di funzionare se la cartella non è per questa versione. Ogni file sostituito viene prima conservato in patch-backups/game, e default.xex non viene mai toccato.</string>
+    <string name="game_files_confirm_positive">CONFERMA</string>
+    <string name="game_files_confirm_negative">ANNULLA</string>
+    <string name="game_files_cancel_title">Interrompere la sostituzione?</string>
+    <string name="game_files_cancel_body">Ogni file già sostituito viene rimesso a posto e il backup viene rimosso. La cartella di gioco resta com’era.</string>
+    <string name="game_files_cancel_keep">CONTINUA</string>
+    <string name="game_files_cancel_stop">STOP</string>
+    <string name="game_files_ok">Operazione completata</string>
+    <string name="game_files_result_installed_body">%1$d file (%2$s) sono stati sostituiti nella cartella di gioco. I file che hanno sostituito sono in patch-backups/game.</string>
+    <string name="game_files_cancelled">SOSTITUZIONE ANNULLATA</string>
+    <string name="game_files_result_cancelled_body">Nulla è stato cambiato: ogni file già sostituito è stato rimesso a posto.</string>
+    <string name="game_files_result_failed">SOSTITUZIONE NON RIUSCITA</string>
+    <string name="game_files_result_failed_body">La sostituzione si è fermata: %1$s</string>
+    <string name="game_files_no_game">NESSUNA CARTELLA DI GIOCO</string>
+    <string name="game_files_no_game_body">Scegli prima in PATCH la cartella che contiene default.xex, poi riprova.</string>
+    <string name="game_files_unreadable">L’app non riesce a leggere quella cartella per percorso. Mettila nella memoria del telefono e sceglila di nuovo.</string>
+    <string name="game_files_same_folder">Questa è la cartella di gioco stessa. Scegli invece la cartella in cui è stato estratto il patch.</string>
+    <string name="game_files_running">GIOCO IN ESECUZIONE</string>
+    <string name="game_files_done">FATTO</string>
+    <string name="game_files_retry">SCEGLI UN’ALTRA CARTELLA</string>
+    <string name="game_files_badge_done">FATTO</string>
+    <string name="game_files_badge_failed">NON RIUSCITO</string>
+    <!-- One-word states, and the prompts the in-game menu draws at its foot. -->
+    <string name="on">Acceso</string>
+    <string name="off">Spento</string>
+    <string name="qg_hint">Il renderer legge questi valori quando inizia una partita. 100% = 1280x720; sotto è disegnato più piccolo, sopra è sovracampionato.</string>
+    <string name="menu_confirm">CONFERMA</string>
+    <string name="menu_cancel">ANNULLA</string>
+    <string name="menu_prompt_confirm">A  %1$s     B  ANNULLA</string>
+    <string name="menu_prompt_adjust">A  CAMBIA     B  INDIETRO     \u25C0 \u25B6  REGOLA</string>
+    <string name="menu_prompt_select">A  SCEGLI     B  INDIETRO     START  CHIUDI</string>
+
+    <!-- What the runtime and a driver report, and the renderer's notice. -->
+    <string name="cpu_missing_feature">La CPU di questo telefono non ha %1$s (serve ARMv8.2-A)</string>
+    <string name="driver_needs_api">Il driver richiede Android API %1$d (il dispositivo ha %2$d)</string>
+    <string name="battery_saver_warning">Il risparmio energetico è attivo: il gioco va più lento e meno fluido. Spegnilo per 60 fps.</string>
+    <string name="enter_text">Inserisci il testo</string>
+    <string name="renderer_notice">Avviso del renderer</string>
+    <string name="renderer_notice_body">%1$s\n\nLa GPU del tuo dispositivo non offre Vulkan 1.3 né VK_KHR_dynamic_rendering. Il gioco funzionerà senza output video. Controlla il log per i dettagli.</string>
+    <string name="view_log_button">Vedi il log</string>
+    <string name="continue_headless">Continua senza video</string>
+
+    <!-- What a bound swipe sends, as the pad and the editor name it. Button
+         codes (A, B, LB, RT) are the same in every language; these words are
+         not. ControlVocabulary turns them into the current language. -->
+    <string name="act_shot">Tiro</string>
+    <string name="act_cross">Cross</string>
+    <string name="act_pass">Passaggio</string>
+    <string name="act_through">Passaggio filtrante</string>
+    <string name="act_double_shot">Doppio tiro</string>
+    <string name="act_low_cross">Cross basso</string>
+    <string name="act_double_pass">Doppio passaggio</string>
+    <string name="act_double_through">Doppio filtrante</string>
+    <string name="act_chip_shot">Tiro a pallonetto</string>
+    <string name="act_finesse_shot">Tiro a giro</string>
+    <string name="act_manual_shot">Tiro manuale</string>
+    <string name="act_driven_shot">Tiro potente</string>
+    <string name="act_early_cross">Cross anticipato</string>
+    <string name="act_manual_cross">Cross manuale</string>
+    <string name="act_controlled_cross">Cross controllato</string>
+    <string name="act_driven_cross">Cross potente</string>
+    <string name="act_one_two">Uno-due</string>
+    <string name="act_manual_pass">Passaggio manuale</string>
+    <string name="act_driven_pass">Passaggio potente</string>
+    <string name="act_controlled_pass">Passaggio controllato</string>
+    <string name="act_chipped_through">Filtrante a pallonetto</string>
+    <string name="act_manual_through">Filtrante manuale</string>
+    <string name="act_lofted_through">Filtrante alto</string>
+    <string name="act_controlled_through">Filtrante controllato</string>
+    <string name="act_attack_1">Attacco 1</string>
+    <string name="act_attack_2">Attacco 2</string>
+    <string name="act_defense_2">Difesa 2</string>
+    <string name="act_defense_1">Difesa 1</string>
+
+    <!-- A full stick throw, and the pad's own names for its bits. -->
+    <string name="flick_ls_up">LS su</string>
+    <string name="flick_ls_down">LS giù</string>
+    <string name="flick_ls_left">LS sinistra</string>
+    <string name="flick_ls_right">LS destra</string>
+    <string name="flick_rs_up">RS su</string>
+    <string name="flick_rs_down">RS giù</string>
+    <string name="flick_rs_left">RS sinistra</string>
+    <string name="flick_rs_right">RS destra</string>
+    <string name="bit_start">Start</string>
+    <string name="bit_select">Select</string>
+    <string name="bit_dpad_up">Croce su</string>
+    <string name="bit_dpad_down">Croce giù</string>
+    <string name="bit_dpad_left">Croce sinistra</string>
+    <string name="bit_dpad_right">Croce destra</string>
+    <string name="bit_action">Azione</string>
+
+    <!-- TG1..TG6: the game actions a latch can keep held. -->
+    <string name="toggle_nothing">Niente (non assegnato)</string>
+    <string name="toggle_sprint">Scatto: RT</string>
+    <string name="toggle_jockey">Marcamento: LT</string>
+    <string name="toggle_running_jockey">Marcamento in corsa: LT + RT</string>
+    <string name="toggle_teammate_pressure">Pressione del compagno: RB</string>
+    <string name="toggle_pressure">Pressione: A</string>
+    <string name="toggle_manual_gk">Movimento manuale del portiere: R3</string>
+    <string name="toggle_super_cancel">Super annulla: RB + RT</string>
+    <string name="toggle_shielding">Protezione della palla: LT</string>
+    <string name="toggle_player_movement">Movimento del giocatore: LS</string>
+    <string name="stick_switch">Scambio dello stick</string>
+    <string name="stick_switch_auto">Automatico</string>
+    <string name="stick_switch_auto_detail">PARTITA al fischio d’inizio, MENU nei menu, in pausa e nel menu in partita</string>
+    <string name="stick_switch_manual">Manuale</string>
+    <string name="stick_switch_manual_detail">Lo scegli con la pillola PARTITA/MENU</string>
+    <string name="stick_switch_hint">Lo stick in PARTITA scatta quando il pollice raggiunge il bordo. Lo stick in MENU non invia R1, quindi un menu non può essere scorso con lui. Automatico sposta lo scambio da solo; un tocco sulla pillola lo sostituisce fino al prossimo fischio d’inizio, alla pausa o a un menu.</string>
+    <string name="hud_performance_title">PES 2017 ANDROID · PRESTAZIONI</string>
+    <string name="hud_close">[▲ Chiudi]</string>
+    <string name="hud_cmd">[⚡ CMD]</string>
+    <string name="capture_button">CATTURA</string>
+    <string name="capture_stop_button">■ STOP %1$d:%2$02d</string>
+    <string name="macro_record_button">REG MACRO</string>
+    <string name="macro_stop_button">■ STOP REG</string>
+    <string name="cpu_pinning">Assegnazione della CPU</string>
+    <string name="cpu_pinning_auto">Automatica (consigliata)</string>
+    <string name="cpu_pinning_wide">Ampia: tutti i core tranne il principale</string>
+    <string name="cpu_pinning_hint">A quali core sono assegnati i thread del gioco. Automatica è la disposizione con cui sono state fatte tutte le misurazioni, e la più veloce misurata. Ampia lascia usare anche i core piccoli, per i telefoni in cui si accodano sui core prestanti. Vale dal prossimo avvio del gioco.</string>
+    <string name="preset_lowest">Minimo</string>
+    <string name="preset_lowest_hint">Minimo punta ai telefoni della classe Helio G85 a 30 FPS. Non ancora verificato su un dispositivo.</string>
+    <string name="mali_compat">Compatibilità Mali</string>
+    <string name="mali_compat_auto">Automatica</string>
+    <string name="mali_compat_off">Spenta</string>
+    <string name="mali_compat_on">Accesa</string>
+    <string name="mali_compat_hint">Per le GPU ARM Mali che non possono campionare le texture BC compresse. Automatica controlla il supporto dei formati della GPU all’avvio del gioco e, solo quando BC manca e ASTC c’è, converte quelle texture in ASTC invece che in RGBA non compresso. Spenta tiene il percorso originale. Accesa la forza dove la GPU lo supporta. I dispositivi Snapdragon/Adreno non cambiano con Automatica e Spenta. Vale all’inizio della partita successiva.</string>
+    <string name="mali_compat_status_unknown">Non ancora noto: questa riga riporta ciò che la GPU ha fatto all’ultimo avvio del gioco. Avvia una partita per riempirla.</string>
+    <string name="mali_compat_status_active">Ultimo avvio: attiva — %1$s</string>
+    <string name="mali_compat_status_inactive">Ultimo avvio: non attiva — %1$s</string>
+    <string name="mali_compat_status_pending">La scelta salvata è %1$s e vale dal prossimo avvio.</string>
+
+    <string name="install_choose_heading">Scegli come installare</string>
+    <string name="install_iso_title">Immagine disco (.iso)</string>
+    <string name="install_iso_hint">Scegli il tuo .iso di PES 2017 con il selettore di sistema, oppure cercalo nella memoria del telefono. Vengono copiati solo i file che servono al gioco.</string>
+    <string name="install_folder_title">Cartella di gioco estratta</string>
+    <string name="install_folder_hint">Scegli la cartella che contiene default.xex e gli archivi .cpk. Copiare una cartella nell’app non richiede permessi di memoria.</string>
+    <string name="act_fake_shot">Finta di tiro</string>
+    <string name="act_rt_hold">RT tenuto</string>
+    <string name="act_lt_hold">LT tenuto</string>
+    <string name="act_lb_hold">LB tenuto</string>
+    <string name="act_rb_hold">RB tenuto</string>
+    <!-- The shell's tab strip (P1-T02). Seven sections, in strip order. -->
+    <string name="home_tab_game">GIOCO</string>
+    <string name="home_tab_image">IMMAGINE</string>
+    <string name="home_tab_gpu">GPU / DRIVER</string>
+    <string name="home_tab_controls">COMANDI</string>
+    <string name="home_tab_hud">HUD</string>
+    <string name="home_tab_background">SFONDO</string>
+    <string name="home_tab_extras">EXTRA</string>
+    <!-- Shown in a tab whose screen a later phase has not filled in yet. -->
+    <string name="home_section_body">Questa schermata è in costruzione.</string>
+    <string name="home_old_launcher">VECCHIO LAUNCHER</string>
+    <string name="image_widescreen">Allarga la vista allo schermo</string>
+    <string name="image_widescreen_hint">Riempie uno schermo più largo di 16:9 allargando le camere del gioco invece di lasciare barre nere ai lati (PES17_ASPECT).</string>
+    <string name="image_fill">Riempi lo schermo</string>
+    <string name="image_fill_hint">Disegna l’immagine con la forma dello schermo e lascia che il sistema la adatti al pannello. Spento mostra il fotogramma con le sue proporzioni, con barre dove lo schermo ha una forma diversa.</string>
+    <string name="image_advanced">Avanzate: la scala numerica</string>
+    <string name="image_summary">Interna %1$d%% · buffer %2$d%% · riempimento schermo: %3$s</string>
+    <string name="image_on">attivo</string>
+    <string name="image_off">spento</string>
+    <string name="image_sharpen_heading">Nitidezza</string>
+    <string name="image_sharpen_hint">FSR 1 affila mentre ingrandisce: EASU ricostruisce i bordi che la risoluzione interna ha perso e poi RCAS li affila. RCAS legge l’uscita di EASU, quindi non c’è una passata separata di contrasto adattivo da accendere.</string>
+    <string name="image_dynres_heading">Risoluzione dinamica</string>
+    <string name="image_cooler">Più fresco: agisci un passo di calore prima</string>
+    <string name="image_cooler_hint">Con la regola del calore attiva, l’immagine viene abbassata uno stato termico di Android prima: un telefono solo tiepido cede già un quarto del margine e uno caldo tutto. Per una stanza calda, una custodia spessa o un telefono sul bordo del throttling (PES17_COOLER_BIAS).</string>
+    <string name="image_fps_heading">Fotogrammi al secondo</string>
+    <string name="image_fps_hint">Limita la partita a 30 o 60 fotogrammi al secondo (PES17_FPS_LIMIT). Il titolo disegna a 60, quindi non si offre nulla sopra: sarebbe un numero senza nulla da limitare.</string>
+    <string name="image_shadows_heading">Buffer d’ombra</string>
+    <string name="image_shadows">Disegna il buffer d’ombra del titolo</string>
+    <string name="image_shadows_hint">Il buffer d’ombra dei vertici e la passata che lo riempie (PES17_NO_SHADOW). Anche la modalità memoria ridotta lo spegne, ma le due scelte sono separate: spegnere la memoria ridotta lascia questa dove l’hai messa.</string>
+    <string name="image_crowd_heading">Pubblico</string>
+    <string name="image_crowd_full">TUTTO</string>
+    <string name="image_crowd_half">METÀ</string>
+    <string name="image_crowd_none">NESSUNO</string>
+    <string name="image_crowd_hint">Le tribune. NESSUNO toglie il disegno del pubblico (PES17_CROWD_LEVEL=0) e le lascia vuote; METÀ disegna un disegno su due (1), così le tribune sembrano più rade invece di lampeggiare; TUTTO li disegna tutti (2). Il gioco anima comunque il pubblico che tiene.</string>
+
+    <!-- GPU page (P4-T02): the probe's facts, the active profile and the
+         per-field overrides. -->
+    <string name="gpu_settings_title">GPU e profili</string>
+    <string name="gpu_detected_heading">GPU rilevata</string>
+    <string name="gpu_no_vulkan">Questo telefono non ha ancora segnalato una GPU Vulkan. La sonda parte all’inizio di una partita; fino ad allora si usano le impostazioni salvate.</string>
+    <string name="gpu_facts">%1$s · produttore %2$d · dispositivo %3$d</string>
+    <string name="gpu_driver_line">Vulkan API %1$d · versione del driver %2$d</string>
+    <string name="gpu_profile_heading">Profilo attivo</string>
+    <string name="gpu_profile_auto">AUTOMATICO</string>
+    <string name="gpu_profile_none">Nessun profilo corrisponde; si usano le impostazioni salvate.</string>
+    <string name="gpu_profile_line">%1$s · %2$s</string>
+    <string name="gpu_unverified">non verificato</string>
+    <string name="gpu_economy">La modalità economia è attiva: questo telefono ha 4 GB di RAM o meno.</string>
+    <string name="gpu_overrides_heading">Sostituzioni per campo</string>
+    <string name="gpu_overrides_hint">AUTOMATICO segue il profilo. Un valore scelto qui lo sostituisce e resta finché non scegli di nuovo AUTOMATICO. Ripristinare l’automatico cancella sia la scelta del profilo sia ogni sostituzione.</string>
+    <string name="gpu_auto_value">AUTOMATICO · %1$s</string>
+    <string name="gpu_reset">Ripristina l’automatico</string>
+    <string name="gpu_field_scene">Scala della scena</string>
+
+    <!-- Controls hub and layouts page (P5). -->
+    <string name="controls_hub_title">Comandi</string>
+    <string name="controls_hub_hint">Ogni superficie di comando in un solo posto. Il menu di pausa in partita tiene le sue voci.</string>
+    <string name="layouts_empty_hint">Nessun layout salvato. Disponi il pad, poi salvalo in uno dei cinque posti.</string>
+    <string name="profile_delete_hint">Eliminare questo layout salvato? Il pad in uso non cambia.</string>
+    <string name="save">Salva</string>
+
+    <!-- HUD page (P7-T01). -->
+    <string name="hud_settings_visible">Mostra l’HUD delle prestazioni</string>
+    <string name="hud_settings_visible_hint">Il dato delle prestazioni durante una partita. Si può cambiare in qualsiasi momento anche dal menu di pausa.</string>
+    <string name="hud_settings_detail">Dettaglio</string>
+    <string name="hud_settings_position">Angolo</string>
+    <string name="hud_position_tl">IN ALTO A SINISTRA</string>
+    <string name="hud_position_tr">IN ALTO A DESTRA</string>
+    <string name="hud_position_bl">IN BASSO A SINISTRA</string>
+    <string name="hud_position_br">IN BASSO A DESTRA</string>
+    <string name="hud_settings_size">Dimensione</string>
+    <string name="hud_size_small">PICCOLA</string>
+    <string name="hud_size_normal">NORMALE</string>
+    <string name="hud_size_large">GRANDE</string>
+    <string name="hud_opacity_value">Opacità: %1$d%%</string>
+    <string name="hud_settings_opacity_hint">Quanto è solido lo sfondo dell’HUD. Sotto il 40 per cento il testo non si legge più sul campo, quindi non si scende oltre.</string>
+
+    <!-- Licences page (P7-T04). -->
+    <string name="licences_title">Licenze</string>
+    <string name="licences_hint">I componenti che questa build include e la licenza di ciascuno. I testi completi sono nel repository da cui la build è stata fatta.</string>
+    <string name="licences_missing">Impossibile leggere l’elenco delle licenze da questa build. I componenti sono: questa app (GPL-3.0-only), XenonRecomp (MIT), l’interprete di shader derivato da Xenia (BSD-3-Clause), ffmpeg-xenia, i font Barlow (SIL OFL 1.1) e AndroidX/Kotlin (Apache-2.0). Il gioco e i driver della comunità non sono distribuiti.</string>
+
+    <!-- Background page (P7-T02). -->
+    <string name="background_title">Sfondo</string>
+    <string name="background_gradient">SFUMATURA</string>
+    <string name="background_video">VIDEO</string>
+    <string name="background_choose">SCEGLI UN VIDEO</string>
+    <string name="background_replace">SOSTITUISCI IL VIDEO</string>
+    <string name="background_remove">RIMUOVI IL VIDEO</string>
+    <string name="background_sound">Riproduci il suono del video</string>
+    <string name="background_hint">Lo sfondo della schermata iniziale. La sfumatura non costa nulla ed è il valore predefinito; un video viene decodificato mentre la schermata iniziale è davanti, quindi resta spento finché non ne scegli uno. Il video si legge con il selettore di file del telefono: nulla viene copiato.</string>
+    <string name="background_none">Nessun video scelto: si disegna la sfumatura.</string>
+    <string name="background_current">In riproduzione %1$s</string>
+</resources>

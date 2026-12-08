@@ -90,7 +90,7 @@ class TranslationsTest {
     @Test
     fun everyLanguageIsSupported() {
         // The languages the settings page offers, in the folders that carry them.
-        val offered = setOf("ar", "es", "fr", "hi", "id", "pt-rPT", "ru")
+        val offered = setOf("ar", "es", "fr", "hi", "id", "it", "pt-rPT", "ru")
         assertEquals(offered, locales.map { it.name.removePrefix("values-") }.toSet())
     }
 
@@ -121,8 +121,8 @@ class TranslationsTest {
     fun theLanguagesTheSettingsPageOffersAreNamedInEveryLanguage() {
         for (key in listOf(
             "language_name_en", "language_name_ar", "language_name_fr",
-            "language_name_es", "language_name_ru", "language_name_pt",
-            "language_name_hi", "language_name_id",
+            "language_name_es", "language_name_it", "language_name_ru",
+            "language_name_pt", "language_name_hi", "language_name_id",
         )) {
             assertTrue("$key is missing from the base strings", base.containsKey(key))
         }
@@ -152,7 +152,8 @@ class TranslationsTest {
         "patch_import_summary_patch", "patch_import_system_toggle",
         // Autonyms: each language is listed in its own spelling in every build.
         "language_name_en", "language_name_ar", "language_name_fr", "language_name_es",
-        "language_name_ru", "language_name_pt", "language_name_hi", "language_name_id",
+        "language_name_it", "language_name_ru", "language_name_pt", "language_name_hi",
+        "language_name_id",
         // Loanwords Indonesian uses unchanged in this UI.
         "menu", "qg_preset", "section_rendering", "hud_minimal", "hud_normal",
         "stick_switch_manual", "source_kind_folder",

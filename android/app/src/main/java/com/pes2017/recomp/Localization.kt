@@ -13,7 +13,7 @@ import androidx.annotation.RequiresApi
 import java.util.Locale
 
 /**
- * The eight languages the app speaks, and the one place the choice is applied.
+ * The nine languages the app speaks, and the one place the choice is applied.
  *
  * Every screen reads its text through `getString`, so the language is an
  * Android resource qualifier (`values-ar`, `values-fr`, ...) rather than a
@@ -45,7 +45,7 @@ object Localization {
     const val DEFAULT = "en"
 
     /** The stored tags, in the order the selector lists them. */
-    val TAGS = listOf("en", "ar", "fr", "es", "ru", "pt", "hi", "id")
+    val TAGS = listOf("en", "ar", "fr", "es", "it", "ru", "pt", "hi", "id")
 
     /**
      * A stored value as one of [TAGS], or null when it names no shipped
@@ -68,6 +68,7 @@ object Localization {
             "ar" -> "ar"
             "fr" -> "fr"
             "es" -> "es"
+            "it" -> "it"
             "ru" -> "ru"
             "hi" -> "hi"
             else -> null
@@ -88,6 +89,7 @@ object Localization {
         "ar" -> R.string.language_name_ar
         "fr" -> R.string.language_name_fr
         "es" -> R.string.language_name_es
+        "it" -> R.string.language_name_it
         "ru" -> R.string.language_name_ru
         "pt" -> R.string.language_name_pt
         "hi" -> R.string.language_name_hi
