@@ -2,7 +2,7 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-08 (tfix20: P2-T03 complete)
+Last updated: 2026-12-08 (tfix20: P3-T02 complete)
 Document version: 3
 
 ---
@@ -14,13 +14,13 @@ Document version: 3
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
 | Current phase | P1 — shell skeleton (P0-T01 done; P0-T02/T03/T04 blocked, see §5) |
-| Current task | P2-T03 — complete |
-| Next task | **P3-T01 ∥ P3-T02** (native capability struct; GPU profile JSON + matcher) |
+| Current task | P3-T02 — complete |
+| Next task | **P3-T01** (native capability struct and the one log line), then P3-T03 |
 | Branch | `tfix20` (from `tfix13` @ `257934d`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
 | Builds | JVM/Gradle only — `:app:testDebugUnitTest` (no NDK / no `ppc/` in this workspace, so no native or APK build) |
-| Tests | 690 unit tests in 65 classes, 0 failures; the engine's host checks build and pass with `g++` (see §4); `tools/fetch_engine.sh` against the pinned container |
+| Tests | 702 unit tests in 66 classes, 0 failures; the engine's host checks build and pass with `g++` (see §4); `tools/fetch_engine.sh` against the pinned container |
 | Release | none |
 
 **Implementation approval status:** **Given** — the owner's 2026-12-08 instruction explicitly authorizes execution of P0–P11, one task at a time, each committed and pushed to `origin/tfix20`.
@@ -47,7 +47,7 @@ Document version: 3
 | P0 Baseline, pin, attribution | T01–T04 | T01 **done**; T02 blocked (native toolchain + `ppc/`); T03 blocked (G95 evidence); T04 blocked (T01–T03) |
 | P1 Shell skeleton | T01–T04 | **all four done** (JVM-validated and built; the shell owns the LAUNCHER filter; device checks outstanding) |
 | P2 Imagem | T01–T03 | **all three done** (T02 built with a host-tested native policy; T03's coverage test green) |
-| P3 Capability router + profile DB | T01–T05 | pending |
+| P3 Capability router + profile DB | T01–T05 | T02 **done** (matcher, loader, tests, asset packaged); T01 pending (native); T03–T05 pending |
 | P4 GPU/Driver | T01–T03 | pending |
 | P5 Controles hub, editor, left stick, layouts | T01–T05 | pending |
 | P6 Migration | T01–T03 | pending |
@@ -188,6 +188,20 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 | AC status | "Test green; no orphan keys" — met against the source. It audits what the app sends, not what the engine does with it: whether a value changes the picture is still device work (P9). |
 | Rollback | Delete the test; nothing else changed. |
 
+### P3-T02 — GPU profile database and matcher — **DONE**
+
+| Field | Value |
+|---|---|
+| Commit | see §11 ("P3-T02"); pushed to `origin/tfix20` |
+| New files | `assets/gpu_profiles.json` (schema v1, 7 profiles), `GpuProfiles.kt` (loader + matcher), `GpuProfileMatchTest.kt` (12 tests) |
+| Schema | `{"version":1, "profiles":[{id, deviceIds[], names[], vendorId|vendorIds[], unverified, note, settings{...}}]}`. `settings` fields are all optional: a field a profile leaves out is **not** overridden, so a profile states only what it changes and adding a knob never changes an existing profile. `unverified` defaults to **true** — an entry that does not say it was measured is treated as unchecked. |
+| Matching order | device id (exact) → Vulkan device-name substring, first entry in file order → vendor id (single or array) → the `generic` profile, which states nothing. A null database, or a database with no generic entry, returns null: the caller then behaves exactly as it did before there was a database. |
+| Loader tolerance | A document that cannot be used at all (not JSON, no `version`, a version other than 1, no `profiles` array) returns null and the feature goes inert; a single unusable entry is skipped and the rest load; a `settings` value of the wrong type is ignored rather than thrown. Rationale in the file: settings must still open, and guessing at a broken entry is worse than ignoring it. |
+| Profiles shipped | `generic` (no overrides); `adreno-650` (0x5143, **verified** — the Snapdragon 865 the port was tuned on); `adreno-6xx`, `mali-g57`, `mali-g52`, `mali-g76` (**unverified**, the tier values quoted from `DeviceProfile.kt`, each with a note saying where the numbers came from); `powervr` (0x1010, unverified, no settings claimed). |
+| Tests run | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**; **702 tests in 66 result classes, 0 failures** (12 new). `unzip -l` shows `assets/gpu_profiles.json` (3548 B) in the apk, which carries `libpes17.so` = `b67a636a…`. The tracked prebuilt container was restored afterwards. |
+| AC status | "All matcher branches covered; unknown GPU → generic" — met: the shipped asset parses, every branch (id, name, vendor, generic) and every failure mode (null, non-JSON, wrong version, no array, broken entry, wrong-typed value) has a test. **Nothing on a device**: no real GPU identity was fed through it yet, and no profile has been shown to change a run (that is P3-T03). |
+| Rollback | Delete the three files (or just the asset): `GpuProfiles.match` returns null and the app is unchanged. No preference and no transport was touched. |
+
 ## 5. Blocked tasks
 
 | Task | Blocked on |
@@ -283,6 +297,25 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 ---
 
 ## 11. Session log
+
+### 2026-12-08 — tfix20: P3-T02
+
+**P3-T02 — the profile database exists and its matcher is pinned.** Schema v1 in
+`assets/gpu_profiles.json`, seven profiles (one verified, the rest marked
+`unverified` with the source of their numbers named), and a matcher whose order
+is device id → device-name substring → vendor → `generic`. Every override is
+optional, so the database only ever states what it changes.
+
+The loader fails closed in one direction (an unusable document makes the feature
+inert) and open in another (one broken entry costs one profile). Both are tested,
+as are the four match branches and the unverified default.
+
+**Evidence.** 702 tests / 0 failures, 66 classes; the asset is packaged in the
+apk and the packaged engine is still `b67a636a…`. Not exercised on a device: no
+GPU identity has been fed through it, and nothing reads it yet (P3-T03).
+
+**Next.** P3-T01 (native capability struct), then P3-T03 (router → engine
+options), which is what makes a profile change a run.
 
 ### 2026-12-08 — tfix20: P2-T03
 

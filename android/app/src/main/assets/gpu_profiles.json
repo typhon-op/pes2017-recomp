@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "note": "Per-GPU settings for the capability router (P3). A profile is matched by device id, then by a substring of the Vulkan device name, then by vendor id; the profile with id \"generic\" is the fallback and overrides nothing. Fields left out of \"settings\" are not overridden, so a profile states only what it changes. Everything marked \"unverified\" was derived from the GPU family's relative throughput (DeviceProfile.kt, docs/performance.md), not measured on that part.",
+  "profiles": [
+    {
+      "id": "generic",
+      "unverified": false,
+      "note": "No profile matched: the app's own tier detection (DeviceProfile.classify) applies unchanged.",
+      "settings": {}
+    },
+    {
+      "id": "adreno-650",
+      "vendorId": 20803,
+      "names": ["Adreno (TM) 650", "Adreno 650"],
+      "unverified": false,
+      "note": "The Snapdragon 865 the port was tuned and measured on: High tier, heat rule on, no load rule (its GPU time never went over budget in a slow match).",
+      "settings": {
+        "sceneScalePercent": 75,
+        "multisampling": true,
+        "fsr": false,
+        "fpsLimit": 60,
+        "lowMemory": false,
+        "heatScale": true,
+        "loadScale": false,
+        "maxAniso": 4,
+        "crowd": true,
+        "shadows": true
+      }
+    },
+    {
+      "id": "adreno-6xx",
+      "vendorId": 20803,
+      "names": ["Adreno (TM) 6", "Adreno 6"],
+      "unverified": true,
+      "note": "Adreno 640/642L and the entry 7xx parts: the Medium tier. Not measured.",
+      "settings": {
+        "sceneScalePercent": 75,
+        "multisampling": true,
+        "fsr": true,
+        "fpsLimit": 60,
+        "lowMemory": false,
+        "heatScale": true,
+        "loadScale": false,
+        "maxAniso": 4,
+        "crowd": true
+      }
+    },
+    {
+      "id": "mali-g57",
+      "vendorId": 5045,
+      "names": ["Mali-G57"],
+      "unverified": true,
+      "note": "Mali-G57 MC2 (Helio G99 class): the Low tier, 30 FPS, no multisampling or FSR, 2x anisotropy. Not measured.",
+      "settings": {
+        "sceneScalePercent": 60,
+        "multisampling": false,
+        "fsr": false,
+        "fpsLimit": 30,
+        "lowMemory": false,
+        "heatScale": true,
+        "loadScale": true,
+        "maxAniso": 2,
+        "crowd": true
+      }
+    },
+    {
+      "id": "mali-g52",
+      "vendorId": 5045,
+      "names": ["Mali-G52"],
+      "unverified": true,
+      "note": "Mali-G52 MC2 (Helio G85 class): the Lowest tier, every lever at its cheapest safe value. Not measured.",
+      "settings": {
+        "sceneScalePercent": 50,
+        "multisampling": false,
+        "fsr": false,
+        "fpsLimit": 30,
+        "lowMemory": true,
+        "heatScale": true,
+        "loadScale": true,
+        "maxAniso": 1,
+        "crowd": false,
+        "shadows": false
+      }
+    },
+    {
+      "id": "mali-g76",
+      "vendorId": 5045,
+      "names": ["Mali-G76"],
+      "unverified": true,
+      "note": "Mali-G76 MC4 (Helio G95 class): the Medium tier. Not measured.",
+      "settings": {
+        "sceneScalePercent": 75,
+        "multisampling": true,
+        "fsr": true,
+        "fpsLimit": 60,
+        "heatScale": true,
+        "loadScale": true,
+        "maxAniso": 4,
+        "crowd": true
+      }
+    },
+    {
+      "id": "powervr",
+      "vendorId": 4112,
+      "names": ["PowerVR"],
+      "unverified": true,
+      "note": "PowerVR (vendor id 0x1010): known to exist, nothing measured and no override claimed yet, so this profile states no settings.",
+      "settings": {}
+    }
+  ]
+}
