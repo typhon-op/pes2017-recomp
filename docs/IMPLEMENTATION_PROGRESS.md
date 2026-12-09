@@ -1029,6 +1029,11 @@ a phone**.
 
 ### How to work in this workspace (restored from scratch)
 
+0. **Restore first if a checkpoint exists.** `checkpoint/README.md` and
+   `checkpoint/restore.sh` describe the `tfix21` archive: it carries `ppc/`, the
+   whole `build-android/` tree, `libppc_recomp.a`, the stripped and unstripped
+   `libpes17.so` and the versionCode 63 apk. With it, steps 1–4 below are
+   already done. Without it, they cost about 70 minutes.
 1. **Toolchain.** `~/toolchain` has JDK 17 and the Android SDK 35 with
    build-tools 35.0.0. The NDK and the host compiler are **not** kept there:
    download `android-ndk-r28c-linux.zip` to `/tmp/tc/ndk`, and zig 0.13.0 to
@@ -1057,3 +1062,38 @@ Every user-visible string goes into all eleven `values*/strings.xml`, complete,
 with the same placeholders — `TranslationsTest` fails otherwise. No competitor
 names in resources (P10-T02 found one and it is fixed); brand names go in
 `values/` with `translatable="false"`.
+
+## 13. Artifacts on GoFile (2026-12-09)
+
+| Item | Link | Bytes | SHA-256 of the local file |
+|---|---|---|---|
+| **Checkpoint archive** `pes17-tfix21-checkpoint-2026-12-09-vc63.tar.zst` | <https://gofile.io/d/TOIzptyM> | 570,046,687 | `5cbe1234446ccbab4559397feb9a21dc0013cd1f86c45ced403e7dab7848b05a` |
+| **Debug apk** `app-debug.apk`, versionCode 63 | <https://gofile.io/d/M9T6txq5> | 59,051,471 | `24709edd19bae8ec430c35bf993edbd5d6982404f6366210ad2e8162001a04f7` |
+
+Both uploads were checked against GoFile's reported MD5 for the stored file
+(`66b1d96b6452448bbbf04be6b96fb345` and `8dbeded7c6824d0aa1d5188b3bde7670`),
+which matched the local files. The apk is a debug build: it carries the rebuilt
+engine (`lib/arm64-v8a/libpes17.so`, `763087fb…`) and no device has run it.
+
+What is in the checkpoint, where each part goes, the restore commands and the
+one path caveat are in `checkpoint/README.md`. In short:
+
+```bash
+git clone https://github.com/typhon-op/pes2017-recomp.git && cd pes2017-recomp
+git checkout tfix21
+curl -L -o ck.tar.zst https://gofile.io/d/TOIzptyM   # or download in a browser
+checkpoint/restore.sh ck.tar.zst .
+```
+
+It restores `ppc/` (1,420 generated sources), the whole `build-android/` tree,
+`engine/libpes17.so` (stripped, `763087fb…`), `engine/libpes17-unstripped.so`,
+`engine/libppc_recomp.a`, `libc++_shared.so` and `apk/app-debug.apk`, checks the
+two engine hashes, and installs NDK r28c and zig 0.13.0 to `/tmp/tc` with
+`checkpoint/toolchain-setup.sh`. No engine compile is needed after that: the apk
+build takes the library with `-PprebuiltNative`.
+
+Caveat, stated because it is the difference between a 2-minute job and a
+55-minute one: `build-android/build.ninja` and `.ninja_deps` hold the absolute
+path `/workspace/chats/c212292931dea08b795b887f`. At that path ninja resumes with
+nothing to do; anywhere else a `ninja` run recompiles all 1,681 edges, which is
+the same cost as a fresh build directory. Packaging an apk is unaffected.

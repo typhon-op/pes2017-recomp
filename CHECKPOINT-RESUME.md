@@ -2,7 +2,17 @@
 
 Everything needed to resume without rebuilding anything.
 
-## tfix8 (current, 2026-12-01)
+## tfix21 (current, 2026-12-09)
+
+Archive: **`pes17-tfix21-checkpoint-2026-12-09-vc63.tar.zst`**, 570,046,687 B,
+SHA-256 `5cbe1234446ccbab4559397feb9a21dc0013cd1f86c45ced403e7dab7848b05a`,
+GoFile <https://gofile.io/d/TOIzptyM>. It carries the engine rebuilt from the XEX (`763087fb…`), the stripped and
+unstripped libraries, `libppc_recomp.a`, the 1,420 generated sources, the whole
+`build-android/` tree, and the versionCode 63 apk (`24709edd…`). Restore steps,
+hashes and the one path caveat: **`checkpoint/README.md`**; the scripts are
+`checkpoint/restore.sh` and `checkpoint/toolchain-setup.sh`.
+
+## tfix8 (2026-12-01)
 
 Archive: **`pes17-tfix8-checkpoint-2026-12-01-vc62.tar.zst`** -- the engine
 rebuilt from the XEX, the versionCode 62 / `V0.2.5-native` pin, and the
