@@ -2,7 +2,7 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-09 (tfix21: P7-T03 complete — Italian, German and Turkish all shipped)
+Last updated: 2026-12-09 (tfix21: P7-T03 complete — eleven languages; P0-T02 native engine rebuilt and reproducible)
 Document version: 3
 
 ---
@@ -13,13 +13,13 @@ Document version: 3
 |---|---|
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
-| Current phase | P7 closed — HUD, background, locales, licences all done; P0-T02 native rebuild in progress |
-| Current task | P0-T02 — restore, rebuild and prove the native engine (the `ppc/` tree is now generated from the owner's `default.xex`) |
-| Next task | P0-T03 (G95 evidence intake needs the owner's logs); then P8-T02's device checks, P9, P10, P11 |
+| Current phase | P0 native foundation — T01 and **T02 done**; T03 needs the owner's logs, T04 needs a device |
+| Current task | P10-T01 — pin the newly rebuilt engine (the release asset still does not exist; `ENGINE_SOURCE=tree` covers it) |
+| Next task | P10-T02 APK audit; then P9's device matrix, P10-T03 and P11 — all of them need a phone or emulator |
 | Branch | `tfix21` (from `tfix20` @ `55ab589`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
-| Builds | JVM/Gradle **and** debug APK: `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=<staged pin>` with JDK 17 + Android SDK 35 + NDK r28c in `~/toolchain`. No full `libpes17.so` build: that still needs the generated `ppc/` tree (P0-T02). Single native translation units are compile-checked with the NDK's `clang++ -fsyntax-only`. |
+| Builds | JVM/Gradle **and** debug APK: `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=<staged engine>` with JDK 17 + Android SDK 35 + NDK r28c. The native engine **is** now buildable here: `ppc/` is generated from the owner's `default.xex` and `ninja -C build-android pes17` produces `libpes17.so` (see P0-T02 in §4) |
 | Tests | 746 unit tests in 75 classes, 0 failures; the engine's host checks build and pass with `g++` (see §4); the changed native translation units compile for `aarch64-linux-android28` with NDK r28c (`-Wall -Wextra`); `tools/fetch_engine.sh` against the pinned container |
 | Release | none |
 
@@ -44,7 +44,7 @@ Document version: 3
 
 | Phase | Tasks | State |
 |---|---|---|
-| P0 Baseline, pin, attribution | T01–T04 | T01 **done**; T02 blocked (native toolchain + `ppc/`); T03 blocked (G95 evidence); T04 blocked (T01–T03) |
+| P0 Baseline, pin, attribution | T01–T04 | T01 and **T02 done** (engine rebuilt from the owner's `default.xex`, two clean builds, identical hash, cameras pass, APK packages it); T03 blocked (G95 evidence); T04 blocked (needs a device) |
 | P1 Shell skeleton | T01–T04 | **all four done** (JVM-validated and built; the shell owns the LAUNCHER filter; device checks outstanding) |
 | P2 Imagem | T01–T03 | **all three done** (T02 built with a host-tested native policy; T03's coverage test green) |
 | P3 Capability router + profile DB | T01–T05 | **T01–T05 done** (T01 compiled + host-tested, device parity outstanding; T02–T05 built, T04 without FXAA/CAS by decision) |
@@ -77,6 +77,26 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 | AC status | Both hashes reproduce from the repository; a deliberately wrong library is refused. Met. |
 | Remaining issue | `ENGINE_TAG=V0.2.5-native` still has no GitHub release asset (GoFile-only container). `ENGINE_SOURCE=tree` plus the committed container covers CI; publishing the asset is P10-T01. |
 | Rollback | `git revert` the pin commit; the previous four values are quoted in §11. |
+
+---
+
+### P0-T02 — Restore, rebuild and prove reproducibility — **DONE** (commit in §11)
+
+| Field | Value |
+|---|---|
+| Guest executable | The owner's `default.xex` was downloaded from the supplied Dropbox link: 32,493,568 B, SHA-256 `b914ec9a1abb3a9b42a64255b6aa8ff27312da126f7c18f8c880106b832779e6` — **the recorded hash, byte for byte**. Kept read-only; not modified, not committed |
+| Guest sources | `python3 tools/xexdump.py` decompressed the XEX, `XenonAnalyse` produced the jump tables (1,329 after `find_missed_switches`), then `XenonRecomp` generated `ppc/`: **1,420 files, 478 MB**, profile `balanced`, **one pass** (bounds did not change), **0 jump-table errors**, 44 undecodable words (the same words the earlier checkpoint reported), kernel imports 281 needed / 212 implemented / 69 stubbed |
+| Host compiler | GCC 13 refuses the vendored `XenonUtils/xbox.h`, so XenonRecomp was built with **zig 0.13.0's clang 18** (`zig cc`, `-include cstdlib`), which in turn needed `-mno-avx512f` for the vendored xxHash. No vendored source was edited |
+| Android toolchain | **NDK r28c** (28.2.13676358), cmake 4.5.1, ninja 1.13.2, JDK 17, SDK 35; `android/fetch_deps.sh` cloned `third_party/libadrenotools`, so CMake configured with `PES17_HAVE_ADRENOTOOLS=1` — the same define the pinned engine was built with |
+| Machine | **4 vCPU, 8 GiB RAM, ~15 GB free disk.** The requested 8 cores / 16 GiB / 100 GB could not be provisioned here: this workspace is not resizable and no larger runner is reachable from it. The rebuild fits the minimum (4 cores / 8 GiB): 1,681 compile edges, about 54 minutes, peak RSS ~2.5 GiB at link |
+| libunwind | The first link carried one **unguarded** `stg` (`0x7f5fc04`) from the NDK's prebuilt libunwind. `ANDROID_NDK_HOME=/tmp/tc/ndk tools/build_libunwind.sh` rebuilt llvm-project's libunwind 19.1.7 with the `getauxval(AT_HWCAP2) & HWCAP2_MTE` guard and installed it into the NDK; the relinked library passes the gate |
+| Build 1 (after the libunwind fix) | unstripped `build-android/libpes17.so` **459,617,504 B, SHA-256 `8bc25f80db3711722bf84c8fd7b6882a86dc51d6ad09e0c8fa7b1e6cdd18355a`**; stripped (`llvm-strip --strip-unneeded`) **139,514,160 B, SHA-256 `763087fb6b46e2efd2365326ecdeb6da145af86a4b45bc409b3ecb68d69de2f6`** |
+| Reproducibility | `ninja -C build-android -t clean` then a full rebuild in the same directory (1,681 edges again): unstripped `8bc25f80…`, stripped `763087fb…` — **identical to the first build**. The difference against the pinned `b67a636a…` is explained by the source: this tree carries P1–P8 work that postdates `b11aaab`, and by the rebuilt libunwind |
+| Gates on the built file | `find_mte_instructions.py --expect-none` → ok, the one `stg` sits behind `getauxval` + `HWCAP2_MTE`; `find_lse_instructions.py --require-dispatch` → ok, 17 LSE instructions, all inside outlined-atomic helpers behind a load-time dispatch byte; `verify_android_libs.sh` → LOAD segments 16 KB aligned; `engine_symbols.sh` → all **46** entry points the app calls, engine exports 51 |
+| APK | `:app:assembleDebug -PprebuiltNative=/tmp/engine` → **BUILD SUCCESSFUL**; `app-debug.apk` **59,051,471 B, SHA-256 `eb574418ca703265e050bfa60fca95e8356bc774c2b6d61e824adfdf8360e9bc`**; `lib/arm64-v8a/libpes17.so` inside it hashes to **`763087fb…`**, so no stale prebuilt was packaged; the four adrenotools hook libraries are packaged beside it; `zipalign -c -P 16 4` passes |
+| Tests run | `:app:testDebugUnitTest` → **746 tests, 0 failures** (run before packaging, with the new Turkish folder) |
+| AC status | Build completes — met. Two builds give the same hash — met (clean rebuild in place). Scanners pass — met. **Nothing was run on a phone**: the rebuilt engine was not executed, so "it runs" and every fps claim remain untested |
+| Rollback | Delete `build-android/` and `ppc/` (both git-ignored build state); the pin still names `b67a636a…` until P10-T01 |
 
 ---
 
@@ -429,7 +449,7 @@ Every §6 subsystem has to be exercised on a phone at a fixed layout, with scree
 | Task | Blocked on |
 |---|---|
 | P0-T03 | owner supplying the G95 evidence list in §9 |
-| P0-T04 | P0-T01 (done), T02, T03 |
+| P0-T04 | P0-T03, and a device or emulator for the menu/match runs |
 | P1 tasks that need a device (P1-T01 checklist) | a real device / emulator; none in this workspace |
 | P7-T01/P7-T02/P7-T04/P8-T01 screenshots, the 200 ms timing, and P8-T02's D2/D3 | a real device / emulator; none in this workspace |
 | everything after P0 | P0 completion |
@@ -519,6 +539,38 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 ---
 
 ## 11. Session log
+
+### 2026-12-09 — tfix21: P0-T02, the native engine rebuilt from the owner's XEX
+
+**The executable.** The supplied Dropbox link returned the real file: 32,493,568 B,
+SHA-256 `b914ec9a1abb3a9b42a64255b6aa8ff27312da126f7c18f8c880106b832779e6`,
+the recorded hash exactly. It was left untouched and used only as a build input.
+
+**The missing tree.** `ppc/` was generated here for the first time on this branch:
+`XenonAnalyse` (1,329 switch tables) then `XenonRecomp`, one converging pass,
+1,420 files, 0 jump-table errors, profile `balanced`. GCC 13 cannot compile the
+vendored `xbox.h`, so the host recompiler was built with zig 0.13.0's clang 18,
+which also needed `-mno-avx512f` for xxHash. `third_party/libadrenotools` came
+from `android/fetch_deps.sh`, so the engine carries the same
+`PES17_HAVE_ADRENOTOOLS=1` define as the pinned one.
+
+**The library.** NDK r28c, cmake 4.5.1, ninja 1.13.2, 1,681 edges, about 54
+minutes on 4 vCPU / 8 GiB. The first link failed the MTE gate on the NDK's
+prebuilt libunwind, so `tools/build_libunwind.sh` rebuilt it with the
+`getauxval(AT_HWCAP2)` guard and the engine was relinked: stripped
+**139,514,160 B, `763087fb…`**. A `ninja -t clean` and a full second build in
+the same directory gave the identical unstripped (`8bc25f80…`) and stripped
+(`763087fb…`) files.
+
+The machine could not be enlarged: this workspace is fixed at 4 vCPU / 8 GiB
+with about 15 GB free, and no other runner is reachable from it. The build fits
+that minimum; the requested 8 cores / 16 GiB / 100 GB were **not** available
+and are not claimed.
+
+**The APK.** `:app:assembleDebug -PprebuiltNative=/tmp/engine` → 59,051,471 B,
+`eb574418…`, packaging `lib/arm64-v8a/libpes17.so` = `763087fb…` plus the four
+adrenotools hooks; `zipalign -c -P 16 4` passes. **Not installed, not run:** no
+phone or emulator here.
 
 ### 2026-12-08 — tfix21: P7-T03, German
 
