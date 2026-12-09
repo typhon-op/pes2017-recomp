@@ -11,8 +11,8 @@
 
   P7-T02 put the background behind the content: the root is a FrameLayout whose
   first child is the backdrop (a gradient by default, or the clip the player
-  picked), and the page itself is transparent over it. The backdrop view is
-  filled by LauncherBackground; the layout only says where it goes.
+  picked), and the page itself is transparent over it. The backdrop is a
+  FrameLayout that LauncherBackground fills; the layout only says where it goes.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -20,8 +20,12 @@
     android:layout_height="match_parent">
 
     <!-- The background (P7-T02). LauncherBackground adds the clip above this
-         gradient when the player picked one, and hides the gradient then. -->
-    <View
+         gradient when the player picked one, and hides the gradient then.
+         This must stay a FrameLayout: it is the host LauncherBackground is
+         given (attach takes a FrameLayout and adds the gradient and the clip
+         as its children). A plain View here was a shipped crash: the
+         findViewById in HomeActivity cast it and threw ClassCastException. -->
+    <FrameLayout
         android:id="@+id/home_backdrop"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
