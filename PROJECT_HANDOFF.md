@@ -3113,9 +3113,64 @@ calls, GPU finished the submission, framebuffer and descriptor invalidation,
 presenter separation, capture waits, no `Target*` escape, non-blocking flush,
 and no destruction on device loss.
 
+## Part 5 (2026-12-09, round 3): the first-launch installation screen must be landscape and futuristic
+
+New requirement from the project owner, **not implemented**: the screen for
+choosing PES 2017 game files must be redesigned, in landscape, with the visual
+language the app already has. Planning only; no layout, manifest, string or
+install code was touched. The plan's part 4 holds the detail.
+
+### What the screen is
+
+`InstallActivity` with `EXTRA_REQUIRED`, opened from `HomeActivity` when no game
+is installed; layout `res/layout/activity_install.xml`; today
+`screenOrientation="fullUser"`. Its controls are `language_row` /
+`language_value`, `pick`, `pick_folder`, `choose`, `all_files`, `source`,
+`begin`, `progress`, `progress_text`, `cancel` and `back_button`, and each one is
+bound to a function that must survive unchanged (ten of them: language and its
+persistence, ISO through the system picker, storage browsing, extracted-folder
+selection, permission behaviour, validation, copying, progress, error handling,
+completion).
+
+### Decided in the plan
+
+- `InstallActivity` and `FileBrowserActivity` become `sensorLandscape` (not
+  `landscape`, so either way round works); every other screen keeps `fullUser`.
+  `configChanges` stays, so a density or locale change does not tear down an
+  install. `onDestroy` already cancels a running install, so no new recreation
+  path may be added.
+- The material is the existing crystal set (`pes_crystal_page_top/bottom`,
+  `bg_crystal_panel`, `bg_crystal_rule`, `pes_crystal` `#6FE9FF`,
+  `pes_card_deep`), not a new palette: it is the same material as the driver
+  page and `bg_install_card`, and its inks are fixed light in both themes, which
+  keeps contrast predictable.
+- Landscape layout is two panes: a 34-38 % left rail (wordmark, three-step
+  indicator, optional free-space line) and the scrolling options pane, with a
+  pinned 64 dp bottom bar for `begin` and `cancel`. `sans-serif-condensed`
+  throughout, page title 28 sp, card title 18 sp, body 13 sp.
+- States are idle, source chosen, copying a document, installing, permission,
+  error and complete; each has its own described appearance, and selection and
+  focus rims are mandatory because this is the first screen a controller user
+  meets.
+- The design must work at 320 dp height in split screen, at 2.2:1, at font
+  scale 2.0, in RTL and in all eight languages.
+- Twelve acceptance criteria (A1-A12) and the device test matrix are in the
+  plan. The existing layout tests should inflate the landscape variant at three
+  heights and assert `begin` and `cancel` are inside the window.
+
+### Open items
+
+B1. **The reference screenshot is not in this chat.** The written design uses
+only the app's existing material; the screenshot is needed before the visual
+direction is signed off. B2. No device run, so every appearance claim is a
+prediction. B3. The crystal palette's contrast has never been measured against
+WCAG numbers.
+
 ### Reordered implementation
 
-Evidence (device run + instrumentation + reproduction), then the named fix, then
+Installation screen first (it is the first page a new player sees and needs no
+engine work), then evidence (device run + instrumentation + reproduction), then
+the named fix, then
 deferred retirement, then the temperature policy (it depends on retirement),
 then the shadow rename and capture, then the dashboard (independent of all of
 the above). Blockers: no device run exists, the reproduction build is needed for

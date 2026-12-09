@@ -1111,7 +1111,9 @@ the shadow map can be skipped without a shader variant; how many resolve
 destinations a frame has (it sets the value of part 2's fix).
 
 Next steps, in order, all still unimplemented. Steps 1-2 are evidence, 3-6 are
-code, 7 is the dashboard, and each step depends on the one before it:
+code, 7 is the dashboard, and each step depends on the one before it. The
+first-launch installation screen (part 4) is a **separate track**: it touches no
+engine code, so it can start before step 1 and run beside it.
 
 1. **Evidence first.** Run the current build at 50 / 75 / 100 / 125 / 150 % on
    the phone that reported the black scene; record `maxImageDimension2D`, the
@@ -1142,5 +1144,199 @@ step 2's reproduction build. (c) The crowd atlas width and the real device
 one allocation set is unmeasured. None of these blocks the dashboard work.
 
 Nothing in this section is a measurement, and no performance claim is made.
+
+
+## Part 4 (2026-12-09, round 3): the first-launch installation screen, in landscape, redesigned (planning only)
+
+New requirement from the project owner. Planning only: no layout, string,
+manifest or installation code is changed by this document.
+
+### 1. The screen this task is about
+
+It is `InstallActivity` with `EXTRA_REQUIRED`, opened from `HomeActivity` when no
+game is installed. It is the only page before any game file exists, and its
+layout is `res/layout/activity_install.xml`. Today it is a vertical strip of
+cards inside a `ScrollView`, opened with `screenOrientation="fullUser"`, so it
+follows the phone's rotation.
+
+The **reference screenshot was not attached to this request**, so the visual
+description below is built from the app's own material (the crystal palette that
+`bg_crystal_page`, `bg_crystal_panel` and `bg_install_card` already define). The
+screenshot is needed before the visual design is signed off; the layout and the
+preservation contract below do not depend on it.
+
+### 2. Orientation: landscape, for the whole flow
+
+| Screen | Now | After |
+|---|---|---|
+| `InstallActivity` | `fullUser` | `sensorLandscape` |
+| `FileBrowserActivity` (Browse from this page) | `fullUser` | `sensorLandscape` |
+| `dialog_language` and `InstallCompleteDialog` | follow the page | follow the page (landscape) |
+| `HomeActivity`, settings, dashboard | `fullUser` | **unchanged** |
+
+Keep `configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"`
+on the activity: the lock means no rotation, and the list keeps the install
+running through a density or locale change. Use `sensorLandscape`, not
+`landscape`, so the player may put the phone down either way round.
+
+**The one real risk.** `InstallActivity.onDestroy` cancels a running install and
+closes the copy stream. Locking the orientation removes rotation-driven
+recreation, but a locale change still recreates the page by design
+(`Localization.ensure` + `AppCompat`), and the language row is disabled while
+busy, so a running install cannot be torn down that way either. The redesign
+must not add any other recreation path, and the acceptance test below checks a
+running install across a screen-off/wake and a language row tap while idle.
+
+### 3. The visual design
+
+**Material.** Reuse the crystal set that already exists, so the installer reads
+as the same product as the driver page and the completion card:
+`pes_crystal_page_top` `#0A2140` to `pes_crystal_page_bottom` `#040C17` for the
+backdrop, `bg_crystal_panel` (16 dp radius, 1 dp `pes_crystal_panel_edge` rim)
+for cards, `bg_crystal_rule` under the title, `pes_crystal` `#6FE9FF` for the
+accent, `pes_card_deep` for the completion card. Both inks are fixed light on
+this material in Light and Dark Mode, which is what makes the contrast
+predictable; do not tint it with `?attr/pesPage`.
+
+**Two panes in landscape** (a new `layout-land` variant of the same file, or a
+`ConstraintLayout` rewrite with percentage guidelines - the ids stay the same):
+
+- **Left rail, 34-38 % width.** The wordmark "PES 2017" and the line "GAME
+  FILES", then a three-step indicator (1 SELECT SOURCE, 2 INSTALL, 3 KICK OFF)
+  with the current step lit in `pes_crystal` and the others in a muted crystal,
+  then the free-space readout as a small figure line. Optional, not required.
+- **Right pane, the rest.** The language card, the two source cards (ISO,
+  folder), the permission row, the chosen-source panel, the primary action.
+- **Bottom action bar, 64 dp.** `begin` as the only filled button, `cancel`
+  beside it when it is visible. Both stay 48 dp minimum height.
+
+**Typography.** `sans-serif-condensed` throughout, as the page already uses:
+page title 28 sp bold, section label 12 sp bold, all-caps with 0.06 letter
+spacing, card title 18 sp bold, body 13 sp, figure/value 15 sp. No new font
+family: a font would add an asset, and the condensed face is already the app's
+signature.
+
+**States**, in the order the page shows them:
+
+| State | What the player sees |
+|---|---|
+| Idle, no source | Cards lit, `begin` disabled at 45 % alpha, step 1 the only step lit |
+| Source chosen | The chosen path in a bordered panel with a "CHANGE" affordance that is the cards themselves, `begin` enabled in `pes_crystal` |
+| Copying a document | The two source cards hidden as they are today, the progress stage shown with the size being copied, `cancel` visible |
+| Installing | The progress stage with the file name and percent from `nativeInstallProgress`, a thin crystal bar, no cards |
+| Waiting for permission | The permission card replaces the source cards, one line of explanation, one button |
+| Error | An inline panel with a 2 dp `pes_red` edge and the existing message, plus the existing dialog; `begin` is usable again |
+| Complete | The existing `InstallCompleteDialog` card, unchanged in content, with KICK OFF and CLOSE |
+
+**Motion.** One accent: a 1 px crystal rule that fades in under the title, and
+the progress bar's own animation. No looping background animation: it costs
+frames while gigabytes are copying and the installer's job is not to compete
+with it. Respect the system animator duration scale.
+
+**Selection and focus states** are mandatory for gamepad and keyboard, because
+this page is the first one a controller user meets: `begin` gets a 2 dp
+`pes_crystal` focus rim, cards get a 1 dp rim plus a 4 % lighter fill on focus
+and a 7 % lighter fill on press.
+
+### 4. Size and aspect adaptation
+
+The screen must work from a 320 dp-tall landscape window (a small phone in
+split screen) to a tablet at 2.2:1. Rules:
+
+- The right pane is a `ScrollView` that fills the height; the bottom bar is
+  pinned, so `begin` is never below the fold.
+- No fixed card heights. The cards grow with text; the pane scrolls instead.
+- Above `sw600dp` the left rail shows the step indicator and the free-space
+  line; below it, the rail collapses to the title alone.
+- Long translations (German, French, Indonesian) are the test, not English.
+- Support font scale 1.0-2.0: at 2.0 the page must still scroll, not clip.
+- Support RTL (`supportsRtl` is already true): the rail moves to the right, the
+  step arrow points the other way, and the source cards' icons mirror.
+
+### 5. What must not change
+
+This is a visual and layout change. The contract, by id, is exactly the
+controls the class binds today:
+
+| Id | Function that must survive |
+|---|---|
+| `language_row`, `language_value` | `LanguagePicker.show`, `refreshLanguage`, `Prefs` persistence |
+| `pick` | `ACTION_OPEN_DOCUMENT`, `importDocument`, the size/free-space warning |
+| `pick_folder` | `OpenDocumentTree`, `importTree`, `default.xex` hash check |
+| `choose` | `FileBrowserActivity`, `useSource`, `EXTRA_PATH` |
+| `all_files` | `GameFolder.accessIntent`, the legacy permission prompt, its GONE/VISIBLE rule |
+| `source` | `no_source` / `chosen` text |
+| `begin` | `updateBegin` gating, the 7 GB check, `nativeInstall` |
+| `progress`, `progress_text` | `nativeInstallProgress` polling every 250 ms, `installing`, `copying*` strings |
+| `cancel` | `nativeCancelInstall`, stream close |
+| `back_button` | the back callback, the "install still running" dialog, `finishAffinity` when required |
+
+Not to be touched at all: `runtime/install/install.cpp`, the `game/` target
+path, `default.xex` and `.cpk` assumptions, `Prefs.gameDirectory`, the manifest
+permissions, `GameFilesInstallActivity` and `PatchImportActivity` (a different
+flow), and every string key. New strings may be added; none may be removed or
+renamed.
+
+### 6. Order, files, and what is deliberately out of scope
+
+1. Add the landscape variant of `activity_install.xml` (same ids, same order of
+   focus) and the two or three drawables the design needs. No Kotlin change is
+   required for the layout itself.
+2. Flip the two manifest entries to `sensorLandscape`.
+3. Optional, needs a decision: a free-space readout on the rail. It needs a few
+   lines in `InstallActivity` (`StatFs`, already imported) and no new
+   permission. It is not part of the visual requirement, so it is proposed, not
+   planned.
+4. Out of scope: the dashboard (part 3 section 6), the game's own UI, the patch
+   installers, and any change to install behaviour. No new install method, no
+   hidden old one.
+
+### 7. Acceptance criteria
+
+A1. On a fresh install the first screen comes up in landscape and stays there
+through source selection, permission, copying, installing, error and
+completion.
+A2. All ten preserved functions work exactly as on today's build, by the same
+paths, with the same strings and the same target folder.
+A3. Landscape from 320 dp to 2.2:1 shows every control without horizontal
+scrolling; the page scrolls instead of clipping.
+A4. At font scale 2.0 and in all eight languages nothing is cut off, and no
+label overlaps another.
+A5. Light and Dark Mode both read correctly, with contrast at least 4.5:1 for
+body text and 3:1 for large text.
+A6. Every control is at least 48 dp tall, reachable by TalkBack in reading
+order, and named (the two source icons stay decorative with
+`importantForAccessibility="no"`).
+A7. A running install survives screen off/on and does not restart; leaving via
+Back still asks first and still cancels.
+A8. Cancelling leaves the partial copy, and starting again carries on (the
+string already promises this).
+A9. Wrong game, no space and unreadable source each show the existing message
+in the new error panel, and the player can try again without restarting the app.
+A10. Completion still opens `InstallCompleteDialog`; KICK OFF starts the game,
+CLOSE returns to the launcher, and `EXTRA_AUTO_START` still skips the dialog.
+A11. The language row still rebuilds the page in the new language and the chosen
+source survives the rebuild.
+A12. No layout warning in logcat (`requested size ... too large`, missing
+constraint) and no new `StrictMode` disk read on the main thread.
+
+### 8. Testing requirements
+
+Manual, on a device, because this is visual: the eight languages, two themes,
+font scale 1.0 and 2.0, three window sizes (small landscape phone, large phone,
+tablet), RTL, one full install from an ISO, one from an extracted folder, one
+cancel and resume, one no-space case, one wrong-`default.xex` case. Screenshots
+of the idle, copying, error and complete states go with the review. Layout
+Inspector for A3 and A6. No automated test can judge A5 or A9's wording, but
+`layout` inflation can be covered by the existing layout tests, which should be
+extended to inflate the landscape variant at 320 dp, 411 dp and 800 dp heights
+and assert that `begin` and `cancel` are inside the window.
+
+### 9. Blockers
+
+B1. The reference screenshot is not in this chat; the visual direction needs it
+before sign-off. B2. No device run exists, so A1-A11 are predictions. B3. The
+crystal palette's contrast values are inherited from the driver page and have
+not been measured against WCAG numbers; A5 needs a measurement, not an opinion.
 
 
