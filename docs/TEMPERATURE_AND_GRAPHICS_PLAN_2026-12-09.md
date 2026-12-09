@@ -1159,11 +1159,41 @@ layout is `res/layout/activity_install.xml`. Today it is a vertical strip of
 cards inside a `ScrollView`, opened with `screenOrientation="fullUser"`, so it
 follows the phone's rotation.
 
-The **reference screenshot was not attached to this request**, so the visual
-description below is built from the app's own material (the crystal palette that
-`bg_crystal_page`, `bg_crystal_panel` and `bg_install_card` already define). The
-screenshot is needed before the visual design is signed off; the layout and the
-preservation contract below do not depend on it.
+**The reference screenshot arrived (round 4).** It is one tall capture made of
+three bands of the same page scrolled by hand, taken on a phone in portrait. It
+shows the page's real hierarchy and its button style. It also shows two layout
+defects that the redesign must fix, and one thing that is not the app at all.
+
+Every statement below is marked with where it comes from:
+[**S**] seen in the screenshot, [**D**] a decision this plan takes, [**O**] still
+open and needing a check.
+
+What the screenshot shows, in order, top to bottom [**S**]:
+
+1. The page title "Install the game files", bold and left-aligned, then a grey
+   two-line hint under it (`install_game`, `install_hint`). In the capture the
+   title sits under the status bar, and the hint's last words run past the right
+   edge ("...and the .cpk").
+2. A wide card with **LANGUAGE** in small bold capitals, the grey
+   `install_language_hint` under it, and **English** at the right in blue italic,
+   with a hairline under the row.
+3. The section label **CHOOSE HOW TO INSTALL** in small grey capitals.
+4. A card whose inner box is outlined: a blue ring radio mark, then "Disc image
+   (.iso)" in bold, then the grey hint, then **two stacked full-width blue
+   buttons** - "CHOOSE WITH THE FILES APP" and "BROWSE THE PHONE'S STORAGE".
+5. A second card: a solid blue folder icon, "Extracted game folder" in bold, the
+   grey hint, then one blue button, "COPY AN EXTRACTED GAME FOLDER (NO PERMISSION
+   NEEDED)".
+6. A pale status strip: "Nothing chosen yet." (`no_source`).
+7. A full-width **INSTALL** button, grey and disabled until a source exists.
+
+What is not the app [**S**]: small triangle, dot and square marks repeat down
+the right margin of all three bands, at different heights in each. They are the
+capture tool's overlay. Do not copy them, and do not treat them as a scrollbar.
+
+Two defects to fix, not to copy [**S**]: text is clipped at the right edge, and
+content scrolls under the status bar. Both are acceptance criteria below
+(A13, A14).
 
 ### 2. Orientation: landscape, for the whole flow
 
@@ -1187,67 +1217,128 @@ busy, so a running install cannot be torn down that way either. The redesign
 must not add any other recreation path, and the acceptance test below checks a
 running install across a screen-off/wake and a language row tap while idle.
 
-### 3. The visual design
+### 3. The visual design, from the screenshot
 
-**Material.** Reuse the crystal set that already exists, so the installer reads
-as the same product as the driver page and the completion card:
-`pes_crystal_page_top` `#0A2140` to `pes_crystal_page_bottom` `#040C17` for the
-backdrop, `bg_crystal_panel` (16 dp radius, 1 dp `pes_crystal_panel_edge` rim)
-for cards, `bg_crystal_rule` under the title, `pes_crystal` `#6FE9FF` for the
-accent, `pes_card_deep` for the completion card. Both inks are fixed light on
-this material in Light and Dark Mode, which is what makes the contrast
-predictable; do not tint it with `?attr/pesPage`.
+**The direction changed, and this is why.** Round 3 proposed the crystal
+material. The screenshot shows the real page: **flat white, pale grey cards and
+vivid blue buttons with a hard dark outline and an offset pale-blue shadow**.
+That is the look to build. The crystal material stays where it already is - the
+completion card (`bg_install_card`) and the driver page - so the installer's last
+screen hands over to the same product. Do not paint the installer crystal blue.
+[**S**][**D**]
 
-**Two panes in landscape** (a new `layout-land` variant of the same file, or a
-`ConstraintLayout` rewrite with percentage guidelines - the ids stay the same):
+**Colour.** Sampled by eye from the capture; treat each hex as approximate until
+A5's measurement confirms it [**S**][**O**]:
 
-- **Left rail, 34-38 % width.** The wordmark "PES 2017" and the line "GAME
-  FILES", then a three-step indicator (1 SELECT SOURCE, 2 INSTALL, 3 KICK OFF)
-  with the current step lit in `pes_crystal` and the others in a muted crystal,
-  then the free-space readout as a small figure line. Optional, not required.
-- **Right pane, the rest.** The language card, the two source cards (ISO,
-  folder), the permission row, the chosen-source panel, the primary action.
-- **Bottom action bar, 64 dp.** `begin` as the only filled button, `cancel`
-  beside it when it is visible. Both stay 48 dp minimum height.
+| Token | Light | Dark | Used for |
+|---|---|---|---|
+| page | `#FFFFFF` | `#0A1120` (`pes_page_dark`) | the page behind everything |
+| card | `#F5F7FA` with `#E3E7EE` 1 dp rim | `#101A2B` with `#22314A` | the LANGUAGE card, the two source cards |
+| inset | `#FFFFFF` with `#DFE4EC` 1 dp rim | `#0C1524` with `#1E2B40` | the outlined box inside the ISO card |
+| ink | `#111318` | `#E9EEF6` | titles, button labels |
+| hint | `#6B7280` | `#9AA7BC` | the grey explanations |
+| accent | `#1B6FE8` | `#2F86FF` | buttons, radio ring, folder icon, the language value |
+| accent pressed | `#1359C4` | `#1F6BD6` | a button under the finger |
+| button edge | `#101418` | `#04070C` | the 1.5 dp outline on every blue button |
+| button shadow | `#BBD5F7` | `#12325C` | the offset block behind a blue button |
+| disabled | `#8A8F9B`, white label | `#3A4250`, `#8C97A8` label | INSTALL before a source |
+| error edge | `#DC0014` (`pes_red`) | `#FF7A8A` (`pes_red_light`) | the error panel |
 
-**Typography.** `sans-serif-condensed` throughout, as the page already uses:
-page title 28 sp bold, section label 12 sp bold, all-caps with 0.06 letter
-spacing, card title 18 sp bold, body 13 sp, figure/value 15 sp. No new font
-family: a font would add an asset, and the condensed face is already the app's
-signature.
+The vivid blue is the one strong colour on the page; nothing else competes with
+it. That is what makes the page read as a game installer and not as a settings
+list [**S**].
+
+**Geometry.** Page margin 16 dp; card padding 14 dp; 14 dp between cards; 10 dp
+between a card's two buttons. Corner radius 4 dp on cards, 2 dp on buttons - the
+screenshot's corners are close to square, so a rounded-pill look would be wrong
+[**S**][**D**]. Cards are full width inside the margin.
+
+**Composition, and what it becomes in landscape.** The screenshot's stack is a
+single column in a portrait window. In landscape the same stack is kept, in the
+same order, as the **left column at 640 dp maximum**, and the space beside it
+becomes a summary rail:
+
+- **Left column (56-64 % of the width, capped at 640 dp).** Title, hint, LANGUAGE
+  row, CHOOSE HOW TO INSTALL, ISO card with its two buttons, folder card with its
+  button, the `all_files` permission row, the `source` status strip, and INSTALL
+  at the foot of the column. This is the screenshot, unchanged in order [**S**].
+- **Right rail (the rest, hidden below `sw600dp`).** A slim brand panel: "PES
+  2017" wordmark, "GAME FILES", the three-step indicator (1 SOURCE, 2 COPY,
+  3 KICK OFF) with the current step in the accent, and the free-space line. It
+  is new [**D**] and it is what makes the page feel designed rather than
+  stretched; it holds no control.
+- **Bottom bar.** INSTALL sits at the foot of the left column, not across the
+  whole width: across the whole width it would be a 1200 dp button on a tablet
+  [**D**]. `cancel` appears beside it at 25 % width while busy.
+
+**Buttons, exactly.** Every blue button is a `layer-list` of two shapes:
+
+1. the shadow: the shadow colour, inset 6 dp from the left and 6 dp from the top,
+   so it shows along the right and bottom;
+2. the face: the accent fill, 1.5 dp `button edge` stroke, 2 dp radius, with
+   left and top padding that keep the label centred in the face.
+
+The label is `sans-serif-condensed`, 15 sp, bold, italic, all caps, white, 0.04
+letter spacing, centred, one line, with 12 dp horizontal padding so a long
+translation wraps to two lines instead of being cut [**S**]. Minimum height
+52 dp (the screenshot's buttons are about that), INSTALL 56 dp. Drawables:
+`bg_install_primary` and `bg_install_primary_pressed`, plus
+`bg_install_disabled` for INSTALL [**D**].
+
+**Icons.** The ISO card's radio mark is a 24 dp ring: 2 dp accent stroke, 8 dp
+accent dot when selected, empty ring when not. The folder card's icon is a solid
+accent folder, 24 dp. Reuse `ic_install_iso` and `ic_install_folder` if their
+shapes match the capture; otherwise add `ic_install_radio` and keep the existing
+two as the card glyphs [**S**][**O**]. Both stay decorative
+(`importantForAccessibility="no"`); the card title is the name.
+
+**Typography.** `sans-serif-condensed` throughout [**S**]: page title 28 sp bold,
+section label 12 sp bold all caps with 0.06 letter spacing, card title 18 sp
+bold, hint 13 sp with 1.35 line spacing, language value 16 sp bold italic in the
+accent, button label 15 sp bold italic all caps, status strip 13 sp regular,
+INSTALL 17 sp bold all caps. No new font asset.
 
 **States**, in the order the page shows them:
 
 | State | What the player sees |
 |---|---|
-| Idle, no source | Cards lit, `begin` disabled at 45 % alpha, step 1 the only step lit |
-| Source chosen | The chosen path in a bordered panel with a "CHANGE" affordance that is the cards themselves, `begin` enabled in `pes_crystal` |
-| Copying a document | The two source cards hidden as they are today, the progress stage shown with the size being copied, `cancel` visible |
-| Installing | The progress stage with the file name and percent from `nativeInstallProgress`, a thin crystal bar, no cards |
-| Waiting for permission | The permission card replaces the source cards, one line of explanation, one button |
-| Error | An inline panel with a 2 dp `pes_red` edge and the existing message, plus the existing dialog; `begin` is usable again |
-| Complete | The existing `InstallCompleteDialog` card, unchanged in content, with KICK OFF and CLOSE |
+| Idle, no source | Cards lit; INSTALL grey and flat; status strip reads `no_source`; step 1 lit |
+| Source chosen | The path in the status strip, ellipsised in the middle so the drive and the file name both survive; INSTALL blue with its shadow |
+| Copying a document | Both source cards hidden as today; progress stage in their place: the size being copied, a 4 dp accent bar, `cancel` at 25 % width |
+| Installing | Progress stage with the file name and percent from `nativeInstallProgress`; the bar's fill is the accent, its track the card colour |
+| Waiting for permission | The `all_files` row stands alone with one line of explanation and one button; the source cards stay visible and enabled |
+| Error | An inline panel with a 2 dp `error edge` left border and the existing message; the existing dialog still shows; INSTALL usable again |
+| Complete | The existing `InstallCompleteDialog` card, crystal, unchanged in content, KICK OFF and CLOSE |
 
-**Motion.** One accent: a 1 px crystal rule that fades in under the title, and
-the progress bar's own animation. No looping background animation: it costs
-frames while gigabytes are copying and the installer's job is not to compete
-with it. Respect the system animator duration scale.
+**Motion.** Pressing a blue button moves its face 2 dp right and 2 dp down into
+its shadow and the shadow disappears, 90 ms, which is the sticker press the
+outline style implies [**D**]. Nothing else moves. No looping background
+animation. Respect the system animator duration scale.
 
-**Selection and focus states** are mandatory for gamepad and keyboard, because
-this page is the first one a controller user meets: `begin` gets a 2 dp
-`pes_crystal` focus rim, cards get a 1 dp rim plus a 4 % lighter fill on focus
-and a 7 % lighter fill on press.
+**Selection and focus.** Mandatory, because this is the first page a controller
+player meets: a focus ring of 2 dp `#0A2A5C` inside the button face, and for the
+cards a 1 dp accent rim. The radio mark is the card's selected state.
+
+**Crystal material, superseded.** The paragraph that followed in round 3 - reuse
+`pes_crystal_page_top` to `pes_crystal_page_bottom`, `bg_crystal_panel` and
+`pes_crystal` `#6FE9FF` for the whole page - is withdrawn for `InstallActivity`
+by the screenshot. It still applies to the driver page and `bg_install_card`.
 
 ### 4. Size and aspect adaptation
 
 The screen must work from a 320 dp-tall landscape window (a small phone in
 split screen) to a tablet at 2.2:1. Rules:
 
-- The right pane is a `ScrollView` that fills the height; the bottom bar is
-  pinned, so `begin` is never below the fold.
-- No fixed card heights. The cards grow with text; the pane scrolls instead.
-- Above `sw600dp` the left rail shows the step indicator and the free-space
-  line; below it, the rail collapses to the title alone.
+- The left column is a `ScrollView` that fills the height; INSTALL is pinned at
+  its foot, so it is never below the fold.
+- No fixed card heights. The cards grow with text; the column scrolls instead.
+- The column is capped at 640 dp. On a wide tablet the rail takes the surplus;
+  the buttons never become wider than 640 dp.
+- The window's insets are applied as padding to the page root (`fitsSystemWindows`
+  or an insets listener), so the title is never under the status bar and no
+  button runs under a cutout: the two defects the screenshot shows.
+- Above `sw600dp` the rail shows the step indicator and the free-space line;
+  below it, the rail is gone and the column is centred.
 - Long translations (German, French, Indonesian) are the test, not English.
 - Support font scale 1.0-2.0: at 2.0 the page must still scroll, not clip.
 - Support RTL (`supportsRtl` is already true): the rail moves to the right, the
@@ -1280,8 +1371,10 @@ renamed.
 ### 6. Order, files, and what is deliberately out of scope
 
 1. Add the landscape variant of `activity_install.xml` (same ids, same order of
-   focus) and the two or three drawables the design needs. No Kotlin change is
-   required for the layout itself.
+   focus) and the drawables the design needs: `bg_install_primary`,
+   `bg_install_primary_pressed`, `bg_install_disabled`, `bg_install_inset`,
+   `bg_install_status`, plus `ic_install_radio` if the existing icons do not
+   match the capture. No Kotlin change is required for the layout itself.
 2. Flip the two manifest entries to `sensorLandscape`.
 3. Optional, needs a decision: a free-space readout on the rail. It needs a few
    lines in `InstallActivity` (`StatFs`, already imported) and no new
@@ -1319,24 +1412,55 @@ A11. The language row still rebuilds the page in the new language and the chosen
 source survives the rebuild.
 A12. No layout warning in logcat (`requested size ... too large`, missing
 constraint) and no new `StrictMode` disk read on the main thread.
+A13. No text, button or card crosses the window's right edge at any test size.
+The screenshot's clipped hint and clipped "English" are the failure this
+forbids; the language value must fit on one line, and the hint must wrap.
+A14. Nothing is drawn under the status bar or a cutout: the title starts below
+the inset, and the back strip stays visible.
+A15. The ISO card shows exactly two stacked full-width buttons, Files then
+Browse, in that order; the folder card shows one; none is moved into a menu.
+A16. Every primary button uses the outlined, offset-shadow face; pressing moves
+it 2 dp into the shadow; disabled is flat grey with no shadow. A button that
+loses its outline is a failed A16.
+A17. The language row is full width, shows the value in accent italic at the
+right, and the whole row is the tap target.
+A18. The idle state matches the screenshot's hierarchy side by side: title,
+hint, LANGUAGE, CHOOSE HOW TO INSTALL, ISO card, folder card, status strip,
+INSTALL - in that order, with the rail as the only addition.
 
 ### 8. Testing requirements
 
 Manual, on a device, because this is visual: the eight languages, two themes,
 font scale 1.0 and 2.0, three window sizes (small landscape phone, large phone,
-tablet), RTL, one full install from an ISO, one from an extracted folder, one
-cancel and resume, one no-space case, one wrong-`default.xex` case. Screenshots
-of the idle, copying, error and complete states go with the review. Layout
-Inspector for A3 and A6. No automated test can judge A5 or A9's wording, but
-`layout` inflation can be covered by the existing layout tests, which should be
-extended to inflate the landscape variant at 320 dp, 411 dp and 800 dp heights
-and assert that `begin` and `cancel` are inside the window.
+tablet), one 2.28:1 window, RTL, one full install from an ISO, one from an
+extracted folder, one cancel and resume, one no-space case, one
+wrong-`default.xex` case. Screenshots of the idle, copying, error and complete
+states go with the review, and the idle one is compared with the reference
+capture at the same scale for A18. Layout Inspector for A3, A6, A13 and A14.
+No automated test can judge A5 or A9's wording, but `layout` inflation can be
+covered by the existing layout tests, which should be extended to inflate the
+landscape variant at 320 dp, 411 dp and 800 dp heights and assert that `begin`
+and `cancel` are inside the window and that no child's right edge exceeds the
+parent's.
 
-### 9. Blockers
+### 9. Blockers and open design questions
 
-B1. The reference screenshot is not in this chat; the visual direction needs it
-before sign-off. B2. No device run exists, so A1-A11 are predictions. B3. The
-crystal palette's contrast values are inherited from the driver page and have
-not been measured against WCAG numbers; A5 needs a measurement, not an opinion.
+Resolved: the reference screenshot is now in hand, so the visual direction is no
+longer blocked; the crystal-material proposal is withdrawn for this page.
+
+Still open, and each is small:
+
+U1. The exact accent blue. `#1B6FE8` is read from a compressed capture; the
+designer should sample the original or approve the value.
+U2. Italic or upright button labels. The capture looks italic; the PES HUD is
+italic, so the plan says italic. One line to change if the owner disagrees.
+U3. The rail. It is new, it holds no control, and it can be dropped without
+affecting any acceptance criterion except A18's "rail is the only addition".
+U4. Dark Mode has no reference capture. The table's dark values are derived from
+`pes_page_dark` and the crystal ink; they need one screenshot review.
+U5. Whether `ic_install_iso` and `ic_install_folder` are close enough to the
+screenshot's glyphs, or `ic_install_radio` is needed.
+U6. No device run exists, so A1-A18 are predictions, and the contrast figures in
+the colour table are estimates until A5 measures them.
 
 

@@ -3139,32 +3139,39 @@ completion).
   `configChanges` stays, so a density or locale change does not tear down an
   install. `onDestroy` already cancels a running install, so no new recreation
   path may be added.
-- The material is the existing crystal set (`pes_crystal_page_top/bottom`,
-  `bg_crystal_panel`, `bg_crystal_rule`, `pes_crystal` `#6FE9FF`,
-  `pes_card_deep`), not a new palette: it is the same material as the driver
-  page and `bg_install_card`, and its inks are fixed light in both themes, which
-  keeps contrast predictable.
-- Landscape layout is two panes: a 34-38 % left rail (wordmark, three-step
-  indicator, optional free-space line) and the scrolling options pane, with a
-  pinned 64 dp bottom bar for `begin` and `cancel`. `sans-serif-condensed`
-  throughout, page title 28 sp, card title 18 sp, body 13 sp.
+- **The material is the one the screenshot shows (round 4 supersedes the crystal
+  idea).** Flat white page, pale grey cards with a 1 dp rim, vivid blue buttons
+  (`#1B6FE8` light, `#2F86FF` dark) with a 1.5 dp near-black outline and a 6 dp
+  offset pale-blue shadow, 2 dp radius, condensed bold italic caps labels, and a
+  flat grey disabled INSTALL. Crystal (`bg_install_card`) stays for the
+  completion card and the driver page only.
+- **The layout follows the screenshot's stack**, in its order: title, hint,
+  LANGUAGE row with the value in blue italic at the right, CHOOSE HOW TO
+  INSTALL, ISO card with **two stacked full-width buttons** (Files, then Browse),
+  folder card with one button, status strip (`no_source`), INSTALL. In landscape
+  that stack is the left column, capped at 640 dp; the surplus becomes a new
+  informational rail (wordmark, three steps, free space) that holds no control.
 - States are idle, source chosen, copying a document, installing, permission,
   error and complete; each has its own described appearance, and selection and
   focus rims are mandatory because this is the first screen a controller user
   meets.
 - The design must work at 320 dp height in split screen, at 2.2:1, at font
   scale 2.0, in RTL and in all eight languages.
-- Twelve acceptance criteria (A1-A12) and the device test matrix are in the
-  plan. The existing layout tests should inflate the landscape variant at three
-  heights and assert `begin` and `cancel` are inside the window.
+- Eighteen acceptance criteria (A1-A18) and the device test matrix are in the
+  plan. The screenshot's two defects are now criteria: text clipped at the right
+  edge (A13) and content under the status bar (A14). The existing layout tests
+  should inflate the landscape variant at three heights and assert that `begin`
+  and `cancel` are inside the window and that no child is wider than its parent.
 
 ### Open items
 
-B1. **The reference screenshot is not in this chat.** The written design uses
-only the app's existing material; the screenshot is needed before the visual
-direction is signed off. B2. No device run, so every appearance claim is a
-prediction. B3. The crystal palette's contrast has never been measured against
-WCAG numbers.
+B1 is resolved: **the screenshot arrived in round 4** and the plan now cites it
+wherever it drives a decision, tagged [S], [D] or [O]. What remains: no device
+run, so every appearance claim is a prediction; the exact accent hex is read
+from a compressed capture (U1); button italic and the rail itself are choices
+the owner may veto (U2, U3); Dark Mode has no reference capture (U4); the icon
+shapes need a check against the capture (U5); and the contrast figures are
+estimates until A5 measures them (U6).
 
 ### Reordered implementation
 
