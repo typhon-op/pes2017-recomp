@@ -55,7 +55,7 @@ Document version: 3
 | P8 In-match cohesion | T01–T02 | T01 **done** (palette and typography only; not viewed on a device); T02's HUD placement **wired** (device D2/D3 outstanding) |
 | P9 Device matrix and tuning | T01–T03 | pending |
 | P10 Packaging | T01–T03 | T01 **partly done** (pin names the rebuilt engine, notes written, fetch verifies the library; measurement-based notes wait on P9); T02 APK audit **done**; T03 signing and upgrade/downgrade **blocked** (needs a device) |
-| P11 Rollout and rollback | T01–T02 | pending |
+| P11 Rollout and rollback | T01–T02 | T01 **blocked** (a staged release and players' logs do not exist here); T02 **runbook written** — `docs/ROLLBACK.md` — with the rehearsal table still empty because no device was available |
 
 Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record state and evidence.
 
@@ -468,6 +468,16 @@ Every §6 subsystem has to be exercised on a phone at a fixed layout, with scree
 | Tests after the fix | `:app:testDebugUnitTest :app:assembleDebug` → **BUILD SUCCESSFUL**, **746 tests, 0 failures**; the container was rebuilt and committed (`cf89a9f`, `24709edd…`) and the pin moved to it |
 | AC status | ABI, minSdk, alignment, symbols and contents pass; the competitor grep is clean in user-visible resources. Met for the artifact that exists — which is a debug container, not a signed release (that is P10-T03) |
 | Rollback | Revert the fix commit; the old hint returns and the audit finding comes back with it |
+
+### P11-T02 — Rollback rehearsal and runbook — **RUNBOOK DONE, REHEARSAL BLOCKED**
+
+| Field | Value |
+|---|---|
+| File | `docs/ROLLBACK.md`: engine rollback (the pin and `tools/fetch_engine.sh`, no reinstall) separated from an apk-over-apk downgrade, the same-key rule, `adb install -r -d`, and the explicit warning that uninstall or Clear storage destroys `controls.json` and the saves |
+| Data checks it requires | `controls.json` and its backup parse and match the pad on screen; language, frame-rate limit, resolution and stance survive; a match starts; a save loads |
+| AC status | "layouts and saves intact after rollback; boot succeeds" — **not met**: the steps have never been executed. The document says so in its first two lines rather than implying a rehearsal happened |
+| What unblocks it | Any phone with the debug key installed twice (two versionCodes) and a real save |
+| Rollback | Delete the document; nothing else depends on it |
 
 ## 5. Blocked tasks
 
@@ -979,74 +989,71 @@ toolchain, in plan order.
 
 ---
 
-## 12. Handover — state at the end of 2026-12-08
+## 12. Handover — state at the end of 2026-12-09
 
-Everything below is on `origin/tfix20`; each task was built and tested before its
-commit, and the tracker section for it (§4) carries the evidence.
+Branch `tfix21`. Everything below is pushed; each task was built and tested
+before its commit and §4 carries the evidence.
 
-### What is done and pushed
+### Count
 
-| Commit | Task |
+| | Tasks |
 |---|---|
-| `f4750d1` | plan restored (`docs/IMPLEMENTATION_*.md`) |
-| `667744e` | P0-T01 — engine re-pinned to the shipped build (`b11aaab`, `5933d3a1…`, `b67a636a…`) |
-| `f4c7ade` | P1-T01 — launcher logic extracted (`GameLocator`, `DriverApplier`, `PreRunActions`, `UpdatePresenter`) |
-| `45b491d` | P1-T02 — `HomeActivity` shell, seven tabs, `Theme.PES17.Shell` |
-| `1dbcdf3` | P1-T03 — the shell launches and configures a match (`UpdateUi` extracted) |
-| `53a9b06` | P1-T04 — LAUNCHER moved to the shell, parity table recorded (`LogUi` extracted) |
-| `ce1b4aa` | P2-T01 — IMAGE screen, named resolutions and fit |
-| `9963ef0` | P2-T02 — dynamic resolution, 30/60, FSR sharpening, shadow buffer, crowd |
-| `64e3619` | P2-T03 — `ApplyOptionsCoverageTest` (no orphan transports) |
-| `a434492` | P3-T02 — profile database + matcher |
-| `04c3006` | P3-T01 — `vk::caps::Capabilities`, probe + one log line |
-| `4432fa3` | P3-T03 — router → engine options, `gpu: profile=…` |
-| `3876a4a` | P3-T04 — `PES17_CROWD_LEVEL`; FXAA/CAS refused with reasons |
-| `e9ca94c` | P3-T05 — economy mode, overrides, reset |
-| `ea56fbb` | P7-T04 (licences page) + P7-T02 (shell background) |
-| `86011d2` | P8-T01 — pause menu in the shell's palette |
-| `204ca53` | P7-T03 — Italian (`values-it`, complete; language screen offers it) |
-| `f40f9f6` | P7-T03 — German (`values-de`, complete; language screen offers it) |
+| Complete | **29** — P0-T01, P0-T02, P1-T01…T04, P2-T01…T03, P3-T01…T05, P4-T01…T03, P5-T01…T04, P6-T01, P6-T02, P7-T01…T04, P8-T01, P10-T02 |
+| Partly | **3** — P6-T03 (tests only), P8-T02 (HUD wired, D2/D3 unrun), P10-T01 (pin and notes; no measurements because P9 is blocked) |
+| Blocked | **9** — P0-T03, P0-T04, P5-T05, P9-T01…T03, P10-T03, P11-T01, P11-T02 |
 
-Phases **P1, P2 and P3 are complete** (23 of the plan's 41 tasks done).
+29 + 3 + 9 = the plan's 41.
 
-### What is left, in order
+### The engine
 
-1. **P4-T02 — `GpuSettingsActivity`.** The page for keys P3-T05 already stores:
-   detected facts (`Prefs.gpuInfo()`), the active profile and its `unverified`
-   badge (`GpuProfiles.match` + `GpuRouter.log` gives the same string the log
-   has), per-field override controls writing `GpuProfiles.Overrides.encode()`
-   into `Prefs.shellProfileOverrides`, a profile picker writing
-   `Prefs.shellProfileId`, and "reset to automatic" writing both to `""`. New
-   layout + manifest entry + strings in all eight languages. First step: read
-   `GpuRouter.Values`/`Overrides` and reuse the IMAGE page's control pattern.
-2. **P4-T03** — driver import/validation/revert inside the shell card (the store,
-   package validator and downloader already exist; this is the UI and the refusal
-   messages).
-3. **P5** — controls hub, editor chrome, left-stick screens, layouts page, then
-   the touch parity evidence (P5-T05 needs a device).
-4. **P6 → P8** — migration, HUD/background/licences and the pause menu are done;
-   **P7-T03's Turkish (`values-tr`) is the one open task in this span** and needs
-   one more complete translation (§4).
-5. **P9–P11** remain blocked on hardware (the 7 fps baseline, device matrix,
-   packaging checks and rollout all need a phone).
+Rebuilt here from the owner's `default.xex` (`b914ec9a…`): `ppc/` 1,420 files,
+NDK r28c, stripped `libpes17.so` **139,514,160 B, `763087fb…`**, reproduced by a
+clean second build. The pin names it and the committed container
+(`ENGINE_REPO_COMMIT=cf89a9f`, `ENGINE_APK_SHA256=24709edd…`), and
+`tools/fetch_engine.sh` verifies both hashes from GitHub. It has **never run on
+a phone**.
 
-### What is blocked, and exactly on what
+### What is left, and exactly what unblocks it
 
 | Task | Needs |
 |---|---|
-| P0-T02 | the generated `ppc/` guest tree (a ~50 min XenonRecomp run from `default.xex`): without it neither `libpes17.so` nor `renderer_draw.cpp` compiles here |
-| P0-T03 | the owner's G95 evidence list (§9) |
-| P0-T04 | T02 + T03 |
-| every device gate (touch parity, screenshots, thermal, P9) | a real phone or emulator |
+| P0-T03 | the owner's G95 evidence list (§9): `game.log`, `logcat`, apk and engine hashes, `nativeProbeGpu()` fields, settings, thermals, duration |
+| P0-T04 | P0-T03 **and** a phone for the menu/match runs and the ablation ladder |
+| P5-T05 | a phone: touch parity, the sixteen swipe slots, both stick modes, the wheel |
+| P6-T03 | a phone: install over an older build, then downgrade back with layouts and saves intact |
+| P8-T02 | a phone: D2 and D3 with the HUD on and off, plus an fps comparison |
+| P9-T01…T03 | at least the five devices named in the plan; nothing can be tuned or published without them |
+| P10-T03 | a signing key **and** a phone for the upgrade/downgrade run |
+| P11-T01 | a staged release and real players' logs |
+| P11-T02 | `docs/ROLLBACK.md` is written; a device run must fill in its rehearsal table |
 
-### How to work in this workspace
+### How to work in this workspace (restored from scratch)
 
-* **Toolchain:** `export JAVA_HOME=$HOME/toolchain/jdk-17 ANDROID_HOME=$HOME/toolchain/sdk ANDROID_SDK_ROOT=$HOME/toolchain/sdk`. Android SDK 35 + build-tools 35.0.0 and **NDK r28c** are installed there; `~/toolchain` is not part of the checkpoint, so a restored sandbox may need them reinstalled.
-* **Pinned engine for a build:** `tools/fetch_engine.sh /tmp/prebuilt` stages `lib/arm64-v8a/` from the committed container (verifies both hashes). `/tmp` does not survive archiving — restage it.
-* **Build + test (detached, or the tool call kills it):**
-  `setsid nohup ./gradlew :app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt --no-daemon --max-workers=2 -x lint > /tmp/log 2>&1 < /dev/null &`
-* **Restore the tracked APK after every build:** `git checkout -- android/app/build/outputs/apk/debug/app-debug.apk` (it is the pinned container, never build output to commit).
-* **Engine host tests:** `g++ -std=c++20 -Wall -Wextra -I runtime tests/<name>_test.cpp [runtime/gpu/<name>.cpp]`. `dynamic_scale` (213 checks) and `capability` (36 checks) both run this way.
-* **Native single-TU compile check:** `$HOME/toolchain/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=aarch64-linux-android28 -std=c++20 -Wall -Wextra -Wno-missing-field-initializers -fsyntax-only -I runtime -I <ndk sysroot>/usr/include -D PES17_ANDROID -D PES17_HAVE_VULKAN <file>`. Anything including `kernel/kernel.h` needs the `ppc/` tree and cannot be checked.
-* **Strings:** every new key goes into all eight `values*/strings.xml`, and an Indonesian string identical to its English one fails `TranslationsTest` — translate, do not allow-list. Brand names go in `values/` with `translatable="false"`.
-* **Tests are scanned from source:** `TranslationsTest`, `ApplyOptionsCoverageTest` and `GpuProfileMatchTest` read files, so they run without a device — keep the transport table in `ApplyOptionsCoverageTest` up to date when a screen gains a control.
+1. **Toolchain.** `~/toolchain` has JDK 17 and the Android SDK 35 with
+   build-tools 35.0.0. The NDK and the host compiler are **not** kept there:
+   download `android-ndk-r28c-linux.zip` to `/tmp/tc/ndk`, and zig 0.13.0 to
+   `/tmp/tc/zig` (`zigcc`/`zigcxx` wrappers, `-mno-avx512f` for the host build).
+   `python3 -m venv /tmp/venv && /tmp/venv/bin/pip install cmake ninja capstone pyelftools`.
+2. **Guest sources.** `/tmp/xex/default.xex` (hash-checked), then
+   `RECOMPILE_ONLY=1 GAME=/tmp/xex PROFILE=balanced JOBS=4 CMAKE_CC=/tmp/tc/zigcc-host CMAKE_CXX=/tmp/tc/zigcxx-host CXXFLAGS="-include cstdlib" bash build.sh`
+   — about 12 minutes, 1,420 files.
+3. **Dependency.** `bash android/fetch_deps.sh` (libadrenotools; without it
+   `PES17_HAVE_ADRENOTOOLS` is off and the engine differs).
+4. **Engine.** `cmake -S . -B build-android -G Ninja -DCMAKE_TOOLCHAIN_FILE=/tmp/tc/ndk/build/cmake/android.toolchain.cmake -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DANDROID_STL=c++_shared -DPES17_DIAGNOSTICS=OFF -DPES17_USE_SDL=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG"`,
+   then `ninja -C build-android -j4 pes17` (**about 55 minutes on 4 cores**), then
+   `ANDROID_NDK_HOME=/tmp/tc/ndk tools/build_libunwind.sh` first if the MTE gate
+   fails. Strip with `llvm-strip --strip-unneeded`.
+5. **App.** `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/engine --no-daemon --no-parallel --max-workers=1`
+   with `JAVA_HOME`/`ANDROID_HOME` set and the JVM flags in §1. Builds here die
+   with the default heap.
+6. **Do not commit a build apk by accident.** The tracked container is the pin;
+   a new one is committed on purpose with `git add -f` and the pin moved with it.
+7. **Long jobs die with the tool call.** Run `build.sh`, `ninja` and Gradle in
+   the terminal panel, or with `setsid`, and read their log files.
+
+### Strings
+
+Every user-visible string goes into all eleven `values*/strings.xml`, complete,
+with the same placeholders — `TranslationsTest` fails otherwise. No competitor
+names in resources (P10-T02 found one and it is fixed); brand names go in
+`values/` with `translatable="false"`.
