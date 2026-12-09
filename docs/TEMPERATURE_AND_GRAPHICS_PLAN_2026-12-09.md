@@ -3,7 +3,9 @@
 **Status:** planning and investigation only. No source, UI, engine, APK or commit
 was changed. Nothing here is an implementation.
 
-**Repository:** `typhon-op/pes2017-recomp` — branch **`tfix21`**, HEAD **`1d96a25`**.
+**Repository:** `typhon-op/pes2017-recomp` — branch **`tfix21`**. The plan was
+started at HEAD `1d96a25`; part 4 was written at `276dc73` and part 5 at the
+commit that carries it (see part 5 section 0.2).
 
 **Date:** 2026-12-09.
 
@@ -29,6 +31,14 @@ reference. Our engine is not replaced by it.
 3. **Part 3** — the competitor APK, internal resolution and FPS limits, the
    black-texture investigation, shadows, drivers, the landscape dashboard, the
    consolidated Temperature Limit, the audit and the test plan.
+4. **Part 4** — the first-launch installation screen: the landscape redesign
+   built on the owner's screenshot, the ten preserved functions, A1-A18.
+5. **Part 5** — the six open installer items decided, and the phased
+   implementation roadmap (P0-P11) with its gates, critical path, requirement
+   coverage and blockers. **Start here if you want to know what to do next.**
+
+Parts 1-4 are investigations and proposals and are kept as written. Part 5 is
+the one that decides the open questions and orders the work.
 
 Every number is either read from a file or absent. No benchmark is invented and
 no performance improvement is claimed.
@@ -677,6 +687,12 @@ itself still says 50 % or 150 %. The value that reaches the renderer is the
 quarter-rounded request; the value that sizes render targets is the **applied**
 value after both substitutions. Presets and saved values behave like the menu;
 in-match changes do not exist.
+
+The rest of section 2's comparison table follows (its header was lost when
+subsection 2.1 was inserted in round 2; restored here, content unchanged):
+
+| Aspect | Competitor | Ours (verified in source) |
+|---|---|---|
 | Render-target size | target pitch held at a minimum in title texels; drawn size scales | every EDRAM surface and resolve copy scaled by `State::scale` (`HostOf`/`HostCoord`, `scale_math.h`) |
 | Rounding | not inspected at instruction level | `lround(guest * surfaceScale * scale)` per corner, clamped inside the image |
 | Frame limits | 30, 60, 120, plus a native limiter switch (`PES_LIMITER_NATIVE`) | 30-60 in steps of 5 (`GraphicsOptions.FPS_LIMIT`), 120 refused because the guest draws 60 (`ImageOptions.TITLE_RATE`) |
@@ -1462,5 +1478,841 @@ U5. Whether `ic_install_iso` and `ic_install_folder` are close enough to the
 screenshot's glyphs, or `ic_install_radio` is needed.
 U6. No device run exists, so A1-A18 are predictions, and the contrast figures in
 the colour table are estimates until A5 measures them.
+
+---
+
+## Part 5 (2026-12-09, round 5): the six open design items resolved, and the phased implementation roadmap
+
+**Status:** planning only. No Kotlin, Java, C++, CMake, XML, resource or manifest
+file, no engine binary, no APK and no installation behaviour is changed by this
+part. Branch **`tfix21`**, HEAD **`276dc73`**, working tree **clean** — see the
+state note in section 0.2.
+
+This part does two things: it closes the six open design questions of part 4 with
+a recommendation each, and it turns the whole plan — parts 1 to 4, and every
+requirement the owner listed, not only the installer — into phases with real
+dependencies and evidence gates. Parts 1-4 are not rewritten; where this part
+overrides a proposal it says so.
+
+### 0. How to read part 5
+
+#### 0.1 Markers
+
+| Marker | Meaning |
+|---|---|
+| **[S]** | seen in the owner's screenshot, as recorded in part 4 |
+| **[F]** | verified in this tree in this round, with the file cited |
+| **[D]** | a decision or recommendation made in this part |
+| **[O]** | still unresolved: needs a device run, or the owner's approval |
+
+Every contrast ratio below is **computed arithmetic** with the WCAG 2.1
+relative-luminance formula applied to the part 4 colour table. It is not a
+measurement of the drawn UI, and it is not a substitute for A5 on a device.
+
+#### 0.2 The tree as found, verified this round
+
+- `git rev-parse HEAD` is `276dc73652f23c1ebd9757c4a9f8fc2315664da6`,
+  `git status` is empty, and `git ls-remote origin tfix21` returns the same hash.
+- The uncommitted `android/app/build.gradle.kts` change described by earlier
+  rounds is **not present**: the working tree is clean, and the last commit that
+  touched that file is `f7add06`. The file still defaults
+  `versionCode = setting("PES17_VERSION_CODE") ?: 63`. Nothing was reset,
+  stashed or discarded to reach this state — it is what the checkout holds. The
+  version bump is therefore a task in the delivery phase (P11), not a
+  pre-existing modification to protect.
+- No phone is attached to this environment. Every device row in every gate below
+  is something the owner or a CI device has to run; this document does not
+  pretend otherwise.
+
+### 1. The six open design items, decided
+
+#### U1 — the exact accent blue
+
+- **[S]** The page's only strong colour is one vivid blue, used for the primary
+  buttons, the radio ring, the folder glyph and the language value. Part 4
+  sampled it by eye at `#1B6FE8` (light) and `#2F86FF` (dark).
+- **[F]** No accent token exists for this page yet: `res/values/colors.xml` holds
+  `pes_page_dark` (`#0A1120`, line 29) and `pes_red`, and no installer accent.
+  The blue must become one named token, so one place owns it.
+- **[D] Recommendation: adopt `#1B6FE8` as `pes_install_accent`, `#1359C4` as the
+  pressed face, and keep `#1B6FE8` as the button face in *both* themes; use
+  `#2F86FF` only for accent text and glyphs on the dark page.**
+- Why: the computed contrast says so. White on `#1B6FE8` is 4.68:1 (passes AA
+  for a 15 sp bold label); white on `#2F86FF` is 3.51:1 (fails). A "brighter blue
+  in dark mode" would fail exactly where the label sits.
+- Distinct from the screenshot: the *hue* is [S]; the exact hex, the pressed
+  value and the split of roles are [D].
+- **[O] Needs the owner:** approve the hex, or supply the original capture so it
+  can be sampled. Changing it later is one token, not a redesign.
+
+#### U2 — italic button labels
+
+- **[S]** The button labels read as condensed, bold, italic, all caps; the PES
+  in-game HUD is italic too.
+- **[D] Recommendation: keep italic on the primary button labels, on INSTALL and
+  on the language value; do not italicise the page title, card titles, hints,
+  status strip or progress text.**
+- Why: italic costs x-height at 15 sp, and the installer's hints are the longest
+  strings on the page in German and Indonesian. Confining italic to one-line
+  controls keeps the body text upright and readable at font scale 2.0, while
+  the buttons keep the look the screenshot shows.
+- **[O] Needs the owner:** cosmetic veto only. Reverting it is one `textStyle`
+  attribute per style, not a layout change.
+
+#### U3 — the informational rail
+
+- **[S]** The screenshot has no rail: it is a portrait stack. The rail is this
+  plan's addition for landscape [D in part 4].
+- **[D] Recommendation: retain it, under four conditions** — it holds no
+  interactive element; it is hidden below `sw600dp`; it adds no permission; and
+  it does not animate.
+- Why: in landscape the six-item stack is capped at 640 dp, so on a 2.2:1
+  tablet roughly 40 % of the width would be empty. A rail with the wordmark, the
+  three steps and the free-space line fills that space with the progress
+  information the page already implies, and it costs no engine work.
+- Risk to close: the free-space line is a `StatFs` call. `A12` forbids a new
+  StrictMode disk read on the main thread, so read it on the copy/progress
+  state or off the main thread, or drop that one line.
+- **[O] Needs the owner:** yes, it is a product decision. Dropping the rail
+  changes only the last clause of `A18`; nothing else depends on it.
+
+#### U4 — Dark Mode
+
+- **[F]** The app has **no Dark Mode at all** today: there is no
+  `res/values-night`, and no `MODE_NIGHT`, `isSystemInDarkTheme` or
+  `UiModeManager` call exists in `android/app/src/main`. `pes_page_dark` is the
+  window background of the single theme (`res/values/themes.xml:51`).
+- **[D] Recommendation: do not build a dark installer in the install phase.**
+  Keep part 4's dark table as a proposal, and satisfy A5's dark half when the
+  app gets one theme system (phase P7), with `values-night` carrying the same
+  token names. If the owner wants Dark Mode earlier, the smallest correct move
+  is app-wide (`AppCompatDelegate` night mode plus a `values-night/colors.xml`),
+  reviewed on every screen — not only on the installer.
+- Why: a dark installer page inside an app whose other screens stay light looks
+  like a bug. The screenshot shows a light page [S]; the dark values are derived,
+  not observed [O].
+- **[O] Needs the owner:** a scope decision — delay Dark Mode, or make it
+  app-wide and accept the extra screen reviews.
+
+#### U5 — icons and their consistency
+
+- **[F]** The tree has `res/drawable/ic_install_iso.xml`,
+  `res/drawable/ic_install_folder.xml` and `res/drawable/bg_install_card.xml`.
+  There is no ring/radio glyph.
+- **[D] Recommendation: keep both existing glyphs as the cards' leading icons,
+  and add `ic_install_radio` as the selection mark.** Consistency rules: one
+  24 dp box; 2 dp stroke; round caps; accent tint; no two-tone art; no glyph
+  that differs from another only by colour.
+- The selection grammar, stated once so both cards agree: the ISO card uses the
+  ring plus dot; the folder card uses its folder glyph outlined when unselected
+  and filled when selected. The card title is the accessible name; both icons
+  stay `importantForAccessibility="no"`.
+- **[O]** The vector shapes still need one look against the owner's uncompressed
+  capture. If `ic_install_folder` is a different folder angle from the capture,
+  redraw it — do not ship two folder styles on one page.
+
+#### U6 — text and button contrast
+
+- **[D] Acceptance baseline: 4.5:1 for body and hint text; 3:1 for large text
+  and for the non-text parts that carry meaning (button outline, radio ring,
+  focus rim).**
+- Computed from part 4's table (arithmetic, not a device measurement):
+
+| Pair | Ratio | Threshold | Verdict |
+|---|---|---|---|
+| ink `#111318` on page `#FFFFFF` | 18.58:1 | 4.5 | pass, wide margin |
+| ink on card `#F5F7FA` | 17.31:1 | 4.5 | pass |
+| hint `#6B7280` on page | 4.83:1 | 4.5 | pass, small margin |
+| hint on card | 4.50:1 | 4.5 | **exactly at the limit** |
+| white label on `#1B6FE8` | 4.68:1 | 4.5 | pass, small margin |
+| white label on pressed `#1359C4` | 6.45:1 | 4.5 | pass |
+| white label on disabled `#8A8F9B` | 3.24:1 | exempt | needs a second cue |
+| button outline `#101418` on the accent face | 3.95:1 | 3.0 | pass |
+| button outline on page | 18.50:1 | 3.0 | pass |
+| shadow `#BBD5F7` on page | 1.50:1 | - | decorative only |
+| dark ink `#E9EEF6` on `#101A2B` | 14.96:1 | 4.5 | pass |
+| dark hint `#9AA7BC` on `#0A1120` | 7.75:1 | 4.5 | pass |
+| white on dark accent `#2F86FF` | 3.51:1 | 4.5 | **fails — use it as text, not as a face** |
+| `#2F86FF` text on `#0A1120` | 5.36:1 | 4.5 | pass |
+| dark disabled label `#8C97A8` on `#3A4250` | 3.43:1 | exempt | needs a second cue |
+| card rim `#E3E7EE` on page | 1.24:1 | - | decorative |
+
+What those numbers change:
+
+1. The accent is already at the edge for white text. It must not be lightened
+   without moving the label to dark ink — that is U1's rule.
+2. The hint grey is exactly 4.50:1 on a card. "Softening" it by one step fails
+   A5. Keep `#6B7280`.
+3. The button outline is doing real work: it is the only thing separating a blue
+   face from a white page. Keep it 1.5 dp and near-black in both themes.
+4. The disabled INSTALL is 3.24:1. Disabled controls are exempt from WCAG
+   1.4.3, and the state is carried by the status strip as well, so it stays —
+   but the strip must always say why the button is off, or the state is carried
+   by colour alone.
+- **[O]** The remaining half of U6 is not a design question. A5 still needs one
+  device screenshot in both themes once Dark Mode exists, and the numbers above
+  are arithmetic on tokens, not a measurement of rendered text.
+
+#### 1.7 Decisions awaiting the owner
+
+| # | Question | Recommendation | If the owner says no |
+|---|---|---|---|
+| U1 | Exact accent hex | `#1B6FE8` face, `#2F86FF` text only | one token changes |
+| U2 | Italic labels | italic on buttons, value, INSTALL | one style attribute |
+| U3 | Keep the rail | keep, no controls, hidden below `sw600dp` | drop the rail, `A18` loses its last clause |
+| U4 | Dark Mode timing | defer to P7, app-wide, via `values-night` | build it app-wide now, or accept a light-only installer |
+| U5 | New radio glyph | add `ic_install_radio` | reuse a ring from the control layouts if the shapes match |
+
+Everything else in part 4 (the order of the stack, the two ISO buttons, the
+message about the outlined offset-shadow faces, `A1`-`A18`) is settled and does
+not need an answer.
+
+### 2. Rules the roadmap obeys
+
+1. **Order follows technical dependency, not convenience.** A thermal move is
+   only worth building once a scene-scale move no longer idles the GPU, and a
+   scene-scale move can only be judged once every scale draws correctly.
+2. **Evidence before optimisation.** No phase changes performance before P0 has
+   recorded what the current build does, in the same format the change will be
+   judged in.
+3. **A gate is a piece of evidence, not a code state.** "The class exists",
+   "the setting appears in the menu" and "the test compiles" are explicitly not
+   completion. Each gate below names the artefact that must exist.
+4. **One native change per device run** where possible, so a regression has one
+   candidate cause.
+5. **Documents move in the same commit as the evidence.** A gate that produces
+   numbers but does not write them into this file and `PROJECT_HANDOFF.md` is not
+   closed.
+6. **A blocked phase is not a finished phase.** If a device, a driver or the
+   owner's approval is missing, the phase stays open and says so.
+
+### 3. Roadmap overview
+
+Status is as of this document: **P0-P11 have not started.**
+
+| Phase | Name | Depends on | May run beside | On the critical path | Status |
+|---|---|---|---|---|---|
+| **P0** | Repository and performance baseline | - | P6, P7, P9 start-up work | **yes** | not started |
+| **P1** | Rendering and resolution verification, black-scene evidence | G0 | P6, P7 | **yes** | not started |
+| **P2** | Black-texture fix and scale honesty | G1 | P4, P6, P7 | **yes** | not started |
+| **P3** | Vulkan resource-lifetime safety (deferred destruction) | G1, preferably G2 | P4, P6, P7 | **yes** | not started |
+| **P4** | Architecture and GPU compatibility (ARMv8, Mali, Snapdragon, drivers, BC) | G0 | P2, P3, P6, P7 | **feeder** — must close before P5 | not started |
+| **P5** | Temperature limit and thermal adaptation | G3, G4, G2 | P6, P7, P8 | **yes** | not started |
+| **P6** | First-launch installation screen (landscape) | G0, U1-U5 approved | P1-P5 | no | not started |
+| **P7** | Dashboard, main menu, visual customisation, themes | G0, G6 for shared tokens | P1-P5 | no | not started |
+| **P8** | Real player and stadium shadow controls | G1 or G2, G7 for the row | P5, P6 | no | not started |
+| **P9** | Touch controls, layouts, localisation and RTL | G6, G7 | P8 | no | not started |
+| **P10** | Integrated regression testing | G2-G9 | - | **yes** | not started |
+| **P11** | Final native rebuild and APK delivery | G10 | - | **yes** | not started |
+
+**Critical path:**
+`P0 -> P1 -> P2 -> P3 -> P4 -> P5 -> P10 -> P11`, with P4 able to start at P0
+and P6/P7/P8/P9 filling the waiting time. The installer (P6) and the dashboard
+(P7) touch no engine code, which is why they can absorb the device waits the
+rendering track will have.
+
+**Why P4 sits before P5, not after:** the temperature tests have to run on one
+Snapdragon and one Mali device, through the same APK, with a known driver and a
+built ARMv8.0 variant. Doing the thermal measurements first would mean
+discarding them once the driver or the ABI changes.
+
+### 4. The phases
+
+#### P0 — Repository and performance baseline
+
+**Objective.** Fix the starting point in numbers, so every later phase is judged
+against a recorded run of the current build instead of a memory of one.
+
+**Tasks.**
+
+1. Record branch, HEAD, `git status`, the remote hash of `tfix21`, and the
+   versionCode the build defaults to (63 today).
+2. Freeze the build recipe: `build.sh`, `CMakeLists.txt`, `tools/engine_pin.sh`,
+   `ENGINE_TAG=V0.2.5-native`, and the Gradle/AGP versions. State which engine
+   container the build consumed, because the tag has no GitHub release asset.
+3. Host baseline: configure and run the full ctest suite; record the test count
+   of each suite (`dynamic_scale` 202 checks, `scale_math`, `scale_selection`,
+   `texture_store`, `bc_decoder`, `mali_compat`, `astc_layout`).
+4. Android baseline: `./gradlew testDebugUnitTest`, record the test count.
+5. Device baseline, three interleaved runs per cell with `tools/ab_window.sh`
+   and the `play` macro: fps p50 / p99 / 1% low, `perf: cpu ... ms a frame`,
+   `gpu:` pass time, `STUTTER` count, count of `renderer: the scene scale is now`
+   lines per match, `maxImageDimension2D`, resolve destinations per frame, and
+   the thermal status and SoC temperature at start and end.
+6. Device matrix, written down: one Snapdragon (S20 FE class), one Mali
+   (Helio G85 class) or Exynos, one tablet for the UI phases.
+7. Store the APK and its SHA-256 for the baseline build.
+
+**Dependencies.** None.
+
+**Files and components.** `build.sh`, `CMakeLists.txt`, `tests/CMakeLists.txt`,
+`tools/ab_window.sh`, `tools/device_ab.sh`, `tools/engine_pin.sh`,
+`android/app/build.gradle.kts` (read only), this document and
+`PROJECT_HANDOFF.md` (baseline section).
+
+**Acceptance gate G0.** A baseline table exists in this document with one row
+per cell, each row naming the commit, the APK hash, the device, the three runs
+and the noise band derived from those runs. No later phase may claim "no
+regression" against anything else. **Not accepted:** "it felt the same".
+
+**Tests.** Host ctest (all), Android unit tests, three device runs per cell. No
+functional test is added in P0.
+
+**Deliverables.** The measured baseline section; a log archive; the baseline APK
+and its hash; the device matrix; the noise band.
+
+**Risks, blockers, questions.** No phone in this environment — the whole P0
+device half is owner-run [O]. A baseline taken on a hot phone is worthless:
+start each run from the same resting temperature. If the engine container is not
+resolvable, the build recipe is a blocker before any comparison.
+
+#### P1 — Rendering and resolution verification, black-scene evidence
+
+**Objective.** Find out what the current build really draws at each internal
+scale, and name the cause of the black scene with evidence instead of a
+hypothesis.
+
+**Tasks.**
+
+1. On the current build, at 50, 75, 100, 125, 150, 175, 200 and 300 %: one
+   CAPTURE screenshot in a match, plus the log's `PES17_SCALE`,
+   `PES17_SCENE_SCALE`, the app's drawn-scale row, `maxImageDimension2D`, the
+   per-reason skip counters and the resolve-destination count.
+2. Fill the device column of the resolution matrix in section 10 of part 3.
+   Mark each row "drawn as chosen" or "refused, reason shown".
+3. Add the diagnostic-only `PES17_SCALE_NO_HALFSTEP=1` switch and a `MakeImage`
+   failure log that prints the requested size and the device limit. Off by
+   default; never enabled in a shipped build.
+4. Reproduce the black scene at 0.5 and 1.5, then take `PES17_DUMP_TARGETS` on
+   the first black frame and one frame of `PES17_TRACE_PASSES` +
+   `PES17_TRACE_DRAWS`.
+5. Count resolve destinations per world frame — this closes part 2's first open
+   question and sizes the fix in P3.
+6. Write which of H1-H5 survives and which is excluded, with the artefact that
+excludes it.
+
+**Dependencies.** G0.
+
+**Files and components.** `runtime/gpu/vulkan/renderer.cpp`,
+`runtime/gpu/vulkan/scale_selection.h`, `renderer_targets.cpp`,
+`renderer_resolve.cpp`, `renderer_diagnostics.cpp`, `docs/performance.md`
+(procedure), `tests/scale_selection_test.cpp`.
+
+**Acceptance gate G1.** The eight-scale table has measured values for the test
+devices; one cause is named with a log or dump, or the cause is still unnamed and
+the evidence that excludes each hypothesis is listed; N (resolve destinations per
+frame) is a number. **Not accepted:** "it is probably the image limit".
+
+**Tests.** Host: `scale_selection_test` extended for the diagnostic switch, with
+a case that proves default behaviour is byte-identical with the switch absent.
+Device: eight screenshots per vendor, plus the dumps. No performance claim.
+
+**Deliverables.** Measured matrix; the evidence bundle (logs, dumps, traces);
+the diagnostic switch and its host test; updated plan and handoff.
+
+**Risks, blockers, questions.** The phone that reported the black scene may not
+be available — that is a hard blocker for the reproduction half. Dumps are large.
+The diagnostic switch is code: it must not change the default path, and its test
+is the proof.
+
+#### P2 — Black-texture fix and scale honesty
+
+**Objective.** Every one of the eight scales draws correctly, or is refused with
+a visible reason. Never draw a different scale than the one the menu shows.
+
+**Tasks.**
+
+1. Fix the cause G1 named. If it is H1, clamp the **host** extent to
+   `maxImageDimension2D` and report the surface instead of skipping it silently.
+2. Remove the `halfStep` substitution **one scale at a time**, each with its own
+   device screenshot gate.
+3. Add a reason field to `ScaleInfo` (half step / image limit / none), show it in
+the app's scale row and in the log, and stop the menu from implying a scale the
+engine will not draw.
+4. Add the "Native" scale entry (shorter screen side / 720, clamped 0.5-3.0) only
+   if the measured matrix supports it.
+5. Keep the `NoteCopyScale` warning as a test signal; it must be silent at every
+   supported scale.
+
+**Dependencies.** G1.
+
+**Files and components.** `scale_selection.h`, `renderer_targets.cpp`,
+`renderer_resolve.cpp`, `NativeBridge.kt`, `SettingsActivity.kt`,
+`GraphicsOptions.kt`, `ImageOptions.kt`, strings via `tools/i18n`,
+`tests/scale_selection_test.cpp`, `tests/scale_math_test.cpp`.
+
+**Acceptance gate G2.** Eight screenshots per vendor showing players, pitch,
+stadium, crowd and interface at the **chosen** scale; no `MakeImage` failure and
+no `NoteCopyScale` at those scales; the app's row and the log agree; on a device
+whose limit forbids a scale, the menu says so and does not substitute silently.
+**Not accepted:** a scale that "works" because it is quietly drawn as another.
+
+**Tests.** Host: all eight scales plus the Native value. Android unit tests for
+the reason field and the menu text. Device: eight scales on two vendors, in a
+match and in a replay.
+
+**Deliverables.** The fix, the reason field, the screenshots, the updated matrix,
+the removal of the substitution behind a documented condition.
+
+**Risks, blockers, questions.** If the real fix needs the competitor's
+minimum-pitch architecture, that is a rewrite — stop and ask the owner before
+starting it. A device that cannot do 300 % must be refused, not hidden.
+
+#### P3 — Vulkan resource-lifetime safety
+
+**Objective.** Take `vkDeviceWaitIdle` out of the play path and make render-target
+retirement safe, bounded and non-blocking, so that P5's thermal moves are cheap
+enough to be worth having.
+
+**Tasks.**
+
+1. Add `RetiredTarget` and the `retiring` list to `renderer_state.h`; retire by
+   copying out handles and erasing the map entry — no destroy, no wait.
+2. Flush at the top of `BeginFrame` after the existing `WaitForSlot`, only for
+   records whose submission is finished, in a time slice (the 500 us cap
+   `DestroyDoomed` already uses).
+3. Add `needsClear` and record the clear and its barriers inside the frame's own
+   command buffer for scene targets; keep `ClearNewTarget` for start-up and
+   dumps.
+4. Add pending-scale coalescing: newest wins, a pending value equal to the
+   applied value cancels, and an already-created but unused target is retired.
+5. Call the three invalidations at destroy time: `InvalidateFramebuffers()`,
+   `vk::textures::ForgetSets()`, and nothing at retire time.
+6. Enforce the caps: 32 entries, byte cap `max(64 MB, 1.5 x live target bytes)`
+   with a 512 MB hard ceiling; an oversized record is retired alone; no blocking
+   fallback — postpone the transition and log it.
+7. Count and log every `RetireBeforeDestroy` call, so the gate has a number.
+8. Write the P1-P9 proof obligations into the code comments and the tests.
+
+**Dependencies.** G1 (N and stable target sizes); G2 is strongly preferred,
+because "the picture is correct after a move" cannot be judged while a scale is
+black.
+
+**Files and components.** `renderer_state.h`, `renderer_frame.cpp`,
+`renderer_targets.cpp`, `renderer_resolve.cpp`, `recorder.h`,
+`tests/CMakeLists.txt`, new `tests/retirement_test.cpp`.
+
+**Acceptance gate G3.** With a forced move every 3 s in a test build: zero
+`RetireBeforeDestroy` calls during the match; no world frame over 25 ms within
+the 10 frames after a move, three runs; device-memory high-water flat within
+5 % over a 5-minute match; a capture taken right after a move shows no uncleared
+surface; P1-P9 each cited with the line that implements it. **Not accepted:**
+"no crash in ten minutes".
+
+**Tests.** Host: retirement bookkeeping (entry cap, byte cap, ordering,
+backpressure, oversized record, pending cancel, no second move in the cooldown),
+plus the whole existing suite. Device: forced-move build, `PES17_STUTTERS=1`,
+memory high-water, capture. Android: nothing new.
+
+**Deliverables.** The deferred path, the counters, host tests, the evidence run,
+and an updated plan section 8 of part 3 if a limit had to move.
+
+**Risks, blockers, questions.** `vkCreateImage` + `vkAllocateMemory` cost per
+recreated surface is still unmeasured, especially on Mali; a driver may prefer
+reusing an equal size (the "spare generation keyed by scale" mitigation). The
+capture path must not hold a `Target*` across a frame boundary. Device loss ends
+the run and destroys nothing — do not add a wait "for safety".
+
+#### P4 — Architecture and GPU compatibility
+
+**Objective.** One build behaves as specified on ARMv8.0 and ARMv8.2, on
+Snapdragon and Mali, with honest driver detection and selection and a verified BC
+texture fallback.
+
+**Tasks.**
+
+1. Build both ABIs from one commit (`PES_ARMV82` path in `CMakeLists.txt`), and
+   run `tools/find_lse_instructions.py` on the v8.0 output — it must stay
+   LSE-free.
+2. Confirm the GPU probe reports the real vendor, device and driver version
+   (`nativeProbeGpu`, `GpuProfiles`, `GpuRouter`, `GpuSettings`), and key GPU
+   profiles on (driver, GPU), not GPU alone.
+3. Driver selection: refuse a Linux-built ELF at import with a stated reason
+   (`DriverPackage` + `DriverLibraryImportTest`), show what actually loaded
+   beside what was chosen, keep the system-driver fallback, and mark a package
+   that failed.
+4. BC fallback: exercise `bc_decoder`, `texture_formats`, `MaliCompat` and the
+   BC1/ASTC golden data on the Mali device; one visual capture of a BC-heavy
+   scene; confirm a Mali driver that cannot sample BC never receives a BC image.
+5. Re-run the P0 device cells on both vendors and write them into the baseline
+   table.
+
+**Dependencies.** G0. It can overlap P2/P3, but must close before P5.
+
+**Files and components.** `CMakeLists.txt`, `runtime/android/jni.cpp`,
+`runtime/gpu/vulkan/texture_formats.cpp`, `bc_decoder.cpp`, `texture_cache.cpp`,
+`mali_compat.h`, `android/.../DriverPackage.kt`, `DriverStore.kt`,
+`DriverActivity.kt`, `BundledDriver.kt`, `GpuProfiles.kt`, `MaliCompat.kt`,
+`tests/*` and the matching Kotlin tests.
+
+**Acceptance gate G4.** Both ABIs built and both run the standard scene on their
+own device; v8.0 output passes the LSE check; a Linux `.so` import is refused
+with a message and the system driver still starts the game; the Mali BC capture
+is correct; the baseline table now has both vendors. **Not accepted:** "the old
+build works on my phone".
+
+**Tests.** Host: `mali_compat_test`, `bc_decoder_test`, `texture_store_test`,
+`astc_layout_test`. Android: `MaliCompatTest`, `DriverPackageTest`,
+`DriverLibraryImportTest`, `GpuProfiles` coverage. Device: both vendors, one
+imported working driver, one failing driver, one refused Linux library.
+
+**Deliverables.** Both ABI artefacts, the driver rows, the BC evidence, the
+updated baseline, the LSE check result.
+
+**Risks, blockers, questions.** The bundled Mali driver's provenance and its
+licence; the v8.0 build is rarely exercised, so it rots; a driver that loads but
+misrenders is worse than one that fails — the status row must be able to say
+"loaded, unknown".
+
+#### P5 — Temperature limit and thermal adaptation
+
+**Objective.** The temperature setting works as parts 1-3 specify: it moves only
+the scene scale, within the player's ceiling, and costs nothing when it is off.
+
+**Tasks.**
+
+1. `TempCeiling()` and `Cap()` in `dynamic_scale.h`; route `Frame()` and `Note()`
+   through `Cap()`.
+2. `SetTemperatureLimitC()` and `SetDeviceTemperature(tenths, source)`; two
+   relaxed atomics in `renderer_state.h`; read `PES17_TEMP_LIMIT` beside
+   `PES17_COOLER_BIAS`.
+3. The Android sampler: one zone scan, one remembered path, 2 s period, validity
+   20-110 C, staleness 15 s, started with the match and stopped on pause; the
+   battery broadcast only as a flagged last resort; "no sensor" as a visible
+   state.
+4. `nativeSetDeviceTemperature` in `jni.cpp` and `NativeBridge.kt`.
+5. `Prefs.temperatureLimit` (default 0), the Image page row
+   (`activity_image_settings.xml`, `ImageSettingsActivity.kt`, `ImageOptions.kt`)
+   and the strings in every locale through `tools/i18n`.
+6. Log lines that name temperature, source, zone, thermal status and the step
+   taken.
+7. Decide 38 C from a device run: keep it, clamp it, or describe it honestly.
+
+**Dependencies.** G3 (otherwise a move idles the GPU), G4 (both vendors identified
+with a known driver), G2 (the scene must draw correctly at the sizes the policy
+chooses).
+
+**Files and components.** `runtime/gpu/vulkan/dynamic_scale.h`,
+`renderer.cpp`, `renderer_frame.cpp`, `renderer_state.h`,
+`runtime/android/jni.cpp`, `GameActivity.kt`, `NativeBridge.kt`, `Prefs.kt`,
+`ImageSettingsActivity.kt`, `ImageOptions.kt`, `res/layout/activity_image_settings.xml`,
+`tools/i18n/*.tsv`, `tests/dynamic_scale_test.cpp`.
+
+**Acceptance gate G5.** All nine host cases pass; None-vs-None fps, p99, 1% low
+and `perf: cpu` inside the G0 noise band; with a limit set on a cool phone the
+scene scale does not move; on a hot phone it steps down and recovers; `PES17_SCALE`
+is identical in every run; the retirement counter stays at zero; with the zone
+hidden the app says "no sensor" and nothing moves; the 38 C decision is recorded
+with its reason. **Not accepted:** a setting that appears and logs.
+
+**Tests.** Host: the nine cases of part 1 section 5A plus part 2's G.1. Device:
+part 1 section 5B on both vendors, three runs, cool and hot, plus the
+sensor-hidden run; `dumpsys thermalservice` for the comparison.
+
+**Deliverables.** The setting and its UI row, the sampler, the host tests, the
+measured table, the 38 C decision.
+
+**Risks, blockers, questions.** 38 C may sit below idle SoC temperature on some
+parts; vendor zone names differ; the battery proxy lags; `getThermalHeadroom` as
+a trip signal is unmeasured and may be left out of the first implementation;
+Android 10 and below has no thermal status at all.
+
+#### P6 — First-launch installation screen
+
+**Objective.** The landscape installer of part 4, with all ten existing functions
+intact and `A1`-`A18` demonstrated.
+
+**Tasks.**
+
+1. Add the landscape layout with the same ids and the same focus order; add
+   `bg_install_primary`, `bg_install_primary_pressed`, `bg_install_disabled`,
+   `bg_install_inset`, `bg_install_status`, and `ic_install_radio` if approved.
+2. Apply the window insets to the page root, so the title is below the status
+   bar and no control runs under a cutout.
+3. Flip `InstallActivity` and `FileBrowserActivity` to `sensorLandscape`, keeping
+   `configChanges`.
+4. Build the column (capped 640 dp) plus the rail if U3 is approved; INSTALL at
+   the foot of the column, `cancel` beside it only while busy.
+5. Implement the states, the focus and selection rims, the 90 ms press motion and
+   the disabled INSTALL with its second cue.
+6. Extend the layout tests to inflate the landscape variant at 320 dp, 411 dp and
+   800 dp heights and assert that `begin` and `cancel` are inside the window and
+   that no child is wider than its parent.
+
+**Dependencies.** G0; U1-U5 approved. No engine dependency.
+
+**Files and components.** `res/layout/activity_install.xml` plus its landscape
+variant, `res/drawable/*` as above, `AndroidManifest.xml`,
+`InstallActivity.kt` (free-space line only, if kept), layout tests.
+
+**Acceptance gate G6.** `A1`-`A18` with device evidence; the ten functions by id
+unchanged; one full ISO install and one extracted-folder install; one cancel and
+resume; no clipping at 320 dp, at 2.2:1 or at font scale 2.0; Indonesian and
+Arabic reviewed; no new StrictMode disk read. **Not accepted:** "the screenshots
+look fine on my phone".
+
+**Tests.** Android layout tests (inflation at three heights, bounds assertions);
+device: eight languages, both themes if Dark Mode exists by then, font scale 1.0
+and 2.0, three window sizes, one RTL pass, Layout Inspector for A3/A6/A13/A14,
+plus the four state screenshots.
+
+**Deliverables.** The layout, drawables, manifest change, tests, the state
+screenshots and the reviewed comparison with the reference capture.
+
+**Risks, blockers, questions.** `onDestroy` cancels a running install, so no new
+recreation path may be added; a locale change still recreates the page by design;
+the rail's free-space read must not touch the main thread; Dark Mode is out of
+scope under U4.
+
+#### P7 — Dashboard, main menu and visual customisation
+
+**Objective.** One landscape dashboard with the six sections, one theme system,
+and the existing features reachable without duplication.
+
+**Tasks.**
+
+1. Six sections — Game, Image, Performance, Controls, System, Support — with the
+   contents listed in part 3 section 6, every existing feature present.
+2. Move each control to exactly one place; existing pages become deep links into
+   the dashboard or are retired, and the audit proves no duplicate write.
+3. One theme token set (background, panel, button, highlight, accent, text),
+   preset themes, a custom picker, and a contrast check that rejects a theme
+   below the U6 thresholds.
+4. One screen-sized background decode, freed on page change; no animated
+   background unless a measurement supports it.
+5. The TYPHON row opening the repository, and the Support page.
+6. `values-night` carrying the same token names, if U4 is approved for this
+   phase; then `A5`'s dark half can finally be measured.
+7. Strings for every new label in every locale.
+
+**Dependencies.** G0; G6 for the shared theme tokens and the installer's look.
+
+**Files and components.** new dashboard activity and layouts,
+`SettingsActivity.kt`, `ImageSettingsActivity.kt`, `GpuSettingsActivity.kt`,
+`DriverActivity.kt`, `QuickGraphics.kt`, `WrapperTheme.kt`, `res/values/colors.xml`
+and `values-night`, `tools/i18n/*.tsv`.
+
+**Acceptance gate G7.** A lookup audit shows every existing setting reachable in
+exactly one place; themes persist across restart and pass the contrast check; no
+new main-thread disk I/O; landscape phone, tablet, folded/unfolded and a 2.28:1
+window all reviewed; RTL correct. **Not accepted:** a second copy of a setting.
+
+**Tests.** Host/Android: theme contrast test, settings lookup audit (the existing
+layout lookup audit style), unit tests for the token mapping. Device: the four
+window classes, theme restart, background memory while paging.
+
+**Deliverables.** The dashboard, theme system, background handling, audit result,
+page inventory (before and after).
+
+**Risks, blockers, questions.** Scope creep — the app has more than forty
+activities, and the dashboard must link to them rather than re-implement them.
+Duplication is the main regression risk; the audit is the mitigation.
+
+#### P8 — Real player and stadium shadow controls
+
+**Objective.** A real shadow switch next to a correctly named vertex-shadow
+buffer row.
+
+**Tasks.**
+
+1. Rename the existing memory row to "Vertex shadow buffer" in every locale, with
+   a hint that says what it is.
+2. Capture the shadow passes: `PES17_GPU_TIMING` per size, the 1024x2048 D32S8
+   map, and which draws fill it.
+3. Implement option A first — skip the caster passes, clear the map to far depth
+   — because it needs no shader variant. Option B (a constant or a shader
+   variant) only if A's picture is unacceptable.
+4. Start-up only, like the other pipeline-level switches; refuse a mid-match
+   change.
+5. Measure the pass-time difference and keep the pipeline count unchanged during
+a match.
+
+**Dependencies.** G1 or G2 (captures of a correct picture), G7 for the row's place
+in the Image page — or a standalone row if P7 has not landed.
+
+**Files and components.** `Prefs.kt`, `ImageOptions.kt`,
+`res/layout/activity_image_settings.xml`, `renderer_draw.cpp`,
+`renderer_targets.cpp`, `docs/performance.md`, strings in every locale.
+
+**Acceptance gate G8.** Shadows visible and gone, in a match and a replay, on
+both vendors; the pass-time delta recorded; pipeline count unchanged during a
+match; the rename complete in all locales; the row's hint names what it does.
+**Not accepted:** a toggle that changes a label but not the picture.
+
+**Tests.** Host: none new beyond existing render tests. Device: two settings,
+two vendors, `gpu:` pass times, screenshots, one relaunch to prove the switch is
+start-up only.
+
+**Deliverables.** The rename, the toggle, the capture evidence, the timing table.
+
+**Risks, blockers, questions.** Frozen shadows can look wrong; the map may feed
+lighting that is not only shadows; option B grows the pipeline cache. Do not ship
+the toggle before the capture exists.
+
+#### P9 — Touch controls, layouts, localisation and RTL
+
+**Objective.** The touch experience is unchanged by the UI work, and Indonesian
+and Arabic are complete and correct everywhere.
+
+**Tasks.**
+
+1. Regression-check the control editor and the pad after the dashboard change:
+   `ControlsEditorActivity`, `ControlsHubActivity`, `ControlsEditorActivity`'s
+   panels, `ControlLayout`, `LayoutSlots`, `TouchOverlayView`, presets, macros,
+   and the left-stick preview.
+2. Confirm the custom layout still saves, loads and transfers; the default pad is
+   still the reference pad.
+3. Complete Indonesian (`tools/i18n/id.tsv`) and Arabic (`ar.tsv` plus
+   `ar-extra.tsv`) for every string added by P5-P8; the build must fail on a
+   missing key rather than fall back silently.
+4. RTL: the rail on the right, mirrored arrows and glyphs, `start`/`end` padding
+   everywhere, no hard-coded left/right.
+5. Long-word review in German, Indonesian and Arabic at font scale 2.0.
+
+**Dependencies.** G6, G7 (screens and strings exist).
+
+**Files and components.** the control classes listed above,
+`res/values-id`, `res/values-ar`, `tools/i18n/*.tsv`, `tools/i18n/build_strings.py`.
+
+**Acceptance gate G9.** No missing translation key in any locale; the pad is
+visually identical to the G0 screenshot; custom layouts still save and load; RTL
+reviewed on every new screen; no clipped label at font scale 2.0 in Indonesian,
+Arabic or German. **Not accepted:** an English string standing in for a missing
+one.
+
+**Tests.** Android: strings build check, layout inflation in RTL, layout
+save/load unit tests. Device: the pad screenshot comparison, one RTL pass, one
+Indonesian pass.
+
+**Deliverables.** Complete locale tables, the RTL fixes, the pad comparison, the
+control regression result.
+
+**Risks, blockers, questions.** A phase that adds strings can leave a locale
+incomplete; that is why the i18n build is part of each UI gate and why P9 verifies
+globally at the end. Arabic numerals and plural forms are the usual source of
+subtle errors.
+
+#### P10 — Integrated regression testing
+
+**Objective.** One build, every gate re-run on the same commit, so no phase's
+evidence is stale.
+
+**Tasks.**
+
+1. Freeze a candidate commit; rebuild the engine and the APK from it.
+2. Re-run every host suite and every Android unit test.
+3. Re-run the P0 device cells on both vendors, plus: eight scales, shadow on/off,
+   temperature limit at each value, driver import success/failure, both install
+   flows, touch layout, RTL, Indonesian.
+4. Compare each number with the G0 baseline and state the delta; anything outside
+   the noise band needs an explanation.
+5. Install over the previous build and confirm settings, layouts and saves
+   survive.
+6. Update this document and `PROJECT_HANDOFF.md` with the integrated results.
+
+**Dependencies.** G2-G9.
+
+**Files and components.** all of the above, read-only except the documents;
+`tools/ab_window.sh`, `tools/device_ab.sh`, `tools/mali_ab.sh`,
+`tests/CMakeLists.txt`.
+
+**Acceptance gate G10.** Every gate table in this document carries numbers from
+this one commit; no unexplained regression; install-over-install works; the
+APK's hash, size and versionCode are recorded. **Not accepted:** a summary that
+skips a feature because it "was tested earlier".
+
+**Tests.** Everything, once, on one commit.
+
+**Deliverables.** The integrated regression table, the candidate APK, the commit
+hash.
+
+**Risks, blockers, questions.** Thermal runs need a cooled phone and a fixed
+starting temperature; a long session on a 2 vCPU host; the device matrix needs
+both vendors on the same day to be comparable.
+
+#### P11 — Final native rebuild and APK delivery
+
+**Objective.** Ship the build that passed P10, with the artefacts and the record
+that make it reproducible.
+
+**Tasks.**
+
+1. Bump `versionCode` (the file defaults to 63 today) and set `versionName`.
+2. Rebuild the engine from the pinned tag or tree, then the APK.
+3. Sign as agreed (debug or release), compute SHA-256 and size, and store the
+   build log.
+4. Publish the APK where the project publishes builds (GitHub release asset if
+   one exists, GoFile otherwise — the engine container is GoFile-only today).
+5. Record the artefacts, hashes and links in `PROJECT_HANDOFF.md`, and the
+   residual unknowns.
+
+**Dependencies.** G10.
+
+**Files and components.** `android/app/build.gradle.kts`, `build.sh`,
+`tools/release_engine.sh`, `tools/engine_pin.sh`, release notes.
+
+**Acceptance gate G11.** The delivered APK is byte-identical to the P10 candidate
+or its own diff is explained; hash, size, versionCode and versionName recorded;
+the publication link resolves; the documents name every remaining blocker.
+**Not accepted:** an APK with no hash next to it.
+
+**Tests.** Install of the delivered artefact on a clean device, one launch, one
+match, one install flow.
+
+**Deliverables.** The APK, its hashes, the publication link, the release note,
+the closing handover section.
+
+**Risks, blockers, questions.** The engine tag has no GitHub release asset today,
+so a fresh CI run depends on `ENGINE_SOURCE=tree` or on the GoFile container; the
+signing key and the storage of the build log are the owner's call.
+
+### 5. Requirement coverage
+
+Every requirement the owner listed, and the phase that owns it. No item is left
+unassigned.
+
+| Requirement | Phase |
+|---|---|
+| First-launch installation-screen redesign | **P6** (design in part 4, decisions in section 1) |
+| Main menu, dashboard and visual customisation | **P7** |
+| Native rendering and all internal-resolution scales | **P1** (evidence), **P2** (fix and honesty) |
+| Black-texture investigation and fixes | **P1** (evidence), **P2** (fix) |
+| Vulkan resource management and safe deferred destruction | **P3** |
+| Temperature and thermal adaptation | **P5** (depends on P3) |
+| GPU driver detection and selection | **P4** |
+| BC texture fallback | **P4** |
+| Real player and stadium shadow controls | **P8** |
+| Touch controls, layouts and customisation | **P9** (regression; features already exist) |
+| Indonesian translation and Arabic RTL | **P9**, with strings added in P5-P8 |
+| ARMv8 and Mali compatibility, Snapdragon performance preserved | **P4**, re-measured in P10 |
+| Existing game functionality and installation compatibility | **P10** (install-over-install, ten install functions) |
+| Testing, APK packaging and final delivery | **P10**, **P11** |
+
+### 6. What still blocks the plan
+
+| # | Blocker | Blocks | What unblocks it |
+|---|---|---|---|
+| B1 | No device run exists for this plan; no phone in this environment | Every device gate, P0 onward | The owner runs the P0 build and returns the log and the screenshots |
+| B2 | The black-scene cause is unnamed | P2, and therefore P3's acceptance by picture | P1's reproduction build and dumps |
+| B3 | The crowd atlas width and the real `maxImageDimension2D` are unknown | The `*` rows of the resolution matrix | One P1 log line per device |
+| B4 | The cost of one allocation set on Mali is unmeasured | P3's stutter acceptance | The P3 forced-move run |
+| B5 | The shadow map's consumers are not captured | P8's option A vs B | The P8 capture |
+| B6 | Dark Mode does not exist in the app at all | A5's dark half | Owner's U4 decision, then P7 |
+| B7 | The engine tag has no GitHub release asset | A clean P11 rebuild | Publish the asset, or keep `ENGINE_SOURCE=tree` |
+| B8 | U1-U5 approvals | P6's start | The owner answers section 1.7 |
+
+None of B1-B8 blocks the documentation work, and none of them is hidden inside a
+phase gate.
+
+### 7. The next three actions
+
+1. The owner approves or changes U1-U5 (section 1.7). Meanwhile P6 and P7 can be
+   specified file by file, because they need no engine work.
+2. The owner runs the current build through P0 and returns the log, the screenshots
+   and the device names. That single run turns the whole plan from prediction
+   into measurement.
+3. P1 starts on the returned evidence; nothing else in the rendering track can
+   honestly start before it.
+
 
 

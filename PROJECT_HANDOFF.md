@@ -3184,4 +3184,61 @@ the above). Blockers: no device run exists, the reproduction build is needed for
 the cause, the crowd-atlas width and the real device limit are unknown, and the
 allocation cost is unmeasured.
 
+## Part 6 (2026-12-09, round 5): the six design items decided, and the twelve-phase roadmap
+
+Planning only. The plan document
+`docs/TEMPERATURE_AND_GRAPHICS_PLAN_2026-12-09.md` gained **part 5**: the six
+open installer items (U1-U6) each get a recommendation, and the whole project —
+not only the installer — is divided into phases with dependencies and evidence
+gates. Parts 1-4 stand unchanged; part 5 adds and, where it must, overrides.
+
+**State of the tree, verified this round (not assumed):** branch `tfix21`, HEAD
+`276dc73652f23c1ebd9757c4a9f8fc2315664da6`, `git status` empty, and
+`git ls-remote origin tfix21` returns the same hash. The uncommitted
+`android/app/build.gradle.kts` change that earlier rounds inherited is **no
+longer in the working tree** — the last commit touching that file is `f7add06`
+and it still defaults `versionCode` to 63. Nothing was reset, cleaned, stashed or
+discarded. The version bump is now a task in the delivery phase (P11), not a
+modification to protect.
+
+### Decisions made in part 5
+
+| Item | Decision |
+|---|---|
+| U1 accent blue | `#1B6FE8` becomes `pes_install_accent`, `#1359C4` the pressed face; `#1B6FE8` stays the **button face in both themes**, and `#2F86FF` is used only for accent text and glyphs on the dark page |
+| U2 italic | keep italic on primary button labels, INSTALL and the language value; keep titles, hints and status upright |
+| U3 rail | keep it, with four conditions: no control, hidden below `sw600dp`, no permission, no animation |
+| U4 Dark Mode | **defer** — the app has no Dark Mode at all today (no `values-night`, no `MODE_NIGHT` call anywhere); the installer must not be the only dark screen, so A5's dark half waits for P7 |
+| U5 icons | keep `ic_install_iso` and `ic_install_folder`, add `ic_install_radio`; one 24 dp box, 2 dp stroke, one selection grammar |
+| U6 contrast | thresholds fixed at 4.5:1 / 3:1; the computed table shows white on `#1B6FE8` at 4.68:1 and white on `#2F86FF` at 3.51:1 — which is why U1 splits face from text |
+
+The contrast numbers are arithmetic from the WCAG formula on the part 4 tokens:
+no pair was measured on a device.
+
+### The roadmap
+
+Twelve phases, ordered by technical dependency, each with objective, tasks,
+dependencies, files, acceptance gate, tests, deliverables and risks. Order:
+P0 baseline, P1 rendering and resolution evidence, P2 black-texture fix, P3
+deferred resource retirement, P4 architecture and GPU compatibility, P5
+temperature and thermal adaptation, P6 installation screen, P7 dashboard and
+themes, P8 real shadows, P9 touch and localisation, P10 integrated regression,
+P11 native rebuild and APK delivery.
+
+- **Critical path:** `P0 -> P1 -> P2 -> P3 -> P4 -> P5 -> P10 -> P11`. P6, P7,
+  P8 and P9 need no engine work and fill the device waits.
+- **P4 before P5** on purpose: thermal numbers taken on an unknown driver or ABI
+  would be thrown away.
+- **Gates are evidence, not code state.** "The setting appears" and "the class
+  exists" are named as unacceptable in every gate.
+- **Coverage:** every requirement of the round, including ARMv8/Mali, driver
+  selection, BC fallback, touch layouts, Indonesian and Arabic RTL, install
+  compatibility and APK delivery, is mapped to one phase in part 5 section 5.
+
+### Awaiting the owner
+
+U1 hex, U2 italic, U3 rail, U4 Dark Mode scope, U5 the new glyph — and one device
+run of the current build, which turns the plan from prediction into measurement.
+Nothing in P0-P11 has started.
+
 
