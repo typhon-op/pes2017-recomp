@@ -48,6 +48,7 @@ namespace vk::dynscale
             cooldown_ = 0;
             recover_ = 0;
             fastSum_ = 0; fastFrames_ = 0; fastHold_ = 0; urgent_ = false;
+            tempValid_ = false; tempQuarters_ = 0; tempPending_ = 0; tempPendingCount_ = 0;
         }
 
         // The two rules are separate choices: `heat` takes the picture down as the phone's thermal
@@ -64,6 +65,80 @@ namespace vk::dynscale
         // heat rule, so it does nothing while that rule is off.
         void SetCooler(bool cooler) { cooler_ = cooler; }
         bool Cooler() const { return cooler_; }
+
+        // PES17_TEMP_LIMIT: a target for the SoC's own temperature in whole degrees Celsius,
+        // or 0 for off. This is the reading the app samples (a thermal zone, or the battery
+        // as a flagged last resort) and hands over with SetDeviceTemperature. The limit is a
+        // ceiling on the same quarter table the thermal status uses, so the two cannot
+        // disagree about how far down the picture may go, and it never touches the player's
+        // internal resolution (PES17_SCALE): only the scene scale this controller moves.
+        void SetTemperatureLimitC(int celsius)
+        {
+            tempLimitC_ = celsius > 0 ? std::clamp(celsius, 20, 70) : 0;
+            tempValid_ = false;
+            tempQuarters_ = 0;
+            tempPending_ = 0;
+            tempPendingCount_ = 0;
+        }
+        int TemperatureLimitC() const { return tempLimitC_; }
+
+        // One sample of the device temperature, in tenths of a degree Celsius. Outside
+        // 20.0-110.0 C it is not a temperature this phone can report, so it reads as "no
+        // sensor": the limit stops acting rather than acting on 0 C as if it were cool.
+        // A step needs two samples in the new band (the dwell), and the way back up needs
+        // HEAT_HYSTERESIS_C below the threshold, so a reading that wobbles on the boundary
+        // cannot move the picture.
+        void SetDeviceTemperature(int tenthsC)
+        {
+            if (tempLimitC_ <= 0) { tempValid_ = false; tempQuarters_ = 0; tempPendingCount_ = 0; return; }
+            if (tenthsC < 200 || tenthsC > 1100)
+            {
+                tempValid_ = false;
+                tempQuarters_ = 0;
+                tempPending_ = 0;
+                tempPendingCount_ = 0;
+                return;
+            }
+            tempValid_ = true;
+            tempTenths_ = tenthsC;
+            int band = BandFor(tenthsC);
+            // Recovering: nothing moves until the reading is 2.0 C below the limit, and then
+            // one band at a time, so a phone that cools quickly still gets a stable picture
+            // rather than a jump straight back to the top.
+            if (band < tempQuarters_)
+            {
+                const int over = tenthsC - tempLimitC_ * 10;
+                band = over > -10 * kHysteresisC ? tempQuarters_
+                                                 : std::max(band, tempQuarters_ - 1);
+            }
+            if (band == tempQuarters_) { tempPendingCount_ = 0; return; }
+            if (band == tempPending_)
+            {
+                if (++tempPendingCount_ >= 2) { tempQuarters_ = band; tempPendingCount_ = 0; }
+            }
+            else { tempPending_ = band; tempPendingCount_ = 1; }
+        }
+        bool TemperatureValid() const { return tempLimitC_ > 0 && tempValid_; }
+        int DeviceTemperatureTenths() const { return tempValid_ ? tempTenths_ : 0; }
+
+        // The ceiling the temperature allows, in sixteenths: the player's own scale less the
+        // band's share of the room to the floor (0, 1/4, 1/2, 3/4, all of it).
+        int TemperatureCeiling() const
+        {
+            if (tempLimitC_ <= 0 || !tempValid_) return ceiling_;
+            static constexpr int kBandQuarters[5] = { 0, 1, 2, 3, 4 };
+            const int range = ceiling_ - floor_;
+            return ceiling_ - (range * kBandQuarters[tempQuarters_] + 3) / 4;
+        }
+
+        // The one cap every rule obeys: the player's scale, the phone's thermal status, and
+        // the temperature target. Nothing may raise the picture above it.
+        int Cap() const { return std::min(ceiling_, std::min(ThermalCeiling(), TemperatureCeiling())); }
+
+        // Whether any rule can move the scale: either switch, or a temperature limit that is
+        // being read. A limit with no sensor reporting still leaves the controller active so
+        // that a reading arriving later takes effect; it simply caps nothing until then.
+        bool Active() const { return heat_ || load_ || tempLimitC_ > 0; }
 
         // android.os.PowerManager.THERMAL_STATUS_*: 0 none, 1 light, 2 moderate,
         // 3 severe, 4 critical, 5 emergency, 6 shutdown.
@@ -95,14 +170,16 @@ namespace vk::dynscale
         // the status allows. Returns true when the scale changed.
         bool Frame()
         {
-            const int hot = ThermalCeiling();
+            const int hot = Cap();
             if (current_ > hot)
             {
                 Move(hot);
                 recover_ = 0;
                 return true;
             }
-            if (!heat_ || load_ || current_ >= hot) { recover_ = 0; return false; }
+            // Recovery belongs to the heat rule and to the temperature target; with both off
+            // the scale stays where the load rule or the player left it.
+            if (!(heat_ || tempLimitC_ > 0) || load_ || current_ >= hot) { recover_ = 0; return false; }
             if (++recover_ < 2 * kWindow) return false;
             recover_ = 0;
             Move(current_ + 1);
@@ -116,8 +193,9 @@ namespace vk::dynscale
             if (!load_) return false;
             bool changed = false;
             // Heat first, and at once: waiting a window for a phone that has gone
-            // SEVERE is waiting for CRITICAL.
-            const int hot = ThermalCeiling();
+            // SEVERE is waiting for CRITICAL. The temperature target is part of the cap
+            // (Cap()), so the load rule can never climb back into it.
+            const int hot = Cap();
             if (current_ > hot)
             {
                 Move(hot);
@@ -160,7 +238,7 @@ namespace vk::dynscale
                 return true;
             }
 
-            const int cap = std::min(ceiling_, ThermalCeiling());
+            const int cap = Cap();
             if (urgent_)
             {
                 // After a sudden drop: back up in one go, to the highest step that still fits.
@@ -187,6 +265,18 @@ namespace vk::dynscale
         }
 
     private:
+        static constexpr int kHysteresisC = 2;   // below the threshold before a step back up
+
+        // Which quarter band a reading falls in, relative to the limit: 0 at or below it,
+        // then one band per degree above (0-1 C, 1-2 C, 2-3 C), and the floor from 3 C above.
+        int BandFor(int tenthsC) const
+        {
+            const int over = tenthsC - tempLimitC_ * 10;
+            if (over <= 0) return 0;
+            const int bands = (over + 9) / 10;
+            return std::min(bands, 4);
+        }
+
         // What `ms` at scale `from` becomes at scale `to`.
         static double Cost(double ms, int to, int from)
         {
@@ -214,5 +304,11 @@ namespace vk::dynscale
         double fastSum_ = 0;
         int fastFrames_ = 0, fastHold_ = 0;
         bool urgent_ = false;
+        int tempLimitC_ = 0;      // PES17_TEMP_LIMIT, 0 = off
+        bool tempValid_ = false;  // a usable reading has arrived
+        int tempTenths_ = 0;      // the last usable reading
+        int tempQuarters_ = 0;    // the applied band, 0-4
+        int tempPending_ = 0;     // the band waiting for its second sample
+        int tempPendingCount_ = 0;
     };
 }

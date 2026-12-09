@@ -467,3 +467,8 @@ edit_add_toggle	Bouton bascule personnalisé (TG)
 edit_add_swipe	Bouton de balayage personnalisé (C)
 edit_add_toggle_limit	Vous ne pouvez pas ajouter plus de boutons bascule personnalisés. Limite maximale : 6.
 edit_add_swipe_limit	Vous ne pouvez pas ajouter plus de boutons de balayage personnalisés. Limite maximale : 10.
+image_temperature_hint	Limite de température du SoC : plafonne la qualité de rendu du match quand la température du téléphone atteint la cible, avec les mêmes paliers que la règle de chaleur. La résolution interne n'est jamais modifiée. Désactivé par défaut (PES17_TEMP_LIMIT).
+image_temp_off	Désactivé
+image_temp_42	42 °C
+image_temp_40	40 °C
+image_temp_38	38 °C

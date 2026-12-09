@@ -298,6 +298,13 @@ namespace vk::renderer::detail
         bool heatScale = false, loadScale = false; // the rules (dynamic_scale.h SetRules)
         vk::dynscale::Controller dynScale;
         std::atomic<int> thermalStatus{ 0 };
+        // PES17_TEMP_LIMIT and the app's temperature reading (dynamic_scale.h
+        // SetTemperatureLimitC / SetDeviceTemperature). The sampler thread stores them, the
+        // render thread reads them once per world frame: relaxed, because the value is a
+        // number and any sample is as good as the next one.
+        std::atomic<int> tempLimitC{ 0 };       // whole degrees C, 0 = off
+        std::atomic<int> deviceTempTenths{ 0 }; // tenths of a degree C, 0 = no reading
+        std::atomic<int> deviceTempSource{ 0 }; // 0 none, 1 thermal zone, 2 battery
         // Whether the passes' timing is written to the log (files/gpu_timing); with the
         // dynamic scale it is collected without being reported.
         bool timingReport = false;

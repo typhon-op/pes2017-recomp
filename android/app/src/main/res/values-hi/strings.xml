@@ -405,7 +405,7 @@
     <string name="stick_mode">मूवमेंट स्टिक</string>
     <string name="stick_mode_move">मूव</string>
     <string name="stick_mode_fixed">फ़िक्स्ड</string>
-    <string name="stick_mode_hint">मूव स्टिक को स्क्रीन के बाईं ओर जहां भी आपका अंगूठा पड़ता है वहां रखता है और उसका अनुसरण करता है; फिक्स्ड इसे वहीं रखता है जहां लेआउट इसे रखता है। किसी भी तरह से आप जो घुंडी देख रहे हैं वह थ्रो है।</string>
+    <string name="stick_mode_hint">मूव स्टिक को वहीं रखता है जहाँ स्क्रीन के बाईं ओर आपका अंगूठा पड़े और उसका पीछा करता है, जैसे eFootball में; फ़िक्स्ड उसे वहीं रखता है जहाँ लेआउट ने रखा था। दोनों में जो नॉब दिखता है वही खिंचाव है।</string>
     <string name="defending_pad">डिफ़ेंडिंग पैड</string>
     <string name="defending_pad_hint">हमले के बजाय बचाव के लिए सजाए गए कंट्रोल सामने लाता है। गेम नहीं बताता किसके पास गेंद है, इसलिए यह आपका अपना स्विच है।</string>
     <string name="switch_to_defending_pad">डिफ़ेंडिंग पैड सामने लाएँ</string>
@@ -592,9 +592,6 @@
     <string name="language_name_ar">العربية</string>
     <string name="language_name_fr">Français</string>
     <string name="language_name_es">Español</string>
-    <string name="language_name_it">Italiano</string>
-    <string name="language_name_de">Deutsch</string>
-    <string name="language_name_tr">Türkçe</string>
     <string name="language_name_ru">Русский</string>
     <string name="language_name_pt">Português (Portugal)</string>
     <string name="language_name_hi">हिन्दी</string>
@@ -889,90 +886,9 @@
     <string name="act_lt_hold">LT होल्ड</string>
     <string name="act_lb_hold">LB होल्ड</string>
     <string name="act_rb_hold">RB होल्ड</string>
-    <string name="home_tab_game">गेम</string>
-    <string name="home_tab_image">छवि</string>
-    <string name="home_tab_gpu">GPU / ड्राइवर</string>
-    <string name="home_tab_controls">नियंत्रण</string>
-    <string name="home_tab_hud">HUD</string>
-    <string name="home_tab_background">पृष्ठभूमि</string>
-    <string name="home_tab_extras">अतिरिक्त</string>
-    <string name="home_section_body">यह स्क्रीन बन रही है।</string>
-    <string name="home_old_launcher">पुराना मेन्यू</string>
-    <string name="image_widescreen">दृश्य को स्क्रीन तक फैलाएँ</string>
-    <string name="image_widescreen_hint">16:9 से चौड़ी स्क्रीन पर किनारों की काली पट्टियों की जगह गेम के कैमरे चौड़े करके भरता है (PES17_ASPECT)।</string>
-    <string name="image_fill">स्क्रीन भरें</string>
-    <string name="image_fill_hint">तस्वीर को स्क्रीन के आकार में बनाकर सिस्टम से पैनल तक बढ़ाता है। बंद होने पर फ़्रेम अपने अनुपात में रहता है और अलग आकार की स्क्रीन पर पट्टियाँ दिखती हैं।</string>
-    <string name="image_advanced">उन्नत: संख्यात्मक स्केल</string>
-    <string name="image_summary">आंतरिक %1$d%% · बफ़र %2$d%% · स्क्रीन भरना: %3$s</string>
-    <string name="image_on">चालू</string>
-    <string name="image_off">बंद</string>
-    <string name="image_sharpen_heading">तीक्ष्णता</string>
-    <string name="image_sharpen_hint">FSR 1 स्केल करते हुए तीक्ष्णता बढ़ाता है: EASU उन किनारों को फिर बनाता है जो आंतरिक रिज़ॉल्यूशन ने छोड़े थे और फिर RCAS उन्हें तेज़ करता है। RCAS, EASU का आउटपुट पढ़ता है, इसलिए अलग कॉन्ट्रास्ट-अनुकूली पास चालू करने को नहीं है।</string>
-    <string name="image_dynres_heading">गतिशील रिज़ॉल्यूशन</string>
-    <string name="image_cooler">ठंडा: एक ताप चरण पहले</string>
-    <string name="image_cooler_hint">ताप नियम चालू होने पर तस्वीर एक Android थर्मल स्थिति पहले घटती है: थोड़ा गर्म फ़ोन भी जगह का एक चौथाई छोड़ देता है और गर्म फ़ोन पूरी। गर्म कमरे, मोटे केस या थ्रॉटलिंग की सीमा पर बैठे फ़ोन के लिए (PES17_COOLER_BIAS)।</string>
-    <string name="image_fps_heading">फ़्रेम दर</string>
-    <string name="image_fps_hint">मैच को 30 या 60 फ़्रेम प्रति सेकंड तक सीमित करता है (PES17_FPS_LIMIT)। गेम 60 पर बनता है, इसलिए उससे ऊपर कुछ नहीं दिया जाता: वह ऐसी संख्या होगी जिसे सीमित करने को कुछ नहीं।</string>
-    <string name="image_shadows_heading">शैडो बफ़र</string>
-    <string name="image_shadows">गेम का शैडो बफ़र बनाएँ</string>
-    <string name="image_shadows_hint">वर्टेक्स शैडो बफ़र और उसे भरने वाला पास (PES17_NO_SHADOW)। कम-मेमोरी मोड भी इसे बंद करता है, पर दोनों अलग विकल्प हैं: कम-मेमोरी बंद करने पर यह वैसा ही रहता है जैसा आपने रखा था।</string>
-    <string name="image_crowd_heading">दर्शक</string>
-    <string name="image_crowd_full">पूरे</string>
-    <string name="image_crowd_half">आधे</string>
-    <string name="image_crowd_none">कोई नहीं</string>
-    <string name="image_crowd_hint">स्टैंड। «कोई नहीं» दर्शकों का चित्रण हटा देता है (PES17_CROWD_LEVEL=0) और स्टैंड खाली रह जाते हैं; «आधे» हर दूसरा दर्शक चित्र बनाता है (1), इसलिए स्टैंड टिमटिमाए बिना कम भरे दिखते हैं; «पूरे» सब बनाते हैं (2)। गेम बचे दर्शकों को फिर भी एनिमेट करता है।</string>
-
-    <string name="gpu_settings_title">GPU और प्रोफ़ाइल</string>
-    <string name="gpu_detected_heading">पहचाना गया GPU</string>
-    <string name="gpu_no_vulkan">इस फ़ोन ने अभी तक Vulkan GPU की सूचना नहीं दी है। जाँच मैच शुरू होने पर चलती है; तब तक सहेजी गई सेटिंग्स लागू होती हैं।</string>
-    <string name="gpu_facts">%1$s · विक्रेता %2$d · डिवाइस %3$d</string>
-    <string name="gpu_driver_line">Vulkan API %1$d · ड्राइवर संस्करण %2$d</string>
-    <string name="gpu_profile_heading">सक्रिय प्रोफ़ाइल</string>
-    <string name="gpu_profile_auto">स्वचालित</string>
-    <string name="gpu_profile_none">कोई प्रोफ़ाइल नहीं मिली; सहेजी गई सेटिंग्स लागू होती हैं।</string>
-    <string name="gpu_profile_line">%1$s · %2$s</string>
-    <string name="gpu_unverified">असत्यापित</string>
-    <string name="gpu_economy">इकोनॉमी मोड चालू है: इस फ़ोन में 4 GB या कम RAM है।</string>
-    <string name="gpu_overrides_heading">प्रति-फ़ील्ड ओवरराइड</string>
-    <string name="gpu_overrides_hint">AUTO प्रोफ़ाइल का पालन करता है। यहाँ चुना गया मान उसे बदल देता है और तब तक रहता है जब तक आप फिर AUTO न चुनें। स्वचालित पर लौटाने से प्रोफ़ाइल का चयन और सभी ओवरराइड मिट जाते हैं।</string>
-    <string name="gpu_auto_value">AUTO · %1$s</string>
-    <string name="gpu_reset">स्वचालित पर लौटाएँ</string>
-    <string name="gpu_field_scene">दृश्य स्केल</string>
-
-    <string name="controls_hub_title">कंट्रोल</string>
-    <string name="controls_hub_hint">हर कंट्रोल सतह एक ही जगह। मैच के पॉज़ मेन्यू की अपनी प्रविष्टियाँ बनी रहती हैं।</string>
-    <string name="layouts_empty_hint">अभी कोई सहेजा लेआउट नहीं है। पैड व्यवस्थित करें, फिर उसे पाँच में से किसी एक जगह सहेजें।</string>
-    <string name="profile_delete_hint">यह सहेजा लेआउट हटाएँ? उपयोग में लिया पैड नहीं बदलेगा।</string>
-    <string name="save">सहेजें</string>
-    <string name="hud_settings_visible">प्रदर्शन HUD दिखाएँ</string>
-    <string name="hud_settings_visible_hint">मैच के दौरान प्रदर्शन मीटर। इसे पॉज़ मेन्यू से कभी भी बदला जा सकता है।</string>
-    <string name="hud_settings_detail">विवरण</string>
-    <string name="hud_settings_position">कोना</string>
-    <string name="hud_position_tl">ऊपर बाएँ</string>
-    <string name="hud_position_tr">ऊपर दाएँ</string>
-    <string name="hud_position_bl">नीचे बाएँ</string>
-    <string name="hud_position_br">नीचे दाएँ</string>
-    <string name="hud_settings_size">आकार</string>
-    <string name="hud_size_small">छोटा</string>
-    <string name="hud_size_normal">सामान्य</string>
-    <string name="hud_size_large">बड़ा</string>
-    <string name="hud_opacity_value">अपारदर्शिता: %1$d%%</string>
-    <string name="hud_settings_opacity_hint">HUD की पृष्ठभूमि कितनी ठोस है। 40% से नीचे मैदान पर पाठ पढ़ा नहीं जाता, इसलिए उतना कम नहीं दिया जाता।</string>
-
-    <!-- Licences page (P7-T04). -->
-    <string name="licences_title">लाइसेंस</string>
-    <string name="licences_hint">इस बिल्ड में शामिल घटक और हर एक का लाइसेंस। पूरे पाठ उस रिपॉज़िटरी में हैं जिससे यह बिल्ड बना है।</string>
-    <string name="licences_missing">इस बिल्ड से लाइसेंस की सूची पढ़ी नहीं जा सकी। घटक हैं: यह ऐप (GPL-3.0-only), XenonRecomp (MIT), Xenia से लिया गया शेडर इंटरप्रेटर (BSD-3-Clause), ffmpeg-xenia, Barlow फ़ॉन्ट (SIL OFL 1.1) और AndroidX/Kotlin (Apache-2.0)। गेम और कम्युनिटी ड्राइवर वितरित नहीं किए जाते।</string>
-
-    <!-- Background page (P7-T02). -->
-    <string name="background_title">पृष्ठभूमि</string>
-    <string name="background_gradient">ग्रेडिएंट</string>
-    <string name="background_video">वीडियो</string>
-    <string name="background_choose">वीडियो चुनें</string>
-    <string name="background_replace">वीडियो बदलें</string>
-    <string name="background_remove">वीडियो हटाएँ</string>
-    <string name="background_sound">वीडियो की आवाज़ चलाएँ</string>
-    <string name="background_hint">होम स्क्रीन की पृष्ठभूमि। ग्रेडिएंट में कोई खर्च नहीं है और यही डिफ़ॉल्ट है; वीडियो तभी डिकोड होता है जब होम स्क्रीन सामने हो, इसलिए जब तक आप कोई वीडियो न चुनें यह बंद रहता है। वीडियो फ़ोन के फ़ाइल चयनकर्ता से पढ़ा जाता है: कुछ कॉपी नहीं होता।</string>
-    <string name="background_none">कोई वीडियो नहीं चुना गया: ग्रेडिएंट खींचा जाता है।</string>
-    <string name="background_current">%1$s चल रहा है</string>
+    <string name="image_temperature_hint">SoC तापमान सीमा: फ़ोन का तापमान लक्ष्य तक पहुँचने पर मैच रेंडर गुणवत्ता को उसी चरण-व्यवस्था से सीमित करती है जो ताप नियम उपयोग करता है। आपका आंतरिक रिज़ॉल्यूशन कभी नहीं बदलता। डिफ़ॉल्ट रूप से बंद (PES17_TEMP_LIMIT)।</string>
+    <string name="image_temp_off">बंद</string>
+    <string name="image_temp_42">42 °C</string>
+    <string name="image_temp_40">40 °C</string>
+    <string name="image_temp_38">38 °C</string>
 </resources>

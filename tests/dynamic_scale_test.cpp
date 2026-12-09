@@ -318,6 +318,106 @@ namespace
         Check(frames >= 2 * Controller::kWindow, "not faster than a step every couple of seconds");
     }
 
+    // The temperature target (PES17_TEMP_LIMIT, dynamic_scale.h SetTemperatureLimitC /
+    // SetDeviceTemperature): a measured SoC reading caps the same quarter table the thermal
+    // status does. The limit is a ceiling and never the player's internal resolution, a step
+    // needs two samples, the way back up needs 2 C of hysteresis, and an unusable reading is
+    // "no sensor" rather than "0 C".
+    void Temperature()
+    {
+        // No limit: the reading changes nothing at all, which is the proof that the feature
+        // costs nothing when it is off.
+        Controller none;
+        none.Configure(16, 8, 13.0);
+        none.SetDeviceTemperature(460);
+        Check(!none.TemperatureValid(), "no limit: a reading is not used");
+        Check(none.TemperatureCeiling() == 16, "no limit: no ceiling");
+        Check(none.Cap() == 16, "no limit: the cap is the player's scale");
+
+        // Two samples above the limit, and one per degree after that.
+        Controller c;
+        c.Configure(16, 8, 13.0);
+        c.SetRules(false, false);      // the temperature target alone
+        c.SetTemperatureLimitC(42);
+        Check(c.TemperatureLimitC() == 42, "the limit reads back");
+        c.SetDeviceTemperature(440);
+        Check(c.TemperatureCeiling() == 16, "the first sample moves nothing");
+        c.SetDeviceTemperature(440);
+        Check(c.TemperatureValid(), "the second sample is accepted");
+        Check(c.TemperatureCeiling() == 12, "44 C at a 42 C limit takes half the room");
+        c.SetDeviceTemperature(450); c.SetDeviceTemperature(450);
+        Check(c.TemperatureCeiling() == 10, "45 C takes three quarters of the room");
+        c.SetDeviceTemperature(460); c.SetDeviceTemperature(460);
+        Check(c.TemperatureCeiling() == 8, "46 C takes all of it, to the floor");
+
+        // Hysteresis: 1 C below the limit is not recovery; 2 C below is.
+        c.SetDeviceTemperature(410); c.SetDeviceTemperature(410);
+        Check(c.TemperatureCeiling() == 8, "41 C does not recover a step 46 C gave up");
+        c.SetDeviceTemperature(400); c.SetDeviceTemperature(400);
+        Check(c.TemperatureCeiling() == 10, "40 C is 2 C below and recovers one band");
+
+        // A target with both switches off still moves the picture, and gives it back.
+        Controller d;
+        d.Configure(16, 8, 13.0);
+        d.SetRules(false, false);
+        d.SetTemperatureLimitC(40);
+        d.SetDeviceTemperature(420); d.SetDeviceTemperature(420);
+        Check(d.Active(), "a limit makes the controller active on its own");
+        Check(d.Frame() && d.Current() == 12, "and moves the scale at the next frame");
+        for (int round = 0; round < 4; round++)
+        {
+            d.SetDeviceTemperature(380); d.SetDeviceTemperature(380);
+            for (int i = 0; i < 4 * Controller::kWindow && d.Current() < 16; i++) d.Frame();
+        }
+        Check(d.Current() == 16, "a cooled phone gets the whole picture back");
+
+        // Alternating samples either side of the boundary: the dwell needs two in a row.
+        Controller e;
+        e.Configure(16, 8, 13.0);
+        e.SetTemperatureLimitC(40);
+        for (int i = 0; i < 20; i++) e.SetDeviceTemperature(i % 2 ? 470 : 350);
+        Check(e.TemperatureCeiling() == 16, "a reading that alternates moves nothing");
+
+        // Unusable readings: absent, absurd, negative. None of them may read as cool.
+        Controller f;
+        f.Configure(16, 8, 13.0);
+        f.SetTemperatureLimitC(42);
+        f.SetDeviceTemperature(460); f.SetDeviceTemperature(460);
+        Check(f.TemperatureCeiling() == 8, "setup: hot");
+        for (int bad : { 0, -10, 50, 199, 1101, 2000 })
+        {
+            f.SetDeviceTemperature(bad); f.SetDeviceTemperature(bad);
+            Check(!f.TemperatureValid(), "an unusable reading is no sensor");
+            Check(f.TemperatureCeiling() == 16, "and it caps nothing");
+        }
+
+        // The load rule cannot climb above the temperature cap.
+        Controller g;
+        g.Configure(16, 8, 13.0);
+        g.SetTemperatureLimitC(42);
+        g.SetDeviceTemperature(460); g.SetDeviceTemperature(460);
+        Check(g.TemperatureCeiling() == 8, "setup: the temperature holds the floor");
+        for (int i = 0; i < 20 * Controller::kWindow; i++) g.Note(1.0);
+        Check(g.Current() == 8, "a cheap frame does not raise the picture past the temperature");
+
+        // The status and the temperature compose by the smaller cap, not by one winning.
+        Controller h;
+        h.Configure(16, 8, 13.0);
+        h.SetThermal(2);                // MODERATE: 14
+        h.SetTemperatureLimitC(42);
+        h.SetDeviceTemperature(460); h.SetDeviceTemperature(460);
+        Check(h.ThermalCeiling() == 14 && h.TemperatureCeiling() == 8, "setup: two ceilings");
+        Check(h.Cap() == 8, "the smaller cap is the one that acts");
+
+        // The player's scale stays the ceiling: the temperature never raises it.
+        Controller k;
+        k.Configure(12, 8, 13.0);
+        k.SetTemperatureLimitC(38);
+        k.SetDeviceTemperature(250); k.SetDeviceTemperature(250);
+        Check(k.TemperatureCeiling() == 12, "a cool phone keeps the player's scale");
+        Check(k.Ceiling() == 12, "and the ceiling is still the player's");
+    }
+
     void Bounds()
     {
         Controller c;
@@ -344,6 +444,7 @@ int main()
     Rules();
     EveryInternalScale();
     HeatAboveOne();
+    Temperature();
     Bounds();
     std::printf("%d checks, %d failures\n", g_checks, g_failures);
     return g_failures ? 1 : 0;

@@ -219,6 +219,44 @@
             android:layout_height="wrap_content"
             android:text="@string/image_cooler_hint" />
 
+        <!-- The SoC temperature target (PES17_TEMP_LIMIT): off, or 42/40/38 C. It caps
+             the scene scale, never the player's internal resolution. -->
+        <TextView
+            style="@style/SettingHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/image_temperature_hint" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/image_temp_off"
+                style="@style/TabEntry"
+                android:text="@string/image_temp_off"
+                android:textColor="?attr/pesText" />
+
+            <Button
+                android:id="@+id/image_temp_42"
+                style="@style/TabEntry"
+                android:text="@string/image_temp_42"
+                android:textColor="?attr/pesText" />
+
+            <Button
+                android:id="@+id/image_temp_40"
+                style="@style/TabEntry"
+                android:text="@string/image_temp_40"
+                android:textColor="?attr/pesText" />
+
+            <Button
+                android:id="@+id/image_temp_38"
+                style="@style/TabEntry"
+                android:text="@string/image_temp_38"
+                android:textColor="?attr/pesText" />
+        </LinearLayout>
+
         <!-- Frame rate: the title draws at 60, so 30 and 60 are the whole list. -->
         <TextView
             style="@style/SectionHeading"

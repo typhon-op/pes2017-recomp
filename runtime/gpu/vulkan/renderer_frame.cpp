@@ -399,9 +399,12 @@ namespace vk::renderer::detail
         }
         // The scale moves after a frame that drew the world, so the next one draws it again into
         // the surfaces made at the new size rather than showing them empty.
-        if (g.heatScale)
+        if (g.dynamicScale)
         {
             g.dynScale.SetThermal(g.thermalStatus.load(std::memory_order_relaxed));
+            // The app's sampler stores the reading on its own thread; this is one relaxed
+            // load and one dwell counter, never a file read or a lock on the render thread.
+            g.dynScale.SetDeviceTemperature(g.deviceTempTenths.load(std::memory_order_relaxed));
             g.dynScale.Frame();
         }
         if (worldDrawn) ApplySceneScale();

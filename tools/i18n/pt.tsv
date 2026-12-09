@@ -467,3 +467,8 @@ edit_add_toggle	Botão de alternância personalizado (TG)
 edit_add_swipe	Botão de deslizar personalizado (C)
 edit_add_toggle_limit	Não podes adicionar mais botões de alternância personalizados. Limite máximo: 6.
 edit_add_swipe_limit	Não podes adicionar mais botões de deslizar personalizados. Limite máximo: 10.
+image_temperature_hint	Limite de temperatura do SoC: limita a qualidade de renderização da partida quando a temperatura do telemóvel atinge o alvo, com os mesmos passos da regra de calor. A resolução interna nunca é alterada. Desativado por predefinição (PES17_TEMP_LIMIT).
+image_temp_off	Desligado
+image_temp_42	42 °C
+image_temp_40	40 °C
+image_temp_38	38 °C

@@ -603,6 +603,15 @@ PES17_NATIVE(void, nativeSetThermalStatus)(JNIEnv*, jobject, jint status)
     kernel::SetYieldHeat(int(status));
 }
 
+// The app's temperature sampler (TempSampler.kt): tenths of a degree Celsius and where it came
+// from (1 thermal zone, 2 battery as an approximation, 0 no reading). The renderer reads it once
+// per world frame and only when PES17_TEMP_LIMIT is set. An out-of-range value is stored as no
+// reading, so a dead sensor cannot read as a cool phone.
+PES17_NATIVE(void, nativeSetDeviceTemperature)(JNIEnv*, jobject, jint tenthsC, jint source)
+{
+    vk::renderer::SetDeviceTemperature(int(tenthsC), int(source));
+}
+
 PES17_NATIVE(void, nativeSetRefreshRate)(JNIEnv*, jobject, jfloat hz)
 {
     android::detail::SetRefreshHz(double(hz));

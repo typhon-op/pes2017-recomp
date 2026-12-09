@@ -3242,3 +3242,99 @@ run of the current build, which turns the plan from prediction into measurement.
 Nothing in P0-P11 has started.
 
 
+---
+
+# Part 7 (2026-12-09, round 6, branch `tfix22`) — execution of the roadmap
+
+This section records what was **done and verified** in the round that started the
+roadmap on `tfix22`, not what is planned. It is appended, never rewritten.
+
+## 7.0 Branch and inputs
+
+- `tfix22` was created from `tfix21` at `2c75ab3` and pushed to
+  `origin/tfix22` before any work started.
+- **`default.xex`** (Dropbox link): 32,493,568 bytes, SHA-256
+  `b914ec9a1abb3a9b42a64255b6aa8ff27312da126f7c18f8c880106b832779e6` — **matches
+  the recorded hash**. It is the guest executable used for the recompilation.
+- **Competitor PES 2018 APK**: 134,399,798 bytes, SHA-256
+  `2825a342abc49ec3cdc280269c559b5ba9f0a38a44894175d441f8716556a088` — matches
+  the plan. Only `lib/arm64-v8a/libmain100.so` (118,544,552 B) and
+  `libmain105.so` (120,577,816 B) are present; no ABI other than arm64-v8a.
+  It was inspected, not copied.
+- **GoFile APK (`M9T6txq5`, `app-debug.apk`, 59.1 MB) and checkpoint
+  (`TOIzptyM`)**: not retrieved. `api.gofile.io/contents/*` answered
+  `error-rateLimit` (HTTP 429) for anonymous calls and `error-notPremium` for a
+  fresh guest account, and the store download bounced back to the share page.
+  Nothing was fabricated: the build below does **not** use either artifact. The
+  engine was produced from the verified XEX instead, which is the stronger
+  source and the same one the checkpoint came from.
+
+## 7.1 P0 — baseline (host half only)
+
+- Toolchain in this environment: 2 vCPU, 4 GB RAM, 8 GB workspace; JDK 17,
+  Android SDK platform 35, build-tools 35.0.0, NDK r28 (28.0.13004108), CMake,
+  Ninja, zig 0.13 as the host clang. CPU was not increased; none was claimed.
+- Host suite: **27 of 27 tests pass** (`ctest -E '^bc$'`). `bc-test` is excluded
+  because it needs Vulkan headers, as the project already documents.
+- Device half of G0: **not possible** — no phone in this environment.
+
+## 7.2 Engine rebuild inputs (P11 prerequisite)
+
+- `XenonRecomp` and `XenonAnalyse` built from the vendored tree with zig's clang
+  (`-DXXH_VECTOR=0 -march=x86_64_v2`; the default native target made xxHash emit
+  AVX-512 intrinsics without `evex512`, which fails to compile).
+- Guest recompilation from the verified `default.xex`: **`ppc/` has 1,420
+  files**, `PROFILE=balanced`, 1,329 switch tables, 281 kernel imports (212
+  implemented, 69 stubbed). That is the same generated-source count the tfix21
+  checkpoint recorded.
+- The NDK build of `libpes17.so` from those sources was started in the same
+  round; its result is recorded in the closing note of this section, not assumed.
+
+## 7.3 P5 — temperature limit (implemented)
+
+| Piece | File | What it does |
+|---|---|---|
+| Policy | `runtime/gpu/vulkan/dynamic_scale.h` | `SetTemperatureLimitC`, `SetDeviceTemperature`, `TemperatureCeiling`, `Cap`; `Frame()` and `Note()` now cap on `Cap()`, so the load rule cannot climb into the temperature ceiling |
+| State | `runtime/gpu/vulkan/renderer_state.h` | `tempLimitC`, `deviceTempTenths`, `deviceTempSource` — relaxed atomics |
+| Env | `runtime/gpu/vulkan/renderer.cpp` / `renderer.h` | reads `PES17_TEMP_LIMIT`; `SetDeviceTemperature`; a limit makes the controller active on its own |
+| Frame | `runtime/gpu/vulkan/renderer_frame.cpp` | one relaxed load per world frame, fed to the controller |
+| JNI | `runtime/android/jni.cpp` | `nativeSetDeviceTemperature(int tenthsC, int source)` |
+| App | `TempSampler.kt` (new), `NativeBridge.kt`, `GameActivity.kt`, `Prefs.kt` | one zone scan, one remembered path, 2 s period, 20-110 C validity, 15 s staleness, battery as a flagged last resort, started with the match and stopped on pause/destroy |
+| UI | `ImageSettingsActivity.kt`, `activity_image_settings.xml`, strings | Off / 42 / 40 / 38 C row; 10 locales |
+| Tests | `tests/dynamic_scale_test.cpp` | new `Temperature()`: off is inert, dwell, hysteresis, invalid readings, load-rule cap, status+temperature composition |
+
+**Verified:** `dynamic-scale-test` prints **247 checks, 0 failures** (was 202).
+The whole host suite still passes. **Not verified:** any device behaviour — no
+phone, so G5's fps, p99, recovery and sensor-hidden runs are open.
+
+## 7.4 P4 — BC fallback: audited, not duplicated
+
+The user asked that the BC `Auto/Off/On` choice go through the router that
+already exists, with no second detector. That is what the tree already does:
+
+- `GpuRouter` + `GpuProfiles` produce the values a run starts with; the BC mode
+  is not among them, it is `Prefs.maliCompat` → `PES17_MALI_COMPAT` in
+  `GameActivity.applyOptions()`, normalised by `MaliCompat.normalize` (anything
+  unexpected is `auto`; `off` never; `on` where technically possible).
+- The decision is made in `runtime/gpu/vulkan/mali_compat.h` from the device's
+  own answers: `vkGetPhysicalDeviceFormatProperties` for ASTC 4x4 sRGB/UNORM
+  (`pipeline.cpp:323`) and for each BC1-BC5 format (`pipeline.cpp:342`), with the
+  vendor id `0x13B5` for ARM.
+- A GPU without BC sampling takes the software path
+  (`texture_cache.cpp`, `DecodeInSoftware`); the ASTC transcode replaces RGBA8
+  only where the driver samples ASTC 4x4.
+- The outcome is written to `mali_compat_status.txt` and read back by the
+  Graphics page, so a mode that did not apply reads as inert.
+- Host checks: `mali-compat`, `texture-store`, `astc-layout` all pass.
+
+No duplicate detector was added, and no router code was replaced.
+
+## 7.5 State at this commit
+
+- P0 host baseline: done. P0 device baseline: blocked (no device).
+- P1-P3, P6-P9: **not started** in this round.
+- P11: guest sources regenerated from the verified XEX; native compile started.
+
+Every claim above is a command result from this environment. Device gates,
+GoFile retrieval and the P1/P2 black-scene evidence remain open and are listed
+as blockers rather than assumed.

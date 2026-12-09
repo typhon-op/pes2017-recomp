@@ -405,7 +405,7 @@
     <string name="stick_mode">Стик движения</string>
     <string name="stick_mode_move">Подвижный</string>
     <string name="stick_mode_fixed">Неподвижный</string>
-    <string name="stick_mode_hint">Move помещает джойстик в то место, где находится большой палец в левой части экрана, и следует за ним; Исправлено, сохраняет его там, где его поместил макет. В любом случае ручка, которую вы видите, — это бросок.</string>
+    <string name="stick_mode_hint">«Подвижный» ставит стик туда, куда палец опустится слева на экране, и следует за ним, как в eFootball; «Неподвижный» держит его там, где задала раскладка. В обоих случаях видимая шайба — это ход.</string>
     <string name="defending_pad">Панель защиты</string>
     <string name="defending_pad_hint">Показывает элементы, расположенные для защиты, вместо атакующих. Игра не сообщает, у кого мяч, поэтому это ваш переключатель.</string>
     <string name="switch_to_defending_pad">Показать панель защиты</string>
@@ -592,9 +592,6 @@
     <string name="language_name_ar">العربية</string>
     <string name="language_name_fr">Français</string>
     <string name="language_name_es">Español</string>
-    <string name="language_name_it">Italiano</string>
-    <string name="language_name_de">Deutsch</string>
-    <string name="language_name_tr">Türkçe</string>
     <string name="language_name_ru">Русский</string>
     <string name="language_name_pt">Português (Portugal)</string>
     <string name="language_name_hi">हिन्दी</string>
@@ -889,90 +886,9 @@
     <string name="act_lt_hold">Удержание LT</string>
     <string name="act_lb_hold">Удержание LB</string>
     <string name="act_rb_hold">Удержание RB</string>
-    <string name="home_tab_game">ИГРА</string>
-    <string name="home_tab_image">ИЗОБРАЖЕНИЕ</string>
-    <string name="home_tab_gpu">GPU / ДРАЙВЕР</string>
-    <string name="home_tab_controls">УПРАВЛЕНИЕ</string>
-    <string name="home_tab_hud">HUD</string>
-    <string name="home_tab_background">ФОН</string>
-    <string name="home_tab_extras">ДОПОЛНИТЕЛЬНО</string>
-    <string name="home_section_body">Этот экран ещё в разработке.</string>
-    <string name="home_old_launcher">СТАРОЕ МЕНЮ</string>
-    <string name="image_widescreen">Растянуть вид на экран</string>
-    <string name="image_widescreen_hint">Заполняет экран шире 16:9, расширяя камеры игры вместо чёрных полос по бокам (PES17_ASPECT).</string>
-    <string name="image_fill">Заполнить экран</string>
-    <string name="image_fill_hint">Рисует кадр по форме экрана и позволяет системе растянуть его на панель. Выключено — кадр сохраняет пропорции, а по краям остаются полосы.</string>
-    <string name="image_advanced">Дополнительно: числовой масштаб</string>
-    <string name="image_summary">Внутренний %1$d%% · буфер %2$d%% · заполнение: %3$s</string>
-    <string name="image_on">вкл</string>
-    <string name="image_off">выкл</string>
-    <string name="image_sharpen_heading">Резкость</string>
-    <string name="image_sharpen_hint">FSR 1 повышает резкость при масштабировании: EASU восстанавливает края, потерянные внутренним разрешением, а RCAS затем их подчёркивает. RCAS читает выход EASU, поэтому отдельного прохода контрастно-адаптивного повышения резкости здесь нет.</string>
-    <string name="image_dynres_heading">Динамическое разрешение</string>
-    <string name="image_cooler">Прохладнее: на шаг раньше</string>
-    <string name="image_cooler_hint">При включённом тепловом правиле картинка снижается на один тепловой статус Android раньше: уже тёплый телефон отдаёт четверть запаса, а горячий — весь. Для тёплой комнаты, толстого чехла или телефона на грани троттлинга (PES17_COOLER_BIAS).</string>
-    <string name="image_fps_heading">Частота кадров</string>
-    <string name="image_fps_hint">Ограничивает матч 30 или 60 кадрами в секунду (PES17_FPS_LIMIT). Игра рисует 60, поэтому выше не предлагается: это число нечего было бы ограничивать.</string>
-    <string name="image_shadows_heading">Буфер теней</string>
-    <string name="image_shadows">Рисовать буфер теней игры</string>
-    <string name="image_shadows_hint">Буфер теней вершин и проход, который его заполняет (PES17_NO_SHADOW). Режим малой памяти тоже его отключает, но это два отдельных выбора: выключение малой памяти оставляет этот как вы его поставили.</string>
-    <string name="image_crowd_heading">Трибуны</string>
-    <string name="image_crowd_full">ПОЛНЫЕ</string>
-    <string name="image_crowd_half">ПОЛОВИНА</string>
-    <string name="image_crowd_none">ПУСТЫЕ</string>
-    <string name="image_crowd_hint">Трибуны. ПУСТЫЕ убирает отрисовку зрителей (PES17_CROWD_LEVEL=0) и оставляет трибуны пустыми; ПОЛОВИНА рисует каждую вторую отрисовку зрителей (1), поэтому трибуны выглядят реже, но не мерцают; ПОЛНЫЕ рисуют всех (2). Игра продолжает анимировать оставшихся зрителей.</string>
-
-    <string name="gpu_settings_title">GPU и профили</string>
-    <string name="gpu_detected_heading">Обнаруженная GPU</string>
-    <string name="gpu_no_vulkan">Телефон ещё не сообщил о GPU с поддержкой Vulkan. Проверка выполняется при запуске матча; до этого используются сохранённые настройки.</string>
-    <string name="gpu_facts">%1$s · производитель %2$d · устройство %3$d</string>
-    <string name="gpu_driver_line">Vulkan API %1$d · версия драйвера %2$d</string>
-    <string name="gpu_profile_heading">Активный профиль</string>
-    <string name="gpu_profile_auto">АВТО</string>
-    <string name="gpu_profile_none">Подходящий профиль не найден; используются сохранённые настройки.</string>
-    <string name="gpu_profile_line">%1$s · %2$s</string>
-    <string name="gpu_unverified">не проверено</string>
-    <string name="gpu_economy">Экономный режим включён: в телефоне 4 ГБ ОЗУ или меньше.</string>
-    <string name="gpu_overrides_heading">Переопределения по полям</string>
-    <string name="gpu_overrides_hint">АВТО следует профилю. Выбранное здесь значение заменяет его и сохраняется, пока вы снова не выберете АВТО. Возврат к автоматическим настройкам очищает и выбор профиля, и все переопределения.</string>
-    <string name="gpu_auto_value">АВТО · %1$s</string>
-    <string name="gpu_reset">Вернуть автоматически</string>
-    <string name="gpu_field_scene">Масштаб сцены</string>
-
-    <string name="controls_hub_title">Управление</string>
-    <string name="controls_hub_hint">Все элементы управления в одном месте. Меню паузы в матче сохраняет свои пункты.</string>
-    <string name="layouts_empty_hint">Сохранённых раскладок пока нет. Настройте панель и сохраните её в одно из пяти мест.</string>
-    <string name="profile_delete_hint">Удалить эту сохранённую раскладку? Используемая панель не изменится.</string>
-    <string name="save">Сохранить</string>
-    <string name="hud_settings_visible">Показывать HUD производительности</string>
-    <string name="hud_settings_visible_hint">Счётчик производительности во время матча. Его также можно изменить в любой момент из меню паузы.</string>
-    <string name="hud_settings_detail">Подробность</string>
-    <string name="hud_settings_position">Угол</string>
-    <string name="hud_position_tl">СЛЕВА СВЕРХУ</string>
-    <string name="hud_position_tr">СПРАВА СВЕРХУ</string>
-    <string name="hud_position_bl">СЛЕВА СНИЗУ</string>
-    <string name="hud_position_br">СПРАВА СНИЗУ</string>
-    <string name="hud_settings_size">Размер</string>
-    <string name="hud_size_small">МАЛЕНЬКИЙ</string>
-    <string name="hud_size_normal">ОБЫЧНЫЙ</string>
-    <string name="hud_size_large">БОЛЬШОЙ</string>
-    <string name="hud_opacity_value">Непрозрачность: %1$d%%</string>
-    <string name="hud_settings_opacity_hint">Насколько плотный фон HUD. Ниже 40 % текст перестаёт читаться на поле, поэтому меньше не предлагается.</string>
-
-    <!-- Licences page (P7-T04). -->
-    <string name="licences_title">Лицензии</string>
-    <string name="licences_hint">Компоненты, которые поставляются с этой сборкой, и лицензия каждого из них. Полные тексты есть в репозитории, из которого собрана эта версия.</string>
-    <string name="licences_missing">Список лицензий не удалось прочитать из этой сборки. Компоненты: это приложение (GPL-3.0-only), XenonRecomp (MIT), интерпретатор шейдеров на основе Xenia (BSD-3-Clause), ffmpeg-xenia, шрифты Barlow (SIL OFL 1.1) и AndroidX/Kotlin (Apache-2.0). Игра и драйверы сообщества не распространяются.</string>
-
-    <!-- Background page (P7-T02). -->
-    <string name="background_title">Фон</string>
-    <string name="background_gradient">ГРАДИЕНТ</string>
-    <string name="background_video">ВИДЕО</string>
-    <string name="background_choose">ВЫБРАТЬ ВИДЕО</string>
-    <string name="background_replace">ЗАМЕНИТЬ ВИДЕО</string>
-    <string name="background_remove">УБРАТЬ ВИДЕО</string>
-    <string name="background_sound">Воспроизводить звук видео</string>
-    <string name="background_hint">Фон главного экрана. Градиент ничего не стоит и включён по умолчанию; видео декодируется, пока главный экран на переднем плане, поэтому оно выключено, пока вы его не выберете. Видео читается через системный выбор файлов: ничего не копируется.</string>
-    <string name="background_none">Видео не выбрано: рисуется градиент.</string>
-    <string name="background_current">Воспроизведение %1$s</string>
+    <string name="image_temperature_hint">Предел температуры SoC: ограничивает качество отрисовки матча, когда температура телефона достигает цели, теми же шагами, что и правило нагрева. Внутреннее разрешение никогда не меняется. По умолчанию выключено (PES17_TEMP_LIMIT).</string>
+    <string name="image_temp_off">Выкл.</string>
+    <string name="image_temp_42">42 °C</string>
+    <string name="image_temp_40">40 °C</string>
+    <string name="image_temp_38">38 °C</string>
 </resources>

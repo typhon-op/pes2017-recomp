@@ -1062,6 +1062,11 @@
     <string name="image_sharpen_hint">FSR 1 schärft, während es skaliert: EASU baut die Kanten neu auf, die die interne Auflösung weggeworfen hat, und RCAS schärft sie dann. RCAS liest die Ausgabe von EASU, deshalb gibt es keinen eigenen kontrastangepassten Durchlauf zum Einschalten.</string>
     <string name="image_dynres_heading">Dynamische Auflösung</string>
     <string name="image_cooler">Kühler: eine Hitzestufe früher reagieren</string>
+    <string name="image_temperature_hint">SoC-Temperaturgrenze: begrenzt die Renderqualität des Spiels, wenn die Temperatur des Telefons den Zielwert erreicht, in denselben Stufen wie die Hitzeregel. Die interne Auflösung wird nie geändert. Standardmäßig aus (PES17_TEMP_LIMIT).</string>
+    <string name="image_temp_off">Aus</string>
+    <string name="image_temp_42">42 °C</string>
+    <string name="image_temp_40">40 °C</string>
+    <string name="image_temp_38">38 °C</string>
     <string name="image_cooler_hint">Mit der Hitzeregel wird das Bild einen Android-Thermozustand früher gesenkt: Ein Telefon, das nur warm ist, gibt schon ein Viertel der Fläche auf, ein heißes die ganze. Für einen warmen Raum, eine dicke Hülle oder ein Telefon direkt an der Grenze zum Drosseln (PES17_COOLER_BIAS).</string>
     <string name="image_fps_heading">Bildrate</string>
     <string name="image_fps_hint">Begrenzt das Spiel auf 30 oder 60 Bilder je Sekunde (PES17_FPS_LIMIT). Der Titel zeichnet mit 60, deshalb wird nichts darüber angeboten: Es wäre eine Zahl ohne Grenze.</string>

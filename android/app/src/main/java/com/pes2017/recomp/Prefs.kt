@@ -195,6 +195,16 @@ class Prefs(context: Context) {
         set(value) = store.edit().putBoolean(KEY_COOLER_BIAS, value).apply()
 
     /**
+     * The SoC temperature target in whole degrees Celsius (PES17_TEMP_LIMIT), or 0 for off.
+     * The sampler ([TempSampler]) reads a thermal zone and hands the reading to the runtime,
+     * which caps the scene scale with the same quarter table the thermal status uses. The
+     * player's internal resolution (PES17_SCALE) is never changed by it.
+     */
+    var temperatureLimit: Int
+        get() = store.getInt(KEY_TEMP_LIMIT, 0).let { if (it in TEMPERATURE_LIMITS) it else 0 }
+        set(value) = store.edit().putInt(KEY_TEMP_LIMIT, if (value in TEMPERATURE_LIMITS) value else 0).apply()
+
+    /**
      * The internal scale in percent the player had before a preset pinned one (0 when
      * no preset is pinning it). DeviceProfile.Tier.LOWEST pins 100%; this is what
      * the next preset that does not pin one puts back, so a switch away from Lowest
@@ -1141,6 +1151,9 @@ class Prefs(context: Context) {
         const val ALL_CROWD = 2
         private const val KEY_SHADOWS = "shadows"
         private const val KEY_COOLER_BIAS = "coolerBias"
+        private const val KEY_TEMP_LIMIT = "temperatureLimit"
+        /** The SoC targets the Image page offers, in degrees C (0 is off). */
+        val TEMPERATURE_LIMITS = intArrayOf(0, 42, 40, 38)
         private const val KEY_FSR_SHARP = "fsrSharpness"
         private const val KEY_MALI_COMPAT = "mali_compat_mode"
         private const val KEY_CAP30 = "cap30"

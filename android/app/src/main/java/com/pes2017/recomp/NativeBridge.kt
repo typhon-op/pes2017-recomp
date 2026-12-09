@@ -170,6 +170,13 @@ object NativeBridge {
     /** PowerManager.THERMAL_STATUS_* (0 none .. 6 shutdown), for the adaptive scene scale. */
     external fun nativeSetThermalStatus(status: Int)
 
+    /**
+     * The device temperature the sampler read, in tenths of a degree C, and where it came from
+     * (1 a thermal zone, 2 the battery as an approximation, 0 no reading). PES17_TEMP_LIMIT
+     * caps the scene scale with it; the player's internal scale is never changed here.
+     */
+    external fun nativeSetDeviceTemperature(tenthsC: Int, source: Int)
+
     // ---- input ------------------------------------------------------------
 
     external fun nativeTouchState(

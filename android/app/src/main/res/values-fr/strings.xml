@@ -405,7 +405,7 @@
     <string name="stick_mode">Stick de déplacement</string>
     <string name="stick_mode_move">Déplaçable</string>
     <string name="stick_mode_fixed">Fixe</string>
-    <string name="stick_mode_hint">Move place le stick là où votre pouce atterrit sur la gauche de l\'écran et le suit ; Fixe le conserve là où la mise en page l\'a placé. Quoi qu\'il en soit, le bouton que vous voyez est le lancer.</string>
+    <string name="stick_mode_hint">Déplaçable place le stick là où votre pouce se pose à gauche de l’écran et le suit, comme eFootball ; Fixe le garde là où la disposition l’a placé. Dans les deux cas, le bouton visible représente la course.</string>
     <string name="defending_pad">Pavé défensif</string>
     <string name="defending_pad_hint">Affiche les contrôles disposés pour défendre au lieu de ceux pour attaquer. Le jeu n’indique pas qui a le ballon : c’est donc à vous de basculer.</string>
     <string name="switch_to_defending_pad">Afficher le pavé défensif</string>
@@ -592,9 +592,6 @@
     <string name="language_name_ar">العربية</string>
     <string name="language_name_fr">Français</string>
     <string name="language_name_es">Español</string>
-    <string name="language_name_it">Italiano</string>
-    <string name="language_name_de">Deutsch</string>
-    <string name="language_name_tr">Türkçe</string>
     <string name="language_name_ru">Русский</string>
     <string name="language_name_pt">Português (Portugal)</string>
     <string name="language_name_hi">हिन्दी</string>
@@ -889,90 +886,9 @@
     <string name="act_lt_hold">Maintenir LT</string>
     <string name="act_lb_hold">Maintenir LB</string>
     <string name="act_rb_hold">Maintenir RB</string>
-    <string name="home_tab_game">JEU</string>
-    <string name="home_tab_image">IMAGE</string>
-    <string name="home_tab_gpu">GPU / PILOTE</string>
-    <string name="home_tab_controls">COMMANDES</string>
-    <string name="home_tab_hud">HUD</string>
-    <string name="home_tab_background">FOND</string>
-    <string name="home_tab_extras">EXTRAS</string>
-    <string name="home_section_body">Cet écran est en cours de construction.</string>
-    <string name="home_old_launcher">ANCIEN MENU</string>
-    <string name="image_widescreen">Élargir la vue à l’écran</string>
-    <string name="image_widescreen_hint">Remplit un écran plus large que 16:9 en élargissant les caméras du jeu au lieu de laisser des bandes noires sur les côtés (PES17_ASPECT).</string>
-    <string name="image_fill">Remplir l’écran</string>
-    <string name="image_fill_hint">Dessine l’image à la forme de l’écran et laisse le système l’agrandir jusqu’au panneau. Désactivé, l’image garde ses proportions avec des bandes si l’écran a une autre forme.</string>
-    <string name="image_advanced">Avancé : l’échelle numérique</string>
-    <string name="image_summary">Interne %1$d%% · tampon %2$d%% · remplissage : %3$s</string>
-    <string name="image_on">oui</string>
-    <string name="image_off">non</string>
-    <string name="image_sharpen_heading">Netteté</string>
-    <string name="image_sharpen_hint">FSR 1 affine l’image en la mettant à l’échelle : EASU reconstruit les bords perdus par la résolution interne, puis RCAS les accentue. RCAS lit la sortie d’EASU : il n’y a donc pas de passe d’accentuation adaptative séparée à activer.</string>
-    <string name="image_dynres_heading">Résolution dynamique</string>
-    <string name="image_cooler">Plus frais : un cran de chauffe plus tôt</string>
-    <string name="image_cooler_hint">Avec la règle thermique active, l’image baisse d’un état thermique Android plus tôt : un téléphone simplement tiède cède déjà un quart de la marge et un téléphone chaud la totalité. Pour une pièce chaude, une coque épaisse ou un téléphone au bord du throttling (PES17_COOLER_BIAS).</string>
-    <string name="image_fps_heading">Fréquence d’images</string>
-    <string name="image_fps_hint">Limite le match à 30 ou 60 images par seconde (PES17_FPS_LIMIT). Le jeu dessine à 60 : rien au-dessus n’est proposé, ce serait un nombre sans rien à plafonner.</string>
-    <string name="image_shadows_heading">Tampon d’ombres</string>
-    <string name="image_shadows">Dessiner le tampon d’ombres du jeu</string>
-    <string name="image_shadows_hint">Le tampon d’ombres de sommets et la passe qui le remplit (PES17_NO_SHADOW). Le mode faible mémoire l’éteint aussi, mais ce sont deux réglages distincts : désactiver faible mémoire laisse celui-ci tel que vous l’avez mis.</string>
-    <string name="image_crowd_heading">Public</string>
-    <string name="image_crowd_full">PLEIN</string>
-    <string name="image_crowd_half">MOITIÉ</string>
-    <string name="image_crowd_none">AUCUN</string>
-    <string name="image_crowd_hint">Les tribunes. AUCUN supprime le dessin du public (PES17_CROWD_LEVEL=0) et laisse les tribunes vides ; MOITIÉ dessine un dessin sur deux (1), si bien que les tribunes paraissent plus clairsemées sans scintiller ; PLEIN les dessine tous (2). Le jeu continue d’animer le public restant.</string>
-
-    <string name="gpu_settings_title">GPU et profils</string>
-    <string name="gpu_detected_heading">GPU détectée</string>
-    <string name="gpu_no_vulkan">Ce téléphone n\'a pas encore signalé de GPU Vulkan. La sonde s\'exécute au lancement d\'un match ; d\'ici là, les réglages enregistrés sont utilisés.</string>
-    <string name="gpu_facts">%1$s · fabricant %2$d · appareil %3$d</string>
-    <string name="gpu_driver_line">API Vulkan %1$d · version du pilote %2$d</string>
-    <string name="gpu_profile_heading">Profil actif</string>
-    <string name="gpu_profile_auto">AUTOMATIQUE</string>
-    <string name="gpu_profile_none">Aucun profil ne correspond ; les réglages enregistrés sont utilisés.</string>
-    <string name="gpu_profile_line">%1$s · %2$s</string>
-    <string name="gpu_unverified">non vérifié</string>
-    <string name="gpu_economy">Le mode économie est activé : ce téléphone a 4 Go de RAM ou moins.</string>
-    <string name="gpu_overrides_heading">Réglages par champ</string>
-    <string name="gpu_overrides_hint">AUTO suit le profil. La valeur choisie ici le remplace et reste jusqu\'à ce que vous choisissiez AUTO à nouveau. Revenir à automatique efface le choix du profil et tous les réglages par champ.</string>
-    <string name="gpu_auto_value">AUTO · %1$s</string>
-    <string name="gpu_reset">Revenir à automatique</string>
-    <string name="gpu_field_scene">Échelle de la scène</string>
-
-    <string name="controls_hub_title">Contrôles</string>
-    <string name="controls_hub_hint">Toutes les surfaces de contrôle au même endroit. Le menu pause du match garde ses propres entrées.</string>
-    <string name="layouts_empty_hint">Aucune disposition enregistrée. Arrangez le pad, puis enregistrez-le dans l\'un des cinq emplacements.</string>
-    <string name="profile_delete_hint">Supprimer cette disposition enregistrée ? Le pad utilisé n\'est pas modifié.</string>
-    <string name="save">Enregistrer</string>
-    <string name="hud_settings_visible">Afficher le HUD de performance</string>
-    <string name="hud_settings_visible_hint">Le compteur de performance pendant un match. Il peut aussi être modifié à tout moment depuis la pause.</string>
-    <string name="hud_settings_detail">Détail</string>
-    <string name="hud_settings_position">Coin</string>
-    <string name="hud_position_tl">HAUT GAUCHE</string>
-    <string name="hud_position_tr">HAUT DROITE</string>
-    <string name="hud_position_bl">BAS GAUCHE</string>
-    <string name="hud_position_br">BAS DROITE</string>
-    <string name="hud_settings_size">Taille</string>
-    <string name="hud_size_small">PETIT</string>
-    <string name="hud_size_normal">NORMAL</string>
-    <string name="hud_size_large">GRAND</string>
-    <string name="hud_opacity_value">Opacité : %1$d %%</string>
-    <string name="hud_settings_opacity_hint">La solidité du fond du HUD. En dessous de 40 %, le texte n\'est plus lisible sur le terrain : ce n\'est donc pas proposé.</string>
-
-    <!-- Licences page (P7-T04). -->
-    <string name="licences_title">Licences</string>
-    <string name="licences_hint">Les composants fournis par cette version et la licence de chacun. Les textes complets sont dans le dépôt dont la version est tirée.</string>
-    <string name="licences_missing">La liste des licences n’a pas pu être lue depuis cette version. Les composants sont : cette application (GPL-3.0-only), XenonRecomp (MIT), l’interpréteur de shaders dérivé de Xenia (BSD-3-Clause), ffmpeg-xenia, les polices Barlow (SIL OFL 1.1) et AndroidX/Kotlin (Apache-2.0). Le jeu et les pilotes de la communauté ne sont pas distribués.</string>
-
-    <!-- Background page (P7-T02). -->
-    <string name="background_title">Fond</string>
-    <string name="background_gradient">DÉGRADÉ</string>
-    <string name="background_video">VIDÉO</string>
-    <string name="background_choose">CHOISIR UNE VIDÉO</string>
-    <string name="background_replace">CHANGER LA VIDÉO</string>
-    <string name="background_remove">RETIRER LA VIDÉO</string>
-    <string name="background_sound">Lire le son de la vidéo</string>
-    <string name="background_hint">Le fond de l’écran d’accueil. Le dégradé ne coûte rien et c’est la valeur par défaut ; une vidéo est décodée tant que l’écran d’accueil est au premier plan, elle reste donc désactivée jusqu’à ce que vous en choisissiez une. La vidéo est lue par le sélecteur de fichiers du téléphone : rien n’est copié.</string>
-    <string name="background_none">Aucune vidéo choisie : le dégradé est dessiné.</string>
-    <string name="background_current">Lecture de %1$s</string>
+    <string name="image_temperature_hint">Limite de température du SoC : plafonne la qualité de rendu du match quand la température du téléphone atteint la cible, avec les mêmes paliers que la règle de chaleur. La résolution interne n\'est jamais modifiée. Désactivé par défaut (PES17_TEMP_LIMIT).</string>
+    <string name="image_temp_off">Désactivé</string>
+    <string name="image_temp_42">42 °C</string>
+    <string name="image_temp_40">40 °C</string>
+    <string name="image_temp_38">38 °C</string>
 </resources>

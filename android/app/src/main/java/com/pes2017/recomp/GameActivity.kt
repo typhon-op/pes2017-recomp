@@ -1030,6 +1030,11 @@ class GameActivity : LocalizedActivity(), NativeListener {
         NativeBridge.nativeSetOption("PES17_HEAT_SCALE", if (routed.heatScale) "1" else "")
         // The heat rule one thermal status earlier (dynamic_scale.h SetCooler); inert on its own.
         NativeBridge.nativeSetOption("PES17_COOLER_BIAS", if (prefs.coolerBias) "1" else "")
+        // PES17_TEMP_LIMIT: the SoC target in whole degrees C, 0 for off. The reading comes from
+        // TempSampler on its own thread (nativeSetDeviceTemperature); the runtime caps the scene
+        // scale with it and never touches PES17_SCALE.
+        NativeBridge.nativeSetOption("PES17_TEMP_LIMIT", if (prefs.temperatureLimit > 0) prefs.temperatureLimit.toString() else "")
+        startTempSampler()
         NativeBridge.nativeSetOption("PES17_LOAD_SCALE", if (routed.loadScale) "1" else "")
         NativeBridge.nativeSetOption("PES17_HINT", if (prefs.perfHint) "" else "0")
         // PES17_CROWD_LEVEL (P3-T04): 0 none, 1 half, 2 all. PES17_NO_CROWD is still set for
@@ -2170,8 +2175,22 @@ class GameActivity : LocalizedActivity(), NativeListener {
         handler.post(phasePoll)
     }
 
+    /** The temperature sampler: started with the match, stopped with the window. */
+    private var tempSampler: TempSampler? = null
+
+    private fun startTempSampler() {
+        if (prefs.temperatureLimit <= 0) { stopTempSampler(); return }
+        val sampler = tempSampler ?: TempSampler(this).also { tempSampler = it }
+        sampler.start()
+    }
+
+    private fun stopTempSampler() {
+        tempSampler?.stop()
+    }
+
     override fun onPause() {
         super.onPause()
+        stopTempSampler()
         // Clear the compositor hint before the window goes away, so the panel
         // is not left at a fixed 30 Hz for the launcher or another app.
         applySurfaceFrameRate(0f)
@@ -2465,6 +2484,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
 
     override fun onDestroy() {
         applySurfaceFrameRate(0f)
+        stopTempSampler()
         stopWatchingThermalStatus()
         try { unregisterReceiver(macroControl) } catch (_: Throwable) {}
         Macro.stopPlayback()

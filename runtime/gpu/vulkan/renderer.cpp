@@ -296,7 +296,14 @@ bool vk::renderer::Initialise()
             const bool both = env::Flag("PES17_DYNAMIC_SCALE");
             g.heatScale = both || env::Flag("PES17_HEAT_SCALE");
             g.loadScale = both || env::Flag("PES17_LOAD_SCALE");
-            g.dynamicScale = g.heatScale || g.loadScale;
+            // PES17_TEMP_LIMIT: the SoC temperature target in whole degrees C, 0 for off. A
+            // limit makes the controller active by itself, even with both rules off, because
+            // a target that did nothing while the heat switch was off would be a lie. The
+            // heat rule's own table still reads 0 when its switch is off, so the two choices
+            // do not collapse into one.
+            const int tempLimit = int(env::Number("PES17_TEMP_LIMIT", 0));
+            g.tempLimitC.store(tempLimit, std::memory_order_relaxed);
+            g.dynamicScale = g.heatScale || g.loadScale || tempLimit > 0;
             if (g.dynamicScale)
             {
                 const uint32_t limit = frame_rate::Limit();
@@ -306,6 +313,14 @@ bool vk::renderer::Initialise()
                 // PES17_COOLER_BIAS (dynamic_scale.h SetCooler): the heat rule one status earlier.
                 g.dynScale.SetCooler(env::Flag("PES17_COOLER_BIAS"));
                 g.dynScale.SetThermal(g.thermalStatus.load());
+                g.dynScale.SetTemperatureLimitC(tempLimit);
+                g.dynScale.SetDeviceTemperature(g.deviceTempTenths.load(std::memory_order_relaxed));
+                if (tempLimit > 0)
+                    LOGI("renderer: temperature limit %d C: the scene scale is capped by the SoC temperature "
+                         "(source: %s)", tempLimit,
+                         g.deviceTempSource.load(std::memory_order_relaxed) == 1 ? "thermal zone" :
+                         g.deviceTempSource.load(std::memory_order_relaxed) == 2 ? "battery (approximate)" :
+                         "no reading yet");
                 LOGI("renderer: the scene scale moves with %s%s%s: %u/16 to %u/16, passes under %.1f ms",
                      g.heatScale ? "the phone's heat" : "", g.heatScale && g.loadScale ? " and " : "",
                      g.loadScale ? "the GPU time" : "", unsigned(g.dynScale.Floor()),
@@ -399,7 +414,7 @@ bool vk::renderer::Initialise()
             LOGW("renderer: the device cannot timestamp render passes, so the scene scale cannot follow the GPU time");
             g.loadScale = false;
             g.dynScale.SetRules(g.heatScale, false);
-            g.dynamicScale = g.heatScale;
+            g.dynamicScale = g.heatScale || g.tempLimitC.load(std::memory_order_relaxed) > 0;
         }
     }
 
@@ -697,5 +712,14 @@ bool vk::renderer::Ready() { return g.ready; }
 // The phone's thermal status (PowerManager THERMAL_STATUS_*), from the Java side. Read by the
 // dynamic scene scale at the next frame.
 void vk::renderer::SetThermalStatus(int status) { g.thermalStatus.store(status, std::memory_order_relaxed); }
+
+// The app's sampler (TempSampler.kt). `tenthsC` outside 20.0-110.0 C is stored as 0, which
+// the controller reads as "no sensor" rather than as a cool phone (dynamic_scale.h).
+void vk::renderer::SetDeviceTemperature(int tenthsC, int source)
+{
+    const bool usable = tenthsC >= 200 && tenthsC <= 1100;
+    g.deviceTempTenths.store(usable ? tenthsC : 0, std::memory_order_relaxed);
+    g.deviceTempSource.store(usable ? source : 0, std::memory_order_relaxed);
+}
 
 #endif  // PES17_HAVE_VULKAN

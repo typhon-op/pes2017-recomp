@@ -24,6 +24,11 @@ namespace vk::renderer
     // thread; the dynamic scene scale (PES17_DYNAMIC_SCALE) reads it at the next frame.
     void SetThermalStatus(int status);
 
+    // The device temperature, in tenths of a degree C, and where it came from (1 a thermal
+    // zone, 2 the battery as an approximation, 0 no reading). Any thread; PES17_TEMP_LIMIT
+    // reads it at the next world frame and caps the scene scale with it (dynamic_scale.h).
+    void SetDeviceTemperature(int tenthsC, int source);
+
     // The name a shader goes by here: FNV-1a over its microcode dwords, as the
     // command stream loads them.
     inline uint64_t ShaderHash(const uint32_t* code, size_t words)

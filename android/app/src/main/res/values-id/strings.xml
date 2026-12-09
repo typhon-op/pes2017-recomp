@@ -405,7 +405,7 @@
     <string name="stick_mode">Stik gerak</string>
     <string name="stick_mode_move">Geser</string>
     <string name="stick_mode_fixed">Tetap</string>
-    <string name="stick_mode_hint">Bergerak menempatkan tongkat di mana pun ibu jari Anda mendarat di kiri layar dan mengikutinya; Memperbaiki menyimpannya di tempat tata letak meletakkannya. Bagaimanapun, kenop yang Anda lihat adalah lemparannya.</string>
+    <string name="stick_mode_hint">Geser menempatkan stik di mana pun ibu jari Anda mendarat di sisi kiri layar dan mengikutinya, seperti eFootball; Tetap mempertahankannya di tempat tata letak menaruhnya. Bagaimanapun, knob yang Anda lihat adalah besar dorongannya.</string>
     <string name="defending_pad">Pad bertahan</string>
     <string name="defending_pad_hint">Memunculkan kontrol yang ditata untuk bertahan, bukan untuk menyerang. Game tidak melaporkan siapa yang memegang bola, jadi ini sakelar Anda sendiri.</string>
     <string name="switch_to_defending_pad">Munculkan pad bertahan</string>
@@ -592,9 +592,6 @@
     <string name="language_name_ar">العربية</string>
     <string name="language_name_fr">Français</string>
     <string name="language_name_es">Español</string>
-    <string name="language_name_it">Italiano</string>
-    <string name="language_name_de">Deutsch</string>
-    <string name="language_name_tr">Türkçe</string>
     <string name="language_name_ru">Русский</string>
     <string name="language_name_pt">Português (Portugal)</string>
     <string name="language_name_hi">हिन्दी</string>
@@ -889,90 +886,9 @@
     <string name="act_lt_hold">Tahan LT</string>
     <string name="act_lb_hold">Tahan LB</string>
     <string name="act_rb_hold">Tahan RB</string>
-    <string name="home_tab_game">PERMAINAN</string>
-    <string name="home_tab_image">GAMBAR</string>
-    <string name="home_tab_gpu">GPU / PENGANDAR</string>
-    <string name="home_tab_controls">KONTROL</string>
-    <string name="home_tab_hud">TAMPILAN</string>
-    <string name="home_tab_background">LATAR</string>
-    <string name="home_tab_extras">EKSTRA</string>
-    <string name="home_section_body">Layar ini sedang dibuat.</string>
-    <string name="home_old_launcher">MENU LAMA</string>
-    <string name="image_widescreen">Lebarkan tampilan ke layar</string>
-    <string name="image_widescreen_hint">Mengisi layar yang lebih lebar dari 16:9 dengan melebarkan kamera game, bukan meninggalkan bilah hitam di sisi (PES17_ASPECT).</string>
-    <string name="image_fill">Isi layar</string>
-    <string name="image_fill_hint">Menggambar gambar sesuai bentuk layar dan membiarkan sistem memperbesarnya ke panel. Jika mati, bingkai tetap pada proporsinya dan muncul bilah bila layar berbentuk lain.</string>
-    <string name="image_advanced">Lanjutan: skala numerik</string>
-    <string name="image_summary">Internal %1$d%% · penyangga %2$d%% · isi layar: %3$s</string>
-    <string name="image_on">aktif</string>
-    <string name="image_off">mati</string>
-    <string name="image_sharpen_heading">Ketajaman</string>
-    <string name="image_sharpen_hint">FSR 1 mempertajam sambil menskalakan: EASU menyusun ulang tepi yang hilang karena resolusi internal lalu RCAS mempertajamnya. RCAS membaca keluaran EASU, jadi tidak ada tahap kontras adaptif tersendiri untuk dinyalakan.</string>
-    <string name="image_dynres_heading">Resolusi dinamis</string>
-    <string name="image_cooler">Lebih dingin: satu langkah panas lebih awal</string>
-    <string name="image_cooler_hint">Saat aturan panas aktif, gambar diturunkan satu status termal Android lebih awal: ponsel yang baru hangat sudah melepas seperempat ruang dan yang panas seluruhnya. Untuk ruangan hangat, casing tebal, atau ponsel di ambang throttling (PES17_COOLER_BIAS).</string>
-    <string name="image_fps_heading">Laju bingkai</string>
-    <string name="image_fps_hint">Membatasi pertandingan pada 30 atau 60 bingkai per detik (PES17_FPS_LIMIT). Gim menggambar pada 60, jadi tidak ada pilihan di atasnya: angkanya tidak akan membatasi apa pun.</string>
-    <string name="image_shadows_heading">Penyangga bayangan</string>
-    <string name="image_shadows">Gambar penyangga bayangan gim</string>
-    <string name="image_shadows_hint">Penyangga bayangan verteks dan tahap yang mengisinya (PES17_NO_SHADOW). Mode memori rendah juga mematikannya, tetapi keduanya pilihan terpisah: mematikan memori rendah membiarkan ini sesuai pilihan Anda.</string>
-    <string name="image_crowd_heading">Penonton</string>
-    <string name="image_crowd_full">PENUH</string>
-    <string name="image_crowd_half">SEPARUH</string>
-    <string name="image_crowd_none">TANPA</string>
-    <string name="image_crowd_hint">Tribun. TANPA menghapus gambar penonton (PES17_CROWD_LEVEL=0) dan membiarkannya kosong; SEPARUH menggambar satu dari dua gambar penonton (1), jadi tribun tampak lebih renggang tanpa berkedip; PENUH menggambar semuanya (2). Gim tetap menganimasikan penonton yang tersisa.</string>
-
-    <string name="gpu_settings_title">GPU dan profil</string>
-    <string name="gpu_detected_heading">GPU terdeteksi</string>
-    <string name="gpu_no_vulkan">Ponsel ini belum melaporkan GPU Vulkan. Pemeriksaan berjalan saat pertandingan dimulai; sampai saat itu pengaturan tersimpan yang dipakai.</string>
-    <string name="gpu_facts">%1$s · vendor %2$d · perangkat %3$d</string>
-    <string name="gpu_driver_line">Vulkan API %1$d · versi driver %2$d</string>
-    <string name="gpu_profile_heading">Profil aktif</string>
-    <string name="gpu_profile_auto">OTOMATIS</string>
-    <string name="gpu_profile_none">Tidak ada profil yang cocok; pengaturan tersimpan yang dipakai.</string>
-    <string name="gpu_profile_line">%1$s (%2$s)</string>
-    <string name="gpu_unverified">belum diverifikasi</string>
-    <string name="gpu_economy">Mode hemat aktif: RAM ponsel ini 4 GB atau kurang.</string>
-    <string name="gpu_overrides_heading">Penimpaan per kolom</string>
-    <string name="gpu_overrides_hint">AUTO mengikuti profil. Nilai yang dipilih di sini menggantikannya dan bertahan sampai Anda memilih AUTO lagi. Mengembalikan ke otomatis menghapus pilihan profil dan semua penimpaan.</string>
-    <string name="gpu_auto_value">OTOMATIS · %1$s</string>
-    <string name="gpu_reset">Kembali ke otomatis</string>
-    <string name="gpu_field_scene">Skala pemandangan</string>
-
-    <string name="controls_hub_title">Kontrol</string>
-    <string name="controls_hub_hint">Semua permukaan kontrol di satu tempat. Menu jeda saat pertandingan tetap punya entrinya sendiri.</string>
-    <string name="layouts_empty_hint">Belum ada tata letak tersimpan. Atur pad, lalu simpan ke salah satu dari lima tempat.</string>
-    <string name="profile_delete_hint">Hapus tata letak tersimpan ini? Pad yang dipakai tidak berubah.</string>
-    <string name="save">Simpan</string>
-    <string name="hud_settings_visible">Tampilkan HUD performa</string>
-    <string name="hud_settings_visible_hint">Pengukur performa selama pertandingan. Bisa juga diubah kapan saja dari menu jeda.</string>
-    <string name="hud_settings_detail">Rincian</string>
-    <string name="hud_settings_position">Sudut</string>
-    <string name="hud_position_tl">KIRI ATAS</string>
-    <string name="hud_position_tr">KANAN ATAS</string>
-    <string name="hud_position_bl">KIRI BAWAH</string>
-    <string name="hud_position_br">KANAN BAWAH</string>
-    <string name="hud_settings_size">Ukuran</string>
-    <string name="hud_size_small">KECIL</string>
-    <string name="hud_size_normal">SEDANG</string>
-    <string name="hud_size_large">BESAR</string>
-    <string name="hud_opacity_value">Opasitas: %1$d%%</string>
-    <string name="hud_settings_opacity_hint">Seberapa pekat latar HUD. Di bawah 40% teks tidak lagi terbaca di lapangan, jadi tidak disediakan lebih rendah.</string>
-
-    <!-- Licences page (P7-T04). -->
-    <string name="licences_title">Lisensi</string>
-    <string name="licences_hint">Komponen yang disertakan build ini dan lisensi masing-masing. Teks lengkapnya ada di repositori asal build ini.</string>
-    <string name="licences_missing">Daftar lisensi tidak dapat dibaca dari build ini. Komponennya: aplikasi ini (GPL-3.0-only), XenonRecomp (MIT), penerjemah shader turunan Xenia (BSD-3-Clause), ffmpeg-xenia, fonta Barlow (SIL OFL 1.1), dan AndroidX/Kotlin (Apache-2.0). Game dan driver komunitas tidak didistribusikan.</string>
-
-    <!-- Background page (P7-T02). -->
-    <string name="background_title">Latar</string>
-    <string name="background_gradient">GRADASI</string>
-    <string name="background_video">VIDEO</string>
-    <string name="background_choose">PILIH VIDEO</string>
-    <string name="background_replace">GANTI VIDEO</string>
-    <string name="background_remove">HAPUS VIDEO</string>
-    <string name="background_sound">Putar suara video</string>
-    <string name="background_hint">Latar layar utama. Gradasi tidak memakan biaya dan menjadi bawaan; video didekode selama layar utama di depan, jadi video mati sampai Anda memilihnya. Video dibaca lewat pemilih berkas ponsel: tidak ada yang disalin.</string>
-    <string name="background_none">Belum ada video yang dipilih: gradasi yang digambar.</string>
-    <string name="background_current">Memutar %1$s</string>
+    <string name="image_temperature_hint">Batas suhu SoC: membatasi kualitas render pertandingan saat suhu ponsel mencapai target, dengan langkah yang sama seperti aturan panas. Resolusi internal Anda tidak pernah diubah. Nonaktif secara bawaan (PES17_TEMP_LIMIT).</string>
+    <string name="image_temp_off">Mati</string>
+    <string name="image_temp_42">42 °C</string>
+    <string name="image_temp_40">40 °C</string>
+    <string name="image_temp_38">38 °C</string>
 </resources>

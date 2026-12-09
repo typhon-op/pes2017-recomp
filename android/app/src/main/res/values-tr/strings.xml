@@ -1085,6 +1085,11 @@
     <string name="image_sharpen_hint">FSR 1 ölçeklendikçe keskinleşir: EASU, dahili çözünürlüğün ortadan kaldırdığı kenarları yeniden oluşturur ve RCAS daha sonra bunları keskinleştirir. RCAS, EASU\'nun çıkışını okur, dolayısıyla açmak için ayrı bir kontrast uyarlamalı geçiş yoktur.</string>
     <string name="image_dynres_heading">Dinamik çözünürlük</string>
     <string name="image_cooler">Soğutucu: Bir ısıtma adımı daha erken harekete geçin</string>
+    <string name="image_temperature_hint">SoC sıcaklık sınırı: telefonun sıcaklığı hedefe ulaştığında maç görüntü kalitesini ısı kuralıyla aynı adımlarla sınırlar. İç çözünürlüğünüz asla değişmez. Varsayılan olarak kapalı (PES17_TEMP_LIMIT).</string>
+    <string name="image_temp_off">Kapalı</string>
+    <string name="image_temp_42">42 °C</string>
+    <string name="image_temp_40">40 °C</string>
+    <string name="image_temp_38">38 °C</string>
     <string name="image_cooler_hint">Isı kuralı açıkken, resim bir Android termal durumuna daha erken düşer: Yalnızca sıcak olan bir telefon zaten odanın dörtte birini ve sıcak olanın tamamını kaplar. Sıcak bir oda, kalın bir kılıf veya kısılmanın eşiğinde duran bir telefon için (PES17_COOLER_BIAS).</string>
     <string name="image_fps_heading">Kare hızı</string>
     <string name="image_fps_hint">Eşleşmeyi saniyede 30 veya 60 kareyle sınırlar (PES17_FPS_LIMIT). Başlık 60\'ta çekiliyor, dolayısıyla bunun üzerinde hiçbir şey teklif edilmiyor: Bu, sınırlanacak hiçbir şeyin olmadığı bir sayı olacaktır.</string>

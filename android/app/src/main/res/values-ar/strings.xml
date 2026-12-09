@@ -405,7 +405,7 @@
     <string name="stick_mode">عصا الحركة</string>
     <string name="stick_mode_move">متحركة</string>
     <string name="stick_mode_fixed">ثابتة</string>
-    <string name="stick_mode_hint">تحرك يضع العصا أينما يهبط إبهامك على يسار الشاشة ويتبعها؛ ثابت يبقيه حيث وضعه التخطيط. وفي كلتا الحالتين فإن المقبض الذي تراه هو الرمي.</string>
+    <string name="stick_mode_hint">المتحركة تضع العصا حيث يقع إبهامك على يسار الشاشة وتتبعه، كما في eFootball؛ والثابتة تبقيها حيث وضعها التخطيط. في الحالتين المقبض الذي تراه هو المدى.</string>
     <string name="defending_pad">لوحة الدفاع</string>
     <string name="defending_pad_hint">يُظهر عناصر التحكم المرتبة للدفاع بدلًا من الهجوم. لا تُبلغ اللعبة من يملك الكرة، لذا هذا مفتاحك أنت.</string>
     <string name="switch_to_defending_pad">إظهار لوحة الدفاع</string>
@@ -592,9 +592,6 @@
     <string name="language_name_ar">العربية</string>
     <string name="language_name_fr">Français</string>
     <string name="language_name_es">Español</string>
-    <string name="language_name_it">Italiano</string>
-    <string name="language_name_de">Deutsch</string>
-    <string name="language_name_tr">Türkçe</string>
     <string name="language_name_ru">Русский</string>
     <string name="language_name_pt">Português (Portugal)</string>
     <string name="language_name_hi">हिन्दी</string>
@@ -889,90 +886,9 @@
     <string name="act_lt_hold">استمرار LT</string>
     <string name="act_lb_hold">استمرار LB</string>
     <string name="act_rb_hold">استمرار RB</string>
-    <string name="home_tab_game">اللعبة</string>
-    <string name="home_tab_image">الصورة</string>
-    <string name="home_tab_gpu">GPU / المشغل</string>
-    <string name="home_tab_controls">التحكم</string>
-    <string name="home_tab_hud">HUD</string>
-    <string name="home_tab_background">الخلفية</string>
-    <string name="home_tab_extras">إضافات</string>
-    <string name="home_section_body">هذه الشاشة قيد الإنشاء.</string>
-    <string name="home_old_launcher">القائمة القديمة</string>
-    <string name="image_widescreen">توسيع العرض لملء الشاشة</string>
-    <string name="image_widescreen_hint">يملأ شاشة أعرض من 16:9 بتوسيع كاميرات اللعبة بدل ترك أشرطة سوداء على الجانبين (PES17_ASPECT).</string>
-    <string name="image_fill">ملء الشاشة</string>
-    <string name="image_fill_hint">يرسم الصورة بشكل الشاشة ويترك النظام يكبّرها إلى اللوحة. عند الإيقاف يحتفظ الإطار بنسبه وتظهر أشرطة حيث تختلف شكل الشاشة.</string>
-    <string name="image_advanced">متقدم: المقياس الرقمي</string>
-    <string name="image_summary">داخلي %1$d%% · المخزن %2$d%% · الملء: %3$s</string>
-    <string name="image_on">مفعّل</string>
-    <string name="image_off">متوقف</string>
-    <string name="image_sharpen_heading">الحدّة</string>
-    <string name="image_sharpen_hint">يزيد FSR 1 الحدّة أثناء التحجيم: يعيد EASU بناء الحواف التي أضاعتها الدقة الداخلية ثم يحدّها RCAS. يقرأ RCAS مخرجات EASU، لذا لا توجد مرحلة تكيّف تباين منفصلة لتشغيلها.</string>
-    <string name="image_dynres_heading">دقة ديناميكية</string>
-    <string name="image_cooler">أبرد: خطوة حرارة أبكر</string>
-    <string name="image_cooler_hint">مع تفعيل قاعدة الحرارة تُخفَّض الصورة قبل حالة حرارية أندرويد واحدة: الهاتف الدافئ فقط يتنازل عن ربع الهامش والساخن عن كله. لغرفة دافئة أو غطاء سميك أو هاتف على حد الخنق (PES17_COOLER_BIAS).</string>
-    <string name="image_fps_heading">معدل الإطارات</string>
-    <string name="image_fps_hint">يحدّ المباراة عند 30 أو 60 إطارًا في الثانية (PES17_FPS_LIMIT). اللعبة ترسم عند 60، لذلك لا يُعرض أعلى من ذلك: سيكون رقمًا بلا شيء ليحدّه.</string>
-    <string name="image_shadows_heading">مخزن الظلال</string>
-    <string name="image_shadows">رسم مخزن ظلال اللعبة</string>
-    <string name="image_shadows_hint">مخزن ظلال الرؤوس والمرحلة التي تملؤه (PES17_NO_SHADOW). وضع الذاكرة المنخفضة يطفئه أيضًا، لكنهما خياران منفصلان: إيقاف الذاكرة المنخفضة يترك هذا كما ضبطته.</string>
-    <string name="image_crowd_heading">الجمهور</string>
-    <string name="image_crowd_full">كامل</string>
-    <string name="image_crowd_half">نصف</string>
-    <string name="image_crowd_none">بلا</string>
-    <string name="image_crowd_hint">المدرجات. «بلا» يلغي رسم الجمهور (PES17_CROWD_LEVEL=0) ويتركها فارغة؛ «نصف» يرسم رسمًا من كل اثنين (1) فتبدو المدرجات أقل ازدحامًا دون وميض؛ «كامل» يرسمها كلها (2). واللعبة تستمر في تحريك الجمهور الباقي.</string>
-
-    <string name="gpu_settings_title">وحدة GPU والملفات</string>
-    <string name="gpu_detected_heading">وحدة GPU المكتشفة</string>
-    <string name="gpu_no_vulkan">لم يُبلغ هذا الهاتف بعد عن وحدة GPU تدعم Vulkan. يعمل الفحص عند بدء المباراة؛ وإلى ذلك الحين تُستخدم الإعدادات المحفوظة.</string>
-    <string name="gpu_facts">%1$s · الشركة %2$d · الجهاز %3$d</string>
-    <string name="gpu_driver_line">Vulkan API %1$d · إصدار برنامج التشغيل %2$d</string>
-    <string name="gpu_profile_heading">الملف النشط</string>
-    <string name="gpu_profile_auto">تلقائي</string>
-    <string name="gpu_profile_none">لا يوجد ملف مطابق؛ تُستخدم الإعدادات المحفوظة.</string>
-    <string name="gpu_profile_line">%1$s · %2$s</string>
-    <string name="gpu_unverified">غير مُتحقَّق منه</string>
-    <string name="gpu_economy">الوضع الاقتصادي مفعّل: ذاكرة هذا الهاتف 4 غيغابايت أو أقل.</string>
-    <string name="gpu_overrides_heading">تجاوزات لكل حقل</string>
-    <string name="gpu_overrides_hint">يتبع AUTO الملف. القيمة التي تختارها هنا تحل محله وتبقى حتى تختار AUTO مرة أخرى. إعادة الضبط إلى التلقائي تمحو اختيار الملف وكل التجاوزات.</string>
-    <string name="gpu_auto_value">AUTO · %1$s</string>
-    <string name="gpu_reset">إعادة إلى التلقائي</string>
-    <string name="gpu_field_scene">مقياس المشهد</string>
-
-    <string name="controls_hub_title">التحكم</string>
-    <string name="controls_hub_hint">كل أسطح التحكم في مكان واحد. تحتفظ قائمة الإيقاف أثناء المباراة بإدخالاتها.</string>
-    <string name="layouts_empty_hint">لا توجد تخطيطات محفوظة بعد. رتّب لوحة التحكم ثم احفظها في أحد المواضع الخمسة.</string>
-    <string name="profile_delete_hint">حذف هذا التخطيط المحفوظ؟ لن تتغير لوحة التحكم المستخدمة.</string>
-    <string name="save">حفظ</string>
-    <string name="hud_settings_visible">إظهار HUD الأداء</string>
-    <string name="hud_settings_visible_hint">عداد الأداء أثناء المباراة. يمكن تغييره أيضاً في أي وقت من قائمة الإيقاف.</string>
-    <string name="hud_settings_detail">التفصيل</string>
-    <string name="hud_settings_position">الزاوية</string>
-    <string name="hud_position_tl">أعلى اليسار</string>
-    <string name="hud_position_tr">أعلى اليمين</string>
-    <string name="hud_position_bl">أسفل اليسار</string>
-    <string name="hud_position_br">أسفل اليمين</string>
-    <string name="hud_settings_size">الحجم</string>
-    <string name="hud_size_small">صغير</string>
-    <string name="hud_size_normal">عادي</string>
-    <string name="hud_size_large">كبير</string>
-    <string name="hud_opacity_value">الشفافية: %1$d%%</string>
-    <string name="hud_settings_opacity_hint">مدى كثافة خلفية HUD. أقل من 40% يصبح النص غير مقروء على الملعب، لذا لا يُعرض أقل من ذلك.</string>
-
-    <!-- Licences page (P7-T04). -->
-    <string name="licences_title">التراخيص</string>
-    <string name="licences_hint">المكوّنات التي تتضمنها هذه النسخة والترخيص الخاص بكل منها. النصوص الكاملة موجودة في المستودع الذي بُنيت منه هذه النسخة.</string>
-    <string name="licences_missing">تعذّرت قراءة قائمة التراخيص من هذه النسخة. المكوّنات هي: هذا التطبيق (GPL-3.0-only)، وXenonRecomp ‏(MIT)، ومفسّر التظليل المشتق من Xenia ‏(BSD-3-Clause)، وffmpeg-xenia، وخطوط Barlow ‏(SIL OFL 1.1)، وAndroidX/Kotlin ‏(Apache-2.0). اللعبة وبرامج تشغيل المجتمع لا تُوزَّع.</string>
-
-    <!-- Background page (P7-T02). -->
-    <string name="background_title">الخلفية</string>
-    <string name="background_gradient">تدرّج</string>
-    <string name="background_video">فيديو</string>
-    <string name="background_choose">اختيار فيديو</string>
-    <string name="background_replace">تغيير الفيديو</string>
-    <string name="background_remove">إزالة الفيديو</string>
-    <string name="background_sound">تشغيل صوت الفيديو</string>
-    <string name="background_hint">خلفية الشاشة الرئيسية. التدرّج لا يستهلك شيئًا وهو الاختيار الافتراضي؛ أما الفيديو فيُفكّ ترميزه ما دامت الشاشة الرئيسية في المقدمة، لذلك يبقى معطّلًا حتى تختار واحدًا. يُقرأ الفيديو عبر منتقي الملفات في الهاتف: لا يُنسخ أي شيء.</string>
-    <string name="background_none">لم يُختر أي فيديو: يُرسم التدرّج.</string>
-    <string name="background_current">جارٍ تشغيل %1$s</string>
+    <string name="image_temperature_hint">حد درجة حرارة المعالج: يحد من جودة عرض المباراة عندما تبلغ حرارة الهاتف الهدف، بالخطوات نفسها التي تستخدمها قاعدة الحرارة. لا تتغير دقة العرض الداخلية أبدًا. معطّل افتراضيًا (PES17_TEMP_LIMIT).</string>
+    <string name="image_temp_off">إيقاف</string>
+    <string name="image_temp_42">42 °C</string>
+    <string name="image_temp_40">40 °C</string>
+    <string name="image_temp_38">38 °C</string>
 </resources>

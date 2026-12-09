@@ -65,6 +65,12 @@ class ImageSettingsActivity : LocalizedActivity() {
             .map { findViewById(it) }
     }
 
+    /** The four temperature targets in the order the buttons are drawn (PES17_TEMP_LIMIT). */
+    private val temperatureButtons: List<Button> by lazy {
+        listOf(R.id.image_temp_off, R.id.image_temp_42, R.id.image_temp_40, R.id.image_temp_38)
+            .map { findViewById(it) }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WrapperTheme.apply(this)
@@ -137,6 +143,12 @@ class ImageSettingsActivity : LocalizedActivity() {
         crowdButtons.forEachIndexed { index, button ->
             button.setOnClickListener {
                 prefs.crowdLevel = crowdLevels[index]
+                updateSummary()
+            }
+        }
+        temperatureButtons.forEachIndexed { index, button ->
+            button.setOnClickListener {
+                prefs.temperatureLimit = Prefs.TEMPERATURE_LIMITS[index]
                 updateSummary()
             }
         }
@@ -214,6 +226,10 @@ class ImageSettingsActivity : LocalizedActivity() {
 
         crowdButtons.forEachIndexed { index, button ->
             button.isSelected = prefs.crowdLevel == crowdLevels[index]
+        }
+
+        temperatureButtons.forEachIndexed { index, button ->
+            button.isSelected = prefs.temperatureLimit == Prefs.TEMPERATURE_LIMITS[index]
         }
     }
 
