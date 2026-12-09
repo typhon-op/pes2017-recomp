@@ -405,7 +405,7 @@
     <string name="stick_mode">عصا الحركة</string>
     <string name="stick_mode_move">متحركة</string>
     <string name="stick_mode_fixed">ثابتة</string>
-    <string name="stick_mode_hint">المتحركة تضع العصا حيث يقع إبهامك على يسار الشاشة وتتبعه، كما في eFootball؛ والثابتة تبقيها حيث وضعها التخطيط. في الحالتين المقبض الذي تراه هو المدى.</string>
+    <string name="stick_mode_hint">تحرك يضع العصا أينما يهبط إبهامك على يسار الشاشة ويتبعها؛ ثابت يبقيه حيث وضعه التخطيط. وفي كلتا الحالتين فإن المقبض الذي تراه هو الرمي.</string>
     <string name="defending_pad">لوحة الدفاع</string>
     <string name="defending_pad_hint">يُظهر عناصر التحكم المرتبة للدفاع بدلًا من الهجوم. لا تُبلغ اللعبة من يملك الكرة، لذا هذا مفتاحك أنت.</string>
     <string name="switch_to_defending_pad">إظهار لوحة الدفاع</string>

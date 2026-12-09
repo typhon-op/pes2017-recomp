@@ -405,7 +405,7 @@
     <string name="stick_mode">Stick de movimento</string>
     <string name="stick_mode_move">Móvel</string>
     <string name="stick_mode_fixed">Fixo</string>
-    <string name="stick_mode_hint">Móvel põe o stick onde o polegar cai à esquerda do ecrã e segue-o, como no eFootball; Fixo mantém-no onde o esquema o pôs. De qualquer forma, o botão que vês é o curso.</string>
+    <string name="stick_mode_hint">Move coloca o stick onde quer que seu polegar pouse, à esquerda da tela, e o segue; Fixo mantém onde o layout o colocou. De qualquer forma, o botão que você vê é o lance.</string>
     <string name="defending_pad">Comando defensivo</string>
     <string name="defending_pad_hint">Mostra os controlos dispostos para defender em vez dos de ataque. O jogo não indica quem tem a bola, por isso este interruptor é teu.</string>
     <string name="switch_to_defending_pad">Mostrar o comando defensivo</string>

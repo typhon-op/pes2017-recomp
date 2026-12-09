@@ -405,7 +405,7 @@
     <string name="stick_mode">मूवमेंट स्टिक</string>
     <string name="stick_mode_move">मूव</string>
     <string name="stick_mode_fixed">फ़िक्स्ड</string>
-    <string name="stick_mode_hint">मूव स्टिक को वहीं रखता है जहाँ स्क्रीन के बाईं ओर आपका अंगूठा पड़े और उसका पीछा करता है, जैसे eFootball में; फ़िक्स्ड उसे वहीं रखता है जहाँ लेआउट ने रखा था। दोनों में जो नॉब दिखता है वही खिंचाव है।</string>
+    <string name="stick_mode_hint">मूव स्टिक को स्क्रीन के बाईं ओर जहां भी आपका अंगूठा पड़ता है वहां रखता है और उसका अनुसरण करता है; फिक्स्ड इसे वहीं रखता है जहां लेआउट इसे रखता है। किसी भी तरह से आप जो घुंडी देख रहे हैं वह थ्रो है।</string>
     <string name="defending_pad">डिफ़ेंडिंग पैड</string>
     <string name="defending_pad_hint">हमले के बजाय बचाव के लिए सजाए गए कंट्रोल सामने लाता है। गेम नहीं बताता किसके पास गेंद है, इसलिए यह आपका अपना स्विच है।</string>
     <string name="switch_to_defending_pad">डिफ़ेंडिंग पैड सामने लाएँ</string>

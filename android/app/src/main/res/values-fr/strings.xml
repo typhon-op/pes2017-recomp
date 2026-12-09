@@ -405,7 +405,7 @@
     <string name="stick_mode">Stick de déplacement</string>
     <string name="stick_mode_move">Déplaçable</string>
     <string name="stick_mode_fixed">Fixe</string>
-    <string name="stick_mode_hint">Déplaçable place le stick là où votre pouce se pose à gauche de l’écran et le suit, comme eFootball ; Fixe le garde là où la disposition l’a placé. Dans les deux cas, le bouton visible représente la course.</string>
+    <string name="stick_mode_hint">Move place le stick là où votre pouce atterrit sur la gauche de l\'écran et le suit ; Fixe le conserve là où la mise en page l\'a placé. Quoi qu\'il en soit, le bouton que vous voyez est le lancer.</string>
     <string name="defending_pad">Pavé défensif</string>
     <string name="defending_pad_hint">Affiche les contrôles disposés pour défendre au lieu de ceux pour attaquer. Le jeu n’indique pas qui a le ballon : c’est donc à vous de basculer.</string>
     <string name="switch_to_defending_pad">Afficher le pavé défensif</string>

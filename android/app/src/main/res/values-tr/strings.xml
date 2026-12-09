@@ -462,7 +462,7 @@
     <string name="stick_mode">Hareket çubuğu</string>
     <string name="stick_mode_move">Taşınmak</string>
     <string name="stick_mode_fixed">Sabit</string>
-    <string name="stick_mode_hint">Move, eFootball\'un yaptığı gibi çubuğu baş parmağınızın ekranın solunda dokunduğu yere koyar ve onu takip eder; Sabit, düzenin koyduğu yerde kalmasını sağlar. Her iki durumda da gördüğünüz düğme atıştır.</string>
+    <string name="stick_mode_hint">Move, çubuğu ekranın solunda baş parmağınızın değdiği yere koyar ve onu takip eder; Sabit, düzenin koyduğu yerde kalmasını sağlar. Her iki durumda da gördüğünüz düğme atıştır.</string>
     <string name="defending_pad">Savunma pedi</string>
     <string name="defending_pad_hint">Saldırgan kontroller yerine savunmaya yönelik düzenlenmiş kontrolleri ortaya çıkarın. Başlık, topun kimde olduğunu bildirmiyor, dolayısıyla bu sizin kendi anahtarınızdır.</string>
     <string name="switch_to_defending_pad">Savunma yastığını ortaya çıkarın</string>

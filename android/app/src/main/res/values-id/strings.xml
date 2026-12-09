@@ -405,7 +405,7 @@
     <string name="stick_mode">Stik gerak</string>
     <string name="stick_mode_move">Geser</string>
     <string name="stick_mode_fixed">Tetap</string>
-    <string name="stick_mode_hint">Geser menempatkan stik di mana pun ibu jari Anda mendarat di sisi kiri layar dan mengikutinya, seperti eFootball; Tetap mempertahankannya di tempat tata letak menaruhnya. Bagaimanapun, knob yang Anda lihat adalah besar dorongannya.</string>
+    <string name="stick_mode_hint">Bergerak menempatkan tongkat di mana pun ibu jari Anda mendarat di kiri layar dan mengikutinya; Memperbaiki menyimpannya di tempat tata letak meletakkannya. Bagaimanapun, kenop yang Anda lihat adalah lemparannya.</string>
     <string name="defending_pad">Pad bertahan</string>
     <string name="defending_pad_hint">Memunculkan kontrol yang ditata untuk bertahan, bukan untuk menyerang. Game tidak melaporkan siapa yang memegang bola, jadi ini sakelar Anda sendiri.</string>
     <string name="switch_to_defending_pad">Munculkan pad bertahan</string>

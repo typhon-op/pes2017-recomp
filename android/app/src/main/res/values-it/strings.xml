@@ -452,7 +452,7 @@
     <string name="stick_mode">Stick di movimento</string>
     <string name="stick_mode_move">Mobile</string>
     <string name="stick_mode_fixed">Fisso</string>
-    <string name="stick_mode_hint">Mobile mette lo stick dove appoggi il pollice a sinistra dello schermo e lo segue, come fa eFootball; Fisso lo tiene dove l’ha messo il layout. In entrambi i casi la manopola che vedi è la corsa.</string>
+    <string name="stick_mode_hint">Muovi posiziona la levetta nel punto in cui si ferma il pollice sulla sinistra dello schermo e la segue; Risolto lo mantiene dove lo ha inserito il layout. In ogni caso la manopola che vedi è il tiro.</string>
     <string name="defending_pad">Pad in difesa</string>
     <string name="defending_pad_hint">Mostra i comandi disposti per la difesa invece di quelli per l’attacco. Il titolo non dice chi ha la palla, quindi questo è un interruttore tuo.</string>
     <string name="switch_to_defending_pad">Mostra il pad in difesa</string>

@@ -452,7 +452,7 @@
     <string name="stick_mode">Bewegungsstick</string>
     <string name="stick_mode_move">Beweglich</string>
     <string name="stick_mode_fixed">Fest</string>
-    <string name="stick_mode_hint">Beweglich legt den Stick dorthin, wo dein Daumen links auf dem Bildschirm landet, und folgt ihm, wie eFootball es macht; Fest hält ihn, wo das Layout ihn hingesetzt hat. In beiden Fällen ist der Knopf, den du siehst, der Weg.</string>
+    <string name="stick_mode_hint">Move platziert den Stick dort, wo Ihr Daumen auf der linken Seite des Bildschirms landet, und folgt ihm. Behoben bleibt es dort, wo das Layout es platziert hat. So oder so ist der Knopf, den Sie sehen, der Wurf.</string>
     <string name="defending_pad">Verteidigungs-Pad</string>
     <string name="defending_pad_hint">Zeigt die Steuerung für die Verteidigung statt die für den Angriff. Der Titel meldet nicht, wer den Ball hat, deshalb ist das dein eigener Schalter.</string>
     <string name="switch_to_defending_pad">Verteidigungs-Pad zeigen</string>
