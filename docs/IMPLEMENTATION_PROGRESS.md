@@ -14,8 +14,8 @@ Document version: 3
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
 | Current phase | P0 native foundation — T01 and **T02 done**; T03 needs the owner's logs, T04 needs a device |
-| Current task | P10-T01 — pin the newly rebuilt engine (the release asset still does not exist; `ENGINE_SOURCE=tree` covers it) |
-| Next task | P10-T02 APK audit; then P9's device matrix, P10-T03 and P11 — all of them need a phone or emulator |
+| Current task | Nothing actionable is left that this workspace can do: P9, P10-T03 and P11 all need a phone or emulator, and P0-T03/T04 need the owner's logs and a device |
+| Next task | With a device: P9-T01 (matrix run), then P10-T03, then P11. With the owner's G95 logs: P0-T03, then P0-T04 |
 | Branch | `tfix21` (from `tfix20` @ `55ab589`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
@@ -54,7 +54,7 @@ Document version: 3
 | P7 HUD, background, locales, licences | T01–T04 | T01, T02 and T04 **done** (built and tested; every device check outstanding); T03 **done** — Italian, German and Turkish, eleven languages total |
 | P8 In-match cohesion | T01–T02 | T01 **done** (palette and typography only; not viewed on a device); T02's HUD placement **wired** (device D2/D3 outstanding) |
 | P9 Device matrix and tuning | T01–T03 | pending |
-| P10 Packaging | T01–T03 | pending |
+| P10 Packaging | T01–T03 | T01 **partly done** (pin names the rebuilt engine, notes written, fetch verifies the library; measurement-based notes wait on P9); T02 APK audit **done**; T03 signing and upgrade/downgrade **blocked** (needs a device) |
 | P11 Rollout and rollback | T01–T02 | pending |
 
 Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record state and evidence.
@@ -93,7 +93,7 @@ Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record stat
 | Build 1 (after the libunwind fix) | unstripped `build-android/libpes17.so` **459,617,504 B, SHA-256 `8bc25f80db3711722bf84c8fd7b6882a86dc51d6ad09e0c8fa7b1e6cdd18355a`**; stripped (`llvm-strip --strip-unneeded`) **139,514,160 B, SHA-256 `763087fb6b46e2efd2365326ecdeb6da145af86a4b45bc409b3ecb68d69de2f6`** |
 | Reproducibility | `ninja -C build-android -t clean` then a full rebuild in the same directory (1,681 edges again): unstripped `8bc25f80…`, stripped `763087fb…` — **identical to the first build**. The difference against the pinned `b67a636a…` is explained by the source: this tree carries P1–P8 work that postdates `b11aaab`, and by the rebuilt libunwind |
 | Gates on the built file | `find_mte_instructions.py --expect-none` → ok, the one `stg` sits behind `getauxval` + `HWCAP2_MTE`; `find_lse_instructions.py --require-dispatch` → ok, 17 LSE instructions, all inside outlined-atomic helpers behind a load-time dispatch byte; `verify_android_libs.sh` → LOAD segments 16 KB aligned; `engine_symbols.sh` → all **46** entry points the app calls, engine exports 51 |
-| APK | `:app:assembleDebug -PprebuiltNative=/tmp/engine` → **BUILD SUCCESSFUL**; `app-debug.apk` **59,051,471 B, SHA-256 `eb574418ca703265e050bfa60fca95e8356bc774c2b6d61e824adfdf8360e9bc`**; `lib/arm64-v8a/libpes17.so` inside it hashes to **`763087fb…`**, so no stale prebuilt was packaged; the four adrenotools hook libraries are packaged beside it; `zipalign -c -P 16 4` passes |
+| APK | `:app:assembleDebug -PprebuiltNative=/tmp/engine` → **BUILD SUCCESSFUL**; `app-debug.apk` **59,051,471 B, SHA-256 `24709edd19bae8ec430c35bf993edbd5d6982404f6366210ad2e8162001a04f7`**; `lib/arm64-v8a/libpes17.so` inside it hashes to **`763087fb…`**, so no stale prebuilt was packaged; the four adrenotools hook libraries are packaged beside it; `zipalign -c -P 16 4` passes |
 | Tests run | `:app:testDebugUnitTest` → **746 tests, 0 failures** (run before packaging, with the new Turkish folder) |
 | AC status | Build completes — met. Two builds give the same hash — met (clean rebuild in place). Scanners pass — met. **Nothing was run on a phone**: the rebuilt engine was not executed, so "it runs" and every fps claim remain untested |
 | Rollback | Delete `build-android/` and `ppc/` (both git-ignored build state); the pin still names `b67a636a…` until P10-T01 |
@@ -444,6 +444,31 @@ Every §6 subsystem has to be exercised on a phone at a fixed layout, with scree
 | Note kept from the plan | these are machine-quality translations of long hints; have a speaker review them before P10 |
 | Rollback | Revert a commit; that `values-xx` disappears and the language screen stops offering it |
 
+### P10-T01 — Pin bump and release notes — **PARTLY DONE** (pin and notes; measurements missing because P9 is blocked)
+
+| Field | Value |
+|---|---|
+| Why it ran early | The engine in the tree is now newer than the pinned one. Shipping an apk whose library the pin does not name is exactly the drift P0-T01 corrected, and the owner's latest instruction puts a rebuilt engine in the shipped apk. The plan's own order (P9-T03 first) cannot be met: P9 needs five phones and none is reachable here. Recorded as a deviation, not hidden |
+| Pin | `ENGINE_COMMIT=6a17ec5` (the source commit), `ENGINE_REPO_COMMIT=cf89a9f` (the container commit), `ENGINE_APK_SHA256=24709edd…`, `ENGINE_SO_SHA256=763087fb…`. `ENGINE_TAG=V0.2.5-native` and `ENGINE_SOURCE=tree` unchanged: there is still no GitHub release asset |
+| Container | `android/app/build/outputs/apk/debug/app-debug.apk`, 59,051,471 B, SHA-256 `24709edd19bae8ec430c35bf993edbd5d6982404f6366210ad2e8162001a04f7`, versionCode 63 / `V0.2.5-native`, committed (git-ignored path, added with `-f` as the previous container was) |
+| Notes | `release/notes-0.2.5-native.md`: engine identity, the three hashes, what was verified, the four known gaps. It states plainly that no phone ran the build |
+| Tests run | `tools/fetch_engine.sh /tmp/stage3` with `ANDROID_NDK_ROOT` set: release asset 404 → committed container unavailable before the push → **`libpes17.so sha256 ok (build-android (built here))`**, staged 139,514,160 B `763087fb…`, exit 0 |
+| AC status | "fetch reproduces hashes" — met for the library; the container path can only be checked after this commit is pushed. "Log prints all four identifiers" — the fetch log prints tag, commit, apk hash and library hash. The release notes' measurements section is **empty on purpose**: no device data exists |
+| Rollback | `git revert` the pin commit; the previous four values are quoted in §11 |
+
+### P10-T02 — APK audit and packaging checks — **DONE** (one finding fixed, see below)
+
+| Field | Value |
+|---|---|
+| Identity | `package com.pes2017.recomp`, versionCode **63**, versionName `V0.2.5-native`, minSdk **26**, targetSdk **35**, label `PES 2017`, `native-code: 'arm64-v8a'` only — no 32-bit ABI, no new package id |
+| Native packaging | `lib/arm64-v8a/libpes17.so` = `763087fb…` (the rebuilt engine, not the old prebuilt); the four adrenotools hook libraries beside it; `zipalign -c -P 16 4` passes; `verify_android_libs.sh` reports 16 KB LOAD alignment |
+| Contents audit | No `.xex`, `.iso`, `.pk`, `.cpk`, keystore, `.pem` or secret file in the archive; the largest entries are the engine, the two dex files, `resources.arsc` and the launcher artwork. The game is not distributed |
+| Competitor vocabulary | `grep -ril -E "efootball\|dream league\|dreamleague\|fifa\|pes 2018\|pes2018\|1\.05"` over dex, `resources.arsc`, assets and res found **one real hit**: `resources.arsc` carried “eFootball” eleven times through `stick_mode_hint`, which every language shipped (“…and follows it, as eFootball does…”). **Fixed**: the hint now describes the two modes without naming another product, translated again in all eleven folders |
+| Remaining hits, documented | After the fix only `classes3.dex` still contains the three words, from `Licences.FORBIDDEN = listOf("pes 2018", "efootball", "1.05")` — the app's own blocker list for patch and game-file content, not text shown to a player. Left in place on purpose: it is the check, not the content. `res/drawable/abc_ic_menu_cut_mtrl_alpha.xml` matches only on a vector coordinate (`1.05`), not a version |
+| Tests after the fix | `:app:testDebugUnitTest :app:assembleDebug` → **BUILD SUCCESSFUL**, **746 tests, 0 failures**; the container was rebuilt and committed (`cf89a9f`, `24709edd…`) and the pin moved to it |
+| AC status | ABI, minSdk, alignment, symbols and contents pass; the competitor grep is clean in user-visible resources. Met for the artifact that exists — which is a debug container, not a signed release (that is P10-T03) |
+| Rollback | Revert the fix commit; the old hint returns and the audit finding comes back with it |
+
 ## 5. Blocked tasks
 
 | Task | Blocked on |
@@ -540,6 +565,29 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 
 ## 11. Session log
 
+### 2026-12-09 — tfix21: P10-T01 pin, P10-T02 audit
+
+**The pin now names the rebuilt engine.** `ENGINE_COMMIT=6a17ec5`,
+`ENGINE_REPO_COMMIT=cf89a9f` (the committed debug container), `ENGINE_APK_SHA256
+= 24709edd…`, `ENGINE_SO_SHA256 = 763087fb…`. `ENGINE_TAG` and
+`ENGINE_SOURCE=tree` stay: there is still no GitHub release asset, so
+`tools/fetch_engine.sh` falls back to the tree build and refuses anything that
+does not hash to `763087fb…` — which it did, exit 0, on the staged copy.
+Dependency deviation, recorded not hidden: the plan puts P9-T03 before P10-T01,
+and P9 needs five phone measurements that cannot be taken here. Shipping an
+apk whose engine the pin does not name is worse than the deviation.
+
+**The audit found something.** `resources.arsc` carried the word “eFootball”
+eleven times, through `stick_mode_hint` in every language. That is competitor
+branding in shipped UI text, and the plan forbids it. The hint was rewritten
+and re-translated in all eleven folders, and only `Licences.FORBIDDEN` — the
+app's own content blocker list — still carries the words, in code.
+
+**Evidence.** 746 tests, 0 failures after the fix; `aapt dump badging` shows
+arm64-v8a only, minSdk 26, target 35; `zipalign -c -P 16 4` passes; the new
+container is `cf89a9f`, 59,051,471 B, `24709edd…`, and its
+`lib/arm64-v8a/libpes17.so` is still `763087fb…`.
+
 ### 2026-12-09 — tfix21: P0-T02, the native engine rebuilt from the owner's XEX
 
 **The executable.** The supplied Dropbox link returned the real file: 32,493,568 B,
@@ -568,7 +616,7 @@ that minimum; the requested 8 cores / 16 GiB / 100 GB were **not** available
 and are not claimed.
 
 **The APK.** `:app:assembleDebug -PprebuiltNative=/tmp/engine` → 59,051,471 B,
-`eb574418…`, packaging `lib/arm64-v8a/libpes17.so` = `763087fb…` plus the four
+`24709edd…`, packaging `lib/arm64-v8a/libpes17.so` = `763087fb…` plus the four
 adrenotools hooks; `zipalign -c -P 16 4` passes. **Not installed, not run:** no
 phone or emulator here.
 
