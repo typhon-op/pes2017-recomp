@@ -46,9 +46,9 @@ class LocalizationTest {
     fun anUnknownValueFallsBackToEnglishWithoutBeingStoredAsItself() {
         assertEquals("en", Localization.tagFor(null))
         assertEquals("en", Localization.tagFor(""))
-        assertEquals("en", Localization.tagFor("de"))
+        assertEquals("en", Localization.tagFor("ja"))
         assertEquals("en", Localization.tagFor("klingon-1"))
-        assertNull(Localization.normalizeTag("de"))
+        assertNull(Localization.normalizeTag("ja"))
     }
 
     @Test
