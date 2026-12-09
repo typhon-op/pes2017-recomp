@@ -1065,7 +1065,7 @@
     <string name="image_sharpen_hint">FSR 1 affila mentre ingrandisce: EASU ricostruisce i bordi che la risoluzione interna ha perso e poi RCAS li affila. RCAS legge l’uscita di EASU, quindi non c’è una passata separata di contrasto adattivo da accendere.</string>
     <string name="image_dynres_heading">Risoluzione dinamica</string>
     <string name="image_cooler">Più fresco: agisci un passo di calore prima</string>
-    <string name="image_temperature_hint">Limite di temperatura del SoC: limita la qualità di rendering della partita quando la temperatura del telefono raggiunge l'obiettivo, con gli stessi passi della regola di calore. La risoluzione interna non viene mai modificata. Disattivato per impostazione predefinita (PES17_TEMP_LIMIT).</string>
+    <string name="image_temperature_hint">Limite di temperatura del SoC: limita la qualità di rendering della partita quando la temperatura del telefono raggiunge l\'obiettivo, con gli stessi passi della regola di calore. La risoluzione interna non viene mai modificata. Disattivato per impostazione predefinita (PES17_TEMP_LIMIT).</string>
     <string name="image_temp_off">Spento</string>
     <string name="image_temp_42">42 °C</string>
     <string name="image_temp_40">40 °C</string>

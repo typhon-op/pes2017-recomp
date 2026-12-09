@@ -1085,7 +1085,7 @@
     <string name="image_sharpen_hint">FSR 1 sharpens as it scales: EASU rebuilds the edges the internal resolution threw away and RCAS then sharpens them. RCAS reads EASU&#8217;s output, so there is no separate contrast-adaptive pass to switch on.</string>
     <string name="image_dynres_heading">Dynamic resolution</string>
     <string name="image_cooler">Cooler: act one heat step earlier</string>
-    <string name="image_temperature_hint">SoC temperature limit: caps the match render quality when the phone's own temperature reaches the target, in the same steps as the heat rule. Your internal resolution is never changed. Off by default (PES17_TEMP_LIMIT).</string>
+    <string name="image_temperature_hint">SoC temperature limit: caps the match render quality when the phone\'s own temperature reaches the target, in the same steps as the heat rule. Your internal resolution is never changed. Off by default (PES17_TEMP_LIMIT).</string>
     <string name="image_temp_off">Off</string>
     <string name="image_temp_42">42 °C</string>
     <string name="image_temp_40">40 °C</string>
