@@ -1,0 +1,1158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- app_name is set in build.gradle.kts. -->
+    <string name="check_updates">GÜNCELLEMELERİ KONTROL EDİN</string>
+    <string name="quit_launcher">ÇIK</string>
+    <!-- The launcher's Dark Mode entry: the label carries the state. -->
+    <string name="dark_mode_on">Karanlık mod \u00b7 açık</string>
+    <string name="dark_mode_off">Karanlık mod \u00b7 kapalı</string>
+    <string name="up_to_date">Bu, yayınlanan en yeni sürümdür (%1$s).</string>
+
+    <!-- launcher -->
+    <string name="graphics_driver">Grafik sürücüsü</string>
+    <string name="settings">Ayarlar</string>
+    <string name="view_log">Kayıt</string>
+    <string name="close">Kapat</string>
+    <string name="cancel">İptal</string>
+    <string name="reset">Sıfırla</string>
+    <string name="qg_menu">Grafikler ve performans</string>
+    <string name="qg_title">Grafikler ve performans</string>
+    <string name="qg_preset">Ön ayar</string>
+    <string name="qg_scene">Sahne çözünürlüğü</string>
+    <string name="qg_scale">Dahili çözünürlük</string>
+    <string name="qg_fps">Kare hızı sınırı</string>
+    <!-- The value column of the three rows above. They are format strings on
+         purpose, and a name is never one, so "%1$DX", "%1$D%%" and "%1$D"
+         cannot reach the player as text; they read "150%", "75%" and "45 FPS". -->
+    <string name="qg_scale_value">%1$s</string>
+    <string name="qg_scale_value_applied">%1$s → %2$s</string>
+    <string name="qg_scale_value_confirmed">%1$s \u2014 Uygulandı</string>
+    <string name="qg_scale_value_unavailable">%1$s istendi \u2014 Uygulanan ölçek kullanılamıyor</string>
+    <string name="qg_scene_value">%1$d%%</string>
+    <string name="qg_fps_value">%1$d FPS</string>
+    <string name="qg_msaa">Kenar yumuşatma (MSAA)</string>
+    <string name="qg_fsr">FSR yükseltici</string>
+    <string name="qg_heat">Telefon ısınırken resmi indirin</string>
+    <string name="qg_crowd">Kalabalık</string>
+    <string name="qg_lowmem">Düşük bellek modu (gölge arabelleği yok)</string>
+    <string name="qg_apply">Uygula ve yeniden başlat</string>
+    <string name="qg_note">Resim ve çerçeve ilerleme hızı ayarları maç başlarken okunur, dolayısıyla bunların uygulanması oyunu yeniden başlatır (yaklaşık başlatıldığı sürece). Hız değişiklikleri aynı zamanda bir sonraki maç başlangıcında da kendi başlarına etkili olur. Kaydettikleriniz saklanır.</string>
+    <string name="done">Tamam</string>
+    <string name="share">Paylaşmak</string>
+    <string name="status_library_missing">Çalışma zamanı yüklenemedi:\n%1$s</string>
+    <string name="footer">%1$s ● Sürücü: %2$s ● Derleme %3$s, %4$s ● RESMİ OLMAYAN FAN BAĞLANTI NOKTASI. KONAMI İLE BAĞLI DEĞİLDİR. KENDİ KOPYASINIZI GETİRİN.     ● tyohon Lhoucine</string>
+
+    <!-- installing -->
+    <string name="choose_source">Telefonun depolama alanına göz atın</string>
+    <string name="allow_all_files">Tüm dosyalara erişime izin ver</string>
+    <string name="runtime_preparing">Çalışma zamanı hazırlanıyor\u2026</string>
+    <string name="runtime_did_not_start">Çalışma zamanı başlamadı.</string>
+    <string name="begin_install">Düzenlemek</string>
+    <string name="no_source">Henüz seçilen bir şey yok.</string>
+    <string name="chosen">Şuradan yükleme:\n%1$s</string>
+    <string name="installing">%1$s (%2$d%%)</string>
+    <string name="install_done">Oyun dosyaları kuruludur.</string>
+    <string name="install_failed">Kurulum tamamlanmadı:\n%1$s</string>
+    <!-- The first-install page: the language is chosen here, before a single
+         game file exists, and the same choice is what every screen after the
+         install reads. -->
+    <string name="install_language_hint">Bu yükleyicinin ve ondan sonraki her ekranın dilini seçin. Oyun dosyaları yüklendikten sonra seçim korunur.</string>
+    <!-- The confirmation popup's own words. Its two buttons are KICK OFF and
+         CLOSE, which are the launcher's `play` and `close` strings. -->
+    <string name="install_complete_title">KURULUM TAMAMLANDI</string>
+    <string name="install_complete_hint">Oyun dosyaları kuruludur. Maçı başlatın veya bu pencereyi kapatıp menüye geri dönün.</string>
+    <string name="install_cancelled">İptal edildi. Kopyalananlar saklanır, dolayısıyla yeniden başlayarak oradan devam edilir.</string>
+    <string name="install_not_recognised">kopyalanan oyun tanınmadı</string>
+    <string name="install_running_warning">Kurulum hala devam ediyor. Şimdi ayrılmak onu durdurur; daha sonra devam edilebilir.</string>
+    <string name="no_space">Yeterli boş alan yok: %1$s boş, yaklaşık 7 GB gerekli.</string>
+
+    <string name="unknown_reason">sebep belirtilmedi</string>
+    <string name="last_crash">Uygulama son kez durduruldu</string>
+    <string name="log_empty">Henüz hiçbir şey kaydedilmedi.</string>
+
+    <!-- the log screen is a summary; the log itself is a button away -->
+    <string name="log_none">Bu çalıştırmada hata veya uyarı yok.</string>
+    <string name="log_counts">%1$d hata, %2$d uyarı</string>
+    <string name="log_where">Nereye varıldı:</string>
+    <string name="log_stopped">Son çalıştırma durduruldu:</string>
+    <string name="log_more">ve %1$d tane daha, sayıldı ama gösterilmedi</string>
+    <string name="log_everything">Günlüğün tamamı</string>
+    <string name="log_export_report">Raporu dışa aktar</string>
+    <string name="log_note_hint">Ne yanlış gitti? (isteğe bağlı)</string>
+    <string name="log_note_label">Ne yanlış gitti:</string>
+    <string name="log_share_note">Paylaşım, bu özeti değil günlüğün tamamını gönderir.</string>
+
+    <!-- bringing a file in through the system picker -->
+    <string name="pick_with_files">Dosyalar uygulamasıyla seçin</string>
+    <string name="import_file">İçe aktarmak</string>
+    <string name="copying_file">%1$s kopyalanıyor (%2$d%%)</string>
+    <string name="import_explained">Dosyalar uygulaması bir yol yerine bir belge verir, böylece dosya önce bu uygulamaya kopyalanır: şimdi %1$s ve yüklü oyun için yine yaklaşık 7 GB. %2$s ücretsizdir.\n\nYer darsa bunun yerine \"Telefonun depolama alanına göz atın\" seçeneğini kullanın; dosyayı bulunduğu yerde okur.</string>
+    <string name="import_explained_unknown">Dosyalar uygulaması bir yol yerine bir belge verir, böylece dosya önce bu uygulamaya kopyalanır. Bir disk görüntüsü birkaç gigabayttır ve yüklü oyunun yaklaşık 7 GB daha fazlasına ihtiyacı vardır.\n\nYer darsa bunun yerine \"Telefonun depolama alanına göz atın\" seçeneğini kullanın; dosyayı bulunduğu yerde okur.</string>
+    <string name="copying">Kopyalanıyor: %1$s</string>
+
+    <!-- the file browser -->
+    <string name="up_one">.. (bir yukarı)</string>
+
+    <!-- the driver screen -->
+    <string name="driver_hint">Özel bir Vulkan sürücüsü telefonunkinden daha hızlı olabilir ve bazen bazı şeyleri yanlış yapabilir. Sürücünün zip dosyasını indirildiği gibi içe aktarın; uygulamanın kendi deposuna açılır. Yalnızca bu telefonun GPU\'suyla eşleşen bölüm kullanılabilir.</string>
+    <string name="import_driver">Bir sürücüyü içe aktarın (.zip)</string>
+    <string name="driver_system">Telefonun kendi sürücüsü</string>
+    <string name="driver_in_use">Kullanımda: %1$s</string>
+    <string name="driver_imported">%1$s içe aktarıldı.</string>
+    <string name="driver_bad_zip">Bu arşiv bir sürücüye benzemiyor: İçinde kütüphaneyi adlandıran meta.json yok.</string>
+    <string name="driver_not_arm64">Bu sürücü bu telefon için değil (arm64 gereklidir).</string>
+    <string name="download_driver">Bir sürücü indirin</string>
+    <string name="driver_source_recommended">Bu GPU için önerilir (Şalgam, K11MCH1 / StevenMXZ)</string>
+    <string name="driver_source_purple">MrPurple Şalgam (birleşik, Android 11+)</string>
+    <string name="driver_downloading">Sürücü indiriliyor…</string>
+    <string name="driver_none_for_gpu">Bu telefonun GPU\'su için indirilebilir bir sürücü yok: yalnızca Adreno 6xx, 7xx ve 8xx\'te bir tane var.</string>
+    <string name="driver_download_failed">İndirme başarısız oldu. Bağlantıyı kontrol edip tekrar deneyin.</string>
+    <string name="driver_downloaded">%1$s indirildi ve sürücü olarak ayarlandı.</string>
+    <string name="driver_remove">Kaldırmak</string>
+    <string name="driver_section_adreno">Adreno</string>
+    <string name="driver_section_mali">Mali</string>
+    <string name="driver_section_unavailable">Bu cihazda mevcut değil: GPU\'su %1$s.</string>
+    <string name="driver_vendor_unknown">GPU satıcısı algılanmadı. İthal paketler hâlâ doğru aileye göre kontrol ediliyor.</string>
+    <string name="driver_vendor_unknown_short">bilinmiyor</string>
+    <string name="driver_system_active">Telefonun kendi sürücüsünü kullanma.</string>
+    <string name="driver_mali_stock">Sistem Stok Sürücüsü</string>
+    <string name="driver_mali_stock_hint">Telefonun kendi Mali sürücüsü. Güvenli varsayılan ve her zaman kullanılabilir.</string>
+    <string name="driver_mali_stock_active">Telefonun stok Mali sürücüsünü kullanma.</string>
+    <string name="driver_bundled_tag">Paketlenmiş \u00b7</string>
+    <string name="driver_bundled_note">%1$s %2$s paketlendi</string>
+    <string name="driver_mali_no_manifest">Bu yapıda doğrulanmış bir Mali sürücü indirmesi yapılandırılmadı. Bunun yerine bir .adpkg.zip paketini içe aktarın.</string>
+    <string name="driver_download_short">İndirmek</string>
+    <string name="driver_import_short">İçe aktarmak</string>
+    <string name="driver_not_android">Bu paket bir Android sürücüsü değil (emülatör veya masaüstü yapısı).</string>
+    <string name="driver_glibc">Bu sürücü bir Android değil, glibc/masaüstü yapısıdır.</string>
+    <string name="driver_wrong_vendor">Bu paket farklı bir GPU satıcısı içindir.</string>
+    <string name="driver_unsupported_gpu">Bu sürücü, bu telefonun GPU\'sunu desteklenen olarak listelemiyor.</string>
+    <string name="driver_legacy_gpu">Bu sürücü eski Mali-T7xx/T8xx (Midgard) GPU\'ları desteklemez.</string>
+    <string name="driver_status_fallback">Son başlangıç: %1$s başarısız oldu (%2$s). Bunun yerine sistem sürücüsü çalıştı.</string>
+    <string name="driver_mali_node_note">Ön /dev/mali0 kontrolü düğümü okuyamadı (Android genellikle onu uygulamalardan gizler). Sürücü yüklendikten sonra hâlâ doğrulanmıştır; Vulkan\'ı başlatamazsa sistem sürücüsü otomatik olarak geri yüklenir.</string>
+    <string name="driver_removed">Kaldırıldı.</string>
+    <string name="driver_api">Vulkan %1$s, Android API %2$d ve üzeri için</string>
+
+    <!-- settings -->
+    <string name="section_storage">Depolamak</string>
+    <string name="storage_computing">Ölçme…</string>
+    <string name="back">◀ Geri</string>
+    <string name="saves_files">kaydeder</string>
+    <string name="section_saves">Verileri kaydet</string>
+    <string name="saves_summary">%1$d paketi %2$s klasörüne kaydedin: %3$s</string>
+    <string name="saves_none">%1$s içinde henüz kaydetme yok.</string>
+    <string name="backup_saves">Yedekleme kaydeder…</string>
+    <string name="restore_saves">Kayıtları geri yükle…</string>
+    <string name="saves_backup_hint">Master League, Efsane Olun, verileri ve ayarları düzenleyin; hepsini tek bir zip dosyasında istediğiniz yerde saklayabilirsiniz (İndirilenler, Drive). Ayrıca başlatıcıdan her başladığınızda otomatik olarak bir kopya alınır; son 5\'i tutulur. Geri yükleme, mevcut kayıtlarınızı saves.before-restore-… olarak yanlarında tutar.</string>
+    <string name="restore_from_file">Bir yedekleme dosyasından…</string>
+    <string name="restore_auto_entry">Otomatik: %1$s</string>
+    <string name="restore_confirm_title">Kayıtlarınız değiştirilsin mi?</string>
+    <string name="restore_confirm">Artık bu telefondaki kayıtlar bir kenara bırakılır (silinmez) ve bunların yerini yedekler alır.</string>
+    <string name="restore">Eski haline getirmek</string>
+    <string name="backup_done">%1$d dosya yedeklendi.</string>
+    <string name="restore_done">%1$d dosya geri yüklendi.</string>
+    <string name="backup_failed">Yedekleme başarısız oldu: %1$s</string>
+    <string name="restore_failed">Geri yükleme başarısız oldu: %1$s</string>
+    <string name="restore_game_running">Önce oyundan çıkın: Kayıtları oyun çalışırken değiştirilemez.</string>
+    <string name="storage_line">%1$s: %2$s</string>
+    <string name="clear_shaders">Gölgelendirici önbelleğini temizle</string>
+    <string name="clear_logs">Günlükleri temizle</string>
+    <string name="shaders_cleared">Gölgelendirici önbelleği temizlendi. Siz oynadıkça gölgelendiriciler yeniden oluşturulur.</string>
+    <string name="logs_cleared">Günlükler temizlendi.</string>
+
+    <!-- split-screen (a physical controller means a second player) -->
+
+    <!-- shader prewarming -->
+
+    <!-- network play -->
+
+    <!-- self-update -->
+    <string name="update_title">Güncelleme mevcut: %1$s</string>
+    <string name="update_message">Bu yükleme %1$s\'dir. Sürüm %2$s\'dir.\n\nSürüm sayfasını açın ve APK\'yı bunun üzerine yükleyin; kaldırma işlemi yok, veri kaybı yok.</string>
+    <string name="build_label">%1$s (%2$d\'yi oluştur)</string>
+    <string name="update_check_none">Henüz herhangi bir yayın yayınlanmadı.</string>
+    <string name="update_check_offline">Güncellemeler kontrol edilemedi: İnternet bağlantısı yok.</string>
+    <string name="update_check_failed">Güncellemeler kontrol edilemedi: %1$s.</string>
+    <string name="update_check_rate_limited">Güncellemeler kontrol edilemedi: GitHub bu ağın hızını sınırlıyor. Daha sonra tekrar deneyin.</string>
+    <string name="update_download">İndir ve yükle</string>
+    <!-- The download manager's own notification, which is outside the app's
+         windows and so needs its own two strings. -->
+    <string name="update_download_name">PES2017 güncellemesi</string>
+    <string name="update_download_description">APK\'yı indirme</string>
+    <string name="update_downloading">Güncelleme indiriliyor…</string>
+    <string name="update_failed">İndirme başarısız oldu. Bunun yerine sürüm sayfasını açın.</string>
+    <string name="open_page">Sürüm sayfası</string>
+    <string name="skip_version">Bu sürümü atla</string>
+
+    <!-- in the game -->
+    <string name="menu">Menü</string>
+    <string name="paused">Duraklatıldı</string>
+    <string name="resume">Devam et</string>
+    <string name="edit_controls">Kontrolleri düzenle</string>
+    <string name="edit_controls_short">Düzenlemek</string>
+
+    <!-- Left stick customizations (LeftStickFeel). Default is the stick this
+         build shipped with; the other presets are new numbers. -->
+    <string name="left_stick_menu">Sol çubuk özelleştirmeleri</string>
+    <string name="left_stick_title">Sol çubuk</string>
+    <string name="left_stick_profile">Profil: %1$s</string>
+    <string name="left_stick_presets_hint">Bir ön ayar, beş ayarın tümünü aynı anda yazar. Bunlardan herhangi birinin daha sonra taşınması, profili Özel hale getirir.</string>
+    <string name="preset_default">Varsayılan (geçerli çubuk)</string>
+    <string name="preset_balanced">Dengeli</string>
+    <string name="preset_tight">Sıkı Dribling</string>
+    <string name="preset_quick">Hızlı Sprint</string>
+    <string name="left_stick_preset_row">%1$s\n%2$s</string>
+    <string name="left_stick_values">%1$d%% ölü bölge \u00b7 %2$d%% hassasiyet \u00b7 %3$s \u00b7 %4$s yumuşatma \u00b7 %5$d%% sürat koşusu</string>
+    <string name="left_stick_preview">Önizleme</string>
+    <string name="left_stick_preview_hint">Çubuğu, pedin çizdiği boyutta, hiçbir şeyin kaymadığı sabit bir sayfada açar, böylece maçtan önce her yön hissedilebilir. Bu sayfadaki hiçbir şey oyunda hiçbir şeye baskı yapmaz.</string>
+    <string name="left_stick_preview_open">Önizleme</string>
+    <string name="left_stick_preview_page_hint">Bu, kibrit tablasının, düzeninizin verdiği boyuttaki kendi çubuğudur. Sekiz yönün tamamı boyunca sürükleyin ve yeniden izlemek için bırakın. Yüzde ve yürüme/koşma durumu tam olarak maçın alacağı değerlerdir; bu sayfa asla oyuna girdi göndermez.</string>
+    <string name="left_stick_preview_readout">Çıkış %1$d%% \u00b7 %2$s</string>
+    <string name="left_stick_preview_run">koşmak</string>
+    <string name="left_stick_preview_walk">yürümek</string>
+    <string name="left_stick_preview_thresholds">Sprint ringi %1$d%% açık \u00b7 %2$d%% indirim (RB)</string>
+    <string name="left_stick_preview_profile">%1$s \u00b7 ölü bölge %2$d%% \u00b7 hassasiyet %3$d%% \u00b7 %4$s \u00b7 sürat %5$d%%</string>
+    <string name="left_stick_preview_back">Ayarlara geri dön</string>
+    <string name="left_stick_preview_size">Boyut: %1$d dp genelinde, eşleştirme panelinin çizdiği yuvanın aynısı</string>
+    <string name="left_stick_state_idle">boşta</string>
+    <string name="left_stick_state_walk">yürümek</string>
+    <string name="left_stick_state_run">koşmak / sürat yapmak (RB)</string>
+    <string name="left_stick_feel">Yapışma hissi</string>
+    <string name="left_stick_deadzone">İç ölü bölge: %1$d%%</string>
+    <string name="left_stick_deadzone_hint">Bu dairenin içinde duran bir başparmak hiçbir şey göndermez. Atışın geri kalanı kenardan tam hıza doğru yumuşak bir şekilde yeniden ölçeklendirilir.</string>
+    <string name="left_stick_sensitivity">Hassasiyet: %1$d%%</string>
+    <string name="left_stick_sensitivity_hint">Başparmak hareketinin tam hıza ne kadar ulaştığı. %100\'ün üzerinde bir değere daha çabuk ulaşılır; %100\'ün altında daha fazla atışa ihtiyaç vardır.</string>
+    <string name="left_stick_curve">Tepki eğrisi</string>
+    <string name="curve_linear">Doğrusal</string>
+    <string name="curve_soft">Yumuşak Salya</string>
+    <string name="curve_snappy">Hızlı</string>
+    <string name="left_stick_curve_hint">Doğrusal, orijinal eşlemedir. Yumuşak Dribble, yakın kontrol sağlamak için orta kısımda daha incedir; Snappy küçük bir dokunuşla daha çabuk yanıt verir.</string>
+    <string name="left_stick_smoothing">Açı yumuşatma</string>
+    <string name="smoothing_off">Kapalı</string>
+    <string name="smoothing_low">Düşük</string>
+    <string name="smoothing_medium">Orta</string>
+    <string name="left_stick_smoothing_hint">Keskin bir geri dönüşte tek karelik yön artışını sönümler. Hız hiçbir zaman yumuşatılmaz, bu nedenle çubuk yanıt vermeye devam eder.</string>
+    <string name="left_stick_sprint">Sprint halkası: %1$d%%</string>
+    <string name="left_stick_sprint_hint">Yalnızca MAÇ modunda: Bu yüzüğü geçmek için koşmanız gerekir ve koşu birkaç puan daha erken gitmenizi sağlar. MENÜ modu asla hızlı koşmaz.</string>
+    <string name="left_stick_reset">Varsayılana sıfırla</string>
+    <string name="left_stick_reset_hint">Varsayılan, bu yapıyla birlikte gönderilen çubuktur, Dengeli değil: ana bilgisayar ölü bölgesi yok, eğri yok, yumuşatma yok, %92\'de sprint.</string>
+    <string name="hide_touch_controls">Ekrandaki kontrolleri gizle</string>
+    <string name="show_touch_controls">Ekrandaki kontrolleri göster</string>
+    <string name="disable_gamepad">Fiziksel denetleyicileri göz ardı edin</string>
+    <string name="enable_gamepad">Fiziksel denetleyicileri kullanın</string>
+    <string name="quit">Çıkış</string>
+    <string name="quit_explained">Oyun artık bitiyor. Oyunun kaydetmediği her şey kaybolur.</string>
+    <string name="cannot_start">Oyun başlatılamadı</string>
+    <string name="error_library">Çalışma zamanı kitaplığı yüklenmiyor:\n%1$s</string>
+    <string name="error_not_installed">Oyun dosyaları yüklü değil. Bunları önce başlatıcıdan yükleyin.</string>
+    <string name="error_start">Çalışma zamanı başlamadı. Günlüğün ayrıntıları var.</string>
+
+    <!-- the run's own notification, which is there so the process is not the
+         first thing the system reclaims (GameService.kt) -->
+    <string name="run_channel">Bir oyun çalışıyor</string>
+    <string name="run_working">Koşma. Uygulamadan çıkmak oyunu sonlandırmaz.</string>
+
+    <!-- editing the pad -->
+    <string name="edit_pick_one">Almak için bir kontrole dokunun. Taşımak için sürükleyin, yeniden boyutlandırmak için sıkıştırın.</string>
+    <string name="edit_selected">%1$s \u2014 taşımak için sürükleyin, yeniden boyutlandırmak için sıkıştırın</string>
+    <string name="edit_hint">Gizli kontroller burada zayıf bir şekilde gösteriliyor, böylece tekrar açılabiliyorlar.</string>
+    <string name="size">Boyut</string>
+    <string name="opacity">Opaklık</string>
+    <string name="shown">Açık/Kapalı</string>
+    <string name="toggle">Yerde kalır</string>
+    <string name="snap">Patlatmak</string>
+    <string name="reset_one">Bunu sıfırla</string>
+    <string name="reset_all">Tümünü sıfırla</string>
+    <string name="reset_all_explained">Her kontrol başladığı yere, orijinal boyutuna geri döner.</string>
+
+    <!-- identity -->
+    <string name="wordmark">PES17 Android için Yeniden Derlendi</string>
+    <string name="wordmark_year">2017</string>
+    <string name="disclaimer">RESMİ OLMAYAN FAN PORTU. KONAMI İLE BAĞLI DEĞİLDİR. KENDİ KOPYASINIZI GETİRİN.</string>
+    <string name="detail_default_title">ANA MENÜ</string>
+    <string name="detail_default_text">Bir giriş seçin: ayrıntıları burada gösterilir ve onu seçtiğinizde hemen etki eder.</string>
+
+    <string name="version_tag">%1$s \u00b7 %2$d\'ı inşa edin \u00b7 AVRUPA</string>
+    <string name="install_and_play">KURULUM VE BAŞLATMA</string>
+
+    <!-- main menu entries -->
+    <string name="play">BAŞLAMAK</string>
+    <string name="entry_select_folder">OYUN KLASÖRÜNÜ SEÇİN</string>
+    <string name="entry_install">DİSK GÖRÜNTÜSÜNDEN YÜKLE</string>
+    <string name="entry_settings">AYARLAR</string>
+    <string name="github_link">GitHub \u00b7 typhon-op/pes2017-recomp</string>
+    <string name="github_link_failed">Hiçbir uygulama depo bağlantısını açamaz.</string>
+    <string name="direct_launch">Uygulama açıldığında hemen başlayın</string>
+    <string name="direct_launch_on">Uygulamayı açtığınızda bir maç başlar</string>
+    <string name="direct_launch_off">Uygulamayı açtığınızda bu menüde kalırsınız</string>
+    <string name="select_folder_hint">Uygulama öncelikle bu telefondaki oyunu tek başına arar. Bulamazsa PES 2017 dosyalarınızın (default.xex ve .cpk arşivleri) bulunduğu klasöre yönlendirin. Android, uygulamanın depolama alanının o bölümünü okumasına henüz izin vermediyse önce bunu sorar.</string>
+    <string name="settings_hint">Bu bağlantı noktası için resim, performans, kontroller ve oyun dosyaları.</string>
+    <string name="install_game">Oyun dosyalarını yükleyin</string>
+    <string name="install_hint">Bunu, kendi PES 2017 kopyanızın disk görüntüsüne (.iso) veya dosyalarının çıkarıldığı klasöre (default.xex ve .cpk arşivleri) doğrultun. Yalnızca oyunun ihtiyaç duyduğu dosyalar uygulamanın kendi deposuna kopyalanır; yaklaşık 7 GB boş alan isteniyor.</string>
+    <string name="status_not_installed">Henüz oyun klasörü seçilmedi.\n\nBu uygulama oyun verisi içermiyor. Kendi PES 2017 kopyanızın bulunduğu klasörü seçin veya bir disk görüntüsünden yükleyin.</string>
+    <string name="status_ready">Maç hazır.\nOyun klasörü: %1$s</string>
+    <string name="status_ready_auto">Maç hazır. Oyun dosyaları bu telefonda bulundu:\n%1$s</string>
+    <string name="status_folder_missing">Seçilen oyun klasörü kaybolmuş veya okunamıyor:\n%1$s\n\nTekrar seçin.</string>
+    <string name="status_needs_access">Oyun klasörü ayarlandı ancak Android, uygulamaya onu okuması için erişim izni vermedi:\n%1$s</string>
+
+    <!-- What the launcher says about a disc image or folder it found by itself,
+         and the button that picks between several of them. The kind (a folder,
+         an ISO) is a word of its own, so it can be translated: an Arabic screen
+         must not read "folder" in English. -->
+    <string name="source_found">Oyun bulundu (%1$s):\n%2$s\n%3$s</string>
+    <string name="source_more">%1$d başka kaynak bulundu.</string>
+    <string name="source_plays_here">Bu klasörden oynatılır, hiçbir şey kopyalanmaz.</string>
+    <string name="source_ready_setup">Tek tıkla kuruluma hazır.</string>
+    <string name="source_kind_folder">dosya</string>
+    <string name="source_kind_iso">ISO</string>
+    <string name="choose_game_source">Oyun Kaynağını Seçin (%1$d)</string>
+    <string name="choose_another_source">Başka Bir Kaynak Seçin</string>
+
+    <!-- choosing the game folder -->
+    <string name="pick_folder">Çıkarılan bir oyun klasörünü kopyalayın (izne gerek yoktur)</string>
+    <string name="folder_title">Oyun klasörü</string>
+    <string name="folder_no_xex">Bu klasörün default.xex\'i yok. default.xex ve .cpk dosyalarının bulunduğu klasörü seçin.</string>
+    <string name="folder_found_inside">Oyunu bir seviye aşağıda buldum:\n%1$s</string>
+    <string name="folder_wrong_game">Bu default.xex, bu uygulamanın yeniden derlendiği PES 2017 (Avrupa) yürütülebilir dosyası değil. Çalışmayabilir.</string>
+    <string name="folder_use_anyway">Yine de kullan</string>
+    <string name="folder_use_here">Bu klasörü kullan</string>
+    <string name="folder_set">Oyun şu tarihten itibaren çalıştırılacaktır:\n%1$s\n\nKayıtlar ve önbellekler ana klasöründe tutulur.</string>
+    <string name="folder_unreadable_path">Android bu klasörü bir yol olarak değil, bir belge olarak verir, dolayısıyla oyun olduğu yerden çalıştırılamaz.</string>
+    <string name="folder_import_explained">%1$s oyun dosyası (default.xex, .cpk arşivleri) uygulamaya kopyalansın mı? %2$s ücretsizdir.</string>
+    <string name="access_title">Depolama erişimi gerekli</string>
+    <string name="access_explained">Oyun, dosyalarını yola göre okur ve Android, \u201cTüm dosyalara erişim\u201d\'e izin verdiğinizde bir uygulamanın bunu kendi klasörü dışında yapmasına izin verir. Bir sonraki ekranda buna izin verin, ardından geri gelin: seçtiğiniz klasör hatırlanır.\n\nVeya bunun yerine dosyaları uygulamaya kopyalayın; bu izne ihtiyaç duymaz ancak alanı iki kez kullanır.</string>
+    <string name="allow_storage">Depolama erişimine izin ver</string>
+    <string name="copy_instead">Uygulamaya kopyalayın</string>
+    <string name="storage_granted">Depolama erişimi: izin verildi</string>
+    <string name="storage_not_granted">Depolama erişimi: izin verilmiyor (uygulamanın dışındaki bir klasörden çalıştırılması gerekiyor)</string>
+    <string name="storage_explained">Android, bir uygulamanın yalnızca siz izin verdiğinizde kendi klasörü dışındaki dosyaları okumasına izin verir. Bu olmadan, disk görüntüsünü Android/data/%1$s/files dizinine koyun ve oradan seçin.</string>
+    <string name="use_this_folder">Bu klasörü kullan</string>
+
+    <!-- settings tabs and sections -->
+    <string name="tab_graphics">GRAFİK VE PERFORMANS</string>
+    <string name="tab_performance">PERFORMANS</string>
+    <string name="tab_controls">KONTROLLER VE SES</string>
+    <string name="tab_advanced">GELİŞMİŞ</string>
+    <string name="tab_files">OYUN DOSYALARI</string>
+    <string name="section_preset">Kalite ön ayarı</string>
+    <string name="section_display">Görüntülemek</string>
+    <string name="section_image_quality">Görüntü kalitesi</string>
+    <string name="section_frame_rate">Kare hızı</string>
+    <string name="section_frame_pacing">Çerçeve ilerleme hızı</string>
+    <string name="section_thermal">Isı ve pil</string>
+    <string name="section_rendering">İşleme</string>
+    <string name="section_memory">Bellek ve yükleme</string>
+    <string name="section_experiments">Deneyler (böcek avlamak için)</string>
+    <string name="experiments_hint">Siyah flaş veya siyah oynatıcılar gibi resim hatası olan telefonlar için. Birer birer değiştirin, oyunu yeniden başlatın, bir maç yapın ve gördüklerinizle onu yakalayın (YAKALAYIN). Yardımcı olmazsa geri koyun. Bir sonraki başlangıçta etkili olur.</string>
+    <string name="arena_hint">MB cinsinden çerçeve arena boyutu. Çok fazla belleğe sahip telefonlar varsayılan olarak büyük olanı kullanır; daha küçük olanı, doğru görünen telefonların kullandığı şeydir.</string>
+    <string name="arena_auto">Otomatik</string>
+    <string name="exp_legacy">Klasik oluşturma yolu</string>
+    <string name="exp_legacy_hint">Eski telefonlarda olduğu gibi dinamik işleme yerine işleme geçişleri ve pişmiş durumla çizim yapar.</string>
+    <string name="exp_no_table">Renk tablosu geçişini atlayın</string>
+    <string name="exp_no_table_hint">Oyunun ekran renk tablosu olmadan çerçeveyi gösterir.</string>
+    <string name="exp_bc_hw">Adreno\'da donanım dokusu kod çözme</string>
+    <string name="exp_bc_hw_hint">GPU\'nun, CPU yerine BC dokularının kodunu çözmesine izin verir. Eski bir titreme nedeniyle Qualcomm\'da varsayılan olarak kapalıdır.</string>
+    <string name="exp_dynamic_depth">Adreno\'da çizim başına derinlik durumu</string>
+    <string name="exp_dynamic_depth_hint">Derinliği, şablonu ve ayıklamayı ardışık düzenlere dönüştürmek yerine çizim başına ayarlar (Qualcomm varsayılan olarak pişirilir).</string>
+    <string name="section_testing">Test</string>
+    <string name="section_developer">Geliştirici</string>
+    <string name="developer_tools">Geliştirici araçları</string>
+    <string name="developer_tools_hint">Bir maçta yalnızca hata ayıklama araçlarını gösterir: YAKALAMA düğmesi, Menü\'nün yanındaki KAYIT MAKRO düğmesi, duraklatma menüsündeki makro oynatma, HUD\'ın ayrıntı kartı ve konsolu ve aşağıdaki test seçenekleri. Oynamak için bırakın.</string>
+    <string name="section_hud">Performans HUD\'ı</string>
+    <string name="hud_off">Kapalı</string>
+    <string name="hud_minimal">Asgari</string>
+    <string name="hud_normal">Normal</string>
+    <string name="hud_complete">Tamamlamak</string>
+    <string name="hud_level_hint">Bir maçın sol üst köşesindeki okuma. Minimum: saniyede kare. Normal: kare süresini ve sıcaklığı ekler. Tamamlandı: İkinci satıra CPU, bellek ve dokular ekler. Ayrıca bir maçta: duraklatın ve \u201cPerformans HUD\u201d\'i seçin.</string>
+    <string name="hud_menu">Performans HUD\'ı</string>
+    <string name="button_style">Düğme etiketleri</string>
+    <string name="button_style_playstation">PlayStation (\u2715 \u25CB \u25A1 \u25B3)</string>
+    <string name="button_style_xbox">Xbox (A B X Y)</string>
+    <string name="arrange_controls">Ekrandaki kontrolleri düzenleyin</string>
+    <string name="arrange_controls_hint">Bir kontrolü taşımak için sürükleyin, sıkıştırın veya yeniden boyutlandırmak için boyut kaydırıcısını kullanın ve kullanmadıklarınızı gizleyin. Bir kontrol kenara başka bir basamakta düştü. Ayrıca bir maçta: duraklatın ve \u201cKontrolleri düzenle\u201d\'yi seçin.</string>
+    <string name="arrange_hint">Almak için bir kontrole dokunun</string>
+    <string name="advanced_warning">Tamir ve sorun giderme için. Varsayılanlar çoğu telefona uygundur; Grafikler ve Performans sekmeleri olağan değişiklikleri kapsar.</string>
+    <string name="settings_help_strip">Her değişiklik yapıldığı anda korunur ve bir sonraki maç başladığında geçerli olur. Menüye dönmek için Geri tuşuna basın.</string>
+    <string name="preset_label">Ön ayar: %1$s</string>
+    <string name="preset_low">Düşük</string>
+    <string name="preset_medium">Orta</string>
+    <string name="preset_high">Yüksek</string>
+    <string name="preset_custom">Gelenek</string>
+    <string name="preset_detected">Bu telefon %1$s (%2$s; %3$s, %4$d hızlı çekirdek, %5$d MHz, %6$.1f GB) gibi görünüyor. Oluşturma kalitesini, ısı ve GPU yükü kurallarını, çoklu örneklemeyi, FSR\'yi, kare hızı sınırını ve düşük bellek modunu önceden ayarlanmış ayarlar; daha sonra bunlardan herhangi birini değiştirdiğinizde ön ayarda Özel görüntülenir.</string>
+    <string name="preset_gpu_unknown">GPU bilinmiyor</string>
+    <string name="section_sound">Ses</string>
+    <string name="section_controls">Kontroller</string>
+    <string name="section_files">Oyun dosyaları</string>
+    <string name="resolution">Ekran çözünürlüğü: %1$d%%</string>
+    <string name="resolution_hint">Ekranda pay olarak kaç piksel çizilir. Ekran sonucu büyütür. PES sabit bir 1280\u00d7720 değerinde çekim yapıyor, bu nedenle bu çoğunlukla pil için keskinliği değiştiriyor.</string>
+    <string name="render_scale">Dahili oluşturma ölçeği: %1$s</string>
+    <string name="render_scale_applied">Dahili oluşturma ölçeği: %1$s (bu çalıştırma %2$s çizer)</string>
+    <string name="render_scale_confirmed">Dahili işleme ölçeği: %1$s \u2014 Uygulandı</string>
+    <string name="render_scale_unavailable">Dahili oluşturma ölçeği: %1$s istendi \u2014 Uygulanan ölçek kullanılamıyor</string>
+    <string name="render_scale_hint">Maçı konsolun yarısına (1280\u00d7720) çeyrek adımlarla (PES17_SCALE) üç katına kadar çizer. %100\'ün altında sahne daha küçük çizilir ve ekrana uzatılır; %100\'ün üzerinde süper örneklenir ve küçültülür. Her ikisinin de GPU\'ya ihtiyacı var veya onu kaydedin; Telefonun daha açık bir resme ihtiyacı olmadığı veya daha keskin bir resim için yer olmadığı sürece %100\'de bırakın.</string>
+    <string name="msaa">Pürüzsüz kenarlar (çoklu örnekleme)</string>
+    <string name="msaa_hint">İnce aralıklı çizgilerin tirelere bölünmesini önler. Çoğu telefonda ucuz; maç kesintiye uğrarsa kapatın.</string>
+    <string name="prefer_60">Ekranı 60 Hz\'e kilitle</string>
+    <string name="prefer_60_hint">Konsolun çerçevesi 60 Hz\'lik bir çerçevedir. Kilitleme, düzensiz tempoyu önler ve 90/120 Hz ekranlarda pil tasarrufu sağlar.</string>
+    <string name="scene_scale">Oluşturma kalitesini eşleştirin: %1$d%%</string>
+    <string name="ball_scale">Top boyutu: %1$d%%</string>
+    <string name="ball_scale_hint">Maç topunu çok daha büyük çizer, böylece küçük ekranda takip edilmesi daha kolay olur (PES17_BALL_SCALE). %100 orijinal boyuttur.</string>
+    <string name="scene_scale_hint">3D sahnenin çerçeveye uzatılmadan önce ne kadar büyük çizildiği (PES17_SCENE_SCALE). %75 varsayılandır: çoğu oyuncunun ayırt edemeyeceği bir resim için yaklaşık %44 daha az piksel. Güçlü bir telefonda %100\'e gidin.</string>
+    <string name="heat_scale">Sıcakken daha düşük kalite</string>
+    <string name="heat_scale_hint">Yukarıdaki eşleşme oluşturma kalitesi, resmin en fazla çizildiği nokta haline gelir. Android, telefonun ısındığını (orta, şiddetli, kritik) bildirdiğinde, GPU kısılmadan önce resim %50\'ye düşürülür ve soğudukça tekrar yükseltilir (PES17_HEAT_SCALE). Adımlar birkaç saniye tutulur; bir an için sahnenin yeniden çizildiği görülüyor.</string>
+    <string name="quality_needs_1x">Yalnızca 1x dahili ölçekte ve altında: 1x\'in üzerinde çarpan, sahnenin çizilen boyutunu belirler, dolayısıyla bu devre dışı bırakılır.</string>
+    <string name="qg_only_1x">Yalnızca 1x\'te</string>
+    <string name="load_scale">GPU geride kaldığında daha düşük kalite</string>
+    <string name="load_scale_hint">Oluşturma geçişleri çerçeve için çok uzun sürdüğünde resmin adımlarını aşağıya çeker ve yer olduğunda yedeklemeyi artırır (PES17_LOAD_SCALE). Yalnızca GPU geçiş süresini görüyor; Snapdragon 865\'te yavaş bir eşleşmeyi yavaşlatan şey bu değildi, bu nedenle orada nadiren etki ediyor. Deneysel.</string>
+    <string name="perf_hint">Sistem performansı ipucu</string>
+    <string name="perf_hint_hint">Android\'e her karenin ne kadar sürdüğünü söyler, böylece CPU ve GPU saatini yükseltebilir veya düşürebilir (PES17_HINT). Android 13\'teki Snapdragon 865 gibi bunu reddeden bir telefonda hiçbir şey yapmaz; telefon ısınırsa onu kapatın.</string>
+    <string name="crowd">Stadyum kalabalığı</string>
+    <string name="crowd_hint">Kapalı, tribünleri boş bırakır ve kalabalığın çizdiği oluşturucuyu ve GPU\'yu korur, bu da telefonun maçta biraz daha serin kalmasını sağlar. Oyun hala onu canlandırıyor. Oyunun bir sonraki başlangıcında etkili olur.</string>
+    <string name="fsr">Daha keskin yükseltme (FSR)</string>
+    <string name="black_guard">Siyah çerçeve koruması (deneysel)</string>
+    <string name="black_guard_hint">Resmin her üç karede bir siyah renkte yanıp söndüğü telefonlar için: tek başına siyah bir çerçevenin yerini bir önceki çerçeve alır. Her kareyi geri okur, bu nedenle hıza mal olur. Oyunun bir sonraki başlangıcında etkili olur.</string>
+    <string name="fsr_hint">Düz bir uzatma yerine AMD FSR yükseltme ve keskinleştirme geçişini kullanır. Sıcak bir telefonda birkaç kareye mal olur.</string>
+    <string name="frame_gen">Çerçeve oluşturma (30 ila 60)</string>
+    <string name="frame_gen_hint">Oyun saniyede 30 kare çekiyor ve her ikisinin arasında oluşturulan bir kare boşlukları dolduruyor, böylece 60 Hz ekran işin ve ısınmanın yaklaşık yarısı kadar pürüzsüz kalıyor. Hızlı hareket yumuşak görünebilir. Açıkken 30 fps sınırını ayarlar.</string>
+    <string name="fsr_sharp">Keskinlik: %1$.1f</string>
+    <string name="widescreen">Geniş ekran (ekranı doldur)</string>
+    <string name="widescreen_hint">Oyunun kamerasını telefonun şekline göre genişletir ve yanlarda siyah çubuklar göstermek yerine tüm ekranı doldurur (PES17_ASPECT). Menüler ve puan çubuğu yanlara doğru uzatılmıştır. Bir sonraki başlangıçta yürürlüğe girer.</string>
+    <string name="stretch_to_screen">Ekrana Uzat</string>
+    <string name="stretch_to_screen_hint">Şekli 16:9 olmayan tablet ve telefonlarda bitmiş resmi genişleterek tüm ekranı doldurur. Oyun 16:9 görüntüsünü, kameralarını ve oynanışını koruyor; yalnızca son karenin gösterilme şekli değişir ve dokunmatik kontroller tam olarak oldukları yerde kalır. Kapalı, resmin şeklini koruyan siyah çubukları korur.</string>
+    <string name="fps_limit">Kare hızı sınırı: %1$d FPS</string>
+    <string name="fps_limit_off">Kare hızı sınırı: kapalı (60 FPS)</string>
+    <string name="match_refresh">Ekranı çerçeve sınırıyla eşleştirin</string>
+    <string name="match_refresh_hint">Ekrana maçın ilerleme hızını sorar: 30 Hz modunda 30 fps sınırı, kare başına bir ekran işaretidir, bu nedenle telefon her kareyi iki kez göstermeyi bırakır ve resim biraz daha erken ulaşır. Böyle bir modu olmayan telefonlar açık oldukları modu korur. 60 Hz gerektiren çerçeve oluşturma açıkken göz ardı edilir.</string>
+    <string name="frame_pacing_mode">Çerçeve ilerleme hızı modu</string>
+    <string name="pacing_auto">Otomatik</string>
+    <string name="pacing_smooth">Pürüzsüz (her sınır)</string>
+    <string name="pacing_compatibility">Uyumluluk (orijinal)</string>
+    <string name="frame_pacing_hint">Otomatik olarak bu telefonun desteklediği en iyiyi seçer. 60 - 30, 35, 40, 45, 50 veya 55\'in altındaki herhangi bir kare hızı sınırında, her kare, ekranın ölçülen yenileme sınırına göre tam bir kare saatinden programlanır: sürücünün önerdiği yerde görüntüleme zamanlaması (VK_GOOGLE_display_timing), aksi takdirde sunulan karelerden ölçülen görüntüleme aşamasına kilitlenen bir hız ayarı. Paneli eşit şekilde bölmeyen sınırlar, sürüklenmek yerine bitişik yenileme boşluklarını değiştirir. Uyumluluk orijinal sunumu geri yükler. Bir sonraki maç başladığında geçerlidir; kare hızı değişikliği hiçbir zaman kalite ön ayarını veya ayarlarını değiştirmez.</string>
+    <string name="frame_pacing_refresh">Yenileme tercihini görüntüle</string>
+    <string name="pacing_refresh_system">Sistem varsayılanı</string>
+    <string name="pacing_refresh_prefer60">30 FPS oyun için 60 Hz\'i tercih edin</string>
+    <string name="frame_pacing_refresh_hint">Yalnızca 30 FPS\'lik bir maçı etkiler. Sistem varsayılanı yukarıdaki seçenekleri korur: ekranı çerçeve sınırıyla eşleştirme veya 60 Hz kilit. 60 Hz\'yi Tercih et, 60 Hz\'lik bir ekranın her saniye yenilenmesinde 30 FPS\'yi korur; bu, görüntü zamanlama ilerleme hızının programladığı şeydir. 60 Hz gerektiren çerçeve oluşturma açıkken devre dışı bırakılır.</string>
+    <string name="aniso">Doku keskinleştirme (anizotropik): %1$dx</string>
+    <string name="aniso_label_short">Doku keskinleştirme (anizotropik)</string>
+    <string name="aniso_value">%1$dx</string>
+    <string name="aniso_hint">Oyunun dokularının, sahanın ufka kadar uzandığı bir bakış açısında ne kadar filtreleme kullanabileceği (PES17_MAX_ANISO). Android zaten bunu 4x ile sınırlıyor; Geniş kamera çekimlerinde kare kaybeden bir telefonda 2x veya 1x daha ucuzdur, boş alanı olan bir telefonda 8x veya 16x daha keskindir.</string>
+    <string name="fps_limit_hint">Eşleşmeyi 60 Hz\'lik temponun dışına çıkarır ve saniyede bu kadar kare (PES17_FPS_LIMIT) ile sınırlandırır. Alt kısım daha serin ve daha uzun ömürlüdür. Her değer ekrana göre ayarlanır: 30, 40 ve 50, ortak yenileme hızlarını tam olarak böler ve 35, 45 ve 55, sapma yerine bitişik bitişik yenileme boşluklarını değiştirir.</string>
+    <string name="low_memory">Düşük bellek modu</string>
+    <string name="low_memory_hint">Büyük köşe gölge arabelleğini (PES17_NO_SHADOW) atlar. 6 GB veya daha küçük telefonlarda veya eşleşme arka planda kesildiğinde kullanın.</string>
+    <string name="texture_budget_auto">Doku hafızası: bu telefon için seçildi</string>
+    <string name="texture_budget">Doku belleği: %1$d MB</string>
+    <string name="texture_hint">Son zamanlarda çizilmemiş olanı bırakmadan önce doku önbelleğinin ne kadar tutabileceği. Çalışma zamanı kendi başına bırakıldığında bu telefonun belleğinden bir rakam seçer.</string>
+    <string name="prewarm_all">Tüm gölgelendiricileri önyükleme sırasında derleyin</string>
+    <string name="prewarm_all_hint">Kaydedilen her ardışık düzeni, oynatma sırasında değil, başlık ekranından önce derler. Soğuk önbellekte önyükleme birkaç dakika sürer, ancak başlama vuruşu sonrasında gölgelendirici takılmaları yaşanmaz.</string>
+    <string name="show_stats">FPS sayacını göster</string>
+    <string name="hide_stats">Saniyedeki kareleri gizle</string>
+    <string name="audio_on">Ses</string>
+    <string name="touch_controls">Ekran kontrolleri</string>
+    <string name="use_gamepad">Fiziksel bir denetleyici kullanın</string>
+    <string name="gamepad_p2">Fiziksel denetleyici oyuncu 2\'dir (test)</string>
+    <string name="gamepad_p2_hint">Dokunmatik kontroller 1. oyuncu olarak kalır; ilk fiziksel kontrolör 2. oyuncuyu yönetir. Bir maç başlatıldığında etkili olur.</string>
+    <string name="gamepad_hint">Denetleyicileri tamamen yok saymak için kapatın. Bazı telefonlar, oyuncunun kendi başına koşmasını sağlayan, ortalanmamış bir çubuğu olan bir oyun kumandası aksesuarı olduğunu bildiriyor.</string>
+    <string name="vibration">Dokunsal (tüm geri bildirimler)</string>
+    <string name="dpad_auto_hide">D-Pad\'i otomatik gizle</string>
+    <string name="dpad_auto_hide_hint">Maç sırasında d-pad dört saniye sonra herhangi bir dokunuş olmadan kaybolur ve bulunduğu yere dokunduğunuz anda geri gelir. Başlığın menülerinde her zaman görünür durumda kalır. Ekranda kalıcı olarak kalması için bunu kapatın.</string>
+    <string name="control_fx">Dokunma efektleri</string>
+    <string name="control_fx_hint">Yumuşak parlaklık ve ped üzerinde kısa bir basma animasyonu. Altlık ağır geliyorsa veya telefon ısınıyorsa kapatın.</string>
+    <string name="flick_skill_stick">Beceri çubuğunu hafifçe vurun</string>
+    <string name="flick_skill_stick_hint">Çubuğun üzerindeki konumu yerine başparmağınızın hareketiyle yanıltmaları okuyun. Aralarında bir an olmayan sekiz yön, yani \"sol, sonra sağ\" bir daire yerine iki harekettir. Başparmağı tam olarak takip eden eski çubuk için kapatın.</string>
+    <string name="stick_mode">Hareket çubuğu</string>
+    <string name="stick_mode_move">Taşınmak</string>
+    <string name="stick_mode_fixed">Sabit</string>
+    <string name="stick_mode_hint">Move, eFootball\'un yaptığı gibi çubuğu baş parmağınızın ekranın solunda dokunduğu yere koyar ve onu takip eder; Sabit, düzenin koyduğu yerde kalmasını sağlar. Her iki durumda da gördüğünüz düğme atıştır.</string>
+    <string name="defending_pad">Savunma pedi</string>
+    <string name="defending_pad_hint">Saldırgan kontroller yerine savunmaya yönelik düzenlenmiş kontrolleri ortaya çıkarın. Başlık, topun kimde olduğunu bildirmiyor, dolayısıyla bu sizin kendi anahtarınızdır.</string>
+    <string name="switch_to_defending_pad">Savunma yastığını ortaya çıkarın</string>
+    <string name="switch_to_attacking_pad">Hücum pedini ortaya çıkarın</string>
+    <string name="skill_side_attack_left">Beceri geri dönüşüyle ​​​​karşı karşıya: sol</string>
+    <string name="skill_side_attack_right">Beceriyle karşı karşıya kalan geri dönüş: sağ</string>
+    <string name="skill_debug_hud_off">Beceri hata ayıklama HUD\'unu göster</string>
+    <string name="skill_debug_hud_on">Beceri hata ayıklama HUD\'unu gizle</string>
+    <string name="arrangement">Ayarlama</string>
+    <string name="arrangement_always">Her iki ped</string>
+    <string name="arrangement_menus">Yalnızca menüler</string>
+    <string name="arrangement_match">Her iki maç pedi</string>
+    <string name="arrangement_attack">Sadece hücum pedi</string>
+    <string name="arrangement_defend">Yalnızca savunma pedi</string>
+    <string name="edit_controls_where">Maç sırasında ekrandaki yüzey düzenlenir: duraklatın ve \u201cKontrolleri düzenle\u201d\'yi seçin.</string>
+    <string name="dump_guest_memory">Konuk hafızasını boşalt</string>
+    <string name="dump_guest_done">Konuk belleği: tüm bankanın (480 MB) %1$s\'ye yazılması</string>
+    <string name="dump_guest_failed">Konuk belleği: istek %1$s\'ye yazılamadı</string>
+    <string name="dump_guest_absent">Konuk belleği: çalışma zamanı yüklü değil, dolayısıyla dökülecek hiçbir şey yok</string>
+
+    <!-- The pause menu's state-capture tool: arms the engine's write watch over
+         one range of the game's memory, resumes the match, and on stop ranks the
+         addresses and functions it caught and writes a report. English only on
+         purpose: it is a debug tool, and a missing translation falls back here. -->
+    <string name="capture_menu" translatable="false">Find game state</string>
+    <string name="capture_title" translatable="false">Find game state</string>
+    <string name="capture_help" translatable="false">Watches one range of the game\u2019s memory for writes, then ranks what wrote where and reads the values around it. Run it twice with the player facing opposite ways: the float that moves by half a turn is the body heading.</string>
+    <string name="capture_armed_help" translatable="false">The watch is armed and the match is running under it. Turn the player, then pause and stop.</string>
+    <string name="capture_preset_heading" translatable="false">Heading candidates \u00b7 256 KB</string>
+    <string name="capture_preset_player" translatable="false">Player area \u00b7 4 MB</string>
+    <string name="capture_preset_heap" translatable="false">Heap start \u00b7 1 MB</string>
+    <string name="capture_preset_custom" translatable="false">Custom range</string>
+    <string name="capture_start" translatable="false">Start watching</string>
+    <string name="capture_stop" translatable="false">Stop and analyse</string>
+    <string name="capture_watching" translatable="false">Watching %1$s</string>
+    <string name="capture_writes" translatable="false">%1$d writes</string>
+    <string name="capture_seconds" translatable="false">%1$d s</string>
+    <string name="capture_busy" translatable="false">Working\u2026</string>
+    <string name="capture_preparing" translatable="false">Arming the watch\u2026</string>
+    <string name="capture_analysing" translatable="false">Reading the capture\u2026</string>
+    <string name="capture_custom" translatable="false">Custom range\u2026</string>
+    <string name="capture_custom_title" translatable="false">Custom range</string>
+    <string name="capture_custom_help" translatable="false">A start address in the game\u2019s memory (0x80000000 to 0xA0000000) and how many kilobytes to watch.</string>
+    <string name="capture_custom_address" translatable="false">Start address (hex)</string>
+    <string name="capture_custom_size" translatable="false">Size in KB</string>
+    <string name="capture_custom_invalid" translatable="false">That range cannot be watched: check the address and the size.</string>
+    <string name="capture_show_last" translatable="false">Show last results</string>
+    <string name="capture_show_all" translatable="false">Show the whole report</string>
+    <string name="capture_results_title" translatable="false">Capture results</string>
+    <string name="capture_report_title" translatable="false">Report</string>
+    <string name="capture_results_empty" translatable="false">No capture yet: arm one and stop it first.</string>
+    <string name="capture_armed_toast" translatable="false">Watching %1$s \u2014 play, then pause and stop</string>
+    <string name="capture_stopped_toast" translatable="false">%1$d writes ranked \u2014 saved to %2$s</string>
+    <string name="capture_report_failed" translatable="false">The report could not be written: %1$s</string>
+    <string name="capture_report_saved" translatable="false">Saved to %1$s</string>
+    <string name="capture_auto" translatable="false">Start automatic capture</string>
+    <string name="capture_auto_detail" translatable="false">Starts on %1$s \u2014 the range widens by itself if nothing is written</string>
+    <string name="capture_armed_toast_auto" translatable="false">Watching %1$s (auto) \u2014 play, then pause and stop</string>
+    <string name="capture_mode" translatable="false">Looking for: %1$s</string>
+    <string name="capture_mode_orientation" translatable="false">player facing</string>
+    <string name="capture_mode_possession" translatable="false">possession</string>
+    <string name="capture_mode_detail" translatable="false">Tap to switch between facing and possession</string>
+    <string name="capture_help_orientation" translatable="false">One tap starts the watch and closes this menu so the match runs. Play, turn the player, then pause and tap Stop and analyse: TOP PICKS names the heading candidate. If nothing is written, the range widens by itself.</string>
+    <string name="capture_help_possession" translatable="false">One tap starts the watch and closes this menu so the match runs. Play while your player has the ball, pause and stop, then capture again while the opponent has it: TOP PICKS names the values that changed between the two.</string>
+    <string name="capture_second" translatable="false">Capture the opposite case now</string>
+    <string name="capture_second_orientation" translatable="false">Turn the player around, then start</string>
+    <string name="capture_second_possession" translatable="false">Give the ball to the other team, then start</string>
+    <string name="capture_second_generic" translatable="false">Do something different, then start again</string>
+    <string name="capture_profile" translatable="false">Profile: %1$s</string>
+    <string name="capture_profiles_title" translatable="false">Investigation profiles</string>
+    <string name="capture_profiles_help" translatable="false">Each profile is a saved investigation: the memory to watch and which kind of change to rank first. Pick one, or make your own; a saved profile is reused without rebuilding the app.</string>
+    <string name="capture_profile_new" translatable="false">New investigation profile\u2026</string>
+    <string name="capture_profile_delete" translatable="false">Delete this profile</string>
+    <string name="capture_profile_deleted" translatable="false">Profile deleted</string>
+    <string name="capture_profile_saved" translatable="false">Saved profile %1$s</string>
+    <string name="capture_new_title" translatable="false">New investigation profile</string>
+    <string name="capture_new_help" translatable="false">Name the value you are after, pick how it should behave, and give the addresses to watch. The capture widens through them by itself, and the report ranks what changed.</string>
+    <string name="capture_new_name" translatable="false">Name</string>
+    <string name="capture_new_name_hint" translatable="false">stamina, camera, ball owner\u2026</string>
+    <string name="capture_new_ranges" translatable="false">Ranges (address:KB, separated by ;)</string>
+    <string name="capture_new_invalid" translatable="false">That profile cannot be saved: check the name and the ranges.</string>
+    <string name="capture_save_profile" translatable="false">Save profile</string>
+    <string name="capture_mode_generic" translatable="false">any change</string>
+    <string name="capture_help_generic" translatable="false">One tap starts the watch on your profile and closes this menu. Play, do the thing you want to observe, then pause and tap Stop and analyse: TOP PICKS names the values that changed. Run it twice with different actions and compare.</string>
+    <string name="capture_action" translatable="false">What you did: %1$s</string>
+    <string name="capture_action_none" translatable="false">not described</string>
+    <string name="capture_action_title" translatable="false">What did you do?</string>
+    <string name="capture_action_help" translatable="false">Optional: say what happened while the watch ran (turned around, opponent got the ball). It is written into the report and the history so the next capture can be compared with it.</string>
+    <string name="capture_action_label" translatable="false">What you did</string>
+    <string name="capture_action_hint" translatable="false">turned around\u2026</string>
+    <string name="capture_action_save" translatable="false">Save</string>
+    <string name="forget_install">Oyun klasörünü unut</string>
+    <string name="forget_explained">Dosyalar telefonda kalır; uygulama bunları kullanmayı bırakır ve yeni bir klasör seçilebilir. Dosyalar hâlâ uygulamanın aradığı yerdeyse bunları kendi başına tekrar bulacaktır.</string>
+    <string name="paths_line">Oyun klasörü:\n%1$s</string>
+    <string name="paths_none">Henüz oyun klasörü seçilmedi.</string>
+    <string name="backup_game_files">Oyun Dosyalarını Yedekleyin…</string>
+    <string name="restore_game_files">Oyun Dosyalarını Geri Yükle…</string>
+    <string name="game_backup_folder_none">Yedekleme klasörü: henüz seçilmedi. İlk yedeklemeyi yaparken birini seçin.</string>
+    <string name="game_backup_folder">Yedekleme klasörü: %1$s</string>
+    <string name="game_backup_choose_folder">Yedekleme klasörünü seçin…</string>
+    <string name="game_backup_no_game">Yedeklenecek veya geri yüklenecek yüklü oyun klasörü yok.</string>
+    <string name="game_backup_running">Dosyalarını yedeklemeden veya geri yüklemeden önce oyunu kapatın.</string>
+    <string name="game_backup_no_access">Uygulama oyun klasörünü okuyamıyor. Yukarıda depolama erişimine izin verin ve tekrar deneyin.</string>
+    <string name="game_backup_no_folder">yedekleme klasörü açılamıyor</string>
+    <string name="game_backup_checking">Oyun dosyaları kontrol ediliyor…</string>
+    <string name="game_backup_confirm_title">%1$d oyun dosyası yedeklensin mi?</string>
+    <string name="game_backup_confirm_body">%1$s, %2$s yedekleme klasörüne kopyalanacak. En son bir kontrol dosyası yazılır, bu nedenle kesintiye uğramış bir yedekleme geri yüklenemez. Telefondaki oyun dosyaları sadece okunur.</string>
+    <string name="game_backup_start">YEDEKLEME</string>
+    <string name="game_backup_progress">%1$d / %2$d dosya</string>
+    <string name="game_backup_done">%1$d dosya (%2$s) yedeklendi.</string>
+    <string name="game_backup_failed">Yedekleme başarısız oldu: %1$s</string>
+    <string name="game_backup_missing">Bu klasörde tam yedekleme yok. Önce bir yedekleme yapın.</string>
+    <string name="game_restore_confirm_title">%1$d oyun dosyası geri yüklensin mi?</string>
+    <string name="game_restore_confirm_body">Bu, oyun dosyalarının yerini alır:\n%1$s\n%2$s yapılan yedeklemeyle. Her dosya, herhangi bir şey yazılmadan önce yedeğe göre kontrol edilir ve yedeğin içermediği bir dosya olduğu gibi bırakılır.</string>
+    <string name="game_restore_done">%1$d dosya (%2$s) geri yüklendi.</string>
+    <string name="game_restore_failed">Geri yükleme başarısız oldu: %1$s</string>
+
+    <!-- controller macros -->
+    <string name="macro_record">Denetleyici makrosunu kaydet</string>
+    <string name="macro_stop_record">Kaydı durdur</string>
+    <string name="macro_play">Makroyu oynat</string>
+    <string name="macro_stop_play">Makroyu durdur</string>
+    <string name="macro_recording">Kumandanın kaydedilmesi\u2026 bitirmek için KAYIT DURDUR\'a basın.</string>
+    <string name="macro_saved">%1$d etkinlik \u201c%2$s\u201d olarak kaydedildi.</string>
+    <string name="macro_nothing">Hiçbir şey kaydedilmedi: önce kumandada bir şeye basın.</string>
+    <string name="macro_none">Henüz makro kaydedilmedi.</string>
+    <string name="macro_done">Makro: %1$s</string>
+
+    <string name="macro_name_title">Bu makroyu adlandırın</string>
+    <string name="macro_name_hint">Makro adı</string>
+    <string name="macro_existing">Zaten kaydedildi: %1$s</string>
+    <string name="macro_save">Kaydetmek</string>
+
+    <!-- capture button -->
+    <string name="capture_started">Yakalama başladı: oynatın ve sorun oluştuğunda STOP\'a basın.</string>
+    <string name="capture_stop_title">Yakalamayı kaydet</string>
+    <string name="capture_name_hint">Ad (örneğin, titreme-başlama)</string>
+    <string name="capture_note_hint">Ne yanlış gitti?</string>
+    <string name="capture_save">Kaydetmek</string>
+    <string name="capture_discard">At</string>
+    <string name="capture_saving">Kaydediliyor\u2026</string>
+    <string name="captures_title">Yakalamalar</string>
+    <string name="captures_open">Yakalamaları yönet</string>
+    <string name="captures_hint">Paylaşmak, İndirilenler klasörünüze kaydetmek veya silmek için bir yakalamaya dokunun. Uzun basıldığında siler. Her biri günlüklerin, ayarların, motor ve ekran raporlarının ve ekran çerçevelerinin bulunduğu bir klasördür.</string>
+    <string name="captures_none">Henüz yakalama yok. Ayarlar &gt; Gelişmiş &gt; Geliştirici araçları\'nı açın ve ardından bir maçta YAKALA\'ya basın.</string>
+    <string name="captures_summary">%1$d yakalama, %2$s</string>
+    <string name="captures_row">%1$s, %2$d dosya</string>
+    <string name="captures_save_folder">İndirilenler\'e kaydet</string>
+    <string name="captures_saved_to">%1$s\'a kaydedildi</string>
+    <string name="captures_save_failed">Zip oluşturulamadı veya kaydedilemedi.</string>
+    <string name="captures_delete">Silmek</string>
+    <string name="captures_delete_one">Bu yakalama telefondan silinsin mi?</string>
+    <string name="captures_clear_all">Tüm yakalamaları sil</string>
+    <string name="captures_clear_all_body">Telefondaki her kayıt silinecek. Başka bir yerde paylaştıklarınıza veya kaydettiklerinize dokunulmaz.</string>
+    <string name="capture_saved_title">Yakalama kaydedildi</string>
+    <string name="capture_saved_body">Yakalama/%1$s olarak kaydedildi. Klasördeki her şeyi (günlük, ayarlar, motor ve ekran raporu, ekran çerçeveleri) tek bir zip olarak göndermek için paylaşın.</string>
+    <string name="capture_share">Paylaşmak</string>
+    <string name="capture_saved">Kaydedildi: yakalamalar/%1$s. Claude\'a adını söyle.</string>
+    <string name="capture_failed">Yakalama başarısız oldu: %1$s</string>
+
+    <!-- Swipe control bindings -->
+    <string name="swipe_bindings">Yönleri hızlıca kaydırın</string>
+    <string name="stance_toast_attack">Hücum pedi</string>
+    <string name="stance_toast_defend">Savunma pedi</string>
+    <string name="skill_wheel">Beceri çarkı</string>
+    <string name="skill_details">Beceri ayrıntıları</string>
+    <string name="skill_wheel_sector">%1$s: %2$s</string>
+    <string name="skill_wheel_sector_title">Bu yöne yönelik beceri</string>
+    <string name="skill_sector_up_right">Dik</string>
+    <string name="skill_sector_up_left">Sol üst</string>
+    <string name="skill_sector_down_left">Sol alt</string>
+    <string name="skill_sector_down_right">Büsbütün</string>
+    <string name="swipe_direction">Bu hızlıca kaydırmanın göndermesi gereken şey nedir?</string>
+    <string name="swipe_group_none">Hiç bir şey</string>
+    <string name="swipe_group_buttons">Düğmeler</string>
+    <string name="swipe_group_doubles">Çift dokunuş</string>
+    <string name="swipe_group_modifiers">Değiştirici + düğmesi</string>
+    <string name="swipe_group_holds">Tetik tutma (başparmak aşağıdayken basılı tutulur)</string>
+    <string name="swipe_group_sticks">Çubuk hareketleri</string>
+    <string name="swipe_group_modifier_sticks">Değiştirici + çubuk</string>
+    <string name="swipe_up">Yukarı</string>
+    <string name="swipe_center">Ortaya dokunun</string>
+    <string name="swipe_down">Aşağı</string>
+    <string name="swipe_left">Sol</string>
+    <string name="swipe_right">Sağ</string>
+    <string name="button_none">Hiç bir şey</string>
+
+    <!-- Pad editor: the deeper actions, and the corridor warning. -->
+    <string name="edit_more">Daha fazla…</string>
+    <string name="clearance_clear">Parçaları temizle</string>
+    <string name="clearance_blocked">%1$s, %2$s tarafından engellendi</string>
+    <string name="nothing_to_undo">Geri alınacak bir şey yok</string>
+    <string name="nothing_to_redo">Yeniden yapılacak bir şey yok</string>
+    <string name="edit_bind">Bağlamayı değiştir…</string>
+    <string name="edit_rename">Yeniden isimlendirmek…</string>
+    <string name="edit_label">Ped adı</string>
+    <string name="edit_caption">Top üstü yazısı</string>
+    <string name="edit_defend_split">Savunma alanında farklı</string>
+    <string name="edit_defend_merge">Saldırı pozisyonunu tekrar kullanın</string>
+    <string name="edit_add">Bir kontrol ekleyin…</string>
+    <string name="edit_add_toggle">Özel geçiş düğmesi (TG)</string>
+    <string name="edit_add_swipe">Özel kaydırma düğmesi (C)</string>
+    <string name="edit_add_toggle_limit">Daha fazla özel geçiş düğmesi ekleyemezsiniz. Maksimum sınır: 6.</string>
+    <string name="edit_add_swipe_limit">Daha fazla özel kaydırma düğmesi ekleyemezsiniz. Maksimum sınır: 10.</string>
+    <string name="edit_add_none">Her kontrol zaten pad üzerindedir</string>
+    <string name="edit_remove">Bu kontrolü kaldır</string>
+    <string name="edit_remove_required">Hareket çubuğu gereklidir</string>
+    <string name="edit_remove_confirm">%1$s pad\'den çıkarılsın mı? Varsayılanları geri yükle, onu geri getirir.</string>
+    <string name="edit_undo">Geri al</string>
+    <string name="edit_redo">Yinele</string>
+    <string name="edit_profiles">Profiller…</string>
+    <string name="profile_modern">Modern ped (varsayılan)</string>
+    <string name="profile_classic">Klasik aralık</string>
+    <string name="profile_save_as">Geçerli düzeni farklı kaydet…</string>
+    <string name="profile_name">Düzen adı</string>
+    <string name="profile_saved">Profil kaydedildi</string>
+    <string name="profile_failed">Bu profil kaydedilemedi</string>
+    <string name="profile_load">Yük</string>
+    <string name="profile_delete">Silmek</string>
+    <string name="profile_slot">%1$s \u00b7 %2$s</string>
+    <string name="profile_rename">Yeniden isimlendirmek</string>
+    <string name="profile_duplicate">Kopyalamak</string>
+    <string name="profile_overwrite">Üzerine yaz</string>
+    <string name="profile_overwrite_confirm">%1$s adlı kayıtlı bir düzen zaten mevcut. Değiştirilsin mi?</string>
+    <string name="layout_save">Düzeni Kaydet</string>
+    <string name="slot_taken_confirm">Yuva zaten alınmış. Üzerine yazmak istiyor musunuz?</string>
+    <string name="yes">Evet</string>
+    <string name="no">HAYIR</string>
+    <string name="profile_full">Beş slotun tamamı kullanılır ve bu isim de alınır.</string>
+    <string name="profile_duplicate_full">Kaydedilen beş alanın tümü kullanılır. Kopya %1$s üzerine yazılsın mı?</string>
+    <string name="go_back">Geri gitmek</string>
+    <string name="profile_copy_name">%1$s kopya</string>
+    <string name="profile_renamed">Yeniden adlandırıldı</string>
+    <string name="profile_duplicated">Çoğaltıldı</string>
+    <string name="profile_delete_confirm">%1$s silinsin mi? Kontrolleri kaybolmuştur.</string>
+    <string name="layout_menu">Düzenler…</string>
+    <string name="layout_title">Düzenler</string>
+    <string name="layout_current">Mevcut düzen</string>
+    <string name="layout_export_current">Geçerli düzeni dışa aktar…</string>
+    <string name="layout_switched">Düzen değiştirildi</string>
+    <string name="profile_slot_empty">%1$s \u00b7 Boş yuva</string>
+    <string name="profile_default_name">Slot %1$s</string>
+    <string name="profile_overwrite_current">Geçerli alanı buraya kaydedin</string>
+    <string name="toggle_mapping">TG haritalaması…</string>
+    <string name="toggle_mapping_title">%1$s şuna geçiş yapıyor:</string>
+    <string name="layout_import">Düzeni içe aktar…</string>
+    <string name="layout_export">Düzeni dışa aktar…</string>
+    <string name="layout_exported">Düzen paylaşıma hazır</string>
+    <string name="layout_export_failed">Bu düzen dışa aktarılamadı</string>
+    <string name="layout_imported">Düzen içe aktarıldı</string>
+    <string name="layout_import_failed">Bu dosya okunamadı</string>
+
+    <!-- Settings: the failsafe. -->
+    <string name="restore_defaults">Varsayılan kontrolleri geri yükle</string>
+    <string name="restore_defaults_hint">Her kontrolü fabrika pedinin bulunduğu yere geri koyar. Mevcut pediniz öncelikle yedek olarak tutulur.</string>
+    <string name="restore_defaults_done">Kontroller geri yüklendi</string>
+    <string name="restore_backup">Son yedeklemeyi geri yükle</string>
+    <string name="restore_backup_hint">Pedi son sıfırlama veya düzenleme işleminden önceki haline getirir.</string>
+    <string name="restore_backup_done">Yedekleme geri yüklendi</string>
+    <string name="backup_missing">Henüz yedekleme yok</string>
+    <string name="restore_controls_confirm_title">Varsayılan kontroller geri yüklensin mi?</string>
+    <string name="restore_confirm_text">Her kontrol fabrika konumuna, boyutuna ve bağlamasına geri döner. Şu anda sahip olduğunuz ped yedek olarak kaydedilir ve “Son yedeği geri yükle” onu geri getirir.</string>
+
+
+    <!-- The language selector, directly under CHECK FOR UPDATES. The names are
+         each language's own, so they read the same whichever one is selected. -->
+    <string name="language">DİL</string>
+    <string name="language_title">Dil</string>
+    <string name="language_hint">Her ekran bu dilde gösterilir. Seçim, uygulama kapatıldığında korunur ve değiştirildiğinde hemen uygulanır.</string>
+    <string name="language_name_en">İngilizce</string>
+    <string name="language_name_ar">العربية</string>
+    <string name="language_name_fr">Fransızca</string>
+    <string name="language_name_es">İspanyolca</string>
+    <string name="language_name_it">İtalyan</string>
+    <string name="language_name_de">Almanca</string>
+    <string name="language_name_tr">Türkçe</string>
+    <string name="language_name_ru">Rusça</string>
+    <string name="language_name_pt">Português (Portekiz)</string>
+    <string name="language_name_hi">Evet</string>
+    <string name="language_name_id">Bahasa Endonezya</string>
+
+    <!-- PATCHES: the data pack and the edit save beside the game, the backups
+         each operation keeps, and the game folder every one of them uses
+         (PatchStore, PatchesActivity). -->
+    <string name="patches">YAMALAR</string>
+    <string name="patches_menu">YAMALARI YÜKLEYİN</string>
+    <string name="patches_hint">Bir veri paketi yükleyin ve düzenleme kaydını yönetin. Paket, oyunun yanındaki dlc/SYSTEM00000000 dosyasına yazılır ve bir sonraki açılışta eklenir; bir kopya saklanmadan önce hiçbir şey değişmez.</string>
+    <string name="patches_status_section">OYUN VE VERİLERİ KAYDET</string>
+    <string name="patches_no_folder">Henüz oyun klasörü yok. default.xex\'in bulunduğu klasörü seçin.</string>
+    <string name="patches_folder_set">Oyun klasörü: %1$s</string>
+    <string name="patches_system_present">SYSTEM00000000: %1$s \u00b7 hiç değiştirilmedi</string>
+    <string name="patches_system_absent">SYSTEM00000000: mevcut değil \u00b7 hiç değiştirilmedi</string>
+    <string name="patches_patch_section">YAMA VERİLERİ</string>
+    <string name="patches_patch_none">Hiçbir yama verisi yüklü değil.</string>
+    <string name="patches_patch_installed">%1$s \u00b7 %2$s</string>
+    <string name="patches_installed_on">%1$s, %2$s\'den yüklendi</string>
+    <string name="patches_install">YAMA YÜKLE</string>
+    <string name="patches_restore">ÖNCEKİ YAMAYI GERİ YÜKLE</string>
+    <string name="patches_edit_section">DÜZENLENEN VERİLER</string>
+    <string name="patches_edit_none">Kayıt klasöründe EDIT00000000 yok.</string>
+    <string name="patches_edit_present">EDIT00000000 \u00b7 %1$s</string>
+    <string name="patches_edit_replaced_on">%1$s, %2$s\'den değiştirildi</string>
+    <string name="patches_edit_replace">DÜZENLENEN VERİLERİ DEĞİŞTİRİN</string>
+    <string name="patches_edit_restore">DÜZENLENEN VERİLERİ GERİ YÜKLE</string>
+    <string name="patches_backups_section">YEDEKLEMELER</string>
+    <string name="patches_backups_none">Henüz yedekleme yok.</string>
+    <string name="patches_backup_line">%1$s\n%2$s\n%3$s \u00b7 %4$s</string>
+    <string name="patches_files">%1$d dosya</string>
+    <string name="patches_protection">Her dosya değiştirilmeden önce bir yedeğe kopyalanır ve yedek geri yüklenmeden önce kontrol edilir. SYSTEM00000000 hiçbir zaman değiştirilmez.</string>
+    <string name="patches_change_folder">OYUN KLASÖRÜNÜ SEÇİN</string>
+    <string name="patches_install_choose_message">Yamayı bir .zip arşivi olarak veya çıkartıldığı klasörü seçin.</string>
+    <string name="patches_source_folder">ÇIKARILAN KLASÖR</string>
+    <string name="patches_source_zip">ZIP ARŞİVİ</string>
+    <string name="patches_continue">DEVAM ETMEK</string>
+    <string name="patches_edit_confirm">EDIT00000000 değiştirilsin mi? Geçerli kayıt önce bir yedeğe kopyalanır.</string>
+    <string name="patches_restore_confirm">Önceki yamayı geri yükle? Şimdi kurulan paket yedek olarak tutuluyor.</string>
+    <string name="patches_edit_restore_confirm">Önceki EDIT00000000 geri yüklensin mi? Geçerli kayıt yedek olarak tutulur.</string>
+    <string name="patches_busy">Çalışma…</string>
+    <string name="patches_installed_done">Yama yüklendi.</string>
+    <string name="patches_installed_kept">Yama yüklendi. Orada bulunan paket yedek olarak tutuluyor.</string>
+    <string name="patches_restored_done">Önceki yama geri yüklendi.</string>
+    <string name="patches_edit_done">EDIT00000000 değiştirildi.</string>
+    <string name="patches_edit_done_kept">EDIT00000000 değiştirildi. Önceki kayıt yedek olarak tutulur.</string>
+    <string name="patches_edit_restored">EDIT00000000 geri yüklendi.</string>
+    <string name="patches_failed">Tamamlanamadı: %1$s</string>
+    <string name="patches_game_running">Önce oyundan çıkın: oyun çalışırken verileri değiştirilemez.</string>
+    <string name="patches_select_folder_first">Önce oyun klasörünü seçin.</string>
+    <string name="patches_unreadable_path">Bu klasör veya dosya uygulama tarafından okunamıyor.</string>
+    <string name="patches_need_access">Uygulamanın bu klasöre erişmesi gerekiyor. Tüm dosyalara erişime izin verin ve tekrar deneyin.</string>
+    <string name="patches_wrong_game">Bu klasörde default.xex bulunmuyor.</string>
+
+    <!-- INSTALL PATCH: the full-page import screen (PatchImportActivity). -->
+    <string name="patch_import_title">Yamayı yükle</string>
+    <string name="patch_import_heading">YAMA YÜKLE</string>
+    <string name="patch_import_source_section">YAMA KAYNAĞI</string>
+    <string name="patch_import_pick_hint">İndirildiği şekliyle yamayı veya çıkartıldığı klasörü seçin. Kaynak herhangi bir şey yazılmadan önce taranır ve bir kopya saklanmadan önce hiçbir şey değiştirilmez.</string>
+    <string name="patch_import_instructions">PES 2017 veri paketi, .cpk arşivleri artı DpFileList.bin veya topluluğun 0x4A3007D1 başlığı için gönderdiği Xbox 360 içerik paketlerinden (CON / LIVE / PIRS) oluşur. CPK\'leri, DpFileList ve düzenleme kaydı paketlerin içinden okunur. Paket, çalışma zamanının lansman sırasında bağlandığı oyunun yanındaki dlc/SYSTEM00000000 dosyasına yazılır; oyun klasörünün kendisi asla değişmez. Kilitli bir arşiv şifresini ister ve şifre saklanmaz.</string>
+    <string name="patch_import_archive">YAMA ARŞİVİ (.ZIP / .RAR / .7Z)</string>
+    <string name="patch_import_folder">ÇIKARILAN YAMA KLASÖRÜ</string>
+    <string name="patch_import_multipart">ÇOK PARÇALI KLASÖR (BÖLÜM 1)</string>
+    <string name="patch_import_multipart_hint">Parçalara bölünmüş bir yama için: her parçayı içeren klasörü seçin ve parça 1\'i seçin. Eksik olan parça, herhangi bir şey okunmadan reddedilir.</string>
+    <string name="patch_import_source_none">Kaynak seçilmedi.</string>
+    <string name="patch_import_source">Kaynak: %1$s</string>
+    <string name="patch_import_folder_default">yama klasörü</string>
+    <string name="patch_import_password_title">Şifreyi arşivle</string>
+    <string name="patch_import_password_hint">Bu arşiv kilitliyse şifresini yazın. Yalnızca bu yükleme için kullanılır ve saklanmaz.</string>
+    <string name="patch_import_password_field">Şifre (yoksa boş bırakın)</string>
+    <string name="patch_import_password_use">ŞİFRE KULLAN</string>
+    <string name="patch_import_password_skip">ŞİFRE YOK</string>
+    <string name="patch_import_scanning">KAYNAK TARANIYOR…</string>
+    <string name="patch_import_scanning_hint">Veri paketini, düzenleme kaydını ve her ikisine de ait olmayan dosyaları arıyorum.</string>
+    <string name="patch_import_ready">KURULUMA HAZIR</string>
+    <string name="patch_import_summary_source">%1$s \u00b7 %2$s</string>
+    <string name="patch_import_summary_patch">YAMA \u00b7 %1$s CPK \u00b7 %2$s \u00b7 DpFileList: %3$s</string>
+    <string name="patch_import_dp_present">Sunmak</string>
+    <string name="patch_import_dp_missing">eksik</string>
+    <string name="patch_import_skipped">ATLANDI \u00b7 hiçbir yamaya ait olmayan %1$d dosya (benioku.txt, önizleme.png)</string>
+    <string name="patch_import_skipped_none">Hiçbir şey atlanmadı.</string>
+    <string name="patch_import_warn_no_dpfilelist">Kaynakta DpFileList.bin yok: oyun yeni CPK dosyalarını görmeyecek.</string>
+    <string name="patch_import_warn_no_cpk">Kaynakta CPK dosyası yok: yüklenecek hiçbir şey yok.</string>
+    <string name="patch_import_warn_edit">EDIT00000000 kaynaktadır ve paketle birlikte yüklenecektir. Gevşek bir kaydetme dosyası atlanır; bunun için YAMALARDA DÜZENLENEN VERİLERİ DEĞİŞTİR seçeneğini kullanın.</string>
+    <string name="patch_import_warn_system">SYSTEM00000000 kaynaktadır. Her mod için paylaşılan kaydetmeyi değiştirir: Değiştirmek için aşağıdaki KÜRESEL KAYDET\'i işaretleyin, aksi halde atlanır.</string>
+    <string name="patch_import_warn_empty_cpk">Kaynaktaki CPK boş; indirmeyi kontrol edin.</string>
+    <string name="patch_import_warn_dp_unreadable">DpFileList.bin bu uygulamanın okuduğu biçimde değil. Değişmeden kurulur; CPK\'larla eşleşip eşleşmediğini kontrol edin.</string>
+    <string name="patch_import_warn_dp_missing_cpk">DpFileList.bin, paketin taşımadığı bir CPK\'yi adlandırır.</string>
+    <string name="patch_import_warn_dp_order">DpFileList.bin öncelikleri azalan sırada değildir.</string>
+    <string name="patch_import_system_toggle">KÜRESEL TASARRUF \u00b7 SİSTEM00000000</string>
+    <string name="patch_import_system_hint">Her mod için paylaşılan sistem kaydını değiştirir. Yama ihtiyacı olduğunu söylemediği sürece kapalı bırakın.</string>
+    <string name="patch_system_confirm_title">Genel kaydetme değiştirilsin mi?</string>
+    <string name="patch_system_confirm_body">SYSTEM00000000 her mod için ayarları ve ilerlemeyi tutar. Bunu yüklemek onların yerini alır; önce kaydetme yedeklenir, ancak ilerleme birleştirilmez. Yama gerektirmediği sürece kapalı bırakın.</string>
+    <string name="patch_system_confirm_positive">GLOBAL TASARRUFUN DEĞİŞTİRİLMESİ</string>
+    <string name="patch_system_confirm_negative">KAYITIMI SAKLA</string>
+    <string name="patch_import_peak_title">GEREKLİ EN YÜKSEK ALAN (SON BOYUT DEĞİL)</string>
+    <string name="patch_import_peak_value">%1$s</string>
+    <string name="patch_import_peak_breakdown">%1$s çıkarma + paket %2$s tutuluyor, artı %3$s rezerv. Oyun klasörü yazılmıyor.</string>
+    <string name="patch_import_low_space">YETERLİ ALAN YOK \u00b7 %1$s ücretsiz, en yoğun saatlerde %2$s gerekiyor. Biraz yer açın, sonra geri gelin.</string>
+    <string name="patch_import_backup_note">Şimdi kurulan paket, yenisi yerleştirilmeden önce yama yedeklemelerine taşınır ve başarısız veya iptal edilen bir yükleme, kurulu paketi olduğu gibi bırakır. Oyun klasörünün kendisi asla yazılmaz.</string>
+    <string name="patch_import_install">YAMA YÜKLE</string>
+    <string name="patch_import_cancel">İPTAL ETMEK</string>
+    <string name="patch_import_installing">YAMA YÜKLENİYOR…</string>
+    <string name="patch_import_phase_extracting">Kaynak çıkarılıyor…</string>
+    <string name="patch_import_phase_staging">Paket dlc/SYSTEM00000000\'e taşınıyor…</string>
+    <string name="patch_import_progress">%1$s %2$s / %3$s</string>
+    <string name="patch_import_progress_unknown">%1$s %2$s</string>
+    <string name="patch_import_stopping">Dosya yazıldıktan sonra durduruluyor…</string>
+    <string name="patch_import_stop">DURMAK</string>
+    <string name="patch_import_cancel_title">Yükleme durdurulsun mu?</string>
+    <string name="patch_import_cancel_body">Aşamalı kopya kaldırılır. Zaten yüklenmiş olan yama olduğu gibi bırakılır ve yedeği değiştirilmez.</string>
+    <string name="patch_import_cancel_keep">KURMAYA DEVAM EDİN</string>
+    <string name="patch_import_cancel_stop">YÜKLEMEYİ DURDUR</string>
+    <string name="patch_import_result_installed">YAMA YÜKLENDİ</string>
+    <string name="patch_import_result_installed_body">%1$s, dlc/SYSTEM00000000 dosyasına yüklenir ve oyunun bir sonraki başlatılışında bağlanır. Önceki veriler ÖNCEKİ YAMA\'YI GERİ YÜKLE\'dedir.</string>
+    <string name="patch_import_result_installed_body_nobackup">%1$s kuruldu. Daha önceki bir paket olmadığından yedeklemeye gerek yoktu.</string>
+    <string name="patch_import_result_installed_detail">%1$s CPK dosyası \u00b7 %2$s</string>
+    <string name="patch_import_result_cancelled">YÜKLEME İPTAL EDİLDİ</string>
+    <string name="patch_import_result_cancelled_body">Hiçbir şey değişmedi. Kaynak hâlâ bıraktığınız yerde.</string>
+    <string name="patch_import_result_failed">YÜKLEME BAŞARISIZ</string>
+    <string name="patch_import_result_failed_body">İçe aktarma durduruldu: %1$s</string>
+    <string name="patch_import_result_password">ŞİFRE GEREKLİ</string>
+    <string name="patch_import_result_password_body">Arşiv kilitli ve şifre onu açmadı. Kaynağı tekrar seçin ve şifresini yazın.</string>
+    <string name="patch_import_result_wrong">PES 2017 YAMA DEĞİLDİR</string>
+    <string name="patch_import_result_wrong_body">Bu kaynak bir PES 2017 veri paketi taşımamaktadır: 0x4A3007D1 başlığı için .cpk dosyası, DpFileList.bin ve Xbox 360 içerik paketi taşımamaktadır. Bir stadyum veya skor tablosu eklentisi değil, yamayı seçtiğinizden emin olun.</string>
+    <string name="patch_import_result_corrupt">KAYNAK BOZUK</string>
+    <string name="patch_import_result_corrupt_body">Kaynağın tamamı okunamadı. İndirmeyi kontrol edin veya telefona tekrar kopyalayın.</string>
+    <string name="patch_import_result_missing_part">PARÇA EKSİK</string>
+    <string name="patch_import_result_missing_part_body">Kaynak klasörün parçalarından biri eksik. Her parçayı tek bir klasöre koyun ve tekrar parça 1\'i seçin.</string>
+    <string name="patch_import_result_unsupported">DESTEKLENMEYEN KAYNAK</string>
+    <string name="patch_import_result_unsupported_body">Bu arşiv okunamıyor. Tek bir .zip, .rar veya .7z kullanın veya yamayı bir klasöre çıkartın ve onu seçin.</string>
+    <string name="patch_import_result_no_game">OYUN KLASÖRÜ YOK</string>
+    <string name="patch_import_result_no_game_body">Önce PATCHES\'te default.xex\'in bulunduğu klasörü seçin, ardından yamayı yükleyin.</string>
+    <string name="patch_import_result_done">TAMAMLAMAK</string>
+    <string name="patch_import_retry">BAŞKA KAYNAK SEÇİN</string>
+    <string name="patch_import_badge_installed">KURULU</string>
+    <string name="patch_import_badge_cancelled">İPTAL EDİLDİ</string>
+    <string name="patch_import_badge_failed">ARIZALI</string>
+    <string name="patch_import_kind_archive">arşiv</string>
+    <string name="patch_import_kind_folder">çıkarılan klasör</string>
+    <string name="patch_import_kind_multipart">çok parçalı arşiv</string>
+    <string name="patch_import_help_strip">YAMA KURULANA KADAR HİÇBİR ŞEY YAZILMAZ \u00b7 İPTAL ET, OYUNU OLDUĞU GİBİ BIRAKIR</string>
+
+    <!--
+      INSTALL FOLDER WITHOUT DPFILIST.BIN: the fourth source, on its own screen.
+      It replaces the game's own files, so its wording never says "patch" as
+      lightly as the wizard's does: risky, not recommended, and reversible.
+    -->
+    <string name="patch_import_game_files">DPFILIST.BIN OLMADAN KLASÖRÜ KURUN</string>
+    <string name="patch_import_game_files_hint">RİSKLİ, ÖNERİLMEZ: Bu, bir veri paketi yüklemek yerine oyunun kendi dosyalarının yerini alır. Bunu yalnızca bir yama gevşek dosyalar gönderdiğinde kullanın.</string>
+    <string name="game_files_title">DpFileList.bin olmadan klasörü yükleyin</string>
+    <string name="game_files_heading">DPFILIST.BIN OLMADAN KLASÖRÜ KURUN</string>
+    <string name="game_files_warning">UYARI \u00b7 RİSKLİ VE ÖNERİLMEZ. Bu kaynak, bir veri paketi yüklemek yerine oyunun kendi dosyalarını yerinde değiştirir. Oyunun halihazırda sahip olmadığı bir dosya asla eklenmez ve default.xex asla değiştirilmez. Değiştirilen her dosya yama yedeklemelerinde/oyunda tutulur ve bir hata veya durma, hepsini geri alır.</string>
+    <string name="game_files_section">YÜKLENECEK KLASÖR</string>
+    <string name="game_files_source_none">Hiçbir klasör seçilmedi.</string>
+    <string name="game_files_source">Klasör: %1$s</string>
+    <string name="game_files_pick">ÇIKARILAN KLASÖRÜ SEÇİN</string>
+    <string name="game_files_pick_hint">Klasör yamasının çıkartıldığı klasörü seçin. Herhangi bir şey yazılmadan önce dosyaları oyun klasörüyle eşleştirilir ve yalnızca mevcut dosyalar değiştirilir.</string>
+    <string name="game_files_cancel">İPTAL ETMEK</string>
+    <string name="game_files_scanning">KLASÖR TARANIYOR…</string>
+    <string name="game_files_scanning_hint">Her dosyayı yoluna ve adına göre oyun klasörüyle eşleştirme. Henüz hiçbir şey yazılmadı.</string>
+    <string name="game_files_ready">DEĞİŞTİRMEYE HAZIR</string>
+    <string name="game_files_summary_source">%1$s \u00b7 oyun klasörüyle eşleşti</string>
+    <string name="game_files_summary_files">DEĞİŞTİR \u00b7 %1$d dosya \u00b7 %2$s</string>
+    <string name="game_files_nothing_matched">Değiştirilecek bir şey yok: Klasördeki hiçbir dosya, oyunda zaten bulunan bir dosyayla eşleşmiyor.</string>
+    <string name="game_files_summary_unmatched">YALNIZ KALDI \u00b7 Oyunda eşleşmesi olmayan %1$d dosya</string>
+    <string name="game_files_summary_ambiguous">EŞLEŞMEDİ \u00b7 Oyunun adını birden fazla kez taşıyan veya iki kez hak talebinde bulunulan %1$d dosya</string>
+    <string name="game_files_summary_refused">ASLA DEĞİŞTİRİLMEZ \u00b7 %1$d .xex dosyası (çalışma zamanı kendi yürütülebilir dosyasını bekler)</string>
+    <string name="game_files_backup_note">Değiştirilen her dosya önce yama yedeklemelerine/oyuna taşınır. Bir başarısızlık veya durma, tüm dosyaları geri koyar, böylece oyun klasörü olduğu gibi kalır. Hiçbir dosya eklenmedi.</string>
+    <string name="game_files_install">%1$d DOSYAYI DEĞİŞTİRİN</string>
+    <string name="game_files_install_none">DOSYALARI DEĞİŞTİR</string>
+    <string name="game_files_installing">OYUN DOSYALARI DEĞİŞTİRİLİYOR…</string>
+    <string name="game_files_progress">%1$d / %2$d dosya</string>
+    <string name="game_files_stop">DURMAK</string>
+    <string name="game_files_stopping">Dosya yazıldıktan sonra durduruluyor…</string>
+    <string name="game_files_confirm_title">%1$d oyun dosyası değiştirilsin mi?</string>
+    <string name="game_files_confirm_body">Bu, oyunun kendi dosyalarının (%2$s) %1$d tanesinin üzerine yazar. Klasör bu sürüme uygun değilse birleştirilemezler ve oyun çalışmayı durdurabilir. Değiştirilen her dosya öncelikle yama yedeklemelerinde/oyunda tutulur ve default.xex\'e asla dokunulmaz.</string>
+    <string name="game_files_confirm_positive">ONAYLAMAK</string>
+    <string name="game_files_confirm_negative">İPTAL ETMEK</string>
+    <string name="game_files_cancel_title">Değiştirmeyi bırak?</string>
+    <string name="game_files_cancel_body">Değiştirilen her dosya geri alınır ve yedekleme kaldırılır. Oyun klasörü olduğu gibi bırakıldı.</string>
+    <string name="game_files_cancel_keep">DEVAM ETMEK</string>
+    <string name="game_files_cancel_stop">DURMAK</string>
+    <string name="game_files_ok">İşlem tamamlandı</string>
+    <string name="game_files_result_installed_body">Oyun klasöründe %1$d dosya (%2$s) değiştirildi. Değiştirdikleri dosyalar yama yedeklemelerinde/oyundadır.</string>
+    <string name="game_files_cancelled">DEĞİŞTİRME İPTAL EDİLDİ</string>
+    <string name="game_files_result_cancelled_body">Hiçbir şey değişmedi: değiştirilen her dosya geri yerleştirildi.</string>
+    <string name="game_files_result_failed">DEĞİŞTİRME BAŞARISIZ</string>
+    <string name="game_files_result_failed_body">Değiştirme durduruldu: %1$s</string>
+    <string name="game_files_no_game">OYUN KLASÖRÜ YOK</string>
+    <string name="game_files_no_game_body">Önce PATCHES\'te default.xex dosyasının bulunduğu klasörü seçin, ardından tekrar deneyin.</string>
+    <string name="game_files_unreadable">Uygulama bu klasörü yola göre okuyamıyor. Telefonun kendi belleğine koyun ve tekrar seçin.</string>
+    <string name="game_files_same_folder">Bu oyun klasörünün kendisidir. Bunun yerine yamanın çıkartılan klasörünü seçin.</string>
+    <string name="game_files_running">OYUN ÇALIŞIYOR</string>
+    <string name="game_files_done">TAMAMLAMAK</string>
+    <string name="game_files_retry">BAŞKA BİR KLASÖR SEÇİN</string>
+    <string name="game_files_badge_done">TAMAMLAMAK</string>
+    <string name="game_files_badge_failed">ARIZALI</string>
+
+    <!-- One-word states, and the prompts the in-game menu draws at its foot. -->
+    <string name="on">Açık</string>
+    <string name="off">Kapalı</string>
+    <string name="qg_hint">Oluşturucu, maç başladığında bunları okur. %100 = 1280x720; alt kısmı daha küçük çizilir, üst kısmı süper örneklenir.</string>
+    <string name="menu_confirm">ONAYLAMAK</string>
+    <string name="menu_cancel">İPTAL ETMEK</string>
+    <string name="menu_prompt_confirm">A %1$s B İPTAL</string>
+    <string name="menu_prompt_adjust">A DEĞİŞTİR B GERİ \u25C0 \u25B6 AYARLA</string>
+    <string name="menu_prompt_select">A SEÇ B GERİ BAŞLAT KAPAT</string>
+
+    <!-- What the runtime and a driver report, and the renderer's notice. -->
+    <string name="cpu_missing_feature">Bu telefonun CPU\'sunda %1$s eksik (ARMv8.2-A gereklidir)</string>
+    <string name="driver_needs_api">Sürücü %1$d Android API\'sini gerektiriyor (cihazda %2$d var)</string>
+    <string name="battery_saver_warning">Pil Tasarrufu açık: Oyun daha yavaş ve daha az sorunsuz çalışıyor. 60 fps için kapatın.</string>
+    <string name="enter_text">Metni girin</string>
+    <string name="renderer_notice">Oluşturucu Bildirimi</string>
+    <string name="renderer_notice_body">%1$s\n\nCihazınızın GPU\'su Vulkan 1.3 veya VK_KHR_dynamic_rendering\'i sağlamıyor. Oyun, video çıkışı olmadan başsız modda çalışacaktır. Ayrıntılar için günlüğü kontrol edin.</string>
+    <string name="view_log_button">Günlüğü Görüntüle</string>
+    <string name="continue_headless">Başsız devam et</string>
+
+    <!-- What a bound swipe sends, as the pad and the editor name it. Button
+         codes (A, B, LB, RT) are the same in every language; these words are
+         not. ControlVocabulary turns them into the current language. -->
+    <string name="act_shot">Atış</string>
+    <string name="act_cross">Geçmek</string>
+    <string name="act_pass">Geçmek</string>
+    <string name="act_through">Topun içinden</string>
+    <string name="act_double_shot">Çift Atış</string>
+    <string name="act_low_cross">Düşük Çapraz</string>
+    <string name="act_double_pass">Çift Geçiş</string>
+    <string name="act_double_through">Çift Geçişli Bilyalı</string>
+    <string name="act_chip_shot">Çip Atışı</string>
+    <string name="act_finesse_shot">İncelik Atışı</string>
+    <string name="act_manual_shot">Manuel Çekim</string>
+    <string name="act_driven_shot">Sert Şut</string>
+    <string name="act_early_cross">Erken Çapraz</string>
+    <string name="act_manual_cross">Manuel Çapraz</string>
+    <string name="act_controlled_cross">Kontrollü Çapraz</string>
+    <string name="act_driven_cross">Tahrikli Çapraz</string>
+    <string name="act_one_two">Bir-İki</string>
+    <string name="act_manual_pass">Manuel Geçiş</string>
+    <string name="act_driven_pass">Tahrikli Geçiş</string>
+    <string name="act_controlled_pass">Kontrollü Geçiş</string>
+    <string name="act_chipped_through">Topun İçinden Yontma</string>
+    <string name="act_manual_through">Manuel Geçişli Top</string>
+    <string name="act_lofted_through">Topun İçinden Yükseltildi</string>
+    <string name="act_controlled_through">Topla Kontrol Edilir</string>
+    <string name="act_attack_1">Saldırı 1</string>
+    <string name="act_attack_2">Saldırı 2</string>
+    <string name="act_defense_2">Savunma 2</string>
+    <string name="act_defense_1">Savunma 1</string>
+
+    <!-- A full stick throw, and the pad's own names for its bits. -->
+    <string name="flick_ls_up">LS Yukarı</string>
+    <string name="flick_ls_down">LS Aşağı</string>
+    <string name="flick_ls_left">LS Sol</string>
+    <string name="flick_ls_right">LS Sağ</string>
+    <string name="flick_rs_up">RS Yukarı</string>
+    <string name="flick_rs_down">RS Aşağı</string>
+    <string name="flick_rs_left">RS Sol</string>
+    <string name="flick_rs_right">RS Sağ</string>
+    <string name="bit_start">Başlangıç</string>
+    <string name="bit_select">Seçme</string>
+    <string name="bit_dpad_up">D-Pad Yukarı</string>
+    <string name="bit_dpad_down">D-Pad Aşağı</string>
+    <string name="bit_dpad_left">D-Pad Sol</string>
+    <string name="bit_dpad_right">D-Pad Sağ</string>
+    <string name="bit_action">Aksiyon</string>
+
+    <!-- TG1..TG6: the game actions a latch can keep held. -->
+    <string name="toggle_nothing">Hiçbir şey (Atanmamış)</string>
+    <string name="toggle_sprint">Sürat: RT</string>
+    <string name="toggle_jockey">Jokey: LT</string>
+    <string name="toggle_running_jockey">Koşu Jokey: LT + RT</string>
+    <string name="toggle_teammate_pressure">Takım Arkadaşı Basıncı: RB</string>
+    <string name="toggle_pressure">Basınç: Bir</string>
+    <string name="toggle_manual_gk">Manuel Kaleci Hareketi: R3</string>
+    <string name="toggle_super_cancel">Süper İptal: RB + RT</string>
+    <string name="toggle_shielding">Ekranlama: LT</string>
+    <string name="toggle_player_movement">Oyuncu Hareketi: LS</string>
+    <string name="stick_switch">Çubuk anahtarı</string>
+    <string name="stick_switch_auto">Otomatik</string>
+    <string name="stick_switch_auto_detail">Başlama vuruşunda MAÇ, menülerde MENÜ, duraklatma ve maç içi menü</string>
+    <string name="stick_switch_manual">Manuel</string>
+    <string name="stick_switch_manual_detail">MATCH/MENU hapıyla seçersiniz</string>
+    <string name="stick_switch_hint">MATCH çubuğu, başparmağınız çembere ulaştığında hızla koşar. MENU çubuğu R1 göndermez, dolayısıyla bir menü onun tarafından kaydırılamaz. Otomatik, anahtarı kendi kendine hareket ettirir; Hapa dokunulması, bir sonraki başlama vuruşuna, duraklatmaya veya menüye kadar onu geçersiz kılar.</string>
+    <string name="hud_performance_title">PES 2017 ANDROID \u00b7 PERFORMANS</string>
+    <string name="hud_close">[▲ Kapat]</string>
+    <string name="hud_cmd">[⚡ CMD]</string>
+    <string name="capture_button">ESİR ALMAK</string>
+    <string name="capture_stop_button">■ %1$d:%2$02d\'yi DURDURUN</string>
+    <string name="macro_record_button">KAYIT MAKRO</string>
+    <string name="macro_stop_button">■ KAYIT DURDUR</string>
+
+
+    <string name="cpu_pinning">CPU Sabitleme</string>
+    <string name="cpu_pinning_auto">Otomatik (önerilir)</string>
+    <string name="cpu_pinning_wide">Geniş: Ana hariç tüm çekirdekler</string>
+    <string name="cpu_pinning_hint">Oyunun kendi iş parçacıklarının hangi çekirdeklere sabitlendiği. Otomatik, her ölçümün alındığı ve en hızlı ölçülen düzenlemedir. Geniş, performans çekirdeklerinde sıraya girdikleri telefonlar için küçük çekirdekleri de kullanmalarına olanak tanır. Oyunun bir sonraki başlangıcında uygulanır.</string>
+    <string name="preset_lowest">En düşük</string>
+    <string name="preset_lowest_hint">En düşük seviye, 30 FPS\'de Helio G85 sınıfı telefonları hedefler. Henüz bir cihazda doğrulanmadı.</string>
+    <string name="mali_compat">Mali uyumluluğu</string>
+    <string name="mali_compat_auto">Otomatik</string>
+    <string name="mali_compat_off">Kapalı</string>
+    <string name="mali_compat_on">Açık</string>
+    <string name="mali_compat_hint">Sıkıştırılmış BC dokularını örnekleyemeyen ARM Mali GPU\'lar için. Oyun başladığında GPU\'nun kendi format desteğini otomatik olarak kontrol eder ve yalnızca BC kullanılamadığında ve ASTC mevcut olduğunda bu dokuları sıkıştırılmamış RGBA yerine ASTC\'ye dönüştürür. Kapalı orijinal yolu korur. Açık, GPU\'nun desteklediği her yerde onu zorlar. Snapdragon/Adreno cihazları Otomatik ve Kapalı olarak değişmez. Bir sonraki maç başladığında uygulanır.</string>
+    <string name="mali_compat_status_unknown">Henüz bilinmiyor: Bu satır GPU\'nun oyunun son başlangıcında ne yaptığını bildirir. Doldurmak için bir maç başlatın.</string>
+    <string name="mali_compat_status_active">Son başlangıç: aktif \u2014 %1$s</string>
+    <string name="mali_compat_status_inactive">Son başlangıç: etkin değil \u2014 %1$s</string>
+    <string name="mali_compat_status_pending">Kaydedilen seçim %1$s\'dir ve bir sonraki başlangıçtan itibaren geçerlidir.</string>
+
+    <string name="install_choose_heading">Nasıl yükleneceğini seçin</string>
+    <string name="install_iso_title">Disk görüntüsü (.iso)</string>
+    <string name="install_iso_hint">Sistem seçiciyi kullanarak PES 2017 .iso\'nuzu seçin veya telefonun depolama alanına göz atın. Yalnızca oyunun ihtiyaç duyduğu dosyalar kopyalanır.</string>
+    <string name="install_folder_title">Çıkarılan oyun klasörü</string>
+    <string name="install_folder_hint">default.xex ve .cpk arşivlerini içeren klasörü seçin. Bir klasörü uygulamaya kopyalamak için depolama izni gerekmez.</string>
+    <string name="act_fake_shot">Sahte Atış</string>
+    <string name="act_rt_hold">RT Tutma</string>
+    <string name="act_lt_hold">LT Tutma</string>
+    <string name="act_lb_hold">LB Tutma</string>
+    <string name="act_rb_hold">RB Tutma</string>
+    <!-- The shell's tab strip (P1-T02). Seven sections, in strip order. -->
+    <string name="home_tab_game">OYUN</string>
+    <string name="home_tab_image">GÖRÜNTÜ</string>
+    <string name="home_tab_gpu">GPU / SÜRÜCÜ</string>
+    <string name="home_tab_controls">KONTROLLER</string>
+    <string name="home_tab_hud">HUD</string>
+    <string name="home_tab_background">ARKA PLAN</string>
+    <string name="home_tab_extras">EKSTRALAR</string>
+    <!-- Shown in a tab whose screen a later phase has not filled in yet. -->
+    <string name="home_section_body">Bu ekran oluşturuluyor.</string>
+    <string name="home_old_launcher">ESKİ BAŞLATICI</string>
+    <string name="image_widescreen">Görünümü ekrana genişlet</string>
+    <string name="image_widescreen_hint">Yanlarda siyah çubuklar bırakmak yerine oyunun kameralarını genişleterek 16:9\'dan daha geniş bir ekranı doldurur (PES17_ASPECT).</string>
+    <string name="image_fill">Ekranı doldur</string>
+    <string name="image_fill_hint">Resmi ekranın kendi şekline göre çizer ve sistemin onu panele ölçeklendirmesine olanak tanır. Kapalı, ekranın farklı bir şekle sahip olduğu çubuklarla çerçeveyi kendi oranlarında gösterir.</string>
+    <string name="image_advanced">Gelişmiş: sayısal ölçek</string>
+    <string name="image_summary">Dahili %1$d%% \u00b7 arabellek %2$d%% \u00b7 ekran dolgusu: %3$s</string>
+    <string name="image_on">Açık</string>
+    <string name="image_off">kapalı</string>
+    <string name="driver_section_powervr" translatable="false">PowerVR</string>
+    <string name="driver_section_xclipse" translatable="false">Xclipse</string>
+    <string name="image_sharpen_heading">Bileme</string>
+    <string name="image_sharpen_hint">FSR 1 ölçeklendikçe keskinleşir: EASU, dahili çözünürlüğün ortadan kaldırdığı kenarları yeniden oluşturur ve RCAS daha sonra bunları keskinleştirir. RCAS, EASU\'nun çıkışını okur, dolayısıyla açmak için ayrı bir kontrast uyarlamalı geçiş yoktur.</string>
+    <string name="image_dynres_heading">Dinamik çözünürlük</string>
+    <string name="image_cooler">Soğutucu: Bir ısıtma adımı daha erken harekete geçin</string>
+    <string name="image_cooler_hint">Isı kuralı açıkken, resim bir Android termal durumuna daha erken düşer: Yalnızca sıcak olan bir telefon zaten odanın dörtte birini ve sıcak olanın tamamını kaplar. Sıcak bir oda, kalın bir kılıf veya kısılmanın eşiğinde duran bir telefon için (PES17_COOLER_BIAS).</string>
+    <string name="image_fps_heading">Kare hızı</string>
+    <string name="image_fps_hint">Eşleşmeyi saniyede 30 veya 60 kareyle sınırlar (PES17_FPS_LIMIT). Başlık 60\'ta çekiliyor, dolayısıyla bunun üzerinde hiçbir şey teklif edilmiyor: Bu, sınırlanacak hiçbir şeyin olmadığı bir sayı olacaktır.</string>
+    <string name="image_shadows_heading">Gölge arabelleği</string>
+    <string name="image_shadows">Başlığın gölge arabelleğini çizin</string>
+    <string name="image_shadows_hint">Köşe gölge arabelleği ve onu dolduran geçiş (PES17_NO_SHADOW). Düşük bellek modu bunu da kapatır, ancak ikisi ayrı seçimlerdir, bu nedenle düşük belleği kapatmak, onu koyduğunuz yerde bırakır.</string>
+    <string name="image_crowd_heading">Kalabalık</string>
+    <string name="image_crowd_full">TAM DOLU</string>
+    <string name="image_crowd_half">YARIM</string>
+    <string name="image_crowd_none">HİÇBİRİ</string>
+    <string name="image_crowd_hint">Tribünler. NONE kalabalığın çizimini düşürür (PES17_CROWD_LEVEL=0) ve onları boş bırakır; HALF diğer tüm seyircilerin ilgisini çeker (1), böylece tribünler titremek yerine daha seyrek görünür; FULL hepsini çizer (2). Oyun hâlâ tuttuğu kalabalığı canlandırıyor.</string>
+
+    <!-- GPU page (P4-T02): the probe's facts, the active profile and the
+         per-field overrides. -->
+    <string name="gpu_settings_title">GPU ve profiller</string>
+    <string name="gpu_detected_heading">Algılanan GPU</string>
+    <string name="gpu_no_vulkan">Bu telefon henüz bir Vulkan GPU bildirmedi. Bir maç başladığında araştırma çalışır; o zamana kadar kayıtlı ayarlar kullanılır.</string>
+    <string name="gpu_facts">%1$s \u00b7 satıcı %2$d \u00b7 cihaz %3$d</string>
+    <string name="gpu_driver_line">Vulkan API %1$d \u00b7 sürücü sürümü %2$d</string>
+    <string name="gpu_profile_heading">Aktif profil</string>
+    <string name="gpu_profile_auto">OTOMATİK</string>
+    <string name="gpu_profile_none">Hiçbir profil eşleşmedi; saklanan ayarlar kullanılır.</string>
+    <string name="gpu_profile_line">%1$s \u00b7 %2$s</string>
+    <string name="gpu_unverified">doğrulanmamış</string>
+    <string name="gpu_economy">Ekonomi modu açık: Bu telefonun 4 GB veya daha az RAM\'i var.</string>
+    <string name="gpu_overrides_heading">Alan başına geçersiz kılmalar</string>
+    <string name="gpu_overrides_hint">AUTO profili takip eder. Burada seçtiğiniz bir değer onun yerine geçer ve siz tekrar AUTO\'yu seçene kadar aynı kalır. Otomatik olarak sıfırlama, hem profil seçimini hem de her geçersiz kılmayı temizler.</string>
+    <string name="gpu_auto_value">OTOMATİK \u00b7 %1$s</string>
+    <string name="gpu_reset">Otomatiğe sıfırla</string>
+    <string name="gpu_field_scene">Sahne ölçeği</string>
+
+    <!-- Controls hub and layouts page (P5). -->
+    <string name="controls_hub_title">Kontroller</string>
+    <string name="controls_hub_hint">Her kontrol yüzeyi tek bir yerde. Maç içi duraklatma menüsü kendi girişlerini korur.</string>
+    <string name="layouts_empty_hint">Henüz kayıtlı düzen yok. Defteri düzenleyin ve ardından beş yerden birine kaydedin.</string>
+    <string name="profile_delete_hint">Bu kayıtlı düzen silinsin mi? Kullanılan ped değiştirilmez.</string>
+    <string name="save">Kaydet</string>
+
+    <!-- HUD page (P7-T01). -->
+    <string name="hud_settings_visible">Performans HUD\'unu göster</string>
+    <string name="hud_settings_visible_hint">Bir maç sırasında performans okuması. Ayrıca duraklatma menüsünden de herhangi bir zamanda değiştirilebilir.</string>
+    <string name="hud_settings_detail">Detay</string>
+    <string name="hud_settings_position">Köşe</string>
+    <string name="hud_position_tl">SOL ÜST</string>
+    <string name="hud_position_tr">SAĞ ÜST</string>
+    <string name="hud_position_bl">ALT SOL</string>
+    <string name="hud_position_br">SAĞ ALT</string>
+    <string name="hud_settings_size">Boyut</string>
+    <string name="hud_size_small">KÜÇÜK</string>
+    <string name="hud_size_normal">NORMAL</string>
+    <string name="hud_size_large">BÜYÜK</string>
+    <string name="hud_opacity_value">Opaklık: %1$d%%</string>
+    <string name="hud_settings_opacity_hint">HUD\'un arka planı ne kadar sağlam. Yüzde 40\'ın altında metin, perde üzerinden okumayı durdurur, dolayısıyla bundan daha düşük bir değer sunulmaz.</string>
+
+    <!-- Licences page (P7-T04). -->
+    <string name="licences_title">Lisanslar</string>
+    <string name="licences_hint">Bu yapıdaki bileşenler ve her birinin altında bulunan lisans. Tam metinler yapının oluşturulduğu depoda bulunmaktadır.</string>
+    <string name="licences_missing">Lisans listesi bu yapıdan okunamadı. Bileşenler şunlardır: bu uygulama (yalnızca GPL-3.0), XenonRecomp (MIT), Xenia\'dan türetilmiş gölgelendirici yorumlayıcısı (BSD-3-Clause), ffmpeg-xenia, Barlow yazı tipleri (SIL OFL 1.1) ve AndroidX/Kotlin (Apache-2.0). Oyun ve topluluk sürücüleri dağıtılmaz.</string>
+
+    <!-- Background page (P7-T02). -->
+    <string name="background_title">Arka plan</string>
+    <string name="background_gradient">GRADYAN</string>
+    <string name="background_video">VİDEO</string>
+    <string name="background_choose">BİR VİDEO SEÇİN</string>
+    <string name="background_replace">VİDEOYU DEĞİŞTİRİN</string>
+    <string name="background_remove">VİDEOYU KALDIR</string>
+    <string name="background_sound">Klibin sesini çal</string>
+    <string name="background_hint">Ana ekranın arka planı. Degradenin hiçbir maliyeti yoktur ve varsayılan değerdir; ana ekran öndeyken bir klibin kodu çözülür, böylece siz bir tanesini seçene kadar kapalı kalır. Klip telefonun dosya seçicisi aracılığıyla okunur: hiçbir şey kopyalanmaz.</string>
+    <string name="background_none">Hiçbir klip seçilmedi: degrade çizildi.</string>
+    <string name="background_current">%1$s oynatılıyor</string>
+</resources>

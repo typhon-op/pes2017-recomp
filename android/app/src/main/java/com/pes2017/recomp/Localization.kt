@@ -13,7 +13,7 @@ import androidx.annotation.RequiresApi
 import java.util.Locale
 
 /**
- * The ten languages the app speaks, and the one place the choice is applied.
+ * The eleven languages the app speaks, and the one place the choice is applied.
  *
  * Every screen reads its text through `getString`, so the language is an
  * Android resource qualifier (`values-ar`, `values-fr`, ...) rather than a
@@ -45,7 +45,7 @@ object Localization {
     const val DEFAULT = "en"
 
     /** The stored tags, in the order the selector lists them. */
-    val TAGS = listOf("en", "ar", "fr", "es", "it", "de", "ru", "pt", "hi", "id")
+    val TAGS = listOf("en", "ar", "fr", "es", "it", "de", "tr", "ru", "pt", "hi", "id")
 
     /**
      * A stored value as one of [TAGS], or null when it names no shipped
@@ -70,6 +70,7 @@ object Localization {
             "es" -> "es"
             "it" -> "it"
             "de" -> "de"
+            "tr" -> "tr"
             "ru" -> "ru"
             "hi" -> "hi"
             else -> null
@@ -92,6 +93,7 @@ object Localization {
         "es" -> R.string.language_name_es
         "it" -> R.string.language_name_it
         "de" -> R.string.language_name_de
+        "tr" -> R.string.language_name_tr
         "ru" -> R.string.language_name_ru
         "pt" -> R.string.language_name_pt
         "hi" -> R.string.language_name_hi
@@ -211,7 +213,7 @@ object Localization {
  *
  * [PesMenu] applies the same three rules as it builds its rows; this is how the
  * screens whose labels come from layouts (the Main Menu, Settings, the guide)
- * get them, whichever of the eight languages is selected.
+ * get them, whichever of the shipped languages is selected.
  */
 fun Activity.relaxRtlText() {
     if (resources.configuration.layoutDirection != View.LAYOUT_DIRECTION_RTL) return
