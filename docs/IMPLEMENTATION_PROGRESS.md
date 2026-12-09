@@ -2,7 +2,7 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-08 (tfix21: P7-T01, P7-T02, P7-T04, P8-T01 done, P7-T03's Italian and German done; Turkish left)
+Last updated: 2026-12-09 (tfix21: P7-T03 complete — Italian, German and Turkish all shipped)
 Document version: 3
 
 ---
@@ -13,9 +13,9 @@ Document version: 3
 |---|---|
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
-| Current phase | P7 — HUD, background, locales, licences (T01, T02, T04 done; T03 one third done) |
-| Current task | P7-T03 — **Italian and German done**; Turkish left |
-| Next task | **P7-T03 (Turkish)**: a complete `values-tr`, `"tr"` in `Localization.TAGS`, the autonym in all eleven folders, `tr` in `locale_config.xml`, the set in `TranslationsTest` |
+| Current phase | P7 closed — HUD, background, locales, licences all done; P0-T02 native rebuild in progress |
+| Current task | P0-T02 — restore, rebuild and prove the native engine (the `ppc/` tree is now generated from the owner's `default.xex`) |
+| Next task | P0-T03 (G95 evidence intake needs the owner's logs); then P8-T02's device checks, P9, P10, P11 |
 | Branch | `tfix21` (from `tfix20` @ `55ab589`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
@@ -51,7 +51,7 @@ Document version: 3
 | P4 GPU/Driver | T01–T03 | T01 **done** (four families, page not locked out); T02 **done** (GPU page, built + tested); T03 **done** (bare `.so` import, validated) |
 | P5 Controles hub, editor, left stick, layouts | T01–T05 | T01–T04 **done** (built and tested); T05 (touch parity on a device) **blocked** |
 | P6 Migration | T01–T03 | T01 **done**, T02 **done** (in the layouts page), T03 tests done / device run blocked |
-| P7 HUD, background, locales, licences | T01–T04 | T01, T02 and T04 **done** (built and tested; every device check outstanding); T03 **Italian and German done**, Turkish open — see §4 |
+| P7 HUD, background, locales, licences | T01–T04 | T01, T02 and T04 **done** (built and tested; every device check outstanding); T03 **done** — Italian, German and Turkish, eleven languages total |
 | P8 In-match cohesion | T01–T02 | T01 **done** (palette and typography only; not viewed on a device); T02's HUD placement **wired** (device D2/D3 outstanding) |
 | P9 Device matrix and tuning | T01–T03 | pending |
 | P10 Packaging | T01–T03 | pending |
@@ -407,7 +407,7 @@ Every §6 subsystem has to be exercised on a phone at a fixed layout, with scree
 | AC status | "every row does what it did" rests on the diff being constants; **the menu was not looked at** (no device or emulator), so the before/after screenshots and the walkthrough are outstanding |
 | Rollback | Revert the commit; four constants and one line of tracking |
 
-### P7-T03 — Locales: it, de, tr — **PARTIAL: Italian and German done** (commits `204ca53`, `f40f9f6`)
+### P7-T03 — Locales: it, de, tr — **DONE** (commits `204ca53`, `f40f9f6`, `74822b6`)
 
 | Field | Value |
 |---|---|
@@ -415,7 +415,10 @@ Every §6 subsystem has to be exercised on a phone at a fixed layout, with scree
 | Wired | `"it"` added to `Localization.TAGS` and handled in `normalizeTag` and `label`; `language_name_it` (`Italiano`) in all nine folders including English; `<locale android:name="it" />` in `res/xml/locale_config.xml`; `TranslationsTest`'s own folder set gained `it`, so a missing key there now fails the suite |
 | Tests run | `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → **BUILD SUCCESSFUL**, **746 tests, 0 failures**; the APK still packages `libpes17.so` = `b67a636a…`; tracked container restored |
 | Done (German) | `res/values-de/strings.xml` with **all 1,035 keys** (the base grew by `language_name_de`), the same script check: no key missing, none extra, none duplicated, every placeholder in the same place. `Deutsch` as its own name in all ten folders; `"de"` in `TAGS`/`normalizeTag`/`label`; `<locale android:name="de" />`; `TranslationsTest` gained `de`, and `LocalizationTest`'s unknown-tag probe moved from `de` to `ja` because `de` now ships |
-| Still open | `values-tr`: another 1,035 keys, then the same four wiring edits and the same suite. Nothing in the build blocks it: adding one folder at a time keeps every commit green |
+| Done (Turkish) | `res/values-tr/strings.xml` with **all 1,036 keys** (the base grew by `language_name_tr`), the same script check: no key missing, none extra, none duplicated, every placeholder in the same place, no empty value. `Türkçe` as its own name in all eleven folders; `"tr"` in `TAGS`/`normalizeTag`/`label`; `<locale android:name="tr" />` in `locale_config.xml`; `TranslationsTest` gained `tr` in the folder set and in the autonym allow-list |
+| Turkish tests run | same commands → **BUILD SUCCESSFUL**, **746 tests, 0 failures**; APK still packages `libpes17.so` = `b67a636a…`; tracked container restored |
+| Turkish quality | machine translation (Google translate endpoint); five button labels were corrected by hand afterwards (`Kaydet`, `Kapat`, `İptal`, `Tamam`, `ÇIK`). Everything else is unedited machine output and **must be reviewed by a Turkish speaker before P10** |
+| Still open | a Turkish speaker's review of the long hints; no functional gap |
 | Why one at a time | `TranslationsTest` refuses a folder that is missing a key, so a locale lands complete or not at all. One language per commit is the smallest change that is honest and testable |
 | German tests run | same commands → **BUILD SUCCESSFUL**, **746 tests, 0 failures**; APK still packages `libpes17.so` = `b67a636a…`; tracked container restored |
 | Note kept from the plan | these are machine-quality translations of long hints; have a speaker review them before P10 |
@@ -425,11 +428,9 @@ Every §6 subsystem has to be exercised on a phone at a fixed layout, with scree
 
 | Task | Blocked on |
 |---|---|
-| P0-T02 | Android NDK r28c + cmake/ninja + the generated `ppc/` tree (or a ~50 min XenonRecomp run from `default.xex`); none present in this workspace |
 | P0-T03 | owner supplying the G95 evidence list in §9 |
 | P0-T04 | P0-T01 (done), T02, T03 |
 | P1 tasks that need a device (P1-T01 checklist) | a real device / emulator; none in this workspace |
-| P7-T03 (Turkish) | one more complete translation (1,035 keys); no translation service is reachable here (see §4) |
 | P7-T01/P7-T02/P7-T04/P8-T01 screenshots, the 200 ms timing, and P8-T02's D2/D3 | a real device / emulator; none in this workspace |
 | everything after P0 | P0 completion |
 
