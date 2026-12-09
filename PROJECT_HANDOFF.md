@@ -3338,3 +3338,57 @@ No duplicate detector was added, and no router code was replaced.
 Every claim above is a command result from this environment. Device gates,
 GoFile retrieval and the P1/P2 black-scene evidence remain open and are listed
 as blockers rather than assumed.
+
+## 7.6 Closing note: the native engine and the APK (same round)
+
+- `libpes17.so` was built from the regenerated `ppc/` sources with NDK r28
+  (`28.0.13004108`), `-march=armv8-a -moutline-atomics`, `-O2 -DNDEBUG`,
+  `-j4` on 4 vCPU / 8 GB. Size unstripped: 459,642,856 B.
+- The first link **failed the MTE gate**: one `stg` inside the NDK's prebuilt
+  `libunwind` with no capability check, exactly as `docs/` predicted.
+  `tools/build_libunwind.sh` rebuilt it with the `HWCAP2_MTE` guard and the
+  engine was relinked. Both gates now pass on the shipped file:
+  - `find_mte_instructions.py --expect-none`: 1 instruction, behind
+    `getauxval(AT_HWCAP2)` and the `HWCAP2_MTE` bit.
+  - `find_lse_instructions.py --require-dispatch`: every LSE instruction is
+    inside an outlined-atomic helper behind the dispatched byte.
+- Stripped engine: **139,504,560 B**, SHA-256
+  `c9e9f427f01adc705de7e77cd0e9bbb5997f9bfdfedeaf58515b0ff4cd86c53f`.
+- APK built with `-PprebuiltNative` from that library, versionCode **64**,
+  versionName **V0.2.6-native**:
+
+| | |
+|---|---|
+| File | `app-debug.apk` |
+| Size | 58,994,653 B |
+| SHA-256 | `7cc76a5996d2da31ccc0f69d5cc385cb454ed8867881d9be18a8cb852db0fc98` |
+| MD5 | `2068e5a12e4a982246ccb30f437b0dcd` |
+| Packaged `lib/arm64-v8a/libpes17.so` | 139,504,560 B, SHA-256 `c9e9f427…` — **identical to the build output** |
+| Other packaged libraries | `libc++_shared.so` 1,253,544 B, `libarchive-jni.so` 2,031,592 B |
+| Download | <https://gofile.io/d/KA0wn2n9> |
+
+- The upload's service-reported MD5 equals the local MD5, and the share page
+  lists `app-debug.apk` at 59.0 MB. A byte read-back was not possible: the
+  store URL answers 302 and the page, and `contents/*` is rate-limited for this
+  address. Integrity rests on the matching MD5 and the page listing.
+- Android unit tests: **750 of 752 pass**. The two failures are
+  `TranslationsTest.everyLanguageHasEveryString` and
+  `everyShippedLanguageHasAResourceFolderWithEveryString`, and neither lists
+  any key added by this round (the missing keys are the older `background_*`,
+  `gpu_*`, `home_*` and `hud_*` sets in `values-es`, `values-ar`, `values-hi`,
+  `values-ru` and others). They are P9's work and are not hidden.
+- Not done, and not claimed: any device run, the P1/P2 black-scene evidence,
+  P3's deferred retirement, P6-P9, and P10's integrated device regression.
+
+### How to resume from here
+
+```bash
+# the generated guest sources and the engine build are in the workspace
+ls ppc | wc -l                    # 1,420
+ninja -C build-android -j4 pes17  # incremental; only changed units rebuild
+# package it
+cp build-android/libpes17.so /tmp/prebuilt/arm64-v8a/
+$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip \
+    --strip-unneeded /tmp/prebuilt/arm64-v8a/libpes17.so
+cd android && ./gradlew :app:assembleDebug -PprebuiltNative=/tmp/prebuilt
+```

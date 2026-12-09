@@ -42,6 +42,7 @@ class ApplyOptionsCoverageTest {
         "heatScale" to "PES17_HEAT_SCALE",
         "loadScale" to "PES17_LOAD_SCALE",
         "coolerBias" to "PES17_COOLER_BIAS",
+        "temperatureLimit" to "PES17_TEMP_LIMIT",
         "fpsLimit" to "PES17_FPS_LIMIT",
         "frameGeneration" to "PES17_FRAMEGEN",
         "shadows" to "PES17_NO_SHADOW",

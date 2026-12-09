@@ -888,7 +888,7 @@
     <string name="act_rb_hold">Tahan RB</string>
     <string name="image_temperature_hint">Batas suhu SoC: membatasi kualitas render pertandingan saat suhu ponsel mencapai target, dengan langkah yang sama seperti aturan panas. Resolusi internal Anda tidak pernah diubah. Nonaktif secara bawaan (PES17_TEMP_LIMIT).</string>
     <string name="image_temp_off">Mati</string>
-    <string name="image_temp_42">42 °C</string>
-    <string name="image_temp_40">40 °C</string>
-    <string name="image_temp_38">38 °C</string>
+    <string name="image_temp_42">42 °C (batas)</string>
+    <string name="image_temp_40">40 °C (batas)</string>
+    <string name="image_temp_38">38 °C (batas)</string>
 </resources>
