@@ -1,6 +1,7 @@
 # PES 2017 Android — Project Handoff
 
-Last updated: 2026-11-15 (touch-controls overhaul)
+Last updated: 2026-12-10 (the engine pin names the shipped APK's engine;
+remaining work: `docs/REMAINING_PLAN_2026-12-10.md`)
 
 ## Repository and branch
 
@@ -3392,3 +3393,33 @@ $ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip \
     --strip-unneeded /tmp/prebuilt/arm64-v8a/libpes17.so
 cd android && ./gradlew :app:assembleDebug -PprebuiltNative=/tmp/prebuilt
 ```
+
+## 7.7 The engine pin names this APK's engine (2026-12-10)
+
+`tools/engine_pin.sh` still named the previous round's engine (`763087fb…`,
+container `cf89a9f`). The commit that shipped the APK in §7.6 packaged a
+different library, so the pin was stale: a build from the pin would package an
+engine older than the sources beside it.
+
+| Pin | Value |
+|---|---|
+| `ENGINE_TAG` | `V0.2.6-native` (no GitHub release asset; the container is GoFile-only) |
+| `ENGINE_COMMIT` | `6a334a9` — the last commit that changed native sources (the temperature limit) |
+| `ENGINE_REPO_COMMIT` | `c3bbbba` — the commit that carries the APK |
+| `ENGINE_APK_SHA256` | `7cc76a5996d2da31ccc0f69d5cc385cb454ed8867881d9be18a8cb852db0fc98` (58,994,653 B, versionCode 64) |
+| `ENGINE_SO_SHA256` | `c9e9f427f01adc705de7e77cd0e9bbb5997f9bfdfedeaf58515b0ff4cd86c53f` (139,504,560 B) |
+
+- `tools/fetch_engine.sh /tmp/pincheck --audit` exits 0. The release asset is
+  missing, so the script takes the committed container from `c3bbbba`; both
+  hashes match, and the staged `libpes17.so` hashes to `c9e9f427…`.
+- The symbol audit on the staged engine reports 47 entry points wanted, 52
+  exported, and every one the app calls is present.
+- The APK on GoFile (`KA0wn2n9`) is byte-identical to the committed
+  `app-debug.apk`; both hash to `7cc76a59…`.
+- Still open: the tag has no release asset. Publishing `pes17native.apk` under
+  `V0.2.6-native` is the step that lets a fresh CI build skip the tree fallback.
+- The plan for the open phases is `docs/REMAINING_PLAN_2026-12-10.md`: work in
+  this workspace (W1-W8), device runs (D1-D12), and the owner decisions it needs
+  (U1-U5, S1-S2).
+- No device run was made for any of this. Nothing above changes what §7.6 lists
+  as unverified.

@@ -2,7 +2,7 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-09 (tfix21: P7-T03 complete — eleven languages; P0-T02 native engine rebuilt and reproducible)
+Last updated: 2026-12-10 (tfix22: the engine pin names the shipped APK's engine `c9e9f427…` in container `c3bbbba`, APK `7cc76a59…`; remaining work: `docs/REMAINING_PLAN_2026-12-10.md`)
 Document version: 3
 
 ---
@@ -54,7 +54,7 @@ Document version: 3
 | P7 HUD, background, locales, licences | T01–T04 | T01, T02 and T04 **done** (built and tested; every device check outstanding); T03 **done** — Italian, German and Turkish, eleven languages total |
 | P8 In-match cohesion | T01–T02 | T01 **done** (palette and typography only; not viewed on a device); T02's HUD placement **wired** (device D2/D3 outstanding) |
 | P9 Device matrix and tuning | T01–T03 | pending |
-| P10 Packaging | T01–T03 | T01 **partly done** (pin names the rebuilt engine, notes written, fetch verifies the library; measurement-based notes wait on P9); T02 APK audit **done**; T03 signing and upgrade/downgrade **blocked** (needs a device) |
+| P10 Packaging | T01–T03 | T01 **partly done** (since 2026-12-10 the pin names the shipped engine `c9e9f427…` in container `c3bbbba`, APK `7cc76a59…`; fetch verifies both hashes; measurement-based notes wait on P9); T02 APK audit **done**; T03 signing and upgrade/downgrade **blocked** (needs a device) |
 | P11 Rollout and rollback | T01–T02 | T01 **blocked** (a staged release and players' logs do not exist here); T02 **runbook written** — `docs/ROLLBACK.md` — with the rehearsal table still empty because no device was available |
 
 Task detail: `docs/IMPLEMENTATION_TASKS.md`. Do not restate it here; record state and evidence.
@@ -456,6 +456,18 @@ Every §6 subsystem has to be exercised on a phone at a fixed layout, with scree
 | AC status | "fetch reproduces hashes" — met for the library; the container path can only be checked after this commit is pushed. "Log prints all four identifiers" — the fetch log prints tag, commit, apk hash and library hash. The release notes' measurements section is **empty on purpose**: no device data exists |
 | Rollback | `git revert` the pin commit; the previous four values are quoted in §11 |
 
+### P10-T01 (2026-12-10, `tfix22`) — the pin moves to the shipped engine — **DONE for the pin**
+
+| Field | Value |
+|---|---|
+| Why | The tfix21 pin (`763087fb…` in `cf89a9f`) was stale: the commit `c3bbbba` shipped an APK whose engine is `c9e9f427…`, so a build from the pin would package an engine older than the sources beside it |
+| Pin | `ENGINE_TAG=V0.2.6-native`, `ENGINE_COMMIT=6a334a9` (the last commit that changed native sources), `ENGINE_REPO_COMMIT=c3bbbba`, `ENGINE_APK_SHA256=7cc76a59…`, `ENGINE_SO_SHA256=c9e9f427…`; `ENGINE_SOURCE=tree` unchanged |
+| Container | `android/app/build/outputs/apk/debug/app-debug.apk`, 58,994,653 B, `7cc76a59…`, versionCode 64 / `V0.2.6-native` — byte-identical to the GoFile file `KA0wn2n9` |
+| Engine | `lib/arm64-v8a/libpes17.so`, 139,504,560 B, `c9e9f427…` |
+| Tests run | `tools/fetch_engine.sh /tmp/pincheck --audit` — release asset 404 → committed container from `c3bbbba`: `apk sha256 ok` and `libpes17.so sha256 ok`, staged library `c9e9f427…`, symbol audit 47 wanted / 52 exported / all present, exit 0 |
+| AC status | "fetch reproduces the hashes" — met, from a public raw link to commit `c3bbbba`. The tag still has no release asset |
+| Rollback | Previous values: `ENGINE_TAG=V0.2.5-native`, `ENGINE_COMMIT=6a17ec5`, `ENGINE_REPO_COMMIT=cf89a9f…`, `ENGINE_APK_SHA256=24709edd…`, `ENGINE_SO_SHA256=763087fb…` |
+
 ### P10-T02 — APK audit and packaging checks — **DONE** (one finding fixed, see below)
 
 | Field | Value |
@@ -574,6 +586,24 @@ Until all five exist, the 7 fps figure is recorded as an **unattributed user rep
 ---
 
 ## 11. Session log
+
+### 2026-12-10 — tfix22: the pin names the shipped APK's engine
+
+`tools/engine_pin.sh` named the tfix21 engine (`763087fb…` in container
+`cf89a9f`) while the commit `c3bbbba` shipped `c9e9f427…` in a 58,994,653 B APK
+(`7cc76a59…`, versionCode 64 / `V0.2.6-native`). The pin now names that engine:
+`ENGINE_COMMIT=6a334a9` (last native-source change), `ENGINE_REPO_COMMIT=c3bbbba`,
+`ENGINE_APK_SHA256=7cc76a59…`, `ENGINE_SO_SHA256=c9e9f427…`, `ENGINE_TAG`
+`V0.2.5-native` → `V0.2.6-native`.
+
+**Evidence.** `tools/fetch_engine.sh /tmp/pincheck --audit` exits 0: the release
+asset is 404, the committed container at `c3bbbba` is downloaded, both hashes
+match, the staged library hashes to `c9e9f427…`, and the symbol audit reports 47
+entry points wanted, 52 exported, every one present. No device run was made.
+
+**Also recorded.** `docs/REMAINING_PLAN_2026-12-10.md` — the ordered plan for
+the open phases: W1-W8 in this workspace, D1-D12 device runs, and the owner
+decisions (U1-U5, S1-S2).
 
 ### 2026-12-09 — tfix21: P10-T01 pin, P10-T02 audit
 
