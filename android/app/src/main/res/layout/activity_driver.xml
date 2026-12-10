@@ -1,17 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Graphics Drivers, cut in blue crystal.
+<!-- Graphics Drivers, one list for every GPU family (UD4).
 
-     A crystal face behind the page, a lit chip for the driver in use, and one
-     crystal panel per GPU family. DOWNLOAD is the filled face of the crystal
-     and IMPORT its outlined chip, so the two actions are told apart at a
-     glance; the panel of the family this phone is not disables them in place,
-     which is the behaviour this page already had.
+     A crystal face behind the page, a lit chip for what is active, then ONE
+     panel: the phone's own driver first, every imported package after it, and
+     one Import button that accepts a zip or a bare .so from any family. Download
+     is the filled face of the crystal and Import its outlined chip; Download is
+     disabled with its reason when no feed exists for this GPU.
 
-     Every id, list and button is the one DriverActivity looks up: this is the
-     same page in different material, and nothing about downloading, importing,
-     choosing or installing a driver is touched. The inks are set here rather
-     than taken from the theme because the surface is a fixed deep blue in both
-     Light and Dark Mode. -->
+     Every row carries its family as a tag in the subtitle, and its verdict and
+     run state as text. This page never calls an imported package active: only a
+     run record that says state=custom can. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -40,7 +38,6 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <!-- A lit edge beside the title, the page's one crystal mark. -->
                 <View
                     android:layout_width="4dp"
                     android:layout_height="24dp"
@@ -66,9 +63,17 @@
                 android:background="@drawable/bg_crystal_rule" />
 
             <TextView
+                android:id="@+id/driver_gpu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/pes_crystal_mist"
+                android:textSize="12sp" />
+
+            <TextView
                 android:id="@+id/driver_current"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
                 android:background="@drawable/bg_crystal_facet"
                 android:lineSpacingExtra="2dp"
                 android:padding="12dp"
@@ -93,7 +98,6 @@
                 android:textColor="@color/pes_crystal_mist"
                 android:textSize="11sp" />
 
-            <!-- Adreno: the existing Turnip options. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
@@ -103,32 +107,13 @@
                 android:orientation="vertical"
                 android:padding="14dp">
 
-                <TextView
-                    android:id="@+id/adreno_header"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:letterSpacing="0.04"
-                    android:text="@string/driver_section_adreno"
-                    android:textColor="@color/pes_crystal_ink"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/adreno_state"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingTop="2dp"
-                    android:textColor="@color/pes_crystal_mist"
-                    android:textSize="11sp" />
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
                     android:orientation="horizontal">
 
                     <Button
-                        android:id="@+id/adreno_download"
+                        android:id="@+id/driver_download"
                         android:layout_width="0dp"
                         android:layout_height="44dp"
                         android:layout_marginEnd="8dp"
@@ -143,95 +128,38 @@
                         android:textStyle="bold" />
 
                     <Button
-                        android:id="@+id/adreno_import"
+                        android:id="@+id/driver_import"
                         android:layout_width="0dp"
                         android:layout_height="44dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_crystal_import"
                         android:fontFamily="sans-serif-medium"
                         android:stateListAnimator="@null"
-                        android:text="@string/driver_import_short"
+                        android:text="@string/driver_import_package"
                         android:textAllCaps="false"
                         android:textColor="@color/pes_crystal_ink"
                         android:textSize="14sp" />
                 </LinearLayout>
 
-                <ListView
-                    android:id="@+id/adreno_list"
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_marginTop="8dp"
-                    android:layout_weight="1"
-                    android:divider="@color/pes_crystal_edge"
-                    android:dividerHeight="1dp"
-                    android:scrollbars="none" />
-            </LinearLayout>
-
-            <!-- Mali: PanVK packages, and the phone's stock driver as the safe default. -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_crystal_panel"
-                android:orientation="vertical"
-                android:padding="14dp">
-
                 <TextView
-                    android:id="@+id/mali_header"
+                    android:id="@+id/driver_download_hint"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:letterSpacing="0.04"
-                    android:text="@string/driver_section_mali"
-                    android:textColor="@color/pes_crystal_ink"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/mali_state"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingTop="2dp"
+                    android:paddingTop="4dp"
                     android:textColor="@color/pes_crystal_mist"
                     android:textSize="11sp" />
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/driver_empty"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/mali_download"
-                        android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_marginEnd="8dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_crystal_download"
-                        android:fontFamily="sans-serif-medium"
-                        android:stateListAnimator="@null"
-                        android:text="@string/driver_download_short"
-                        android:textAllCaps="false"
-                        android:textColor="@color/pes_crystal_ink"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/mali_import"
-                        android:layout_width="0dp"
-                        android:layout_height="44dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_crystal_import"
-                        android:fontFamily="sans-serif-medium"
-                        android:stateListAnimator="@null"
-                        android:text="@string/driver_import_short"
-                        android:textAllCaps="false"
-                        android:textColor="@color/pes_crystal_ink"
-                        android:textSize="14sp" />
-                </LinearLayout>
+                    android:paddingTop="10dp"
+                    android:textColor="@color/pes_crystal_mist"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
 
                 <ListView
-                    android:id="@+id/mali_list"
+                    android:id="@+id/driver_list"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
                     android:layout_marginTop="8dp"

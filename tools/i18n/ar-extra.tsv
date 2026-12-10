@@ -500,3 +500,31 @@ active_summary	%1$d إطار/ث · %2$d%% داخلي · الجمهور %3$s · �
 image_temp_heading	حد درجة الحرارة
 sprint_glow	وهج الاندفاع
 sprint_glow_hint	لون الضوء على عصا الحركة أثناء الاندفاع. لا يغيّر أي إدخال: يعمل RB وحلقة الاندفاع كما كانا. تعرض صفحة العصا اليسرى اللون.
+driver_gpu_this	هذا الهاتف: %1$s · المورّد 0x%2$04X · Vulkan %3$s
+driver_active	النشط: %1$s
+driver_import_package	استيراد حزمة تعريف
+driver_download_only_adreno	التنزيل لأدرينو فقط. استورد حزمة لـ %1$s.
+driver_system_row	تعريف النظام
+driver_system_hint	تعريف الهاتف نفسه. متاح دائمًا وهو البديل.
+driver_verdict_verified	مُتحقق منه لهذا الـ GPU
+driver_verdict_unknown	غير مُتحقق: تعذّرت قراءة الـ GPU
+driver_run_loaded	محدد · مُحمّل
+driver_run_not_run	محدد · لم يُحمّل بعد؛ ابدأ اللعبة لتجربته
+driver_run_fallback	محدد · يُستخدم تعريف النظام: %1$s
+driver_run_failed	محدد · فشل آخر تشغيل: %1$s
+driver_run_none	محدد · لا يوجد تشغيل مسجّل
+driver_run_system	قيد الاستخدام
+driver_turned_off	مُعطّل
+driver_turn_off	تعطيل
+driver_turn_on	تشغيل
+driver_not_selectable	لا يمكن تحديد هذه الحزمة: %1$s
+driver_disabled_reason	هذه الحزمة مُعطّلة. شغّلها لتحديدها.
+driver_empty	لا توجد حزم مستوردة بعد.
+driver_package_too_large	الحزمة أكبر من %1$d ميغابايت.
+driver_store_full	مساحة التعريفات ممتلئة (%1$d ميغابايت). احذف حزمة أولًا.
+driver_not_shared	هذا الملف ليس مكتبة مشتركة.
+driver_no_vulkan_entry	لا تحتوي هذه المكتبة على نقطة دخول Vulkan، لذا لا يمكن أن تكون تعريفًا.
+driver_missing_dependency	هذا التعريف يحتاج %1$s، وهو غير متوفر في أندرويد.
+driver_needs_vulkan_api	هذا التعريف يحتاج Vulkan %1$s؛ إصدار هذا الهاتف أقدم.
+driver_missing_extension	هذا التعريف يحتاج امتداد Vulkan %1$s، وهو غير مدرج في هذا الهاتف.
+driver_pages_4k	هذا التعريف محاذى لصفحات 4 كيلوبايت فقط؛ قد لا يُحمّل على هاتف بصفحات 16 كيلوبايت.

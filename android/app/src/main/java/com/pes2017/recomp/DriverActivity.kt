@@ -19,51 +19,42 @@ import java.io.File
 import kotlin.math.roundToInt
 
 /**
- * Choosing which Vulkan the game talks to.
+ * Choosing which Vulkan the game talks to (UD4).
  *
- * Two sections, always drawn in this order: Adreno (the existing Turnip
- * download/import and installed list) and Mali (download/import, installed
- * PanVK packages, and the phone's stock driver as the safe default). Only the
- * section matching the GPU Android's own Vulkan reported accepts a tap; the
- * other is visibly unavailable rather than hidden, so a player who reads about
- * a Mali driver on an Adreno phone can see why it is not for them.
+ * One list for every GPU family: the phone's own driver first, then every
+ * imported package. Import is never disabled by family — the package is
+ * inspected and answered with a verdict instead (UD3). Download stays a feed for
+ * the one family that has one (Adreno); elsewhere it is disabled and says why,
+ * rather than hidden.
  *
- * A package is validated before it is stored and the selection is checked
- * against the family its folder belongs to, so the other family's driver can
- * never become the active one -- not from this screen, and not from a settings
- * file written by an earlier build.
+ * The page keeps two facts apart: what the settings select, and what the last
+ * start actually loaded (UD5). Only `state=custom` with a matching `requested`
+ * stamp reads as "loaded"; an import never does. A package can be turned off
+ * and kept (UD9), and a turned-off package cannot be selected.
  */
 class DriverActivity : LocalizedActivity() {
 
     private lateinit var prefs: Prefs
-    private lateinit var adrenoStore: DriverStore
-    private lateinit var maliStore: DriverStore
+    private lateinit var store: DriverStore
     private lateinit var current: TextView
     private lateinit var status: TextView
-
-    private lateinit var adrenoList: ListView
-    private lateinit var maliList: ListView
-    private lateinit var adrenoState: TextView
-    private lateinit var maliState: TextView
-    private lateinit var adrenoDownload: Button
-    private lateinit var adrenoImport: Button
-    private lateinit var maliDownload: Button
-    private lateinit var maliImport: Button
+    private lateinit var gpuLine: TextView
+    private lateinit var list: ListView
+    private lateinit var empty: TextView
+    private lateinit var download: Button
+    private lateinit var importButton: Button
+    private lateinit var downloadHint: TextView
 
     private var gpu: GpuInfo? = null
-    private var detected: DriverVendor? = null
-    private var adrenoDrivers: List<DriverStore.Driver> = emptyList()
-    private var maliDrivers: List<DriverStore.Driver> = emptyList()
+    private var drivers: List<DriverStore.Driver> = emptyList()
+    private var record: DriverRun? = null
 
-    /** Which section opened the file picker, so the zip lands in its store. */
-    private var pickingFor = DriverVendor.ADRENO
-
-    private val pickZip = registerForActivityResult(
+    private val picker = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode != Activity.RESULT_OK) return@registerForActivityResult
         val uri = result.data?.data ?: return@registerForActivityResult
-        importInto(pickingFor, uri)
+        importAny(uri)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,54 +62,32 @@ class DriverActivity : LocalizedActivity() {
         // The player's Light or Dark Mode, before any view resolves a colour.
         WrapperTheme.apply(this)
         setContentView(R.layout.activity_driver)
-        // BACK on the strip along the top; through the dispatcher, so a screen's own back handling (the install's
-        // "stop copying?") applies to it too.
         findViewById<View>(R.id.back_button).setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         prefs = Prefs(this)
-        adrenoStore = DriverStore(this, DriverVendor.ADRENO)
-        maliStore = DriverStore(this, DriverVendor.MALI)
+        store = DriverStore(this)
         title = getString(R.string.graphics_driver)
 
         current = findViewById(R.id.driver_current)
         status = findViewById(R.id.driver_status)
-        adrenoList = findViewById(R.id.adreno_list)
-        maliList = findViewById(R.id.mali_list)
-        adrenoState = findViewById(R.id.adreno_state)
-        maliState = findViewById(R.id.mali_state)
-        adrenoDownload = findViewById(R.id.adreno_download)
-        adrenoImport = findViewById(R.id.adreno_import)
-        maliDownload = findViewById(R.id.mali_download)
-        maliImport = findViewById(R.id.mali_import)
+        gpuLine = findViewById(R.id.driver_gpu)
+        list = findViewById(R.id.driver_list)
+        empty = findViewById(R.id.driver_empty)
+        download = findViewById(R.id.driver_download)
+        importButton = findViewById(R.id.driver_import)
+        downloadHint = findViewById(R.id.driver_download_hint)
 
-        adrenoImport.setOnClickListener { pick(DriverVendor.ADRENO) }
-        maliImport.setOnClickListener { pick(DriverVendor.MALI) }
-        adrenoDownload.setOnClickListener { downloadAdreno(it as Button) }
-        maliDownload.setOnClickListener { downloadMali(it as Button) }
+        importButton.setOnClickListener { pick() }
+        download.setOnClickListener { downloadAdreno() }
 
-        // Adreno keeps the list it always had: the phone's driver first, then
-        // every imported Turnip build.
-        adrenoList.setOnItemClickListener { _, _, position, _ ->
-            if (!DriverSections.enabled(detected, DriverVendor.ADRENO)) return@setOnItemClickListener
-            if (position == 0) chooseSystem() else choose(DriverVendor.ADRENO, adrenoDrivers[position - 1])
+        list.setOnItemClickListener { _, _, position, _ ->
+            if (position == 0) chooseSystem() else select(drivers[position - 1])
         }
-        adrenoList.setOnItemLongClickListener { _, _, position, _ ->
-            if (position > 0) confirmRemove(DriverVendor.ADRENO, adrenoDrivers[position - 1])
-            true
-        }
-
-        // Mali has its own System Stock Driver row at the top, so the safe
-        // fallback is one tap away on every Mali phone.
-        maliList.setOnItemClickListener { _, _, position, _ ->
-            if (!DriverSections.enabled(detected, DriverVendor.MALI)) return@setOnItemClickListener
-            if (position == 0) chooseSystem() else choose(DriverVendor.MALI, maliDrivers[position - 1])
-        }
-        maliList.setOnItemLongClickListener { _, _, position, _ ->
-            if (position > 0) confirmRemove(DriverVendor.MALI, maliDrivers[position - 1])
+        list.setOnItemLongClickListener { _, _, position, _ ->
+            if (position > 0) showActions(drivers[position - 1])
             true
         }
 
         gpu = prefs.gpuInfo()
-        detected = gpu?.vendor
         refresh()
         detectGpu()
     }
@@ -131,9 +100,8 @@ class DriverActivity : LocalizedActivity() {
     /**
      * The vendor comes from Android's own Vulkan, never from the device's name.
      * The cached answer is drawn immediately; a fresh probe runs in the
-     * background and updates the sections when it answers. A failed probe is
-     * recorded as a failed probe (both sections usable, packages still checked)
-     * rather than guessed from Build.MANUFACTURER.
+     * background and updates the page when it answers. A failed probe is
+     * recorded as a failed probe, never guessed from Build.MANUFACTURER.
      */
     private fun detectGpu() {
         val build = Build.FINGERPRINT ?: ""
@@ -153,48 +121,44 @@ class DriverActivity : LocalizedActivity() {
                     prefs.saveGpuInfo(info, build)
                     gpu = info
                 } else {
-                    // No Vulkan answer: keep any previous reading, but note that
-                    // this build has been asked so the page does not probe on
-                    // every resume.
                     prefs.gpuProbedBuild = build
                 }
-                detected = gpu?.vendor ?: prefs.gpuInfo()?.vendor
                 refresh()
             }
         }.start()
     }
 
-    private fun pick(section: DriverVendor) {
-        if (!DriverSections.enabled(detected, section)) return
-        pickingFor = section
+    private fun pick() {
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
         intent.addCategory(Intent.CATEGORY_OPENABLE)
         // Some file providers label a zip as octet-stream, so everything is
-        // offered rather than the player being told there is nothing to pick.
-        // A bare .so is accepted too (P4-T03); the store tells the two apart.
+        // offered. A bare .so is accepted too; the store tells the two apart and
+        // infers the family from the file when the package states none.
         intent.type = "*/*"
         intent.putExtra(
             Intent.EXTRA_MIME_TYPES,
             arrayOf("application/zip", "application/octet-stream", "*/*"),
         )
-        pickZip.launch(intent)
+        picker.launch(intent)
     }
 
-    private fun importInto(section: DriverVendor, uri: android.net.Uri) {
-        if (!DriverSections.enabled(detected, section)) return
-        val store = storeOf(section)
-        // One picker, two forms (P4-T03): a zip package or a bare .so. The
-        // store sniffs the first bytes and validates either through the same
-        // vet, so a wrong-family or wrong-architecture library is refused with
-        // the same reasons a package is.
+    private fun importAny(uri: android.net.Uri) {
         when (val outcome = store.importAny(uri, uri.lastPathSegment ?: "driver")) {
             is DriverStore.Outcome.Imported -> {
+                val driver = outcome.driver
                 Toast.makeText(
-                    this, getString(R.string.driver_imported, outcome.driver.name), Toast.LENGTH_LONG
+                    this, getString(R.string.driver_imported, driver.name), Toast.LENGTH_LONG,
                 ).show()
-                // Choosing is the player's call, and only on the matching
-                // section: an import never selects the other family's driver.
-                if (DriverSections.enabled(detected, section)) choose(section, outcome.driver)
+                // An import never writes a run record and never reads as active.
+                // A verified package can be selected in one more tap; an
+                // unsupported one stays listed with its reason.
+                if (!driver.selectable) {
+                    AlertDialog.Builder(this)
+                        .setTitle(driver.name)
+                        .setMessage(store.reasonText(driver.assessment))
+                        .setPositiveButton(R.string.close, null)
+                        .show()
+                }
             }
 
             is DriverStore.Outcome.Failed -> {
@@ -208,73 +172,33 @@ class DriverActivity : LocalizedActivity() {
         refresh()
     }
 
-    private fun storeOf(section: DriverVendor): DriverStore =
-        if (section == DriverVendor.MALI) maliStore else adrenoStore
-
-    private fun driversOf(section: DriverVendor): List<DriverStore.Driver> =
-        if (section == DriverVendor.MALI) maliDrivers else adrenoDrivers
-
-    private fun downloadAdreno(button: Button) {
-        if (!DriverSections.enabled(detected, DriverVendor.ADRENO)) return
+    private fun downloadAdreno() {
+        val detected = gpu?.vendor
         val renderer = try { DeviceProfile.detect(this, prefs).specs.gpu } catch (_: Throwable) { "" }
-        if (!DriverDownloader.suitable(renderer)) {
-            Toast.makeText(this, R.string.driver_none_for_gpu, Toast.LENGTH_LONG).show()
+        if (detected != DriverVendor.ADRENO || !DriverDownloader.suitable(renderer)) {
+            Toast.makeText(this, downloadHint.text, Toast.LENGTH_LONG).show()
             return
         }
         AlertDialog.Builder(this)
             .setTitle(R.string.download_driver)
             .setItems(arrayOf(getString(R.string.driver_source_recommended), getString(R.string.driver_source_purple))) { _, which ->
-                downloadDriver(button, renderer, DriverDownloader.Choice.values()[which])
+                downloadDriver(renderer, DriverDownloader.Choice.values()[which])
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
-    private fun downloadDriver(button: Button, renderer: String, choice: DriverDownloader.Choice) {
-        button.isEnabled = false
+    private fun downloadDriver(renderer: String, choice: DriverDownloader.Choice) {
+        download.isEnabled = false
         Toast.makeText(this, R.string.driver_downloading, Toast.LENGTH_SHORT).show()
         Thread {
-            val result = DriverDownloader.download(this, renderer, adrenoStore, choice)
+            val result = DriverDownloader.download(this, renderer, store, choice)
             runOnUiThread {
-                button.isEnabled = DriverSections.enabled(detected, DriverVendor.ADRENO)
+                download.isEnabled = true
                 when (result) {
                     is DriverDownloader.Result.Done -> {
-                        choose(DriverVendor.ADRENO, result.driver)
                         Toast.makeText(this, getString(R.string.driver_downloaded, result.driver.name), Toast.LENGTH_LONG).show()
-                    }
-                    is DriverDownloader.Result.Failed ->
-                        Toast.makeText(this, result.reason, Toast.LENGTH_LONG).show()
-                }
-            }
-        }.start()
-    }
-
-    /**
-     * Mali has no verified feed in this build. The button says so instead of
-     * pretending to download: a manifest URL is where a real source would go
-     * (DriverDownloader.MALI_MANIFEST), and until one is configured the honest
-     * answer is to import a package.
-     */
-    private fun downloadMali(button: Button) {
-        if (!DriverSections.enabled(detected, DriverVendor.MALI)) return
-        if (!DriverDownloader.maliConfigured()) {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.download_driver)
-                .setMessage(R.string.driver_mali_no_manifest)
-                .setPositiveButton(R.string.close, null)
-                .show()
-            return
-        }
-        button.isEnabled = false
-        Toast.makeText(this, R.string.driver_downloading, Toast.LENGTH_SHORT).show()
-        Thread {
-            val result = DriverDownloader.downloadMali(this, gpu ?: prefs.gpuInfo(), maliStore)
-            runOnUiThread {
-                button.isEnabled = DriverSections.enabled(detected, DriverVendor.MALI)
-                when (result) {
-                    is DriverDownloader.Result.Done -> {
-                        choose(DriverVendor.MALI, result.driver)
-                        Toast.makeText(this, getString(R.string.driver_downloaded, result.driver.name), Toast.LENGTH_LONG).show()
+                        refresh()
                     }
                     is DriverDownloader.Result.Failed ->
                         Toast.makeText(this, result.reason, Toast.LENGTH_LONG).show()
@@ -284,171 +208,56 @@ class DriverActivity : LocalizedActivity() {
     }
 
     private fun refresh() {
-        adrenoDrivers = adrenoStore.list()
-        maliDrivers = maliStore.list()
-        current.text = getString(R.string.driver_in_use, chosenName())
-        renderSection(DriverVendor.ADRENO, adrenoDrivers, adrenoList, adrenoState, adrenoDownload, adrenoImport)
-        renderSection(DriverVendor.MALI, maliDrivers, maliList, maliState, maliDownload, maliImport)
+        drivers = store.list()
+        record = DriverStatus.parse(readStatusFile())
+        gpuLine.text = gpuLineText()
+        current.text = getString(R.string.driver_active, activeName())
+        renderRows()
         showLastStatus()
     }
 
-    private fun renderSection(
-        section: DriverVendor,
-        drivers: List<DriverStore.Driver>,
-        list: ListView,
-        state: TextView,
-        download: Button,
-        importButton: Button,
-    ) {
-        val enabled = DriverSections.enabled(detected, section)
-        download.isEnabled = enabled
-        importButton.isEnabled = enabled
-        list.isEnabled = enabled
-        list.alpha = if (enabled) 1f else 0.45f
-        state.text = when {
-            !enabled -> getString(R.string.driver_section_unavailable, vendorLabel(detected))
-            detected == null -> getString(R.string.driver_vendor_unknown)
-            else -> {
-                val active = activeDriverIn(section, drivers)
-                val base = if (active != null) getString(R.string.driver_in_use, active.name)
-                           else if (section == DriverVendor.MALI) getString(R.string.driver_mali_stock_active)
-                           else getString(R.string.driver_system_active)
-                val bundled = drivers.firstOrNull { it.bundled }
-                if (section == DriverVendor.MALI && bundled != null)
-                    "$base · ${getString(R.string.driver_bundled_note, bundled.version, bundled.compatibilityText())}"
-                else base
-            }
-        }
-        list.adapter = Adapter(section, drivers)
-    }
-
-    private fun vendorLabel(vendor: DriverVendor?): String = when (vendor) {
-        DriverVendor.ADRENO -> getString(R.string.driver_section_adreno)
-        DriverVendor.MALI -> getString(R.string.driver_section_mali)
-        // Recognised so a package can be refused and the header can name the GPU; this
-        // page has no section of its own for either (P4-T01).
-        DriverVendor.POWERVR -> getString(R.string.driver_section_powervr)
-        DriverVendor.XCLIPSE -> getString(R.string.driver_section_xclipse)
-        null -> getString(R.string.driver_vendor_unknown_short)
-    }
-
-    private fun activeDriverIn(section: DriverVendor, drivers: List<DriverStore.Driver>): DriverStore.Driver? =
-        drivers.firstOrNull { it.directory.absolutePath == prefs.driverDirectory }
-
-    private fun chosenName(): String {
-        val directory = prefs.driverDirectory
-        if (directory.isEmpty()) return getString(R.string.driver_system)
-        val all = adrenoDrivers + maliDrivers
-        return all.firstOrNull { it.directory.absolutePath == directory }?.name
-            ?: getString(R.string.driver_system)
-    }
-
-    private fun chooseSystem() {
-        prefs.driverDirectory = ""
-        prefs.driverLibrary = ""
-        if (NativeBridge.isLoaded()) NativeBridge.nativeSelectDriver("", "")
-        refresh()
-    }
-
-    private fun choose(section: DriverVendor, driver: DriverStore.Driver) {
-        // The one rule the page exists to keep: a package can only be selected
-        // by the family whose folder it is in, and only when that family is the
-        // device's own. A stale or hand-edited preference cannot get past this.
-        if (!DriverSelection.canSelect(detected, section, driver.directory.absolutePath, driver.library)) return
-        // The package was checked when it was imported, but the GPU or the
-        // package's declared support can differ by the time it is chosen
-        // (a stored driver from an older build, a phone whose probe now
-        // answers). The same rules are applied again before it becomes active.
-        val gpuNow = gpu ?: prefs.gpuInfo()
-        if (gpuNow != null) {
-            if (driver.gpuIds.isNotEmpty() && gpuNow.deviceId !in driver.gpuIds) {
-                Toast.makeText(this, R.string.driver_unsupported_gpu, Toast.LENGTH_LONG).show()
-                return
-            }
-            if (driver.gpuFamilies.isNotEmpty() &&
-                driver.gpuFamilies.none { gpuNow.name.lowercase().contains(it) }
-            ) {
-                Toast.makeText(this, R.string.driver_unsupported_gpu, Toast.LENGTH_LONG).show()
-                return
-            }
-            if (gpuNow.isMidgard && !driver.supportsLegacy && driver.gpuIds.isEmpty()) {
-                Toast.makeText(this, R.string.driver_legacy_gpu, Toast.LENGTH_LONG).show()
-                return
-            }
-        }
-        if (section == DriverVendor.MALI && MaliDevice.node() != MaliDevice.Node.READABLE) {
-            // Information, not a refusal: SELinux commonly hides the node from
-            // apps on phones whose driver still works through the platform. The
-            // runtime verifies the loaded driver itself and falls back if it
-            // cannot come up.
-            Toast.makeText(this, R.string.driver_mali_node_note, Toast.LENGTH_LONG).show()
-        }
-        prefs.driverDirectory = driver.directory.absolutePath
-        prefs.driverLibrary = driver.library
-        if (NativeBridge.isLoaded()) {
-            NativeBridge.nativeSelectDriver(driver.directory.absolutePath, driver.library)
-        }
-        refresh()
-    }
-
-    private fun confirmRemove(section: DriverVendor, driver: DriverStore.Driver) {
-        if (!DriverSections.enabled(detected, section)) return
-        AlertDialog.Builder(this)
-            .setTitle(driver.name)
-            .setMessage(driver.description)
-            .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.driver_remove) { _, _ ->
-                if (prefs.driverDirectory == driver.directory.absolutePath) chooseSystem()
-                storeOf(section).remove(driver)
-                Toast.makeText(this, R.string.driver_removed, Toast.LENGTH_SHORT).show()
-                refresh()
-            }
-            .show()
-    }
-
-    /**
-     * The runtime records what happened at the last start (runtime/android/
-     * driver.cpp). A fallback is shown instead of being silent: the selection is
-     * kept, so the player can remove the package or try System Stock Driver.
-     */
-    private fun showLastStatus() {
-        val file = File(filesDir, STATUS_FILE)
-        if (!file.exists()) {
-            status.visibility = View.GONE
-            return
-        }
-        val text = try {
-            file.readText()
-        } catch (_: Throwable) {
-            ""
-        }
-        val values = text.lineSequence()
-            .mapNotNull { line ->
-                val index = line.indexOf('=')
-                if (index <= 0) null else line.substring(0, index).trim() to line.substring(index + 1).trim()
-            }
-            .toMap()
-        if (values["state"] != "fallback" && values["state"] != "failed") {
-            status.visibility = View.GONE
-            return
-        }
-        status.visibility = View.VISIBLE
-        status.text = getString(
-            R.string.driver_status_fallback,
-            values["driver"] ?: getString(R.string.driver_system),
-            values["reason"] ?: "",
+    private fun gpuLineText(): String {
+        val info = gpu ?: prefs.gpuInfo()
+        if (info == null) return getString(R.string.driver_vendor_unknown)
+        val api = DriverCompatibility.vulkanVersion(info.apiVersion)
+        val family = info.vendor?.key ?: getString(R.string.driver_vendor_unknown_short)
+        return getString(
+            R.string.driver_gpu_this,
+            "$family · ${info.name}",
+            info.vendorId,
+            api.ifEmpty { "?" },
         )
     }
 
-    /** The system's driver first, then every imported one for this section. */
-    private inner class Adapter(
-        private val section: DriverVendor,
-        private val drivers: List<DriverStore.Driver>,
-    ) : BaseAdapter() {
-        override fun getCount(): Int = drivers.size + 1
-        override fun getItem(position: Int): Any =
-            if (position == 0) "system" else drivers[position - 1]
+    private fun activeName(): String {
+        val directory = prefs.driverDirectory
+        if (directory.isEmpty()) return getString(R.string.driver_system)
+        return drivers.firstOrNull { it.directory.absolutePath == directory }?.name
+            ?: getString(R.string.driver_system)
+    }
 
+    private fun renderRows() {
+        val detected = gpu?.vendor
+        val hasFeed = detected == DriverVendor.ADRENO &&
+            try { DriverDownloader.suitable(DeviceProfile.detect(this, prefs).specs.gpu) } catch (_: Throwable) { false }
+        download.isEnabled = hasFeed
+        downloadHint.text = if (hasFeed) {
+            ""
+        } else {
+            getString(
+                R.string.driver_download_only_adreno,
+                detected?.key ?: getString(R.string.driver_vendor_unknown_short),
+            )
+        }
+        empty.visibility = if (drivers.isEmpty()) View.VISIBLE else View.GONE
+        empty.text = getString(R.string.driver_empty)
+        list.adapter = Adapter(drivers)
+    }
+
+    /** The system's driver first, then every imported package. */
+    private inner class Adapter(private val items: List<DriverStore.Driver>) : BaseAdapter() {
+        override fun getCount(): Int = items.size + 1
+        override fun getItem(position: Int): Any = if (position == 0) "system" else items[position - 1]
         override fun getItemId(position: Int): Long = position.toLong()
 
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
@@ -457,8 +266,7 @@ class DriverActivity : LocalizedActivity() {
                 val margin = (12 * resources.displayMetrics.density).roundToInt()
                 setPadding(margin, margin, margin, margin)
                 // The rows sit on the page's fixed deep-blue crystal panel, so
-                // their inks are the page's own rather than the theme's: a
-                // light mode's navy text on this surface would be invisible.
+                // their inks are the page's own rather than the theme's.
                 addView(TextView(this@DriverActivity).apply {
                     id = android.R.id.text1
                     textSize = 15f
@@ -472,48 +280,144 @@ class DriverActivity : LocalizedActivity() {
             }
             val title = row.findViewById<TextView>(android.R.id.text1)
             val detail = row.findViewById<TextView>(android.R.id.text2)
+            val chosen = prefs.driverDirectory
 
-            val chosenDirectory = prefs.driverDirectory
             if (position == 0) {
-                title.text = if (section == DriverVendor.MALI) getString(R.string.driver_mali_stock)
-                             else getString(R.string.driver_system)
-                detail.text = if (section == DriverVendor.MALI) getString(R.string.driver_mali_stock_hint)
-                              else if (NativeBridge.isLoaded()) {
-                                  try {
-                                      NativeBridge.nativeDriverDescription()
-                                  } catch (_: Throwable) {
-                                      ""
-                                  }
-                              } else ""
-                row.alpha = if (chosenDirectory.isEmpty()) 1f else 0.6f
-            } else {
-                val driver = drivers[position - 1]
-                title.text = driver.name
+                title.text = getString(R.string.driver_system_row)
                 detail.text = buildString {
-                    if (driver.bundled) append(getString(R.string.driver_bundled_tag))
-                    if (driver.version.isNotEmpty()) append(driver.version)
-                    if (driver.vendor.isNotEmpty()) {
-                        if (isNotEmpty()) append(" · ")
-                        append(driver.vendor)
-                    }
-                    if (driver.author.isNotEmpty()) {
-                        if (isNotEmpty()) append(" · ")
-                        append(driver.author)
-                    }
-                    val compatibility = driver.compatibilityText()
-                    if (compatibility.isNotEmpty()) {
-                        if (isNotEmpty()) append(" · ")
-                        append(compatibility)
-                    }
-                    if (driver.description.isNotEmpty()) {
-                        if (isNotEmpty()) append('\n')
-                        append(driver.description)
-                    }
+                    append(getString(R.string.driver_system_hint))
+                    append(" · ")
+                    append(runText(DriverStatus.row("", record)))
                 }
-                row.alpha = if (chosenDirectory == driver.directory.absolutePath) 1f else 0.6f
+                row.alpha = if (chosen.isEmpty()) 1f else 0.6f
+                return row
+            }
+
+            val driver = items[position - 1]
+            title.text = if (driver.enabled) driver.name
+                        else "${driver.name} · ${getString(R.string.driver_turned_off)}"
+            detail.text = buildString {
+                driver.family?.let { append(it.key) }
+                if (isNotEmpty()) append(" · ")
+                append(verdictText(driver))
+                if (driver.version.isNotEmpty()) {
+                    append(" · ")
+                    append(driver.version)
+                }
+                append(" · ")
+                append(runText(DriverStatus.row(driver.directory.absolutePath, record)))
+                if (driver.description.isNotEmpty()) {
+                    append('\n')
+                    append(driver.description)
+                }
+            }
+            row.alpha = when {
+                !driver.enabled -> 0.45f
+                chosen == driver.directory.absolutePath -> 1f
+                else -> 0.75f
             }
             return row
         }
+    }
+
+    private fun verdictText(driver: DriverStore.Driver): String = when (driver.assessment.verdict) {
+        DriverVerdict.VERIFIED -> getString(R.string.driver_verdict_verified)
+        DriverVerdict.UNKNOWN -> getString(R.string.driver_verdict_unknown)
+        else -> store.reasonText(driver.assessment)
+    }
+
+    private fun runText(state: DriverRunState): String = when (state) {
+        DriverRunState.SYSTEM -> getString(R.string.driver_run_system)
+        DriverRunState.LOADED -> getString(R.string.driver_run_loaded)
+        DriverRunState.FALLBACK -> getString(R.string.driver_run_fallback, record?.reason ?: "")
+        DriverRunState.FAILED -> getString(R.string.driver_run_failed, record?.reason ?: "")
+        DriverRunState.NOT_RUN -> getString(R.string.driver_run_not_run)
+        DriverRunState.NONE -> getString(R.string.driver_run_none)
+    }
+
+    private fun chooseSystem() {
+        prefs.driverDirectory = ""
+        prefs.driverLibrary = ""
+        if (NativeBridge.isLoaded()) NativeBridge.nativeSelectDriver("", "")
+        refresh()
+    }
+
+    private fun select(driver: DriverStore.Driver) {
+        if (!driver.enabled) {
+            Toast.makeText(this, R.string.driver_disabled_reason, Toast.LENGTH_LONG).show()
+            return
+        }
+        if (!driver.selectable) {
+            Toast.makeText(
+                this,
+                getString(R.string.driver_not_selectable, store.reasonText(driver.assessment)),
+                Toast.LENGTH_LONG,
+            ).show()
+            return
+        }
+        if (driver.family == DriverVendor.MALI && MaliDevice.node() != MaliDevice.Node.READABLE) {
+            // Information, not a refusal: SELinux commonly hides the node from
+            // apps on phones whose driver still works through the platform.
+            Toast.makeText(this, R.string.driver_mali_node_note, Toast.LENGTH_LONG).show()
+        }
+        prefs.driverDirectory = driver.directory.absolutePath
+        prefs.driverLibrary = driver.library
+        if (NativeBridge.isLoaded()) {
+            NativeBridge.nativeSelectDriver(driver.directory.absolutePath, driver.library)
+        }
+        refresh()
+    }
+
+    private fun showActions(driver: DriverStore.Driver) {
+        val toggle = if (driver.enabled) getString(R.string.driver_turn_off)
+                     else getString(R.string.driver_turn_on)
+        AlertDialog.Builder(this)
+            .setTitle(driver.name)
+            .setItems(arrayOf(toggle, getString(R.string.driver_remove))) { _, which ->
+                if (which == 0) {
+                    val wanted = !driver.enabled
+                    store.setEnabled(driver, wanted)
+                    if (!wanted && prefs.driverDirectory == driver.directory.absolutePath) {
+                        chooseSystem()
+                    }
+                } else {
+                    if (prefs.driverDirectory == driver.directory.absolutePath) chooseSystem()
+                    store.remove(driver)
+                    Toast.makeText(this, R.string.driver_removed, Toast.LENGTH_SHORT).show()
+                }
+                refresh()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun readStatusFile(): String? {
+        val file = File(filesDir, STATUS_FILE)
+        if (!file.exists()) return null
+        return try {
+            file.readText()
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    /**
+     * The runtime records what happened at the last start (runtime/android/
+     * driver.cpp). A fallback is shown instead of being silent: the selection is
+     * kept, so the player can remove the package or use the system driver.
+     */
+    private fun showLastStatus() {
+        val seen = record
+        if (seen == null || (seen.state != DriverRun.FALLBACK && seen.state != DriverRun.FAILED)) {
+            status.visibility = View.GONE
+            return
+        }
+        status.visibility = View.VISIBLE
+        status.text = getString(
+            R.string.driver_status_fallback,
+            seen.driver.ifEmpty { getString(R.string.driver_system) },
+            seen.reason,
+        )
     }
 
     companion object {

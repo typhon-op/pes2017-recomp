@@ -500,3 +500,31 @@ active_summary	%1$d кадр/с · %2$d%% внутр. · трибуны %3$s · 
 image_temp_heading	Предел температуры
 sprint_glow	Свечение рывка
 sprint_glow_hint	Цвет света на стике движения во время рывка. Он не меняет ввод: RB и кольцо рывка работают как раньше. Страница левого стика показывает цвет.
+driver_gpu_this	Этот телефон: %1$s · производитель 0x%2$04X · Vulkan %3$s
+driver_active	Активно: %1$s
+driver_import_package	Импорт пакета драйвера
+driver_download_only_adreno	Загрузка есть только для Adreno. Импортируйте пакет для %1$s.
+driver_system_row	Системный драйвер
+driver_system_hint	Драйвер самого телефона. Всегда доступен и служит запасным.
+driver_verdict_verified	проверено для этого GPU
+driver_verdict_unknown	не проверено: GPU не удалось прочитать
+driver_run_loaded	выбран · загружен
+driver_run_not_run	выбран · ещё не загружен; запустите игру, чтобы проверить
+driver_run_fallback	выбран · используется системный драйвер: %1$s
+driver_run_failed	выбран · последний запуск не удался: %1$s
+driver_run_none	выбран · запуск не записан
+driver_run_system	используется
+driver_turned_off	Отключён
+driver_turn_off	Отключить
+driver_turn_on	Включить
+driver_not_selectable	Этот пакет нельзя выбрать: %1$s
+driver_disabled_reason	Этот пакет отключён. Включите его, чтобы выбрать.
+driver_empty	Импортированных пакетов пока нет.
+driver_package_too_large	Пакет больше %1$d МБ.
+driver_store_full	Хранилище драйверов заполнено (%1$d МБ). Сначала удалите пакет.
+driver_not_shared	Этот файл не является разделяемой библиотекой.
+driver_no_vulkan_entry	В этой библиотеке нет точки входа Vulkan, поэтому она не может быть драйвером.
+driver_missing_dependency	Этому драйверу нужен %1$s, которого Android не предоставляет.
+driver_needs_vulkan_api	Этому драйверу нужен Vulkan %1$s; на этом телефоне версия ниже.
+driver_missing_extension	Этому драйверу нужно расширение Vulkan %1$s, которого нет в списке телефона.
+driver_pages_4k	Этот драйвер выровнен только для страниц 4 КБ; на телефоне со страницами 16 КБ он может не загрузиться.

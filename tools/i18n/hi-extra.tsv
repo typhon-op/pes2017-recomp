@@ -106,3 +106,31 @@ active_summary	%1$d FPS · %2$d%% आंतरिक · दर्शक %3$s · 
 image_temp_heading	तापमान सीमा
 sprint_glow	स्प्रिंट ग्लो
 sprint_glow_hint	स्प्रिंट करते समय मूवमेंट स्टिक पर पड़ने वाली रोशनी का रंग। यह कोई इनपुट नहीं बदलता: RB और स्प्रिंट रिंग पहले जैसे ही काम करते हैं। लेफ़्ट स्टिक पेज रंग दिखाता है।
+driver_gpu_this	यह फ़ोन: %1$s · विक्रेता 0x%2$04X · Vulkan %3$s
+driver_active	सक्रिय: %1$s
+driver_import_package	ड्राइवर पैकेज आयात करें
+driver_download_only_adreno	डाउनलोड केवल Adreno के लिए है। %1$s के लिए पैकेज आयात करें।
+driver_system_row	सिस्टम ड्राइवर
+driver_system_hint	फ़ोन का अपना ड्राइवर। हमेशा उपलब्ध, और यही बैकअप है।
+driver_verdict_verified	इस GPU के लिए सत्यापित
+driver_verdict_unknown	असत्यापित: GPU पढ़ा नहीं जा सका
+driver_run_loaded	चुना गया · लोड हुआ
+driver_run_not_run	चुना गया · अभी लोड नहीं हुआ; आज़माने के लिए खेल शुरू करें
+driver_run_fallback	चुना गया · सिस्टम ड्राइवर चल रहा है: %1$s
+driver_run_failed	चुना गया · पिछला स्टार्ट विफल रहा: %1$s
+driver_run_none	चुना गया · कोई रन दर्ज नहीं
+driver_run_system	उपयोग में
+driver_turned_off	बंद
+driver_turn_off	बंद करें
+driver_turn_on	चालू करें
+driver_not_selectable	यह पैकेज चुना नहीं जा सकता: %1$s
+driver_disabled_reason	यह पैकेज बंद है। चुनने के लिए इसे चालू करें।
+driver_empty	अभी कोई आयातित पैकेज नहीं।
+driver_package_too_large	यह पैकेज %1$d MB से बड़ा है।
+driver_store_full	ड्राइवर संग्रह भरा है (%1$d MB)। पहले एक पैकेज हटाएँ।
+driver_not_shared	यह फ़ाइल साझा लाइब्रेरी नहीं है।
+driver_no_vulkan_entry	इस लाइब्रेरी में Vulkan प्रवेश बिंदु नहीं है, इसलिए यह ड्राइवर नहीं हो सकती।
+driver_missing_dependency	इस ड्राइवर को %1$s चाहिए, जो Android नहीं देता।
+driver_needs_vulkan_api	इस ड्राइवर को Vulkan %1$s चाहिए; इस फ़ोन का संस्करण पुराना है।
+driver_missing_extension	इस ड्राइवर को %1$s Vulkan एक्सटेंशन चाहिए, जो इस फ़ोन में सूचीबद्ध नहीं है।
+driver_pages_4k	यह ड्राइवर केवल 4 KB पेज के लिए संरेखित है; 16 KB पेज वाले फ़ोन पर शायद लोड न हो।

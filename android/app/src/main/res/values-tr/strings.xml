@@ -1176,4 +1176,32 @@
     <string name="sprint_glow_pink" translatable="false">Pink</string>
     <string name="sprint_glow_violet" translatable="false">Violet</string>
     <string name="sprint_glow_white" translatable="false">White</string>
+    <string name="driver_gpu_this">Bu telefon: %1$s · satıcı 0x%2$04X · Vulkan %3$s</string>
+    <string name="driver_active">Etkin: %1$s</string>
+    <string name="driver_import_package">Sürücü paketini içe aktar</string>
+    <string name="driver_download_only_adreno">İndirme yalnızca Adreno içindir. %1$s için bir paket içe aktar.</string>
+    <string name="driver_system_row">Sistem sürücüsü</string>
+    <string name="driver_system_hint">Telefonun kendi sürücüsü. Her zaman kullanılabilir ve geri dönüş yoludur.</string>
+    <string name="driver_verdict_verified">bu GPU için doğrulandı</string>
+    <string name="driver_verdict_unknown">doğrulanmadı: GPU okunamadı</string>
+    <string name="driver_run_loaded">seçili · yüklendi</string>
+    <string name="driver_run_not_run">seçili · henüz yüklenmedi; denemek için oyunu başlat</string>
+    <string name="driver_run_fallback">seçili · sistem sürücüsü kullanılıyor: %1$s</string>
+    <string name="driver_run_failed">seçili · son başlatma başarısız oldu: %1$s</string>
+    <string name="driver_run_none">seçili · kayıtlı çalışma yok</string>
+    <string name="driver_run_system">kullanımda</string>
+    <string name="driver_turned_off">Kapalı</string>
+    <string name="driver_turn_off">Kapat</string>
+    <string name="driver_turn_on">Aç</string>
+    <string name="driver_not_selectable">Bu paket seçilemez: %1$s</string>
+    <string name="driver_disabled_reason">Bu paket kapalı. Seçmek için aç.</string>
+    <string name="driver_empty">Henüz içe aktarılmış paket yok.</string>
+    <string name="driver_package_too_large">Paket %1$d MB\'tan büyük.</string>
+    <string name="driver_store_full">Sürücü alanı dolu (%1$d MB). Önce bir paket kaldır.</string>
+    <string name="driver_not_shared">Bu dosya paylaşılan bir kitaplık değil.</string>
+    <string name="driver_no_vulkan_entry">Bu kitaplıkta Vulkan giriş noktası yok, bu yüzden sürücü olamaz.</string>
+    <string name="driver_missing_dependency">Bu sürücü %1$s gerektiriyor; Android bunu sağlamıyor.</string>
+    <string name="driver_needs_vulkan_api">Bu sürücü Vulkan %1$s gerektiriyor; bu telefonun sürümü daha düşük.</string>
+    <string name="driver_missing_extension">Bu sürücü %1$s Vulkan uzantısını gerektiriyor; bu telefon onu listelemiyor.</string>
+    <string name="driver_pages_4k">Bu sürücü yalnızca 4 KB sayfalar için hizalı; 16 KB sayfalı bir telefonda yüklenmeyebilir.</string>
 </resources>

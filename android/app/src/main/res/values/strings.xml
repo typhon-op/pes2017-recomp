@@ -131,6 +131,35 @@
     <string name="driver_status_fallback">Last start: %1$s failed (%2$s). The system driver ran instead.</string>
     <string name="driver_mali_node_note">The preliminary /dev/mali0 check could not read the node (Android often hides it from apps). The driver is still verified after it loads; if it cannot start Vulkan, the system driver is restored automatically.</string>
     <string name="driver_removed">Removed.</string>
+    <!-- UD1-UD9: one universal list, a verdict per package, and a run record that is not the selection. -->
+    <string name="driver_gpu_this">This phone: %1$s · vendor 0x%2$04X · Vulkan %3$s</string>
+    <string name="driver_active">Active: %1$s</string>
+    <string name="driver_import_package">Import driver package</string>
+    <string name="driver_download_only_adreno">Download is for Adreno only. Import a package for %1$s.</string>
+    <string name="driver_system_row">System driver</string>
+    <string name="driver_system_hint">The phone\'s own driver. Always available, and the fallback.</string>
+    <string name="driver_verdict_verified">verified for this GPU</string>
+    <string name="driver_verdict_unknown">unverified: the GPU could not be read</string>
+    <string name="driver_run_loaded">selected · loaded</string>
+    <string name="driver_run_not_run">selected · not loaded yet; start the game to try it</string>
+    <string name="driver_run_fallback">selected · the system driver is in use: %1$s</string>
+    <string name="driver_run_failed">selected · the last start failed: %1$s</string>
+    <string name="driver_run_none">selected · no run recorded</string>
+    <string name="driver_run_system">in use</string>
+    <string name="driver_turned_off">Turned off</string>
+    <string name="driver_turn_off">Turn off</string>
+    <string name="driver_turn_on">Turn on</string>
+    <string name="driver_not_selectable">This package cannot be selected: %1$s</string>
+    <string name="driver_disabled_reason">This package is turned off. Turn it on to select it.</string>
+    <string name="driver_empty">No imported packages yet.</string>
+    <string name="driver_package_too_large">That package is larger than %1$d MB.</string>
+    <string name="driver_store_full">Driver storage is full (%1$d MB). Remove a package first.</string>
+    <string name="driver_not_shared">That file is not a shared library.</string>
+    <string name="driver_no_vulkan_entry">That library has no Vulkan entry point, so it cannot be a driver.</string>
+    <string name="driver_missing_dependency">That driver needs %1$s, which Android does not provide.</string>
+    <string name="driver_needs_vulkan_api">That driver needs Vulkan %1$s; this phone has a lower version.</string>
+    <string name="driver_missing_extension">That driver needs the %1$s Vulkan extension, which this phone does not list.</string>
+    <string name="driver_pages_4k">This driver is aligned for 4 KB pages only; it may not load on a phone with 16 KB pages.</string>
     <string name="driver_api">Vulkan %1$s, for Android API %2$d and later</string>
 
     <!-- settings -->

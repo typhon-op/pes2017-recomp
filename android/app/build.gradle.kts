@@ -73,10 +73,12 @@ android {
         // 67: the engine rebuilt in this session from the verified default.xex
         //     (libpes17.so 542fa56a..., not the pinned c9e9f427...), so the two
         //     are told apart by version and by engine hash.
-        versionCode = setting("PES17_VERSION_CODE")?.toIntOrNull() ?: 67
+        // 68: Phase 2: the universal driver store and page (UD1-UD9) and the
+        //     wider GPU profile database (A7). Same engine as 67.
+        versionCode = setting("PES17_VERSION_CODE")?.toIntOrNull() ?: 68
         // Which build this is, carried inside the apk and shown in the launcher.
         // "-native" marks the engine compiled from default.xex in this tree.
-        versionName = setting("PES17_VERSION_NAME") ?: "V0.2.9-native"
+        versionName = setting("PES17_VERSION_NAME") ?: "V0.3.0-drivers"
         buildConfigField("String", "PES_XEX_SHA256", "\"$pesXexSha256\"")
         buildConfigField("String", "BUILD_SHA", "\"${setting("PES17_BUILD_SHA") ?: "local"}\"")
         buildConfigField("String", "BUILD_STAMP", "\"${setting("PES17_BUILD_STAMP") ?: "unstamped"}\"")

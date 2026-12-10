@@ -1156,4 +1156,32 @@
     <string name="sprint_glow_pink" translatable="false">Pink</string>
     <string name="sprint_glow_violet" translatable="false">Violet</string>
     <string name="sprint_glow_white" translatable="false">White</string>
+    <string name="driver_gpu_this">Questo telefono: %1$s · fornitore 0x%2$04X · Vulkan %3$s</string>
+    <string name="driver_active">Attivo: %1$s</string>
+    <string name="driver_import_package">Importa pacchetto driver</string>
+    <string name="driver_download_only_adreno">Il download è solo per Adreno. Importa un pacchetto per %1$s.</string>
+    <string name="driver_system_row">Driver di sistema</string>
+    <string name="driver_system_hint">Il driver del telefono. Sempre disponibile, ed è il ripiego.</string>
+    <string name="driver_verdict_verified">verificato per questa GPU</string>
+    <string name="driver_verdict_unknown">non verificato: non è stato possibile leggere la GPU</string>
+    <string name="driver_run_loaded">selezionato · caricato</string>
+    <string name="driver_run_not_run">selezionato · non ancora caricato; avvia il gioco per provarlo</string>
+    <string name="driver_run_fallback">selezionato · è in uso il driver di sistema: %1$s</string>
+    <string name="driver_run_failed">selezionato · l\'ultimo avvio non è riuscito: %1$s</string>
+    <string name="driver_run_none">selezionato · nessuna esecuzione registrata</string>
+    <string name="driver_run_system">in uso</string>
+    <string name="driver_turned_off">Disattivato</string>
+    <string name="driver_turn_off">Disattiva</string>
+    <string name="driver_turn_on">Attiva</string>
+    <string name="driver_not_selectable">Questo pacchetto non può essere selezionato: %1$s</string>
+    <string name="driver_disabled_reason">Questo pacchetto è disattivato. Attivalo per selezionarlo.</string>
+    <string name="driver_empty">Nessun pacchetto importato.</string>
+    <string name="driver_package_too_large">Il pacchetto supera %1$d MB.</string>
+    <string name="driver_store_full">Lo spazio dei driver è pieno (%1$d MB). Rimuovi prima un pacchetto.</string>
+    <string name="driver_not_shared">Quel file non è una libreria condivisa.</string>
+    <string name="driver_no_vulkan_entry">La libreria non ha un punto di ingresso Vulkan, quindi non può essere un driver.</string>
+    <string name="driver_missing_dependency">Questo driver richiede %1$s, che Android non fornisce.</string>
+    <string name="driver_needs_vulkan_api">Questo driver richiede Vulkan %1$s; questo telefono ha una versione precedente.</string>
+    <string name="driver_missing_extension">Questo driver richiede l\'estensione Vulkan %1$s, che questo telefono non elenca.</string>
+    <string name="driver_pages_4k">Questo driver è allineato solo per pagine da 4 KB; su un telefono con pagine da 16 KB potrebbe non caricarsi.</string>
 </resources>

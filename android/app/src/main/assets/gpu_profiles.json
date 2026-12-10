@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Per-GPU settings for the capability router (P3). A profile is matched by device id, then by a substring of the Vulkan device name, then by vendor id; the profile with id \"generic\" is the fallback and overrides nothing. Fields left out of \"settings\" are not overridden, so a profile states only what it changes. Everything marked \"unverified\" was derived from the GPU family's relative throughput (DeviceProfile.kt, docs/performance.md), not measured on that part.",
+  "note": "Per-GPU settings for the capability router (P3). A profile is matched by device id, then by a substring of the Vulkan device name in file order, then by vendor id; the profile with id \"generic\" is the fallback and overrides nothing. Specific names come before the broad ones (\"Adreno (TM) 8\" before \"Adreno 6\" and \"Adreno 7\"), so a 650 or an 830 never falls into a generic entry. Fields left out of \"settings\" are not overridden. Everything marked \"unverified\" was derived from the GPU family's relative throughput (DeviceProfile.kt, docs/performance.md), not measured on that part.",
   "profiles": [
     {
       "id": "generic",
@@ -28,11 +28,11 @@
       }
     },
     {
-      "id": "adreno-6xx",
+      "id": "adreno-8xx",
       "vendorId": 20803,
-      "names": ["Adreno (TM) 6", "Adreno 6"],
+      "names": ["Adreno (TM) 8", "Adreno 8"],
       "unverified": true,
-      "note": "Adreno 640/642L and the entry 7xx parts: the Medium tier. Not measured.",
+      "note": "Adreno 830 and the rest of the 8xx family: the High tier, the same values as the measured 650 until one is measured. Not measured.",
       "settings": {
         "sceneScalePercent": 75,
         "multisampling": true,
@@ -42,6 +42,128 @@
         "heatScale": true,
         "loadScale": false,
         "maxAniso": 4,
+        "crowdLevel": 2,
+        "shadows": true
+      }
+    },
+    {
+      "id": "adreno-7xx",
+      "vendorId": 20803,
+      "names": ["Adreno (TM) 7", "Adreno 7"],
+      "unverified": true,
+      "note": "Adreno 710/720/730/740/750: the Medium tier in the DeviceProfile ladder, above the 6xx entry parts. Not measured.",
+      "settings": {
+        "sceneScalePercent": 75,
+        "multisampling": true,
+        "fsr": true,
+        "fpsLimit": 60,
+        "lowMemory": false,
+        "heatScale": true,
+        "loadScale": false,
+        "maxAniso": 4,
+        "crowdLevel": 2
+      }
+    },
+    {
+      "id": "adreno-6xx",
+      "vendorId": 20803,
+      "names": ["Adreno (TM) 6", "Adreno 6"],
+      "unverified": true,
+      "note": "The Adreno 6xx entry parts (the measured 650 has its own entry above): the Medium tier. Not measured.",
+      "settings": {
+        "sceneScalePercent": 75,
+        "multisampling": true,
+        "fsr": true,
+        "fpsLimit": 60,
+        "lowMemory": false,
+        "heatScale": true,
+        "loadScale": false,
+        "maxAniso": 4,
+        "crowdLevel": 2
+      }
+    },
+    {
+      "id": "mali-immortalis",
+      "vendorId": 5045,
+      "names": ["Immortalis"],
+      "unverified": true,
+      "note": "Immortalis-G715 and later (Mali's raytracing-era part): the Medium tier. Not measured.",
+      "settings": {
+        "sceneScalePercent": 75,
+        "multisampling": true,
+        "fsr": true,
+        "fpsLimit": 60,
+        "heatScale": true,
+        "loadScale": true,
+        "maxAniso": 4,
+        "crowdLevel": 2
+      }
+    },
+    {
+      "id": "mali-g720",
+      "vendorId": 5045,
+      "names": ["Mali-G720"],
+      "unverified": true,
+      "note": "Mali-G720 (Dimensity 8300/9300 class): the Medium tier. Not measured.",
+      "settings": {
+        "sceneScalePercent": 75,
+        "multisampling": true,
+        "fsr": true,
+        "fpsLimit": 60,
+        "heatScale": true,
+        "loadScale": true,
+        "maxAniso": 4,
+        "crowdLevel": 2
+      }
+    },
+    {
+      "id": "mali-g710",
+      "vendorId": 5045,
+      "names": ["Mali-G710"],
+      "unverified": true,
+      "note": "Mali-G710 (Dimensity 9000 class): the Medium tier. Not measured.",
+      "settings": {
+        "sceneScalePercent": 75,
+        "multisampling": true,
+        "fsr": true,
+        "fpsLimit": 60,
+        "heatScale": true,
+        "loadScale": true,
+        "maxAniso": 4,
+        "crowdLevel": 2
+      }
+    },
+    {
+      "id": "mali-g78",
+      "vendorId": 5045,
+      "names": ["Mali-G78"],
+      "unverified": true,
+      "note": "Mali-G78 (Exynos 2100 / Dimensity 1200 class): the Medium tier. Not measured.",
+      "settings": {
+        "sceneScalePercent": 75,
+        "multisampling": true,
+        "fsr": true,
+        "fpsLimit": 60,
+        "heatScale": true,
+        "loadScale": true,
+        "maxAniso": 4,
+        "crowdLevel": 2
+      }
+    },
+    {
+      "id": "mali-g68",
+      "vendorId": 5045,
+      "names": ["Mali-G68"],
+      "unverified": true,
+      "note": "Mali-G68 (Dimensity 900 class): the Low tier, between the G57 and the G78. Not measured.",
+      "settings": {
+        "sceneScalePercent": 60,
+        "multisampling": false,
+        "fsr": false,
+        "fpsLimit": 30,
+        "heatScale": true,
+        "loadScale": true,
+        "maxAniso": 2,
         "crowdLevel": 2
       }
     },
@@ -95,6 +217,23 @@
         "fpsLimit": 60,
         "heatScale": true,
         "loadScale": true,
+        "maxAniso": 4,
+        "crowdLevel": 2
+      }
+    },
+    {
+      "id": "xclipse",
+      "vendorIds": [4098],
+      "names": ["Xclipse"],
+      "unverified": true,
+      "note": "Samsung Xclipse (AMD RDNA, vendor id 0x1002): matched by name first because 0x1002 is also a desktop Radeon's id. The Medium tier from its RDNA class; not measured.",
+      "settings": {
+        "sceneScalePercent": 75,
+        "multisampling": true,
+        "fsr": false,
+        "fpsLimit": 60,
+        "heatScale": true,
+        "loadScale": false,
         "maxAniso": 4,
         "crowdLevel": 2
       }

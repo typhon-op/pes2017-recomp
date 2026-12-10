@@ -500,3 +500,31 @@ active_summary	%1$d i/s · %2$d%% interne · public %3$s · scène %4$d%%
 image_temp_heading	Limite de température
 sprint_glow	Halo de sprint
 sprint_glow_hint	La couleur de la lumière sur le stick de déplacement pendant un sprint. Elle ne change aucune entrée : RB et l'anneau de sprint fonctionnent comme avant. La page du stick gauche montre la couleur.
+driver_gpu_this	Ce téléphone : %1$s · fournisseur 0x%2$04X · Vulkan %3$s
+driver_active	Actif : %1$s
+driver_import_package	Importer un paquet de pilote
+driver_download_only_adreno	Le téléchargement ne concerne qu'Adreno. Importez un paquet pour %1$s.
+driver_system_row	Pilote système
+driver_system_hint	Le pilote du téléphone. Toujours disponible, et le repli.
+driver_verdict_verified	vérifié pour ce GPU
+driver_verdict_unknown	non vérifié : le GPU n'a pas pu être lu
+driver_run_loaded	sélectionné · chargé
+driver_run_not_run	sélectionné · pas encore chargé ; lancez le jeu pour l'essayer
+driver_run_fallback	sélectionné · le pilote système est utilisé : %1$s
+driver_run_failed	sélectionné · le dernier démarrage a échoué : %1$s
+driver_run_none	sélectionné · aucune exécution enregistrée
+driver_run_system	utilisé
+driver_turned_off	Désactivé
+driver_turn_off	Désactiver
+driver_turn_on	Activer
+driver_not_selectable	Ce paquet ne peut pas être sélectionné : %1$s
+driver_disabled_reason	Ce paquet est désactivé. Activez-le pour le sélectionner.
+driver_empty	Aucun paquet importé pour l'instant.
+driver_package_too_large	Ce paquet dépasse %1$d Mo.
+driver_store_full	Le stockage des pilotes est plein (%1$d Mo). Supprimez d'abord un paquet.
+driver_not_shared	Ce fichier n'est pas une bibliothèque partagée.
+driver_no_vulkan_entry	Cette bibliothèque n'a pas de point d'entrée Vulkan, elle ne peut pas être un pilote.
+driver_missing_dependency	Ce pilote nécessite %1$s, qu'Android ne fournit pas.
+driver_needs_vulkan_api	Ce pilote nécessite Vulkan %1$s ; ce téléphone a une version plus ancienne.
+driver_missing_extension	Ce pilote nécessite l'extension Vulkan %1$s, que ce téléphone ne liste pas.
+driver_pages_4k	Ce pilote est aligné pour des pages de 4 Ko seulement ; il peut ne pas se charger sur un téléphone à pages de 16 Ko.

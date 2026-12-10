@@ -31,6 +31,11 @@ data class DriverMeta(
     val gpuIds: List<Int>,
     val gpuFamilies: List<String>,
     val supportsLegacy: Boolean,
+    // UD2 additions. A package may now say which vendor id it is for, which
+    // Vulkan level it needs, and which device extensions it calls.
+    val vendorId: Int? = null,
+    val requiredVulkanApi: String = "",
+    val requiredExtensions: List<String> = emptyList(),
 )
 
 /** What is wrong with a package, or [NONE]. */
@@ -73,6 +78,9 @@ object DriverPackage {
                 gpuIds = ids(text(root, compatibility, "gpuIds")),
                 gpuFamilies = families(text(root, compatibility, "gpuFamilies")),
                 supportsLegacy = (compatibility ?: root).optBoolean("midgard", false),
+                vendorId = vendorId(root, compatibility),
+                requiredVulkanApi = text(root, compatibility, "requiredVulkanApi"),
+                requiredExtensions = families(text(root, compatibility, "requiredExtensions")),
             )
         }
     } catch (_: Throwable) {
@@ -88,6 +96,23 @@ object DriverPackage {
     private fun ids(text: String): List<Int> {
         if (text.isBlank()) return emptyList()
         return text.split(',', ' ', ';').mapNotNull { it.trim().removePrefix("0x").removePrefix("0X").toIntOrNull(16) }
+    }
+
+    /** A numeric vendor id from either block; "0x5143" and 20803 are both accepted. */
+    private fun vendorId(root: JSONObject, compatibility: JSONObject?): Int? {
+        for (block in listOf(compatibility, root)) {
+            if (block == null || !block.has("vendorId")) continue
+            val raw = block.opt("vendorId")
+            val value = when (raw) {
+                is Number -> raw.toInt()
+                is String -> raw.trim().removePrefix("0x").removePrefix("0X")
+                    .toIntOrNull(16)?.takeIf { raw.startsWith("0x") || raw.startsWith("0X") }
+                    ?: raw.trim().toIntOrNull()
+                else -> null
+            }
+            if (value != null && value != 0) return value
+        }
+        return null
     }
 
     private fun families(text: String): List<String> {

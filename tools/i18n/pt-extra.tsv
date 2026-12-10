@@ -500,3 +500,31 @@ active_summary	%1$d FPS · %2$d%% interno · público %3$s · cena %4$d%%
 image_temp_heading	Limite de temperatura
 sprint_glow	Brilho do sprint
 sprint_glow_hint	A cor da luz no stick de movimento enquanto faz sprint. Não altera nenhum comando: RB e o anel de sprint funcionam como antes. A página do stick esquerdo mostra a cor.
+driver_gpu_this	Este telefone: %1$s · fornecedor 0x%2$04X · Vulkan %3$s
+driver_active	Ativo: %1$s
+driver_import_package	Importar pacote de controlador
+driver_download_only_adreno	A transferência é só para Adreno. Importe um pacote para %1$s.
+driver_system_row	Controlador do sistema
+driver_system_hint	O controlador do próprio telefone. Sempre disponível e é o recurso.
+driver_verdict_verified	verificado para esta GPU
+driver_verdict_unknown	não verificado: não foi possível ler a GPU
+driver_run_loaded	selecionado · carregado
+driver_run_not_run	selecionado · ainda não carregado; inicie o jogo para testar
+driver_run_fallback	selecionado · está a ser usado o controlador do sistema: %1$s
+driver_run_failed	selecionado · o último arranque falhou: %1$s
+driver_run_none	selecionado · sem execução registada
+driver_run_system	em uso
+driver_turned_off	Desativado
+driver_turn_off	Desativar
+driver_turn_on	Ativar
+driver_not_selectable	Este pacote não pode ser selecionado: %1$s
+driver_disabled_reason	Este pacote está desativado. Ative-o para o selecionar.
+driver_empty	Ainda não há pacotes importados.
+driver_package_too_large	O pacote tem mais de %1$d MB.
+driver_store_full	O armazenamento de controladores está cheio (%1$d MB). Remova um pacote primeiro.
+driver_not_shared	Esse ficheiro não é uma biblioteca partilhada.
+driver_no_vulkan_entry	Essa biblioteca não tem ponto de entrada Vulkan, por isso não pode ser um controlador.
+driver_missing_dependency	Este controlador precisa de %1$s, que o Android não fornece.
+driver_needs_vulkan_api	Este controlador precisa de Vulkan %1$s; este telefone tem uma versão anterior.
+driver_missing_extension	Este controlador precisa da extensão Vulkan %1$s, que este telefone não lista.
+driver_pages_4k	Este controlador está alinhado só para páginas de 4 KB; pode não carregar num telefone com páginas de 16 KB.

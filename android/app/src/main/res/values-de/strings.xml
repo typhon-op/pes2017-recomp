@@ -1142,4 +1142,32 @@
     <string name="sprint_glow_pink" translatable="false">Pink</string>
     <string name="sprint_glow_violet" translatable="false">Violet</string>
     <string name="sprint_glow_white" translatable="false">White</string>
+    <string name="driver_gpu_this">Dieses Gerät: %1$s · Hersteller 0x%2$04X · Vulkan %3$s</string>
+    <string name="driver_active">Aktiv: %1$s</string>
+    <string name="driver_import_package">Treiberpaket importieren</string>
+    <string name="driver_download_only_adreno">Download gibt es nur für Adreno. Importiere ein Paket für %1$s.</string>
+    <string name="driver_system_row">Systemtreiber</string>
+    <string name="driver_system_hint">Der Treiber des Geräts. Immer verfügbar und der Rückfall.</string>
+    <string name="driver_verdict_verified">für diese GPU geprüft</string>
+    <string name="driver_verdict_unknown">ungeprüft: die GPU konnte nicht gelesen werden</string>
+    <string name="driver_run_loaded">ausgewählt · geladen</string>
+    <string name="driver_run_not_run">ausgewählt · noch nicht geladen; starte das Spiel zum Testen</string>
+    <string name="driver_run_fallback">ausgewählt · der Systemtreiber läuft: %1$s</string>
+    <string name="driver_run_failed">ausgewählt · der letzte Start ist fehlgeschlagen: %1$s</string>
+    <string name="driver_run_none">ausgewählt · kein Lauf aufgezeichnet</string>
+    <string name="driver_run_system">in Benutzung</string>
+    <string name="driver_turned_off">Ausgeschaltet</string>
+    <string name="driver_turn_off">Ausschalten</string>
+    <string name="driver_turn_on">Einschalten</string>
+    <string name="driver_not_selectable">Dieses Paket kann nicht gewählt werden: %1$s</string>
+    <string name="driver_disabled_reason">Dieses Paket ist ausgeschaltet. Schalte es ein, um es zu wählen.</string>
+    <string name="driver_empty">Noch keine importierten Pakete.</string>
+    <string name="driver_package_too_large">Das Paket ist größer als %1$d MB.</string>
+    <string name="driver_store_full">Der Treiberspeicher ist voll (%1$d MB). Entferne zuerst ein Paket.</string>
+    <string name="driver_not_shared">Diese Datei ist keine Shared Library.</string>
+    <string name="driver_no_vulkan_entry">Diese Bibliothek hat keinen Vulkan-Einstiegspunkt und kann kein Treiber sein.</string>
+    <string name="driver_missing_dependency">Dieser Treiber braucht %1$s, das Android nicht bereitstellt.</string>
+    <string name="driver_needs_vulkan_api">Dieser Treiber braucht Vulkan %1$s; dieses Gerät hat eine ältere Version.</string>
+    <string name="driver_missing_extension">Dieser Treiber braucht die Vulkan-Erweiterung %1$s, die dieses Gerät nicht führt.</string>
+    <string name="driver_pages_4k">Dieser Treiber ist nur für 4-KB-Seiten ausgerichtet; auf Geräten mit 16-KB-Seiten lädt er vielleicht nicht.</string>
 </resources>

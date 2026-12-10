@@ -75,6 +75,8 @@ data class GpuInfo(
     val driverVersion: Int,
     val apiVersion: Int,
     val name: String,
+    /** The device extensions the probe reported (E9); empty when it did not. */
+    val extensions: Set<String> = emptySet(),
 ) {
     val vendor: DriverVendor? get() = DriverVendor.of(this)
 
@@ -116,6 +118,12 @@ object GpuProbe {
             driverVersion = values["version"]?.toIntOrNull() ?: 0,
             apiVersion = values["api"]?.toIntOrNull() ?: 0,
             name = values["name"] ?: "",
+            extensions = values["extensions"]
+                ?.split(',', ' ')
+                ?.map { it.trim() }
+                ?.filter { it.isNotEmpty() }
+                ?.toSet()
+                ?: emptySet(),
         )
     }
 }

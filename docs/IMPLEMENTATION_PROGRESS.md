@@ -2,8 +2,8 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-10 (Revision 8.1, third milestone: A6 done, the guest executable retrieved and verified, `ppc/` regenerated, **the engine rebuilt here** and packaged; build `V0.2.9-native`)
-Document version: 6
+Last updated: 2026-12-10 (Revision 8 audit of the delivered APK, and Phase 2: A7 and UD1–UD9 done; build `V0.3.0-drivers`, versionCode 68, engine `542fa56a…41bf`)
+Document version: 7
 
 ---
 
@@ -199,20 +199,312 @@ the repository.
 
 ---
 
+## 0d. Revision 8 audit of the delivered APK, and Phase 2 (2026-12-10)
+
+### Authoritative specification
+
+| Field | Value |
+|---|---|
+| Plan file | `PES2017_ANDROID_COMPLETE_IMPLEMENTATION_PLAN.md` |
+| Revision | **Revision 8 (consolidated)**, 233,586 bytes, 231,626 characters, read in full in this session |
+| Parts | 1 plan · 2 universal drivers · 3 engine inventory · 4 progress · 5 task index · 6 consolidation map |
+| Task IDs used | B1–B3, A1–A16, UD1–UD9, E1–E11, V1–V7, W0, I1–I5 + I3b, D1–D20, U6–U23, S1–S2 |
+
+D7 and D8 are not defined anywhere in the plan (Part 6 reports the same gap);no
+task depends on them.
+
+### Repository and artefact state at the start of this session
+
+| Field | Value |
+|---|---|
+| Branch | `freebuff/605ccb25728da10a1a903b47`, remote `origin` = `https://github.com/typhon-op/pes2017-recomp.git` |
+| HEAD | `74e24d7` (base of this session; no later commit existed) |
+| Working tree | clean except the git-ignored `downloads/`; nothing was reset, cleaned or discarded |
+| Tracker before this session | document version 6, sections 0/0b/0c |
+| Audited APK | `android/app/build/outputs/apk/debug/app-debug.apk`, **58,997,209 B**, SHA-256 `4c865ca16c799c68776defd566bda543cf862141dc2fc6ad6ec32061e31b7636`, versionCode 67, `V0.2.9-native` — re-hashed and equal |
+| Engine inside it | `lib/arm64-v8a/libpes17.so`, 139,504,560 B, `542fa56a9fcfc35b6fad00e0610ff2b89a5ee9971b5a0a868a299c2a149641bf`; equal to `/tmp/prebuilt/arm64-v8a/libpes17.so`, so the packaged library **is** the build output |
+| Other natives inside | `libc++_shared.so` 1,253,544 B `b17919df…89bc`, `libarchive-jni.so` 2,031,592 B `92332de4…669e` |
+
+### The APK against the plan — requirement by requirement
+
+Statuses: **A** implemented and verified in the APK · **B** implemented in source but not verified in the APK (no layout/inflate or device check) · **C** partially implemented · **D** missing · **E** not device-verified (the code and the tests exist; no phone ran it).
+
+#### Android features and settings
+
+| Requirement | Plan ID | Status | Evidence |
+|---|---|---|---|
+| Old main menu is the home screen, landscape only | A2 | A (structure) / E (look) | `AndroidManifest.xml`: `MainActivity` holds LAUNCHER, `sensorLandscape`; `aapt2 dump badging` → `launchable-activity: com.pes2017.recomp.MainActivity`; `MainMenuReachabilityTest` |
+| Old menu appearance restored | A2 | E | `layout/activity_main.xml` + `layout-port/`; pixels not compared (no device) |
+| IMAGE, GPU, CONTROLS, HUD rows; never BACKGROUND | A3 | A | Four `MenuEntry` rows in both layouts, wired in `MainActivity`; `MainMenuReachabilityTest.noRouteToTheBackgroundPageRemains` |
+| SETTINGS: temperature limit, crowd quality, 120 FPS, Stretch to Screen, shadow row | A4 | B | `SettingsActivity` + `activity_settings.xml`; `ApplyOptionsCoverageTest`, `GraphicsOptionsTest`, `ImageOptionsTest` |
+| Second panel with next-run frame limit, internal resolution, crowd, scene | A15 | B | `ActiveSettings.kt` through `GpuRouter.resolve`; `ActiveSettingsTest`; panel not viewed |
+| Sprint glow: ten colours, persisted, RB+sprint only | A13 | B | `SprintGlow.kt`, `StickArt.draw(glowColor)`, `TouchOverlayView`; `SprintGlowTest` |
+| Background option removed or parked unreachable | A14 | A | Tab and branch removed; activity + renderer parked (U22) |
+| Indonesian removed; saved `id`/`in` becomes English | A16 | A | Ten tags, no `values-id` (`unzip -l` count 0), `locale_config.xml` ten, `LanguageSupportTest`, `TranslationsTest` |
+| Economy mode must not empty the stand | A6 | A (code) / E | `GpuRouter.cheaper()` no longer writes `crowdLevel`; `CapabilityDefaultsTest` |
+| 120 FPS offered only on a 120 Hz panel with frame generation | A11 | C | `GraphicsOptions.FPS_LIMIT` 120, `Prefs.fpsLimit` 30–120, `ImageOptions.FRAME_RATES`, `ActiveSettings.fpsSwitch`; the **native** half (E7: receiver, guard, made-frame counter) is **missing**, so the APK cannot honour 120 |
+| Pause menu: crowd 0/1/2, temperature, 120, Stretch, sprint colour, no Background | A12 | B | `QuickGraphics` cycles + `Prefs` keys; `QuickGraphicsTest`; page not viewed |
+| Scale reason row, app side | A10 | B | `nativeScaleReport` displayed; engine reason (E2) missing, so it stays empty by design |
+| Translation tables complete in every shipped locale | A9 | A | `tools/i18n/build_strings.py` → 991/991 (100.0%) in ar/fr/es/ru/pt/hi; de/it/tr written directly; `TranslationsTest` green |
+| GPU profile coverage and match order | A7 | A | §"A7" below; `GpuProfileCoverageTest`, `GpuProfileMatchTest` |
+
+#### Touchscreen, controls and layout customisation (earlier milestones, unchanged)
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Touch system, gestures, stick, wheel, swipe slots | A (source) / E | `TouchOverlayView`, `PadGestures`, `SkillWheel*`, `LeftStick*`; 84 test classes green; no device |
+| Layout store, slots, export/import, envelopes | A (source) / E | `LayoutStore`, `LayoutEnvelope`, `LayoutsActivity`; `LayoutEnvelopeTest`, `LayoutSlotsTest` |
+| Control editor in shell chrome | B | `ControlsEditorActivity` + `view_editor_bar.xml` |
+| HUD geometry | B | `HudGeometry`, `HudSettingsActivity`; `HudGeometryTest` |
+
+#### Graphics, performance and thermal
+
+| Requirement | Plan ID | Status | Evidence |
+|---|---|---|---|
+| Dynamic resolution: heat rule, load rule, cooler bias | done earlier | A (transport) / E | `dynamic_scale.h`, `renderer.cpp`, `PES17_HEAT_SCALE/LOAD_SCALE/COOLER_BIAS`; `dynamic_scale_test.cpp` |
+| One thermal cap, report which ceiling won | E10 | D | `E10` not implemented; the app-side limit row exists, the log does not name the winner |
+| Temperature limit (0/42/40/38) | A4 | B | `Prefs.temperatureLimit`, sampler in `GameActivity` |
+| Half Crowd shows **fewer spectators**, atlas never skipped | E3 | D (only the old rule exists) | `renderer_draw.cpp` still skips every second crowd draw, atlas copy included; `crowd_skip.h` absent |
+| Frame generation (60 real + 60 made) | earlier | A (transport) | `PES17_FRAMEGEN`, `framegen.h`, presenter path |
+| 16 KB page alignment of every packaged library | V3 / W0 | A | `readelf -lW`: 0x4000 on all three libs |
+| Frame pacing, CPU pinning, shaders prewarm, arena | earlier | A (transport) | `PES17_PACING`, `PES17_PINNING`, `PES17_SHADER_PREWARM_ALL`, `PES17_ARENA_MB` |
+
+#### Native engine modification
+
+| Requirement | Plan ID | Status | Evidence |
+|---|---|---|---|
+| Scale flag + failure log | E1 | D | not implemented |
+| `ScaleReason` through `nativeScaleReport` | E2 | D | not implemented |
+| Deferred destruction | E4 | D | not implemented |
+| Shadow skip switch | E5 | D | not implemented |
+| Start-up log `abi/lse/adrenotools` | E6 | D | not implemented (documents still name `armv8.2-a+fp16+dotprod`) |
+| 120 output receiver, guard, counter | E7 | D | not implemented |
+| Driver status record (stamp, vendor, device, version, api, reason) | E8 | D | not implemented |
+| Probe API versions, swapchain, extension names | E9 | D | only the app-side `extensions=` parser exists |
+| Loader backend resolved before `vkCreateInstance` | E11 | D | not implemented |
+| Rebuilt engine from the verified XEX | W0 | A (rebuilt) / **D (loader)** | Engine `542fa56a…`, built here from `default.xex b914ec9a…`; `strings` → 0 × `adrenotools_open_libvulkan`, 1 × `this build has no libadrenotools` |
+
+#### CPU, GPU and custom-driver compatibility
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| ARMv8-A baseline, LSE behind a dispatch byte, MTE guarded | A (static) | 17 LSE instructions all behind dispatch byte `0x8a70298`; 1 `stg` behind `getauxval(AT_HWCAP2) & HWCAP2_MTE`; gates on the shipped file |
+| Universal driver **import** for every family | A | `DriverStore` (universal `imported/`), `DriverActivity` one Import button; `DriverInspectionTest`, `DriverVerdictTest` |
+| Universal driver **verdicts** | A (source) | `DriverCompatibility.verify`, verdicts VERIFIED/UNKNOWN/UNSUPPORTED/REJECTED_* |
+| Custom-driver **loader** in the APK | **D** | no `libadrenotools` string in the shipped engine; the four hook libraries are absent from `lib/arm64-v8a` |
+| Safe fallback to the system driver | A | the engine falls back by construction (`this build has no libadrenotools` path); the page says so |
+| Driver selection only for VERIFIED/UNKNOWN, off packages refused | A | `Driver.selectable = enabled && verdict.selectable`; `DriverStatusTest`, `DriverVerdictTest` |
+| Turned off without deleting | A (source) | `DriverStore.setEnabled`, long-press action, `enabled` flag in `meta.json` |
+
+#### Packaging and delivery
+
+| Requirement | Plan ID | Status | Evidence |
+|---|---|---|---|
+| Package the rebuilt engine with the app | I1 | A | `:app:assembleDebug -PprebuiltNative=/tmp/prebuilt` |
+| Packaged libraries equal the build outputs | I2 | A | `unzip -p … libpes17.so | sha256sum` = `542fa56a…` = build output |
+| Version, ABI, no stale library | I3 | C | vc 68 / `V0.3.0-drivers`, `arm64-v8a` only, 3 libraries; the V7 driver set is absent, so I3 cannot pass in full |
+| Loader presence in the delivered APK | I3b | **D** | the failure the plan defines: `this build has no libadrenotools` is present |
+| App suite against the shipping build | I4 | A | 802 tests in 84 classes, 0 failures |
+| APK hash and size in the handoff | I5 | A | this section |
+| `zipalign -c -P 16 4` | I3 | A | passes |
+| No `values-id` in the APK | A16 | A | 0 entries |
+
+### A7 — GPU profile coverage and match order (done)
+
+`assets/gpu_profiles.json` now carries 15 profiles: `generic`, `adreno-650`
+(measured), `adreno-8xx`, `adreno-7xx`, `adreno-6xx`, `mali-immortalis`,
+`mali-g720`, `mali-g710`, `mali-g78`, `mali-g68`, `mali-g57`, `mali-g52`,
+`mali-g76`, `xclipse`, `powervr`. Every unmeasured entry is `unverified` with a
+note. Specific names are placed before the broad `Adreno 6` / `Adreno 7`
+substrings, which is what `GpuProfileCoverageTest` pins: 650→`adreno-650`,
+830→`adreno-8xx`, 740→`adreno-7xx`, 640→`adreno-6xx`, G710→`mali-g710`,
+G78→`mali-g78`, Immortalis→`mali-immortalis`, Xclipse→`xclipse`.
+Asset in the APK: 7,620 B.
+
+### UD1–UD9 — universal custom drivers (done, Gradle side only)
+
+| ID | What changed | Check |
+|---|---|---|
+| UD1 | `DriverStore` writes to `files/drivers/imported/`; `adreno/` and `mali/` still read; 200 MB per package, 512 MB store; legacy packages keep their stored path | `DriverInspectionTest`, `DriverVerdictTest`; store limits in code |
+| UD2 | `DriverInspection.kt`: ELF64/AArch64/ET_DYN, LOAD alignment, `DT_NEEDED` through `.dynamic` + string table, glibc markers, Vulkan entry symbol; `meta.json` gains `vendorId`, `requiredVulkanApi`, `requiredExtensions`; 2 `.so` with no `meta.json` refused | `DriverInspectionTest` (10 cases on synthetic ELFs) |
+| UD3 | `DriverVerdict` + `DriverCompatibility.verify(meta, facts, gpu, sdk)` replacing the section rule; every family gets the same rules | `DriverVerdictTest` (11 cases, five families) |
+| UD4 | One list: System row first, every package after it, one universal Import, Download only for Adreno with a reason otherwise | `activity_driver.xml` + `DriverActivity`; **no inflate test**, built only |
+| UD5 | `DriverStatus`: stamp match, `state=custom` alone means loaded | `DriverStatusTest` (6 cases) |
+| UD6 | Selection accepts only VERIFIED/UNKNOWN, off refused, removal clears, System one tap | `Driver.selectable`, `DriverActivity.select` |
+| UD7 | 28 new strings in all ten locales (991/991 in the six generated ones) | `TranslationsTest`, `build_strings.py --check` |
+| UD8 | Every refusal has a reason; every family can import; an import never reads as active | `DriverActivity` + `DriverVerdictTest` |
+| UD9 | Turn off/on without deleting, stored in `meta.json`, selection refused while off | `DriverStore.setEnabled`, long-press menu |
+
+ToString the page itself: no test inflates `activity_driver.xml` (no Robolectric
+in this project), so UD4's visual half is built and compiled but **not verified**.
+
+### Competitor APK comparison (measured in this session)
+
+`PES-2018-PORT-ANDROID-VM-GAMEDROID-1.0-06.12.1803.apk`, 134,399,798 B,
+SHA-256 `2825a342abc49ec3cdc280269c559b5ba9f0a38a44894175d441f8716556a088`
+(equal to the plan's record). Seven `arm64-v8a` libraries, no other ABI.
+
+| Library | Bytes | LOAD alignment | Notable dependencies |
+|---|---:|---|---|
+| `libmain105.so` | 120,577,816 | 0x1000 | `libandroid`, `liblog`, `libm`, `libOpenSLES`, `libdl`, `libGLESv1_CM`, `libGLESv2`, `libc` |
+| `libmain100.so` | 118,544,552 | 0x1000 | same set |
+| `libhook_impl.so` | 277,648 | 0x1000 | `liblog`, `libandroid`, `libdl`, `libm`, `libc` |
+| `libmain_hook.so` | 3,936 | 0x1000 | `libhook_impl`, `libandroid`, `libdl`, `liblog`, `libm`, `libc` |
+| `libfile_redirect_hook.so` | 3,720 | 0x1000 | `libhook_impl`, … |
+| `libgsl_alloc_hook.so` | 4,032 | 0x1000 | `libhook_impl`, … |
+| `libarchive-jni.so` | 2,406,200 | **0x4000** | `liblog`, `libm`, `libdl`, `libc` |
+
+Correction to the plan's wording: not **every** competitor library is 4 KB —
+`libarchive-jni.so` is 16 KB aligned. The two engines and all four hooks are
+4 KB, which is the defect the plan says not to copy; ours are 0x4000 on all
+three packaged libraries, and the tfix11 hooks were 0x4000 as well.
+
+Against our APK:
+
+| Question | Competitor | Ours (`V0.3.0-drivers`) |
+|---|---|---|
+| Engine libraries | 2 engines, C++ runtime linked in | 1 engine, `libc++_shared.so` packaged |
+| Driver loader | `adrenotools_*` inside `libmain105.so` (static) | **absent** from the shipped engine |
+| Hook libraries | 4, packaged, 4 KB aligned | **absent** |
+| Custom driver env | `PES_GPU_DRIVER` | `nativeSelectDriver(dir, lib)` through JNI; `PES17_DRIVER_*` expectations |
+| Driver page | one dialog, one Import, family refused when `outra` | one page, one Import, **no family refused**; per-package verdict |
+| Driver check | AArch64, ET_DYN, no `libc.so.6`, Vulkan entry symbol | the same four **plus** `DT_NEEDED`, alignment, declared ids/families, Vulkan API and extensions |
+| 16 KB pages | engines 4 KB (risk) | 16 KB everywhere |
+| Crowd settings | `PES_CROWD` complete/reduced + `PES_CROWD_FRAMES` | `PES17_CROWD_LEVEL` 0/1/2 (level 1 still skips the atlas copy — E3 open) |
+| 120 | asks the panel for 120 Hz, engine limiter | 60 real + 60 made frames (native half missing) |
+
+Its interface offers more knobs; nothing in the binaries proves it is faster.
+No fps comparison is possible here, and none is claimed.
+
+### Custom drivers and GPU families — separate answers
+
+| Step | Adreno | Mali | PowerVR | Xclipse | Unknown package |
+|---|---|---|---|---|---|
+| Import | yes | yes | yes | yes | yes |
+| Passes compatibility checks | yes if declared for this GPU | yes | yes when it declares the vendor | yes by name | UNKNOWN |
+| Library can be loaded | **no in this APK** | **no in this APK** | **no in this APK** | **no in this APK** | no |
+| Vulkan verified on hardware | no run | no run | no run | no run | no run |
+
+Why: the packaged engine was built without `PES17_HAVE_ADRENOTOOLS` content —
+`strings libpes17.so` finds `this build has no libadrenotools` and not
+`adrenotools_open_libvulkan`. With no loader and no hooks, **no imported driver
+of any family can load**; every run uses the system driver, which is the safe
+fallback but not custom-driver support. This is audit B1, still open in the
+engine even though the app side is now complete.
+
+### MediaTek and the previous 7-FPS report
+
+What can be compared statically, `PES2017-tfix11-halfstep.apk` (rebuilt from the
+committed container at `b11aaab`, 58,744,771 B, `5933d3a1…2ef2`) against
+the current APK:
+
+| Item | tfix11 (`V0.2.5-native`) | Current (`V0.3.0-drivers`) |
+|---|---|---|
+| Engine | 139,510,424 B `b67a636a…` | 139,504,560 B `542fa56a…` |
+| Driver loader | **present** (`adrenotools_open_libvulkan` ×1, no “no libadrenotools”) | **absent** |
+| Hook libraries | 4 present, all 0x4000 | absent |
+| CPU baseline | `-march=armv8-a`, outlined atomics | same; LSE behind a dispatch byte, MTE guarded |
+| 16 KB alignment | all 0x4000 | all 0x4000 |
+| Mali profile | none (profile DB is newer) | `mali-g57`/`g52`/`g68`/`g76`/`g78` entries, marked unverified |
+| Economy mode ≤4 GB | forced crowd level 0 | leaves the crowd as stored (A6) |
+| Crowd level | 0/1/2, level 1 skips every second draw incl. atlas | unchanged |
+
+Separate conclusions, none of them a benchmark:
+
+1. **CPU compatibility** — no change that would make a MediaTek chip slower or
+   incompatible: both are `armv8-a`; the LSE path is dispatched at run time, so
+   no ARMv8.2 requirement is introduced.
+2. **GPU / Vulkan** — both ship the same kind of engine; the current one adds no
+   Vulkan requirement that is visible statically. No run exists on a Mali phone.
+3. **Custom drivers** — tfix11 could load a package; the current engine cannot.
+   For a MediaTek phone that was relying on PanVK, this is a **regression** in
+   capability, not a speed change.
+4. **Rendering workload** — unchanged code for scene scale, crowd and shaders;
+   the profile data is the only new lever, and it is unverified.
+5. **Likely performance improvements** — none claimed. The only measured facts
+   are tests, hashes and alignment.
+6. **Remaining risks** — the 7 FPS number is still an unattributed report
+   (plan §9 needs `game.log`, `logcat`, engine hash, GPU ids, thermals and
+   duration). Until those exist, no cause can be named and no fix can be
+   credited.
+
+What the current tree is better prepared for: a Mali profile exists, economy
+mode no longer empties the stands, and the driver page tells the truth. What it
+is worse at: it cannot run a custom driver at all until W0 is redone with the
+loader.
+
+### Phase status after this session
+
+| Phase | State |
+|---|---|
+| 0 (B1–B3) | B1/B2 re-verified here; B3 not run (`tools/fetch_engine.sh --check`) |
+| 1 (A1–A16) | done in earlier milestones; A11's native half (E7) open |
+| 2 (A7, UD1–UD9) | **done this session**, Gradle checks green; UD4 page not inflated |
+| 3 (E1–E11) | **not started** |
+| 4 (V1–V7) | V1 green (802 tests); V2–V7 not run |
+| 5 (W0) | rebuilt once, without the loader — **must be redone after E1–E11** |
+| 6 (I1–I5) | I1, I2, I4, I5 pass; I3/I3b fail because the driver libraries are absent |
+| 7 | commit and push of this milestone |
+
+### Build and check evidence for this session
+
+| Check | Result |
+|---|---|
+| `:app:clean :app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt` | BUILD SUCCESSFUL |
+| Unit tests | **802 tests in 84 classes, 0 failures, 0 errors** |
+| APK | `android/app/build/outputs/apk/debug/app-debug.apk`, **59,050,505 B**, SHA-256 `766ca05e3ed83e2531c5162cc061d90cc16cb9552225ed0ff62b666be08d901a` |
+| Version | versionCode **68**, versionName `V0.3.0-drivers`, minSdk 26, target 35 |
+| ABI | `arm64-v8a` only; 478 entries |
+| Engine inside | `542fa56a…41bf`, 139,504,560 B — equal to the build output |
+| Alignment | `zipalign -c -P 16 4` passes; LOAD 0x4000 on all three libraries |
+| Removed language | 0 `values-id` entries |
+| New strings | `driver_run_loaded` present in the packaged resources |
+
+Not device-verified: every screen, the driver page's new layout, the verdicts on
+real packages, driver loading (impossible in this build), any fps or thermal
+behaviour.
+
+### Exact remaining work, in plan order
+
+1. **E1, E2** — scale flag, failure log, `ScaleReason`.
+2. **E3** — investigate the four crowd hashes, never skip the atlas, drop a
+   stable subset, keep cadence separate (`crowd_skip.h`).
+3. **E4, E5** — deferred destruction, shadow skip switch.
+4. **E6** — start-up log `abi/lse/adrenotools`; fix `docs/RECOMP_RESEARCH.md:84`
+   and `PROJECT_HANDOFF.md`.
+5. **E7** — 120 receiver, guard, made-frame counter (A11 is already in).
+6. **E8, E9** — driver status fields; probe API versions and extension list.
+7. **E10** — one cap, log the winning ceiling, combination test.
+8. **E11** — backend resolved and recorded before the first `vkCreateInstance`.
+9. **V1–V7** — full suites, static checks, build inputs, `git diff 6a334a9..HEAD`,
+   driver-library inventory.
+10. **W0** — the real rebuild **with** `android/fetch_deps.sh` and the four hooks;
+    every library 0x4000; `strings` must find `adrenotools_open_libvulkan` and not
+    `this build has no libadrenotools`.
+11. **I1–I5, I3b** — package and verify the W0 engine.
+12. **Phase 7** — commit, push, link.
+13. Owner runs **D1–D20**; D13/D14 need a build with the loader.
+
+First concrete step for the next session: run `bash android/fetch_deps.sh`, then
+start with **E11 + E8** (the loader and its status record), because W0 cannot
+produce a working driver build without them.
+
+---
+
 ## 1. Overall status
 
 | Field | Value |
 |---|---|
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
-| Current phase | P0 native foundation — T01 and **T02 done**; T03 needs the owner's logs, T04 needs a device |
-| Current task | Nothing actionable is left that this workspace can do: P9, P10-T03 and P11 all need a phone or emulator, and P0-T03/T04 need the owner's logs and a device |
-| Next task | With a device: P9-T01 (matrix run), then P10-T03, then P11. With the owner's G95 logs: P0-T03, then P0-T04 |
-| Branch | `tfix21` (from `tfix20` @ `55ab589`) |
+| Current phase | Revision 8 Phase 2 — A7 and UD1–UD9 done; Phase 3 (E1–E11) not started |
+| Current task | None in progress; the next is **E11 + E8** (loader backend and its status record), because W0 cannot make a working driver build without them |
+| Next task | E11, E8, then E1–E7, E9, E10; V1–V7; the W0 rebuild with `android/fetch_deps.sh` |
+| Branch | `freebuff/605ccb25728da10a1a903b47` (the task branch; base `74e24d7`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
 | Builds | JVM/Gradle **and** debug APK: `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=<staged engine>` with JDK 17 + Android SDK 35 + NDK r28c. The native engine **is** now buildable here: `ppc/` is generated from the owner's `default.xex` and `ninja -C build-android pes17` produces `libpes17.so` (see P0-T02 in §4) |
-| Tests | 746 unit tests in 75 classes, 0 failures; the engine's host checks build and pass with `g++` (see §4); the changed native translation units compile for `aarch64-linux-android28` with NDK r28c (`-Wall -Wextra`); `tools/fetch_engine.sh` against the pinned container |
+| Tests | **802 unit tests in 84 classes, 0 failures** (§0d); the engine's host checks build and pass with `g++` (see §4); the changed native translation units compile for `aarch64-linux-android28` with NDK r28c (`-Wall -Wextra`); `tools/fetch_engine.sh` against the pinned container |
 | Release | none |
 
 **Implementation approval status:** **Given** — the owner's 2026-12-08 instruction explicitly authorizes execution of P0–P11, one task at a time, each committed and pushed to `origin/tfix20`.

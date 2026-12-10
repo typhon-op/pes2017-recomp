@@ -500,3 +500,31 @@ active_summary	%1$d FPS · %2$d%% interno · público %3$s · escena %4$d%%
 image_temp_heading	Límite de temperatura
 sprint_glow	Brillo de sprint
 sprint_glow_hint	El color de la luz del stick de movimiento mientras esprintas. No cambia ninguna entrada: RB y el anillo de sprint funcionan igual que antes. La página del stick izquierdo muestra el color.
+driver_gpu_this	Este teléfono: %1$s · proveedor 0x%2$04X · Vulkan %3$s
+driver_active	Activo: %1$s
+driver_import_package	Importar paquete de controlador
+driver_download_only_adreno	La descarga es solo para Adreno. Importa un paquete para %1$s.
+driver_system_row	Controlador del sistema
+driver_system_hint	El controlador del propio teléfono. Siempre disponible y el respaldo.
+driver_verdict_verified	verificado para esta GPU
+driver_verdict_unknown	sin verificar: no se pudo leer la GPU
+driver_run_loaded	seleccionado · cargado
+driver_run_not_run	seleccionado · aún no cargado; inicia el juego para probarlo
+driver_run_fallback	seleccionado · se usa el controlador del sistema: %1$s
+driver_run_failed	seleccionado · el último inicio falló: %1$s
+driver_run_none	seleccionado · no hay ejecución registrada
+driver_run_system	en uso
+driver_turned_off	Desactivado
+driver_turn_off	Desactivar
+driver_turn_on	Activar
+driver_not_selectable	Este paquete no se puede seleccionar: %1$s
+driver_disabled_reason	Este paquete está desactivado. Actívalo para seleccionarlo.
+driver_empty	Aún no hay paquetes importados.
+driver_package_too_large	El paquete supera %1$d MB.
+driver_store_full	El almacenamiento de controladores está lleno (%1$d MB). Elimina un paquete primero.
+driver_not_shared	Ese archivo no es una biblioteca compartida.
+driver_no_vulkan_entry	Esa biblioteca no tiene punto de entrada de Vulkan, así que no puede ser un controlador.
+driver_missing_dependency	Este controlador necesita %1$s, que Android no ofrece.
+driver_needs_vulkan_api	Este controlador necesita Vulkan %1$s; este teléfono tiene una versión anterior.
+driver_missing_extension	Este controlador necesita la extensión Vulkan %1$s, que este teléfono no incluye.
+driver_pages_4k	Este controlador está alineado solo para páginas de 4 KB; puede no cargarse en un teléfono con páginas de 16 KB.
