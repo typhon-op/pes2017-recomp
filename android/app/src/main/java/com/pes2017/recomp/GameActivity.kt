@@ -1023,8 +1023,9 @@ class GameActivity : LocalizedActivity(), NativeListener {
         // percentage is calibrated at 1x and the default 2x must keep rendering
         // the same picture it always did, so only an explicit choice is sent
         // there; the heat rule is still free to lower it.
-        val scenePercent = if (prefs.renderScale > 100 && !prefs.sceneScaleExplicit) 100
-                           else routed.sceneScalePercent
+        val scenePercent = ActiveSettings.scenePercent(
+            routed.sceneScalePercent, prefs.renderScale, prefs.sceneScaleExplicit,
+        )
         NativeBridge.nativeSetOption("PES17_SCENE_SCALE", String.format(Locale.US, "%.4f", scenePercent / 100.0))
         NativeBridge.nativeSetOption("PES17_BALL_SCALE", String.format(Locale.US, "%.2f", prefs.ballScalePercent / 100.0))
         NativeBridge.nativeSetOption("PES17_HEAT_SCALE", if (routed.heatScale) "1" else "")
@@ -1062,11 +1063,9 @@ class GameActivity : LocalizedActivity(), NativeListener {
             getExternalFilesDir(null)?.let { File(it, "fps_limit") }?.takeIf { it.isFile }?.readText()?.trim()
         } catch (_: Exception) { null }
         NativeBridge.nativeSetOption("PES17_FRAMEGEN", if (prefs.frameGeneration) "1" else "")
-        val fpsLimit = when {
-            prefs.frameGeneration -> "30"
-            routed.fpsLimit < 60 -> routed.fpsLimit.toString()
-            else -> ""
-        }
+        // Below 60 the switch caps the title; 60 is the console's own pacing; above it
+        // the same switch takes the run off the display's blank (runtime/frame_rate.h).
+        val fpsLimit = ActiveSettings.fpsSwitch(prefs.frameGeneration, routed.fpsLimit)
         NativeBridge.nativeSetOption("PES17_FPS_LIMIT", fpsOverride?.takeIf { it.isNotEmpty() } ?: fpsLimit)
         NativeBridge.nativeSetOption(
             "PES17_ASPECT",

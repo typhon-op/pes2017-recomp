@@ -688,18 +688,101 @@
                         android:layout_height="wrap_content"
                         android:text="@string/perf_hint_hint" />
 
-                    <androidx.appcompat.widget.SwitchCompat
-                        android:id="@+id/crowd"
-                        style="@style/SettingSwitch"
+                    <!-- Crowd quality (A4): the three levels PES17_CROWD_LEVEL has,
+                         the same three the IMAGE page draws, on the same key. -->
+                    <TextView
+                        style="@style/SettingLabel"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/crowd" />
+                        android:text="@string/image_crowd_heading" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/crowd_full"
+                            style="@style/TabEntry"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="@string/image_crowd_full"
+                            android:textColor="?attr/pesText" />
+
+                        <Button
+                            android:id="@+id/crowd_half"
+                            style="@style/TabEntry"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="@string/image_crowd_half"
+                            android:textColor="?attr/pesText" />
+
+                        <Button
+                            android:id="@+id/crowd_none"
+                            style="@style/TabEntry"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="@string/image_crowd_none"
+                            android:textColor="?attr/pesText" />
+                    </LinearLayout>
 
                     <TextView
                         style="@style/SettingHint"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="@string/crowd_hint" />
+                        android:text="@string/image_crowd_hint" />
+
+                    <!-- Temperature limit (A4): PES17_TEMP_LIMIT, the same four
+                         targets the IMAGE page offers. -->
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/image_temp_heading" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/temp_off"
+                            style="@style/TabEntry"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="@string/image_temp_off"
+                            android:textColor="?attr/pesText" />
+
+                        <Button
+                            android:id="@+id/temp_42"
+                            style="@style/TabEntry"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="@string/image_temp_42"
+                            android:textColor="?attr/pesText" />
+
+                        <Button
+                            android:id="@+id/temp_40"
+                            style="@style/TabEntry"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="@string/image_temp_40"
+                            android:textColor="?attr/pesText" />
+
+                        <Button
+                            android:id="@+id/temp_38"
+                            style="@style/TabEntry"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="@string/image_temp_38"
+                            android:textColor="?attr/pesText" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/image_temperature_hint" />
 
                 </LinearLayout>
 
@@ -760,6 +843,27 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/control_fx_hint" />
+
+                    <!-- Sprint glow (A13): ten swatches, filled in by the page, so the
+                         row is the preview: the chosen colour is the one drawn. -->
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/sprint_glow" />
+
+                    <LinearLayout
+                        android:id="@+id/sprint_glow_row"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:orientation="horizontal" />
+
+                    <TextView
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/sprint_glow_hint" />
 
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/flick_skill_stick"

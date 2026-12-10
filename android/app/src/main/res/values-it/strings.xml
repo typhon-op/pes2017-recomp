@@ -1071,7 +1071,7 @@
     <string name="image_temp_38">38 °C</string>
     <string name="image_cooler_hint">Con la regola del calore attiva, l’immagine viene abbassata uno stato termico di Android prima: un telefono solo tiepido cede già un quarto del margine e uno caldo tutto. Per una stanza calda, una custodia spessa o un telefono sul bordo del throttling (PES17_COOLER_BIAS).</string>
     <string name="image_fps_heading">Fotogrammi al secondo</string>
-    <string name="image_fps_hint">Limita la partita a 30 o 60 fotogrammi al secondo (PES17_FPS_LIMIT). Il titolo disegna a 60, quindi non si offre nulla sopra: sarebbe un numero senza nulla da limitare.</string>
+    <string name="image_fps_hint">Limita la partita a 30, 60 o 120 immagini al secondo (PES17_FPS_LIMIT). 30 limita il gioco sotto il suo ritmo. 120 è un&#8217;altra via: la partita lascia il refresh dello schermo e il gioco dà il ritmo contando millisecondi interi, quindi 120 tiene 125; un telefono che non regge disegna semplicemente meno. 60 è il ritmo della console.</string>
     <string name="image_shadows_heading">Buffer d’ombra</string>
     <string name="image_shadows">Disegna il buffer d’ombra del titolo</string>
     <string name="image_shadows_hint">Il buffer d’ombra dei vertici e la passata che lo riempie (PES17_NO_SHADOW). Anche la modalità memoria ridotta lo spegne, ma le due scelte sono separate: spegnere la memoria ridotta lascia questa dove l’hai messa.</string>
@@ -1139,4 +1139,21 @@
     <string name="background_hint">Lo sfondo della schermata iniziale. La sfumatura non costa nulla ed è il valore predefinito; un video viene decodificato mentre la schermata iniziale è davanti, quindi resta spento finché non ne scegli uno. Il video si legge con il selettore di file del telefono: nulla viene copiato.</string>
     <string name="background_none">Nessun video scelto: si disegna la sfumatura.</string>
     <string name="background_current">In riproduzione %1$s</string>
+
+    <!-- A15, A13, A4. -->
+    <string name="active_heading">ATTIVO ORA</string>
+    <string name="active_summary">%1$d FPS · %2$d%% interno · pubblico %3$s · scena %4$d%%</string>
+    <string name="image_temp_heading">Limite di temperatura</string>
+    <string name="sprint_glow">Bagliore sprint</string>
+    <string name="sprint_glow_hint">Il colore della luce sullo stick di movimento durante lo sprint. Non cambia alcun input: RB e l&#8217;anello di sprint funzionano come prima. La pagina dello stick sinistro mostra il colore.</string>
+    <string name="sprint_glow_blue" translatable="false">Blue</string>
+    <string name="sprint_glow_cyan" translatable="false">Cyan</string>
+    <string name="sprint_glow_green" translatable="false">Green</string>
+    <string name="sprint_glow_lime" translatable="false">Lime</string>
+    <string name="sprint_glow_amber" translatable="false">Amber</string>
+    <string name="sprint_glow_orange" translatable="false">Orange</string>
+    <string name="sprint_glow_red" translatable="false">Red</string>
+    <string name="sprint_glow_pink" translatable="false">Pink</string>
+    <string name="sprint_glow_violet" translatable="false">Violet</string>
+    <string name="sprint_glow_white" translatable="false">White</string>
 </resources>

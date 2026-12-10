@@ -41,6 +41,9 @@ class ImageSettingsActivity : LocalizedActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var current: TextView
+
+    /** The second panel (A15): the values the run will really be given. */
+    private lateinit var activePanel: TextView
     private lateinit var advancedPanel: View
     private lateinit var advancedValue: TextView
     private lateinit var scaleBar: SeekBar
@@ -54,7 +57,7 @@ class ImageSettingsActivity : LocalizedActivity() {
     }
 
     private val fpsButtons: List<Button> by lazy {
-        listOf(R.id.image_fps_30, R.id.image_fps_60).map { findViewById(it) }
+        listOf(R.id.image_fps_30, R.id.image_fps_60, R.id.image_fps_120).map { findViewById(it) }
     }
 
     /** The three crowd levels in the order the buttons are drawn (P3-T04). */
@@ -78,6 +81,7 @@ class ImageSettingsActivity : LocalizedActivity() {
         setContentView(R.layout.activity_image_settings)
 
         current = findViewById(R.id.image_current)
+        activePanel = findViewById(R.id.image_active)
         advancedPanel = findViewById(R.id.image_advanced_panel)
         advancedValue = findViewById(R.id.image_advanced_value)
         scaleBar = findViewById(R.id.image_scale)
@@ -231,6 +235,69 @@ class ImageSettingsActivity : LocalizedActivity() {
         temperatureButtons.forEachIndexed { index, button ->
             button.isSelected = prefs.temperatureLimit == Prefs.TEMPERATURE_LIMITS[index]
         }
+
+        // The second panel (A15). It is not the option above it: the selected
+        // option is what the player chose, and this is what the run will use once
+        // the profile, economy mode, the override list and the two hold-back
+        // rules have had their say -- resolved by the same function the run calls.
+        val active = ActiveSettings.active(
+            profile = activeProfile(),
+            stored = storedValues(),
+            internalScalePercent = prefs.renderScale,
+            stretchToScreen = prefs.stretchToScreen,
+            sceneScaleExplicit = prefs.sceneScaleExplicit,
+            frameGeneration = prefs.frameGeneration,
+            overrides = GpuProfiles.Overrides.parse(prefs.shellProfileOverrides),
+            economy = economy(),
+        )
+        activePanel.text = getString(
+            R.string.active_summary,
+            active.frameLimit,
+            active.internalScalePercent,
+            getString(ActiveSettings.crowdLabel(active.crowdLevel)),
+            active.scenePercent,
+        )
+    }
+
+    /** The options a run starts from, exactly as `GameActivity.applyOptions()` reads them. */
+    private fun storedValues(): GpuRouter.Values = GpuRouter.Values(
+        sceneScalePercent = prefs.sceneScalePercent,
+        multisampling = prefs.multisampling,
+        fsr = prefs.fsr,
+        fpsLimit = prefs.fpsLimit,
+        lowMemory = prefs.lowMemory,
+        heatScale = prefs.heatScale,
+        loadScale = prefs.loadScale,
+        maxAniso = prefs.maxAniso,
+        crowdLevel = prefs.crowdLevel,
+        shadows = prefs.shadows,
+    )
+
+    /**
+     * The profile the next run uses: the player's pick, else the match of the
+     * cached probe. A page with no answer resolves to null, which routes nothing.
+     */
+    private fun activeProfile(): GpuProfiles.Profile? = try {
+        val profiles = GpuProfiles.load(assets)
+        val chosen = prefs.shellProfileId
+        if (chosen.isNotEmpty()) profiles?.firstOrNull { it.id == chosen }
+        else prefs.gpuInfo()?.let { info ->
+            GpuProfiles.match(profiles, GpuProfiles.Identity(info.vendorId, info.deviceId, info.name))
+        }
+    } catch (_: Throwable) {
+        null
+    }
+
+    private fun economy(): Boolean = GpuRouter.economy(totalMemoryMB())
+
+    /** The phone's RAM in MB, for economy mode; 0 when it cannot be read. */
+    private fun totalMemoryMB(): Long = try {
+        val manager = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+        val info = android.app.ActivityManager.MemoryInfo()
+        manager.getMemoryInfo(info)
+        info.totalMem / (1024L * 1024L)
+    } catch (_: Throwable) {
+        0L
     }
 
     /**

@@ -191,7 +191,33 @@ class SettingsActivity : LocalizedActivity() {
         switch(R.id.heat_scale, prefs.heatScale) { prefs.heatScale = it; presetTouched() }
         showSceneScaleOptions()
         switch(R.id.perf_hint, prefs.perfHint) { prefs.perfHint = it }
-        switch(R.id.crowd, prefs.crowd) { prefs.crowd = it }
+        // Crowd quality (A4): the three levels, the same key and the same three
+        // buttons the IMAGE page has, so the two pages cannot disagree.
+        val crowdIds = listOf(R.id.crowd_full, R.id.crowd_half, R.id.crowd_none)
+        val crowdLevels = intArrayOf(Prefs.ALL_CROWD, Prefs.HALF_CROWD, Prefs.NO_CROWD)
+        val crowdButtons = crowdIds.map { findViewById<Button>(it) }
+        crowdButtons.forEachIndexed { index, button ->
+            button.setOnClickListener {
+                prefs.crowdLevel = crowdLevels[index]
+                presetTouched()
+                crowdButtons.forEach { it.isSelected = false }
+                button.isSelected = true
+            }
+        }
+        crowdButtons.forEachIndexed { index, button ->
+            button.isSelected = prefs.crowdLevel == crowdLevels[index]
+        }
+        // Temperature limit (A4): PES17_TEMP_LIMIT, in the four steps Prefs declares.
+        val tempIds = listOf(R.id.temp_off, R.id.temp_42, R.id.temp_40, R.id.temp_38)
+        val tempButtons = tempIds.map { findViewById<Button>(it) }
+        tempButtons.forEachIndexed { index, button ->
+            button.setOnClickListener {
+                prefs.temperatureLimit = Prefs.TEMPERATURE_LIMITS[index]
+                tempButtons.forEach { it.isSelected = false }
+                button.isSelected = true
+            }
+            button.isSelected = prefs.temperatureLimit == Prefs.TEMPERATURE_LIMITS[index]
+        }
 
         // ---- controls and sound ----
         switch(R.id.touch, prefs.touchControls) { prefs.touchControls = it }
@@ -201,6 +227,46 @@ class SettingsActivity : LocalizedActivity() {
         switch(R.id.control_fx, prefs.controlFx != ControlTheme.FX_OFF) {
             prefs.controlFx = if (it) ControlTheme.FX_SUBTLE else ControlTheme.FX_OFF
         }
+        // Sprint glow (A13): ten swatches in the Controls tab. A swatch is the
+        // preview -- it is filled with the colour StickArt draws the run's halo
+        // in -- and the choice is one stored word, so the halo's rings, the
+        // sprint latch and RB are exactly what they were.
+        val glowRow: android.widget.LinearLayout = findViewById(R.id.sprint_glow_row)
+        val swatches = ArrayList<android.view.View>()
+        val swatchSize = (28 * resources.displayMetrics.density).toInt()
+        val swatchGap = (4 * resources.displayMetrics.density).toInt()
+        fun paintSwatches() {
+            val chosen = prefs.sprintGlow
+            SprintGlow.OPTIONS.forEachIndexed { index, option ->
+                val swatch = swatches[index]
+                val selected = option.id == chosen
+                swatch.background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL
+                    setColor(option.color)
+                    setStroke(
+                        kotlin.math.max(1, (2 * resources.displayMetrics.density).toInt()),
+                        if (selected) android.graphics.Color.WHITE else android.graphics.Color.TRANSPARENT,
+                    )
+                }
+                // The chosen colour is the only one at full strength, so the row
+                // reads at a glance without a legend.
+                swatch.alpha = if (selected) 1f else 0.72f
+            }
+        }
+        SprintGlow.OPTIONS.forEach { option ->
+            val swatch = android.view.View(this)
+            val params = android.widget.LinearLayout.LayoutParams(swatchSize, swatchSize)
+            params.setMargins(swatchGap, swatchGap, swatchGap, swatchGap)
+            swatch.layoutParams = params
+            swatch.contentDescription = getString(option.labelRes)
+            swatch.setOnClickListener {
+                prefs.sprintGlow = option.id
+                paintSwatches()
+            }
+            glowRow.addView(swatch)
+            swatches.add(swatch)
+        }
+        paintSwatches()
         switch(R.id.flick_skill_stick, prefs.flickSkillStick) { prefs.flickSkillStick = it }
         val stickMode: android.widget.RadioGroup = findViewById(R.id.stick_mode)
         stickMode.check(if (prefs.stickMode == Prefs.STICK_FIXED) R.id.stick_mode_fixed else R.id.stick_mode_move)

@@ -916,7 +916,7 @@
     <string name="image_temp_38">38 °C</string>
     <string name="image_cooler_hint">Com a regra de calor ativa, a imagem desce um estado térmico do Android mais cedo: um telemóvel apenas morno já cede um quarto da margem e um quente cede tudo. Para uma sala quente, uma capa grossa ou um telemóvel no limite do estrangulamento (PES17_COOLER_BIAS).</string>
     <string name="image_fps_heading">Taxa de imagens</string>
-    <string name="image_fps_hint">Limita a partida a 30 ou 60 imagens por segundo (PES17_FPS_LIMIT). O jogo desenha a 60, por isso nada acima disso é oferecido: seria um número sem nada para limitar.</string>
+    <string name="image_fps_hint">Limita a partida a 30, 60 ou 120 imagens por segundo (PES17_FPS_LIMIT). 30 limita o jogo abaixo do seu próprio ritmo. 120 é outro caminho: a partida sai do refrescamento do ecrã e o jogo marca o ritmo contando milissegundos inteiros, por isso 120 mantém 125; um telemóvel que não aguente desenha simplesmente menos. 60 é o ritmo da consola.</string>
     <string name="image_shadows_heading">Buffer de sombras</string>
     <string name="image_shadows">Desenhar o buffer de sombras do jogo</string>
     <string name="image_shadows_hint">O buffer de sombras de vértices e a passagem que o enche (PES17_NO_SHADOW). O modo de pouca memória também o desliga, mas são duas escolhas distintas: desligar o modo de pouca memória deixa esta como a colocou.</string>
@@ -973,4 +973,9 @@
     <string name="background_hint">O fundo do ecrã inicial. O degradê não custa nada e é o predefinido; um clipe é descodificado enquanto o ecrã inicial está à frente, por isso fica desligado até escolher um. O clipe é lido pelo seletor de ficheiros do telemóvel: nada é copiado.</string>
     <string name="background_none">Nenhum clipe escolhido: é desenhado o degradê.</string>
     <string name="background_current">A reproduzir %1$s</string>
+    <string name="active_heading">ATIVO AGORA</string>
+    <string name="active_summary">%1$d FPS · %2$d%% interno · público %3$s · cena %4$d%%</string>
+    <string name="image_temp_heading">Limite de temperatura</string>
+    <string name="sprint_glow">Brilho do sprint</string>
+    <string name="sprint_glow_hint">A cor da luz no stick de movimento enquanto faz sprint. Não altera nenhum comando: RB e o anel de sprint funcionam como antes. A página do stick esquerdo mostra a cor.</string>
 </resources>

@@ -1091,7 +1091,7 @@
     <string name="image_temp_38">38 °C</string>
     <string name="image_cooler_hint">Isı kuralı açıkken, resim bir Android termal durumuna daha erken düşer: Yalnızca sıcak olan bir telefon zaten odanın dörtte birini ve sıcak olanın tamamını kaplar. Sıcak bir oda, kalın bir kılıf veya kısılmanın eşiğinde duran bir telefon için (PES17_COOLER_BIAS).</string>
     <string name="image_fps_heading">Kare hızı</string>
-    <string name="image_fps_hint">Eşleşmeyi saniyede 30 veya 60 kareyle sınırlar (PES17_FPS_LIMIT). Başlık 60\'ta çekiliyor, dolayısıyla bunun üzerinde hiçbir şey teklif edilmiyor: Bu, sınırlanacak hiçbir şeyin olmadığı bir sayı olacaktır.</string>
+    <string name="image_fps_hint">Maçı saniyede 30, 60 veya 120 kareyle sınırlar (PES17_FPS_LIMIT). 30 oyunu kendi temposunun altında sınırlar. 120 başka bir yol: maç ekranın yenilemesinden çıkar ve oyun temposunu tam milisaniye sayarak kendisi belirler, bu yüzden 120, 125 tutar; kaldıramayan bir telefon sadece daha az çizer. 60 konsolun kendi temposudur.</string>
     <string name="image_shadows_heading">Gölge arabelleği</string>
     <string name="image_shadows">Başlığın gölge arabelleğini çizin</string>
     <string name="image_shadows_hint">Köşe gölge arabelleği ve onu dolduran geçiş (PES17_NO_SHADOW). Düşük bellek modu bunu da kapatır, ancak ikisi ayrı seçimlerdir, bu nedenle düşük belleği kapatmak, onu koyduğunuz yerde bırakır.</string>
@@ -1159,4 +1159,21 @@
     <string name="background_hint">Ana ekranın arka planı. Degradenin hiçbir maliyeti yoktur ve varsayılan değerdir; ana ekran öndeyken bir klibin kodu çözülür, böylece siz bir tanesini seçene kadar kapalı kalır. Klip telefonun dosya seçicisi aracılığıyla okunur: hiçbir şey kopyalanmaz.</string>
     <string name="background_none">Hiçbir klip seçilmedi: degrade çizildi.</string>
     <string name="background_current">%1$s oynatılıyor</string>
+
+    <!-- A15, A13, A4. -->
+    <string name="active_heading">ŞU AN AKTİF</string>
+    <string name="active_summary">%1$d FPS · %2$d%% dahili · seyirci %3$s · sahne %4$d%%</string>
+    <string name="image_temp_heading">Sıcaklık sınırı</string>
+    <string name="sprint_glow">Sprint parıltısı</string>
+    <string name="sprint_glow_hint">Sprint sırasında hareket çubuğundaki ışığın rengi. Hiçbir girdiyi değiştirmez: RB ve sprint halkası eskisi gibi çalışır. Sol çubuk sayfası rengi gösterir.</string>
+    <string name="sprint_glow_blue" translatable="false">Blue</string>
+    <string name="sprint_glow_cyan" translatable="false">Cyan</string>
+    <string name="sprint_glow_green" translatable="false">Green</string>
+    <string name="sprint_glow_lime" translatable="false">Lime</string>
+    <string name="sprint_glow_amber" translatable="false">Amber</string>
+    <string name="sprint_glow_orange" translatable="false">Orange</string>
+    <string name="sprint_glow_red" translatable="false">Red</string>
+    <string name="sprint_glow_pink" translatable="false">Pink</string>
+    <string name="sprint_glow_violet" translatable="false">Violet</string>
+    <string name="sprint_glow_white" translatable="false">White</string>
 </resources>

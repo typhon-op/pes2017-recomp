@@ -160,6 +160,13 @@ class LeftStickPreviewView @JvmOverloads constructor(
         invalidate()
     }
 
+    /**
+     * The halo's colour (A13). Read once, when the page is built: the setting is
+     * changed on the Controls page, and the preview is what shows the change, so
+     * there is nothing to follow while this one is in front.
+     */
+    private val glowColor: Int by lazy { SprintGlow.color(Prefs(context).sprintGlow) }
+
     /** Space under the stick for the readout, so the two never overlap. */
     private fun labelBand(): Float = 58f * density
 
@@ -187,6 +194,7 @@ class LeftStickPreviewView @JvmOverloads constructor(
             faded = false,
             deflection = if (touched) floatArrayOf(outX, outY) else null,
             sprintHalo = touched && sprintLatch.active,
+            glowColor = glowColor,
             label = "LS",
         )
 

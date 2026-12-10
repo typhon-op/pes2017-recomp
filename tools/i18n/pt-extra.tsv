@@ -475,7 +475,7 @@ image_dynres_heading	Resolução dinâmica
 image_fill	Encher o ecrã
 image_fill_hint	Desenha a imagem com a forma do ecrã e deixa o sistema escalá-la para o painel. Desligado mostra a imagem nas suas proporções, com barras onde o ecrã tem outra forma.
 image_fps_heading	Taxa de imagens
-image_fps_hint	Limita a partida a 30 ou 60 imagens por segundo (PES17_FPS_LIMIT). O jogo desenha a 60, por isso nada acima disso é oferecido: seria um número sem nada para limitar.
+image_fps_hint	Limita a partida a 30, 60 ou 120 imagens por segundo (PES17_FPS_LIMIT). 30 limita o jogo abaixo do seu próprio ritmo. 120 é outro caminho: a partida sai do refrescamento do ecrã e o jogo marca o ritmo contando milissegundos inteiros, por isso 120 mantém 125; um telemóvel que não aguente desenha simplesmente menos. 60 é o ritmo da consola.
 image_off	desligado
 image_on	ligado
 image_shadows	Desenhar o buffer de sombras do jogo
@@ -495,3 +495,8 @@ licences_missing	Não foi possível ler a lista de licenças desta versão. Os c
 licences_title	Licenças
 profile_delete_hint	Eliminar esta disposição guardada? Os controlos em uso não mudam.
 save	Guardar
+active_heading	ATIVO AGORA
+active_summary	%1$d FPS · %2$d%% interno · público %3$s · cena %4$d%%
+image_temp_heading	Limite de temperatura
+sprint_glow	Brilho do sprint
+sprint_glow_hint	A cor da luz no stick de movimento enquanto faz sprint. Não altera nenhum comando: RB e o anel de sprint funcionam como antes. A página do stick esquerdo mostra a cor.

@@ -23,7 +23,8 @@ object QuickGraphics {
     private const val X_FPS = "gfx_fps"
     private const val X_HEAT = "gfx_heat"
     private const val X_LOADSCALE = "gfx_loadscale"
-    private const val X_CROWD = "gfx_crowd"
+    private const val X_CROWD_LEVEL = "gfx_crowd_level"
+    private const val X_TEMP_LIMIT = "gfx_temp_limit"
     private const val X_LOWMEM = "gfx_lowmem"
     private const val X_ANISO = "gfx_aniso"
     private const val X_REFRESH = "gfx_refresh"
@@ -33,9 +34,9 @@ object QuickGraphics {
 
     private class Values(
         var scene: Int, var scale: Int, var msaa: Boolean, var fsr: Boolean, var fps: Int,
-        var heat: Boolean, var loadScale: Boolean, var crowd: Boolean, var lowMemory: Boolean,
+        var heat: Boolean, var loadScale: Boolean, var crowdLevel: Int, var lowMemory: Boolean,
         var aniso: Int, var refresh: Boolean, var preset: String,
-        var pacing: String, var pacingRefresh: String,
+        var pacing: String, var pacingRefresh: String, var tempLimit: Int,
     )
 
     /**
@@ -57,11 +58,19 @@ object QuickGraphics {
 
         private val v = Values(
             prefs.sceneScalePercent, prefs.renderScale, prefs.multisampling, prefs.fsr, prefs.fpsLimit,
-            prefs.heatScale, prefs.loadScale, prefs.crowd, prefs.lowMemory,
+            prefs.heatScale, prefs.loadScale, prefs.crowdLevel, prefs.lowMemory,
             prefs.maxAniso, prefs.matchRefresh, prefs.preset,
-            prefs.framePacing, prefs.framePacingRefresh,
+            prefs.framePacing, prefs.framePacingRefresh, prefs.temperatureLimit,
         )
         private val tiers = DeviceProfile.Tier.values()
+
+        /**
+         * The crowd's three levels in the order a press walks them: full, half,
+         * none. The stored numbers are 2, 1, 0 ([Prefs.ALL_CROWD] and friends);
+         * the list is in the order the player meets them, so a press always
+         * removes spectators rather than restoring them.
+         */
+        private val crowdLevels = intArrayOf(Prefs.ALL_CROWD, Prefs.HALF_CROWD, Prefs.NO_CROWD)
 
         /** Chosen tier when the values still match it, for the checked dot. */
         private fun tierName(tier: DeviceProfile.Tier): String = activity.getString(
@@ -86,7 +95,7 @@ object QuickGraphics {
             v.fps = p.fpsLimit; v.heat = p.heatScale; v.loadScale = p.loadScale
             v.lowMemory = p.lowMemory; v.aniso = p.maxAniso; v.preset = tier.name
             // Every preset states the crowd, so leaving Lowest puts the spectators back.
-            v.crowd = p.crowd
+            v.crowdLevel = if (p.crowd) Prefs.ALL_CROWD else Prefs.NO_CROWD
             // The multiplier only moves when the preset pins it. What the player had
             // before the pin is remembered here and in the same key the launcher's page
             // uses, so the next preset that stops pinning restores it (DeviceProfile
@@ -199,7 +208,27 @@ object QuickGraphics {
             toggle(activity.getString(R.string.qg_heat), { v.heat }, enabled = sceneApplies) { v.heat = it }
             // The load rule is what keeps a GPU with no headroom steady; Low turns it on.
             toggle(activity.getString(R.string.load_scale), { v.loadScale }) { v.loadScale = it }
-            toggle(activity.getString(R.string.qg_crowd), { v.crowd }) { v.crowd = it }
+            // Crowd quality (A4) and the temperature target (A4) are the same two
+            // settings the IMAGE page and Settings offer, on the same keys: this row
+            // walks FULL -> HALF -> NONE, and the temperature row walks Off -> 42 ->
+            // 40 -> 38 degrees, exactly as GraphicsOptions.step does elsewhere.
+            rows += PesMenu.Row(
+                activity.getString(R.string.qg_crowd),
+                detail = activity.getString(ActiveSettings.crowdLabel(v.crowdLevel)),
+                onAdjust = { m, d ->
+                    v.crowdLevel = GraphicsOptions.step(crowdLevels, v.crowdLevel, d)
+                    touched()
+                    m.refresh()
+                },
+            )
+            rows += PesMenu.Row(
+                activity.getString(R.string.image_temp_heading),
+                detail = activity.getString(ActiveSettings.temperatureLabel(v.tempLimit)),
+                onAdjust = { m, d ->
+                    v.tempLimit = GraphicsOptions.step(Prefs.TEMPERATURE_LIMITS, v.tempLimit, d)
+                    m.refresh()
+                },
+            )
             toggle(activity.getString(R.string.qg_lowmem), { v.lowMemory }) { v.lowMemory = it }
             toggle(activity.getString(R.string.match_refresh), { v.refresh }) { v.refresh = it }
 
@@ -245,7 +274,8 @@ object QuickGraphics {
                 .putExtra(EXTRA_RELAUNCH, true)
                 .putExtra(X_SCENE, v.scene).putExtra(X_SCALE, v.scale).putExtra(X_MSAA, v.msaa).putExtra(X_FSR, v.fsr)
                 .putExtra(X_FPS, v.fps).putExtra(X_HEAT, v.heat).putExtra(X_LOADSCALE, v.loadScale)
-                .putExtra(X_CROWD, v.crowd)
+                .putExtra(X_CROWD_LEVEL, v.crowdLevel)
+                .putExtra(X_TEMP_LIMIT, v.tempLimit)
                 .putExtra(X_LOWMEM, v.lowMemory).putExtra(X_ANISO, v.aniso)
                 .putExtra(X_REFRESH, v.refresh)
                 .putExtra(X_PRESET, v.preset)
@@ -272,7 +302,8 @@ object QuickGraphics {
             prefs.fpsLimit = intent.getIntExtra(X_FPS, prefs.fpsLimit)
             prefs.heatScale = intent.getBooleanExtra(X_HEAT, prefs.heatScale)
             prefs.loadScale = intent.getBooleanExtra(X_LOADSCALE, prefs.loadScale)
-            prefs.crowd = intent.getBooleanExtra(X_CROWD, prefs.crowd)
+            prefs.crowdLevel = intent.getIntExtra(X_CROWD_LEVEL, prefs.crowdLevel)
+            prefs.temperatureLimit = intent.getIntExtra(X_TEMP_LIMIT, prefs.temperatureLimit)
             prefs.lowMemory = intent.getBooleanExtra(X_LOWMEM, prefs.lowMemory)
             prefs.maxAniso = intent.getIntExtra(X_ANISO, prefs.maxAniso)
             prefs.matchRefresh = intent.getBooleanExtra(X_REFRESH, prefs.matchRefresh)

@@ -303,7 +303,10 @@ class Prefs(context: Context) {
      */
     var fpsLimit: Int
         get() {
-            val stored = if (store.contains(KEY_FPS_LIMIT)) store.getInt(KEY_FPS_LIMIT, 60).coerceIn(30, 60)
+            // 120 is on the ladder now (A11): above the title's 60 the run leaves the
+            // display's blank and is paced by the title's own limiter, which counts whole
+            // milliseconds -- 120 asks for a 8 ms frame, so it keeps 125 (runtime/frame_rate.h).
+            val stored = if (store.contains(KEY_FPS_LIMIT)) store.getInt(KEY_FPS_LIMIT, 60).coerceIn(30, 120)
                          else if (store.getBoolean(KEY_CAP30, false)) 30 else 60
             return GraphicsOptions.normalize(GraphicsOptions.FPS_LIMIT, stored)
         }
@@ -544,6 +547,16 @@ class Prefs(context: Context) {
     var dpadAutoHide: Boolean
         get() = store.getBoolean(KEY_DPAD_AUTO_HIDE, true)
         set(value) = store.edit().putBoolean(KEY_DPAD_AUTO_HIDE, value).apply()
+
+    /**
+     * The colour of the run's light on the movement stick ([SprintGlow]), one of
+     * its option names. Additive: a phone that never opens the row has no value
+     * here and reads the blue every earlier build drew, so the halo, and the
+     * sprint itself, are unchanged for it.
+     */
+    var sprintGlow: String
+        get() = SprintGlow.normalize(store.getString(KEY_SPRINT_GLOW, SprintGlow.DEFAULT))
+        set(value) = store.edit().putString(KEY_SPRINT_GLOW, SprintGlow.normalize(value)).apply()
 
     var controlFx: String
         get() = store.getString(KEY_CONTROL_FX, ControlTheme.FX_SUBTLE) ?: ControlTheme.FX_SUBTLE
@@ -1183,6 +1196,7 @@ class Prefs(context: Context) {
         private const val KEY_PAD_P2 = "padAsPlayer2"
         private const val KEY_VIBRATION = "vibration"
         private const val KEY_CONTROL_FX = "controlFx"
+        private const val KEY_SPRINT_GLOW = "sprintGlow"
         private const val KEY_DPAD_AUTO_HIDE = "dpadAutoHide"
         private const val KEY_BUTTON_STYLE = "buttonStyle"
         private const val STYLE_PLAYSTATION = "playstation"

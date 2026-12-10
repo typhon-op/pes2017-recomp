@@ -916,7 +916,7 @@
     <string name="image_temp_38">38 °C</string>
     <string name="image_cooler_hint">Avec la règle de chaleur active, l’image baisse un état thermique Android plus tôt : un téléphone simplement tiède cède déjà un quart de la marge et un téléphone chaud toute la marge. Pour une pièce chaude, une coque épaisse ou un téléphone au bord du bridage (PES17_COOLER_BIAS).</string>
     <string name="image_fps_heading">Fréquence d’images</string>
-    <string name="image_fps_hint">Limite le match à 30 ou 60 images par seconde (PES17_FPS_LIMIT). Le jeu dessine à 60 ; rien au-dessus n’est donc proposé, ce serait un nombre sans rien à limiter.</string>
+    <string name="image_fps_hint">Limite le match à 30, 60 ou 120 images par seconde (PES17_FPS_LIMIT). 30 plafonne le jeu sous son propre rythme. 120 est un autre chemin : la partie quitte le rafraîchissement de l\'écran et le jeu cadence lui-même en comptant des millisecondes entières, donc 120 tient 125 ; un téléphone qui n\'y arrive pas dessine simplement moins. 60 est le rythme de la console.</string>
     <string name="image_shadows_heading">Tampon d’ombres</string>
     <string name="image_shadows">Dessiner le tampon d’ombres du jeu</string>
     <string name="image_shadows_hint">Le tampon d’ombres de sommets et la passe qui le remplit (PES17_NO_SHADOW). Le mode faible mémoire l’éteint aussi, mais ce sont deux choix distincts : éteindre le mode faible mémoire laisse celui-ci où vous l’avez mis.</string>
@@ -973,4 +973,9 @@
     <string name="background_hint">L’arrière-plan de l’écran d’accueil. Le dégradé ne coûte rien et est le choix par défaut ; un clip est décodé tant que l’écran d’accueil est devant, il reste donc inactif jusqu’à ce que vous en choisissiez un. Le clip est lu par le sélecteur de fichiers du téléphone : rien n’est copié.</string>
     <string name="background_none">Aucun clip choisi : le dégradé est dessiné.</string>
     <string name="background_current">Lecture de %1$s</string>
+    <string name="active_heading">ACTIF MAINTENANT</string>
+    <string name="active_summary">%1$d i/s · %2$d%% interne · public %3$s · scène %4$d%%</string>
+    <string name="image_temp_heading">Limite de température</string>
+    <string name="sprint_glow">Halo de sprint</string>
+    <string name="sprint_glow_hint">La couleur de la lumière sur le stick de déplacement pendant un sprint. Elle ne change aucune entrée : RB et l\'anneau de sprint fonctionnent comme avant. La page du stick gauche montre la couleur.</string>
 </resources>

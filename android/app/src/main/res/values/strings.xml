@@ -1091,7 +1091,7 @@
     <string name="image_temp_38">38 °C</string>
     <string name="image_cooler_hint">With the heat rule on, the picture is lowered one Android thermal status sooner: a phone that is merely warm already gives up a quarter of the room and a hot one all of it. For a warm room, a thick case, or a phone that sits at the edge of throttling (PES17_COOLER_BIAS).</string>
     <string name="image_fps_heading">Frame rate</string>
-    <string name="image_fps_hint">Limits the match to 30 or 60 frames a second (PES17_FPS_LIMIT). The title draws at 60, so nothing above that is offered: it would be a number with nothing to cap.</string>
+    <string name="image_fps_hint">Limits the match to 30, 60 or 120 frames a second (PES17_FPS_LIMIT). 30 caps the title below its own pacing. 120 is a different path: the run leaves the display&#8217;s blank and the title paces itself, counting whole milliseconds, so 120 keeps 125 &#8212; and a phone that cannot hold it simply draws fewer. 60 is the console&#8217;s own pacing.</string>
     <string name="image_shadows_heading">Shadow buffer</string>
     <string name="image_shadows">Draw the title&#8217;s shadow buffer</string>
     <string name="image_shadows_hint">The vertex shadow buffer and the pass that fills it (PES17_NO_SHADOW). Low-memory mode turns this off as well, but the two are separate choices, so turning low-memory off leaves this one where you put it.</string>
@@ -1159,4 +1159,24 @@
     <string name="background_hint">The home screen&#8217;s background. The gradient costs nothing and is the default; a clip is decoded while the home screen is in front, so it stays off until you pick one. The clip is read through the phone&#8217;s file picker: nothing is copied.</string>
     <string name="background_none">No clip chosen: the gradient is drawn.</string>
     <string name="background_current">Playing %1$s</string>
+
+    <!-- The active-settings panel (A15), the sprint glow (A13) and the rows both
+         graphics pages share (A4). -->
+    <string name="active_heading">ACTIVE NOW</string>
+    <string name="active_summary">%1$d FPS &#183; %2$d%% internal &#183; crowd %3$s &#183; scene %4$d%%</string>
+    <string name="image_temp_heading">Temperature limit</string>
+    <string name="sprint_glow">Sprint glow</string>
+    <string name="sprint_glow_hint">The colour of the light on the movement stick while you sprint. It changes no input: RB and the sprint ring work exactly as they did. The Left stick page shows the colour.</string>
+
+    <!-- Colour names: shown as a swatch, and the same word in every language. -->
+    <string name="sprint_glow_blue" translatable="false">Blue</string>
+    <string name="sprint_glow_cyan" translatable="false">Cyan</string>
+    <string name="sprint_glow_green" translatable="false">Green</string>
+    <string name="sprint_glow_lime" translatable="false">Lime</string>
+    <string name="sprint_glow_amber" translatable="false">Amber</string>
+    <string name="sprint_glow_orange" translatable="false">Orange</string>
+    <string name="sprint_glow_red" translatable="false">Red</string>
+    <string name="sprint_glow_pink" translatable="false">Pink</string>
+    <string name="sprint_glow_violet" translatable="false">Violet</string>
+    <string name="sprint_glow_white" translatable="false">White</string>
 </resources>

@@ -24,8 +24,8 @@ import kotlin.math.max
  */
 object StickArt {
 
-    /** The run's amber-blue, the same the pad's sprint halo uses. */
-    private const val SPRINT_GLOW = 0xFF3B82F6.toInt()
+    /** The run's amber-blue, the colour every build before [SprintGlow] drew. */
+    const val SPRINT_GLOW = 0xFF3B82F6.toInt()
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -43,6 +43,7 @@ object StickArt {
      * @param knobRaw a two-stage stick's unclamped throw, so the knob can be
      *   pinned at its rim while the deflection has stopped growing.
      * @param sprintHalo whether the run's halo belongs around this socket.
+     * @param glowColor the halo's colour ([SprintGlow]); the shipped blue by default.
      * @param label what the idle knob says ("LS", "RS").
      */
     fun draw(
@@ -58,6 +59,7 @@ object StickArt {
         twoStaged: Boolean = false,
         travel: Float = 0.62f,
         sprintHalo: Boolean = false,
+        glowColor: Int = SPRINT_GLOW,
         label: String = "",
     ) {
         if (r <= 0f) return
@@ -74,16 +76,18 @@ object StickArt {
         canvas.drawCircle(cx, cy, r - stroke.strokeWidth * 0.5f, stroke)
 
         // Sprint's halo: two rings just outside the socket while a run is on.
+        // Only the colour is the player's (SprintGlow); the rings, their widths
+        // and the moment they appear are the ones this build always drew.
         if (sprintHalo) {
             stroke.color = Color.argb(
                 (alpha * fadeFactor * 95).toInt().coerceIn(0, 255),
-                Color.red(SPRINT_GLOW), Color.green(SPRINT_GLOW), Color.blue(SPRINT_GLOW),
+                Color.red(glowColor), Color.green(glowColor), Color.blue(glowColor),
             )
             stroke.strokeWidth = max(3f, r * 0.13f)
             canvas.drawCircle(cx, cy, r * 1.02f, stroke)
             stroke.color = Color.argb(
                 (alpha * fadeFactor * 225).toInt().coerceIn(0, 255),
-                Color.red(SPRINT_GLOW), Color.green(SPRINT_GLOW), Color.blue(SPRINT_GLOW),
+                Color.red(glowColor), Color.green(glowColor), Color.blue(glowColor),
             )
             stroke.strokeWidth = max(2f, r * 0.05f)
             canvas.drawCircle(cx, cy, r * 1.07f, stroke)

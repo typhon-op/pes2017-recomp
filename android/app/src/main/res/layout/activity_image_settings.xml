@@ -100,6 +100,29 @@
             android:textSize="11sp"
             tools:text="Internal 100% · buffer 100% · stretched" />
 
+        <!-- The second panel (A15): what the run will actually be given, after the
+             GPU profile, economy mode and the player's overrides have resolved.
+             The panel above says what was selected; this one says what happens. -->
+        <TextView
+            style="@style/SectionHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/active_heading" />
+
+        <TextView
+            android:id="@+id/image_active"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_setting_row"
+            android:paddingStart="10dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="8dp"
+            android:textColor="?attr/pesInfoText"
+            android:textSize="11sp"
+            tools:text="60 FPS · 100% internal · crowd full · scene 75%" />
+
         <TextView
             style="@style/SettingHint"
             android:layout_width="match_parent"
@@ -257,7 +280,8 @@
                 android:textColor="?attr/pesText" />
         </LinearLayout>
 
-        <!-- Frame rate: the title draws at 60, so 30 and 60 are the whole list. -->
+        <!-- Frame rate: 30 caps the title, 60 is its own pacing, 120 takes the run
+             off the display's blank and lets the title's limiter pace it (A11). -->
         <TextView
             style="@style/SectionHeading"
             android:layout_width="match_parent"
@@ -279,6 +303,12 @@
                 android:id="@+id/image_fps_60"
                 style="@style/TabEntry"
                 android:text="60"
+                android:textColor="?attr/pesText" />
+
+            <Button
+                android:id="@+id/image_fps_120"
+                style="@style/TabEntry"
+                android:text="120"
                 android:textColor="?attr/pesText" />
 
             <TextView

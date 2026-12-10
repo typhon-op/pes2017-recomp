@@ -70,10 +70,10 @@ android {
         // version alone.
         // 63: the save editor removed, cross and shoot back on their v0.2.4
         // swipes, and the pass button's left swipe a real RT hold.
-        versionCode = setting("PES17_VERSION_CODE")?.toIntOrNull() ?: 65
+        versionCode = setting("PES17_VERSION_CODE")?.toIntOrNull() ?: 66
         // Which build this is, carried inside the apk and shown in the launcher.
         // "-native" marks the engine compiled from default.xex in this tree.
-        versionName = setting("PES17_VERSION_NAME") ?: "V0.2.7-native"
+        versionName = setting("PES17_VERSION_NAME") ?: "V0.2.8-native"
         buildConfigField("String", "PES_XEX_SHA256", "\"$pesXexSha256\"")
         buildConfigField("String", "BUILD_SHA", "\"${setting("PES17_BUILD_SHA") ?: "local"}\"")
         buildConfigField("String", "BUILD_STAMP", "\"${setting("PES17_BUILD_STAMP") ?: "unstamped"}\"")

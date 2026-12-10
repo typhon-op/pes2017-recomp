@@ -1068,7 +1068,7 @@
     <string name="image_temp_38">38 °C</string>
     <string name="image_cooler_hint">Mit der Hitzeregel wird das Bild einen Android-Thermozustand früher gesenkt: Ein Telefon, das nur warm ist, gibt schon ein Viertel der Fläche auf, ein heißes die ganze. Für einen warmen Raum, eine dicke Hülle oder ein Telefon direkt an der Grenze zum Drosseln (PES17_COOLER_BIAS).</string>
     <string name="image_fps_heading">Bildrate</string>
-    <string name="image_fps_hint">Begrenzt das Spiel auf 30 oder 60 Bilder je Sekunde (PES17_FPS_LIMIT). Der Titel zeichnet mit 60, deshalb wird nichts darüber angeboten: Es wäre eine Zahl ohne Grenze.</string>
+    <string name="image_fps_hint">Begrenzt das Spiel auf 30, 60 oder 120 Bilder je Sekunde (PES17_FPS_LIMIT). 30 begrenzt den Titel unter sein eigenes Tempo. 120 ist ein anderer Weg: Die Partie verlässt den Bildtakt des Displays und der Titel taktet selbst, in ganzen Millisekunden, deshalb hält 120 gleich 125; ein Telefon, das das nicht schafft, zeichnet einfach weniger. 60 ist der Takt der Konsole.</string>
     <string name="image_shadows_heading">Schattenpuffer</string>
     <string name="image_shadows">Den Schattenpuffer des Titels zeichnen</string>
     <string name="image_shadows_hint">Der Vertex-Schattenpuffer und der Durchlauf, der ihn füllt (PES17_NO_SHADOW). Der Speicherarm-Modus schaltet das auch aus, aber es sind zwei getrennte Wahlmöglichkeiten: Schaltest du Speicherarm aus, bleibt dieser Wert, wo du ihn hingelegt hast.</string>
@@ -1125,4 +1125,21 @@
     <string name="background_hint">Der Hintergrund des Startbildschirms. Der Verlauf kostet nichts und ist die Voreinstellung; ein Clip wird dekodiert, während der Startbildschirm vorne ist, deshalb bleibt er aus, bis du einen wählst. Der Clip wird über die Dateiauswahl des Telefons gelesen: Es wird nichts kopiert.</string>
     <string name="background_none">Kein Clip gewählt: Es wird der Verlauf gezeichnet.</string>
     <string name="background_current">%1$s wird abgespielt</string>
+
+    <!-- A15, A13, A4. -->
+    <string name="active_heading">JETZT AKTIV</string>
+    <string name="active_summary">%1$d FPS · %2$d%% intern · Publikum %3$s · Szene %4$d%%</string>
+    <string name="image_temp_heading">Temperaturgrenze</string>
+    <string name="sprint_glow">Sprint-Leuchten</string>
+    <string name="sprint_glow_hint">Die Farbe des Lichts am Bewegungstick beim Sprint. Sie ändert keine Eingabe: RB und der Sprint-Ring arbeiten wie bisher. Die Seite für den linken Stick zeigt die Farbe.</string>
+    <string name="sprint_glow_blue" translatable="false">Blue</string>
+    <string name="sprint_glow_cyan" translatable="false">Cyan</string>
+    <string name="sprint_glow_green" translatable="false">Green</string>
+    <string name="sprint_glow_lime" translatable="false">Lime</string>
+    <string name="sprint_glow_amber" translatable="false">Amber</string>
+    <string name="sprint_glow_orange" translatable="false">Orange</string>
+    <string name="sprint_glow_red" translatable="false">Red</string>
+    <string name="sprint_glow_pink" translatable="false">Pink</string>
+    <string name="sprint_glow_violet" translatable="false">Violet</string>
+    <string name="sprint_glow_white" translatable="false">White</string>
 </resources>

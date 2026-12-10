@@ -12,14 +12,19 @@ import org.junit.Test
 class ImageOptionsTest {
 
     @Test
-    fun theFrameRateChoiceStopsAtTheTitlesOwnRate() {
-        assertEquals(listOf(30, 60), ImageOptions.FRAME_RATES.toList())
+    fun theFrameRateChoiceOffersHalfTheConsoleRateTheConsoleRateAndTheDoubledOne() {
+        assertEquals(listOf(30, 60, 120), ImageOptions.FRAME_RATES.toList())
         assertTrue("30 is offered", ImageOptions.offersFrameRate(30))
         assertTrue("60 is offered", ImageOptions.offersFrameRate(60))
-        // A 120 has nothing to cap: the guest draws 60 times a second.
-        assertFalse("120 is not offered", ImageOptions.offersFrameRate(120))
+        // A11: above 60 the run leaves the display's blank and the title's own limiter
+        // paces it, so 120 is a real option and not a number with nothing to cap.
+        assertTrue("120 is offered", ImageOptions.offersFrameRate(120))
+        assertFalse("45 is not on the page's list", ImageOptions.offersFrameRate(45))
         assertEquals(60, ImageOptions.TITLE_RATE)
-        assertTrue("the fastest option is the title's own rate", ImageOptions.FRAME_RATES.max() == ImageOptions.TITLE_RATE)
+        // 120 is above the console's pacing; 60 and 30 are not.
+        assertFalse(ImageOptions.aboveConsoleRate(30))
+        assertFalse(ImageOptions.aboveConsoleRate(60))
+        assertTrue(ImageOptions.aboveConsoleRate(120))
     }
 
     @Test

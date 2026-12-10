@@ -2,8 +2,8 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-10 (Revision 8.1 implementation: A1, A2, A3, A5, A14 (parked), A16 and A9 done; build `V0.2.7-native`; Phases 2–7 remain)
-Document version: 4
+Last updated: 2026-12-10 (Revision 8.1, second milestone: A4, A11, A12, A13 and A15 done; build `V0.2.8-native`; Phases 2–7 and the engine rebuild remain)
+Document version: 5
 
 ---
 
@@ -39,10 +39,52 @@ started, so no later phase is claimed.
 **Not device-verified:** the menu's appearance, landscape lock, every screen it
 opens, the language switch and the Indonesian fallback on a phone.
 
-**Not started:** A4, A6, A10, A11, A12, A13, A15; Phase 2 (A7, UD1–UD9);
-Phase 3 (E1–E11); Phase 4 (V1–V7); Phase 5 (W0, the engine rebuild); Phase 6
-(I1–I5); Phase 7 push. The delivered APK therefore packages the **pinned**
+**Not started at that point:** A4, A6, A10, A11, A12, A13, A15; Phase 2 (A7,
+UD1–UD9); Phase 3 (E1–E11); Phase 4 (V1–V7); Phase 5 (W0, the engine rebuild);
+Phase 6 (I1–I5); Phase 7 push. The delivered APK therefore packages the **pinned**
 engine, and the native loader work is not in it.
+
+---
+
+## 0b. Revision 8.1 — second milestone (2026-12-10)
+
+Continues from `26a19a9`, which stays a completed milestone. Nothing in the tree
+was reset, cleaned or overwritten.
+
+| Task | State | Evidence |
+|---|---|---|
+| **A15** — second active-settings panel | **DONE** (built) | New `ActiveSettings.kt`: `active(profile, stored, overrides, economy, …)` calls `GpuRouter.resolve` (the same four layers `GameActivity.applyOptions()` uses), then applies the two rules that sit between the router and the switches — scene held at 100% above 1x until the player moves it, frame generation forcing 30. `fpsSwitch` now *is* the value `GameActivity` sends, so the panel cannot drift from the `gpu: profile=…` log line. The IMAGE page keeps the selected-option panel (`image_current`) and adds `image_active` under an `active_heading`. |
+| **A4** — crowd quality, temperature limit, 120 FPS, Stretch to Screen in both menus | **DONE** (built) | Settings › Graphics: the crowd switch became the same three `FULL / HALF / NONE` buttons the IMAGE page has (`Prefs.crowdLevel`), and four temperature buttons write `Prefs.temperatureLimit`. `Stretch to Screen` was already on both pages and still writes the one key. The pause menu (`QuickGraphics`) gained a crowd-level cycle and a temperature cycle, delivered through two new relaunch extras; `fps` and `scene` there already step `GraphicsOptions`, so 120 arrives with the ladder. |
+| **A11** — 120 FPS | **DONE** (built; runtime path documented, not measured) | `GraphicsOptions.FPS_LIMIT` gains `120`; `Prefs.fpsLimit` accepts 30–120; `ImageOptions.FRAME_RATES` is `30/60/120` with the `image_fps_120` button; `ImageOptions.aboveConsoleRate` names the difference. **The switch had to change too**: `GameActivity` sent `PES17_FPS_LIMIT` only when the limit was *below* 60, so 120 would have been silently dropped. `ActiveSettings.fpsSwitch` now sends the number for every value except 60 (`""` = the console's own pacing). `runtime/frame_rate.h` already documents the above-60 path: the run leaves the display's blank and the title's limiter paces it in whole milliseconds, so 120 keeps 125. |
+| **A12** — Stretch to Screen integration | **DONE (verified as already shared)** | Both graphics pages bind `Prefs.stretchToScreen` and the SCREEN preset sets it; the buffer stays 16:9 (`SurfaceSizing`), so the setting is presentation only. No second copy of the value exists. |
+| **A13** — sprint glow colours | **DONE** (built) | New `SprintGlow.kt`: ten colours, the shipped blue first, an unknown or missing name reading as that blue. `StickArt.draw` takes a `glowColor` (default = the old constant), the pad passes `SprintGlow.color(prefs.sprintGlow)` and the Left stick preview passes the same, so the page is the preview. Settings › Controls has a ten-swatch row that writes one stored word. The rings' widths, the sprint latch and RB are untouched. |
+| **Translations** | **DONE** | Five new translatable keys (`active_heading`, `active_summary`, `image_temp_heading`, `sprint_glow`, `sprint_glow_hint`) plus a rewritten `image_fps_hint`, in all nine translated languages; the ten colour names are `translatable="false"`. Six languages through `tools/i18n/*-extra.tsv` + `build_strings.py` (`963/963 (100.0%)` each), three (`de/it/tr`) edited in their own `values-*`. |
+
+**Checks run.**
+
+- `:app:testDebugUnitTest` → **775 tests in 80 classes, 0 failures** (was 761;
+  +14: `SprintGlowTest` 5, `ActiveSettingsTest` 9). Two failures were caught and
+  fixed as behaviour changes, not by weakening the assertion: `GpuSettingsTest`
+  (the FPS cycle now ends at 120) and `GraphicsOptionsTest` (the ladder is eight
+  values). One test expectation of mine was simply wrong (133% normalises to
+  150%) and was corrected.
+- `:app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → BUILD SUCCESSFUL.
+- APK `app-debug.apk` **58,997,313 B**, SHA-256
+  `c5955e1145fc0dfc384e37bad804fad7c66c2b7771b6ea554dbddbb2aa7f5fe3`,
+  `versionCode 66`, `versionName V0.2.8-native`.
+- `zipalign -c -P 16 4` passes. Packaged natives are unchanged:
+  `libpes17.so` **`c9e9f427…c53f`** (the pinned engine — **not** rebuilt),
+  `libc++_shared.so`, `libarchive-jni.so`.
+
+**Environment.** This workspace now reports **4 vCPU, 8 GiB RAM, 15 GiB free**
+(`nproc`, `free -g`, `df -h`) — the minimum the plan asks for, verified rather
+than set. The earlier 2 vCPU / 2.9 GB figure no longer applies.
+
+**Not device-verified:** every screen above. The 120 FPS rate, the swatch row,
+the two new panels and the pause-menu rows were not seen on a phone.
+
+**Still not started:** A6, A7, A10, UD1–UD9; Phase 3 (E1–E11); Phase 4
+(V1–V7); Phase 5 (W0, the engine rebuild); Phase 6 (I1–I5); Phase 7 push.
 
 ---
 

@@ -3933,6 +3933,8 @@ class TouchOverlayView @JvmOverloads constructor(
             twoStaged = twoStaged,
             travel = stickTravel,
             sprintHalo = isMatchStick(element) && sprintRunning(),
+            // A13: the player's colour, and nothing else about the halo changes.
+            glowColor = SprintGlow.color(prefs.sprintGlow),
             label = ControlLayout.labelFor(element, playStation),
         )
     }
