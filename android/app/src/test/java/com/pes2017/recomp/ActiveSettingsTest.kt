@@ -73,10 +73,11 @@ class ActiveSettingsTest {
     }
 
     @Test
-    fun economyModeLowersTheFrameLimitAndEmptiesTheStands() {
+    fun economyModeLowersTheFrameLimitAndLeavesTheStandsAlone() {
+        // A6: emptying the crowd is the Lowest preset's decision, not economy mode's.
         val active = read(economy = true)
         assertEquals(GpuRouter.ECONOMY_FPS_LIMIT, active.frameLimit)
-        assertEquals(Prefs.NO_CROWD, active.crowdLevel)
+        assertEquals(Prefs.ALL_CROWD, active.crowdLevel)
     }
 
     @Test

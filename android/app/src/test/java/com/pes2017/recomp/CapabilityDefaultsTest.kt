@@ -53,7 +53,7 @@ class CapabilityDefaultsTest {
         val lowered = GpuRouter.resolve(null, stored, economy = true)
         assertEquals(50, lowered.sceneScalePercent)
         assertEquals(30, lowered.fpsLimit)
-        assertEquals(0, lowered.crowdLevel)
+        assertEquals("A6: economy mode does not empty the stands", stored.crowdLevel, lowered.crowdLevel)
         assertFalse(lowered.multisampling)
         assertFalse(lowered.fsr)
         // Fields it has no opinion on are untouched.
@@ -64,7 +64,7 @@ class CapabilityDefaultsTest {
         // The player's cheaper choices stand: economy does not raise a 50% scene or a
         // 30 FPS limit back up.
         val cheap = stored.copy(sceneScalePercent = 50, fpsLimit = 30)
-        assertEquals(cheap.copy(multisampling = false, crowdLevel = 0),
+        assertEquals(cheap.copy(multisampling = false),
             GpuRouter.resolve(null, cheap, economy = true))
     }
 
@@ -75,7 +75,7 @@ class CapabilityDefaultsTest {
         assertEquals("a profile is about this GPU, so it beats the RAM rule", 75, routed.sceneScalePercent)
         assertEquals(60, routed.fpsLimit)
         // The parts the profile does not state still come from economy mode.
-        assertEquals(0, routed.crowdLevel)
+        assertEquals("the crowd is the player's own", stored.crowdLevel, routed.crowdLevel)
 
         val overridden = GpuRouter.resolve(
             matched,

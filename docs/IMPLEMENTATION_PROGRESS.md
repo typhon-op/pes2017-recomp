@@ -2,8 +2,8 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-10 (Revision 8.1, second milestone: A4, A11, A12, A13 and A15 done; build `V0.2.8-native`; Phases 2–7 and the engine rebuild remain)
-Document version: 5
+Last updated: 2026-12-10 (Revision 8.1, third milestone: A6 done, the guest executable retrieved and verified, `ppc/` regenerated, **the engine rebuilt here** and packaged; build `V0.2.9-native`)
+Document version: 6
 
 ---
 
@@ -85,6 +85,117 @@ the two new panels and the pause-menu rows were not seen on a phone.
 
 **Still not started:** A6, A7, A10, UD1–UD9; Phase 3 (E1–E11); Phase 4
 (V1–V7); Phase 5 (W0, the engine rebuild); Phase 6 (I1–I5); Phase 7 push.
+
+---
+
+## 0c. Revision 8.1 — third milestone: the native rebuild (2026-12-10)
+
+The owner supplied the two missing inputs as direct Dropbox links. Both were
+retrieved, hashed and kept: `downloads/default.xex`, `downloads/app-debug-7.apk`
+(both ignored by `.gitignore`, so neither is committed).
+
+| Input | Result |
+|---|---|
+| `default.xex` | HTTP 200, **32,493,568 B**, SHA-256 `b914ec9a1abb3a9b42a64255b6aa8ff27312da126f7c18f8c880106b832779e6` — **matches the recorded hash**. `file` reads it as an Xbox 360 executable (J0-2001, media ID 089116E0, PAL). |
+| `app-debug-7.apk` | HTTP 200, **58,994,653 B**, SHA-256 `7cc76a5996d2da31ccc0f69d5cc385cb454ed8867881d9be18a8cb852db0fc98` — this **is** the container `tools/engine_pin.sh` names (`ENGINE_APK_SHA256`, commit `c3bbbba`), not a newer engine. `versionCode 64`, `versionName V0.2.6-native`, `minSdk 26`, `targetSdk 35`. |
+
+### The authoritative APK's native libraries
+
+`lib/arm64-v8a` only (one ABI, as the handoff requires).
+
+| Library | Bytes | SHA-256 |
+|---|---|---|
+| `libpes17.so` | 139,504,560 | `c9e9f427f01adc705de7e77cd0e9bbb5997f9bfdfedeaf58515b0ff4cd86c53f` |
+| `libc++_shared.so` | 1,253,544 | `b17919df195f29b0a238468c04171b93cedcdffbe0d30cdc634327cf7f7889bc` |
+| `libarchive-jni.so` | 2,031,592 | `92332de41e661c2a5ce05df65c8a0a6367a99a2cb201e3b3eec7039c9cbc669e` |
+
+ELF: all three are ELF64 AArch64 `DYN` shared objects. `libpes17.so` needs
+`libaaudio.so, libandroid.so, liblog.so, libdl.so, libm.so, libc++_shared.so,
+libc.so`; `libarchive-jni.so` needs `liblog, libm, libdl, libc`; `libc++_shared.so`
+needs `libc, libm, libdl` and carries the `BTI, PAC` AArch64 feature note. No
+other architecture, no `.so` outside `lib/`.
+
+**Difference from the repository's pinned engine: none.** The delivered
+`libpes17.so` hashes to `c9e9f427…c53f`, which is exactly `ENGINE_SO_SHA256`.
+The download is byte-identical to the container the pin already describes, so
+this round brought **no new engine reference** to compare against — it confirmed
+the pin. Recorded as such rather than presented as a newer build.
+
+### Why `ppc/` was missing, and how it was restored
+
+It is **generated output, never committed**: `.gitignore` has `/ppc/`, and
+`CMakeLists.txt` refuses to configure without it. Nothing was lost; the directory
+is remade from the guest executable by `build.sh` (`RECOMPILE_ONLY=1`): XenonRecomp
+and XenonAnalyse are built from `third_party/XenonRecomp`, the `.xex` is decrypted
+to a flat PE, the switch tables are found (1,329 tables, 3 trimmed, 2 missed
+dispatches added), and the recompiler runs to a bounds fixed point.
+
+Result: **1,420 files, 478 MB**, profile `balanced`, one pass to convergence
+(0 jump-table errors, 44 undecodable words), 723,212 functions defined,
+281 kernel imports (212 implemented, 69 stubbed).
+
+### The engine rebuilt here
+
+Built with NDK **28.2.13676358** (`arm64-v8a`, `android-26`, `-O2 -DNDEBUG`,
+`-march=armv8-a -moutline-atomics`), 1,667 ninja edges on 4 cores, about 75
+minutes. `tools/build_libunwind.sh` rebuilt the NDK's `libunwind.a` with the
+`HWCAP2_MTE` guard before the link, as the MTE gate requires.
+
+| Artefact | Bytes | SHA-256 |
+|---|---|---|
+| `build-android/libpes17.so` (unstripped) | 464,158,424 | `4d76132e71a3a5b658bce2d5db17c2fb80c15e6bf6a9adc1785989055a56a9d9` |
+| `libpes17.so` after `llvm-strip --strip-unneeded` | 139,504,560 | `542fa56a9fcfc35b6fad00e0610ff2b89a5ee9971b5a0a868a299c2a149641bf` |
+
+**Both instruction gates pass on the stripped, shipped file** (not on the flags):
+`find_mte_instructions.py --expect-none` → 1 `stg` at `.text 0x7f5eae8`, behind
+`getauxval(AT_HWCAP2) & HWCAP2_MTE` at `0x7f5ead0`; `find_lse_instructions.py
+--require-dispatch` → 17 LSE instructions, every one inside an outlined-atomic
+helper behind dispatch byte `0x8a70298` set from `.init_array`. 18,636,142
+executable instruction slots scanned. `verify_android_libs.sh` → LOAD segments
+16 KB aligned.
+
+**The rebuild is not byte-identical to the pin.** It has the same size and the
+same section layout, but 137,688 bytes differ (build-id, one section before
+`.rodata`, `.rodata`/`.eh_frame` and parts of `.text`). The tree has no native
+source change against `6a334a9`, so this is build non-reproducibility, and the
+cause was **not** established here. Said plainly: this build is a real rebuild
+from the verified `.xex`, not a reproduction of `c9e9f427…`.
+
+### The APK
+
+`:app:clean :app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=/tmp/prebuilt`
+→ BUILD SUCCESSFUL. **775 tests in 80 classes, 0 failures.**
+
+| Field | Value |
+|---|---|
+| File | `android/app/build/outputs/apk/debug/app-debug.apk` |
+| Size | **58,997,209 B** |
+| SHA-256 | `4c865ca16c799c68776defd566bda543cf862141dc2fc6ad6ec32061e31b7636` |
+| Version | `versionCode 67`, `versionName V0.2.9-native` |
+| Engine inside | `libpes17.so` **`542fa56a…41bf`** — the library built here, not the pin |
+| Other natives inside | `libc++_shared.so` `b17919df…89bc`, `libarchive-jni.so` `92332de4…669e` (unchanged) |
+| Alignment | `zipalign -c -P 16 4` passes |
+
+A first `assembleDebug` in the existing build tree produced a 108,941,636 B apk:
+incremental packaging left a 49,944,340 B hole after the `libpes17.so` entry. A
+clean build fixed it (58,997,209 B, 478 entries, 58,911,141 B of entry data), so
+the tree, not the engine, was the cause.
+
+**`tools/engine_pin.sh` was not moved.** It still names the delivered container
+and `c9e9f427…`, so a CI or released build keeps packaging the pinned engine
+until the owner publishes this one as an asset. This apk is a local build that
+carries the rebuilt engine, and must not be described as the released engine.
+
+**Not device-verified:** the rebuilt engine was never run — no phone or emulator
+here. Whether it boots, plays and matches the pin's behaviour is unknown.
+
+| Task | State | Evidence |
+|---|---|---|
+| **A6** — economy mode must not empty the stands | **DONE** (built) | `GpuRouter.cheaper()` no longer writes `crowdLevel = minOf(values.crowdLevel, 0)`; the crowd level stays as the player stored it. The code comment says why: emptying the stands is the Lowest preset's decision. `CapabilityDefaultsTest`, `ActiveSettingsTest` now assert the crowd is untouched, not 0. One wrong assertion of mine in that test was corrected, not weakened. |
+
+**Still not started:** A7, A10, UD1–UD9; Phase 3 (E1–E11); Phase 4 (V1–V7);
+Phase 6 (I1–I5); Phase 7 push. The master plan document itself is still not in
+the repository.
 
 ---
 

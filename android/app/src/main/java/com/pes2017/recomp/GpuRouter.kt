@@ -60,8 +60,10 @@ object GpuRouter {
      *   1. what the player has stored — today's behaviour, and all there is on a
      *      device with no database;
      *   2. economy mode, on a phone with 4 GB or less: it only ever lowers (a scene
-     *      above 50%, a limit above 30, the crowd, FSR and multisampling), and never
-     *      raises a cheaper choice the player already made;
+     *      above 50%, a limit above 30, FSR and multisampling), and never raises a
+     *      cheaper choice the player already made. It does **not** touch the crowd:
+     *      emptying the stands is the Lowest preset's decision (A6), and a phone
+     *      that only needed a cheaper frame does not also lose its atmosphere;
      *   3. the matched profile's stated fields — a profile is about this GPU, so it
      *      outranks the RAM rule;
      *   4. the player's own overrides — the most specific thing there is.
@@ -80,13 +82,16 @@ object GpuRouter {
         return values.with(overrides)
     }
 
-    /** Economy mode: the cheaper of each choice, never the dearer. */
+    /**
+     * Economy mode: the cheaper of each choice, never the dearer. The crowd level
+     * is left as the player stored it -- an economy phone plays the same match
+     * with the same stands, at 50% scene and 30 FPS.
+     */
     private fun cheaper(values: Values): Values = values.copy(
         sceneScalePercent = minOf(values.sceneScalePercent, ECONOMY_SCENE_PERCENT),
         fpsLimit = minOf(values.fpsLimit, ECONOMY_FPS_LIMIT),
         multisampling = false,
         fsr = false,
-        crowdLevel = minOf(values.crowdLevel, 0),
     )
 
     private fun Values.with(settings: GpuProfiles.Settings): Values = copy(
