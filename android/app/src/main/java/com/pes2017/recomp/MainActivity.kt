@@ -225,6 +225,28 @@ class MainActivity : LocalizedActivity() {
             showDetail(getString(R.string.entry_settings), getString(R.string.settings_hint))
             startActivity(Intent(this, SettingsActivity::class.java))
         }
+        // A3: the four pages the shell used to host. Each row opens the screen
+        // that already exists, so there is one implementation of every page.
+        findViewById<Button>(R.id.image_settings).setOnClickListener {
+            select(it as Button)
+            showDetail(getString(R.string.home_tab_image), getString(R.string.image_summary))
+            startActivity(Intent(this, ImageSettingsActivity::class.java))
+        }
+        findViewById<Button>(R.id.gpu_settings).setOnClickListener {
+            select(it as Button)
+            showDetail(getString(R.string.home_tab_gpu), getString(R.string.gpu_overrides_hint))
+            startActivity(Intent(this, GpuSettingsActivity::class.java))
+        }
+        findViewById<Button>(R.id.controls_hub).setOnClickListener {
+            select(it as Button)
+            showDetail(getString(R.string.home_tab_controls), getString(R.string.controls_hub_hint))
+            startActivity(Intent(this, ControlsHubActivity::class.java))
+        }
+        findViewById<Button>(R.id.hud_settings).setOnClickListener {
+            select(it as Button)
+            showDetail(getString(R.string.home_tab_hud), getString(R.string.hud_settings_detail))
+            startActivity(Intent(this, HudSettingsActivity::class.java))
+        }
         findViewById<Button>(R.id.log).setOnClickListener {
             select(it as Button)
             showDetail(getString(R.string.view_log), "")

@@ -18,3 +18,86 @@ qg_scale_value_confirmed	%1$s — लागू
 qg_scale_value_unavailable	%1$s अनुरोधित — लागू स्केल उपलब्ध नहीं
 render_scale_confirmed	आंतरिक रेंडर स्केल: %1$s — लागू
 render_scale_unavailable	आंतरिक रेंडर स्केल: %1$s अनुरोधित — लागू स्केल उपलब्ध नहीं
+background_choose	वीडियो चुनें
+background_current	%1$s चल रहा है
+background_gradient	ग्रेडिएंट
+background_hint	होम स्क्रीन की पृष्ठभूमि। ग्रेडिएंट में कुछ खर्च नहीं होता और यही डिफ़ॉल्ट है; क्लिप तभी डिकोड होती है जब होम स्क्रीन सामने हो, इसलिए जब तक आप कोई चुनें नहीं, यह बंद रहती है। क्लिप फ़ोन के फ़ाइल चयनकर्ता से पढ़ी जाती है: कुछ कॉपी नहीं होता।
+background_none	कोई क्लिप नहीं चुनी: ग्रेडिएंट बनाया जाता है।
+background_remove	वीडियो हटाएँ
+background_replace	वीडियो बदलें
+background_sound	क्लिप की आवाज़ चलाएँ
+background_title	पृष्ठभूमि
+background_video	वीडियो
+controls_hub_hint	सभी नियंत्रण एक ही जगह। मैच के पॉज़ मेन्यू में उसकी अपनी प्रविष्टियाँ रहती हैं।
+controls_hub_title	नियंत्रण
+gpu_auto_value	AUTO · %1$s
+gpu_detected_heading	पहचानी गई GPU
+gpu_driver_line	Vulkan API %1$d · ड्राइवर संस्करण %2$d
+gpu_economy	किफ़ायती मोड चालू है: इस फ़ोन में 4 GB या कम RAM है।
+gpu_facts	%1$s · विक्रेता %2$d · डिवाइस %3$d
+gpu_field_scene	दृश्य स्केल
+gpu_no_vulkan	इस फ़ोन ने अभी Vulkan GPU की जानकारी नहीं दी है। जाँच मैच शुरू होने पर चलती है; तब तक सहेजी गई सेटिंग्स लागू होती हैं।
+gpu_overrides_heading	प्रति-फ़ील्ड सेटिंग्स
+gpu_overrides_hint	AUTO प्रोफ़ाइल का पालन करता है। यहाँ चुना गया मान उसे बदल देता है और AUTO फिर चुनने तक रहता है। स्वतः पर रीसेट करने से प्रोफ़ाइल चुनाव और सभी सेटिंग्स मिट जाती हैं।
+gpu_profile_auto	स्वतः
+gpu_profile_heading	सक्रिय प्रोफ़ाइल
+gpu_profile_line	%1$s · %2$s
+gpu_profile_none	कोई प्रोफ़ाइल मेल नहीं खाई; सहेजी गई सेटिंग्स लागू होती हैं।
+gpu_reset	स्वतः पर रीसेट करें
+gpu_settings_title	GPU और प्रोफ़ाइल
+gpu_unverified	असत्यापित
+home_old_launcher	पुराना लॉन्चर
+home_section_body	यह स्क्रीन बन रही है।
+home_tab_background	पृष्ठभूमि
+home_tab_controls	नियंत्रण
+home_tab_extras	अतिरिक्त
+home_tab_game	खेल
+home_tab_gpu	GPU / ड्राइवर
+home_tab_hud	HUD
+home_tab_image	चित्र
+hud_opacity_value	अपारदर्शिता: %1$d%%
+hud_position_bl	नीचे बाएँ
+hud_position_br	नीचे दाएँ
+hud_position_tl	ऊपर बाएँ
+hud_position_tr	ऊपर दाएँ
+hud_settings_detail	विवरण
+hud_settings_opacity_hint	HUD की पृष्ठभूमि कितनी ठोस है। 40 प्रतिशत से नीचे मैदान पर पाठ पढ़ा नहीं जाता, इसलिए उससे कम नहीं दिया जाता।
+hud_settings_position	कोना
+hud_settings_size	आकार
+hud_settings_visible	प्रदर्शन HUD दिखाएँ
+hud_settings_visible_hint	मैच के दौरान प्रदर्शन की जानकारी। इसे पॉज़ मेन्यू से कभी भी बदला जा सकता है।
+hud_size_large	बड़ा
+hud_size_normal	सामान्य
+hud_size_small	छोटा
+image_advanced	उन्नत: संख्यात्मक स्केल
+image_cooler	ठंडा: एक ताप कदम पहले काम करे
+image_cooler_hint	ताप नियम चालू होने पर चित्र एक Android थर्मल स्थिति पहले घटता है: हल्का गर्म फ़ोन भी एक चौथाई गुंजाइश छोड़ देता है और गर्म फ़ोन पूरी। गर्म कमरे, मोटे केस या थ्रॉटलिंग की सीमा पर बैठे फ़ोन के लिए (PES17_COOLER_BIAS)।
+image_crowd_full	पूरी
+image_crowd_half	आधी
+image_crowd_heading	भीड़
+image_crowd_hint	स्टैंड। कोई नहीं भीड़ का चित्रण छोड़ देता है (PES17_CROWD_LEVEL=0) और स्टैंड खाली रहते हैं; आधी हर दूसरा चित्रण बनाती है (1), इसलिए स्टैंड कम भरे दिखते हैं, टिमटिमाते नहीं; पूरी सब बनाती है (2)। खेल बची भीड़ को फिर भी एनिमेट करता है।
+image_crowd_none	कोई नहीं
+image_dynres_heading	गतिशील रिज़ॉल्यूशन
+image_fill	स्क्रीन भरें
+image_fill_hint	चित्र को स्क्रीन के आकार में बनाता है और सिस्टम उसे पैनल पर स्केल करता है। बंद होने पर चित्र अपने अनुपात में रहता है और जहाँ स्क्रीन का आकार अलग है वहाँ पट्टियाँ दिखती हैं।
+image_fps_heading	फ़्रेम दर
+image_fps_hint	मैच को 30 या 60 फ़्रेम प्रति सेकंड तक सीमित करता है (PES17_FPS_LIMIT)। गेम 60 पर बनाता है, इसलिए उससे ऊपर कुछ नहीं दिया जाता: वह ऐसी संख्या होगी जिसे सीमित करने को कुछ नहीं।
+image_off	बंद
+image_on	चालू
+image_shadows	गेम का शैडो बफ़र बनाएँ
+image_shadows_heading	शैडो बफ़र
+image_shadows_hint	वर्टेक्स शैडो बफ़र और उसे भरने वाला पास (PES17_NO_SHADOW)। कम मेमोरी मोड भी इसे बंद करता है, पर ये दो अलग चुनाव हैं: कम मेमोरी बंद करने पर यह वैसा ही रहता है जैसा आपने रखा था।
+image_sharpen_heading	तीक्ष्णता
+image_sharpen_hint	FSR 1 स्केल करते हुए तीक्ष्ण करता है: EASU उन किनारों को फिर बनाता है जो आंतरिक रिज़ॉल्यूशन ने छोड़े थे और RCAS उन्हें फिर तेज़ करता है। RCAS, EASU का आउटपुट पढ़ता है, इसलिए अलग कॉन्ट्रास्ट-अनुकूल पास चालू करने को नहीं है।
+image_summary	आंतरिक %1$d%% · बफ़र %2$d%% · स्क्रीन भरना: %3$s
+image_widescreen	दृश्य को स्क्रीन तक चौड़ा करें
+image_widescreen_hint	16:9 से चौड़ी स्क्रीन को गेम के कैमरे चौड़े करके भरता है, किनारों पर काली पट्टियाँ नहीं छोड़ता (PES17_ASPECT)।
+language_name_de	Deutsch
+language_name_it	Italiano
+language_name_tr	Türkçe
+layouts_empty_hint	अभी कोई सहेजी लेआउट नहीं। पैड सजाएँ, फिर उसे पाँच जगहों में से एक में सहेजें।
+licences_hint	इस बिल्ड में शामिल घटक और हर एक का लाइसेंस। पूरे पाठ उस रिपॉज़िटरी में हैं जिससे बिल्ड बना।
+licences_missing	इस बिल्ड से लाइसेंस सूची पढ़ी नहीं जा सकी। घटक हैं: यह ऐप (GPL-3.0-only), XenonRecomp (MIT), Xenia से बना शेडर इंटरप्रेटर (BSD-3-Clause), ffmpeg-xenia, Barlow फ़ॉन्ट (SIL OFL 1.1) और AndroidX/Kotlin (Apache-2.0)। गेम और समुदाय के ड्राइवर वितरित नहीं होते।
+licences_title	लाइसेंस
+profile_delete_hint	यह सहेजा लेआउट हटाएँ? इस्तेमाल में लगा पैड नहीं बदलता।
+save	सहेजें

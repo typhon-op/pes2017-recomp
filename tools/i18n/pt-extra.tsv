@@ -246,7 +246,6 @@ language_name_es	Español
 language_name_ru	Русский
 language_name_pt	Português (Portugal)
 language_name_hi	हिन्दी
-language_name_id	Bahasa Indonesia
 patch_import_game_files	INSTALAR PASTA SEM DPFILIST.BIN
 patch_import_game_files_hint	ARRISCADO E NÃO RECOMENDADO: substitui os ficheiros do próprio jogo em vez de instalar um pacote de dados. Use só quando um patch traz ficheiros soltos.
 game_files_title	Instalar pasta sem DpFileList.bin
@@ -413,3 +412,86 @@ patch_import_kind_archive	arquivo
 patch_import_kind_folder	pasta extraída
 patch_import_kind_multipart	arquivo multiparte
 patch_import_help_strip	NADA É ESCRITO ANTES DE INSTALAR PATCH · CANCELAR DEIXA O JOGO COMO ESTAVA
+background_choose	ESCOLHER UM VÍDEO
+background_current	A reproduzir %1$s
+background_gradient	DEGRADÊ
+background_hint	O fundo do ecrã inicial. O degradê não custa nada e é o predefinido; um clipe é descodificado enquanto o ecrã inicial está à frente, por isso fica desligado até escolher um. O clipe é lido pelo seletor de ficheiros do telemóvel: nada é copiado.
+background_none	Nenhum clipe escolhido: é desenhado o degradê.
+background_remove	REMOVER O VÍDEO
+background_replace	SUBSTITUIR O VÍDEO
+background_sound	Reproduzir o som do clipe
+background_title	Fundo
+background_video	VÍDEO
+controls_hub_hint	Todos os controlos num só lugar. O menu de pausa da partida mantém as suas próprias entradas.
+controls_hub_title	Controlos
+gpu_auto_value	AUTO · %1$s
+gpu_detected_heading	GPU detetada
+gpu_driver_line	API Vulkan %1$d · versão do controlador %2$d
+gpu_economy	O modo económico está ativo: este telemóvel tem 4 GB de RAM ou menos.
+gpu_facts	%1$s · fabricante %2$d · dispositivo %3$d
+gpu_field_scene	Escala de cena
+gpu_no_vulkan	Este telemóvel ainda não comunicou uma GPU Vulkan. A sonda corre ao iniciar uma partida; até lá são usados os ajustes guardados.
+gpu_overrides_heading	Ajustes por campo
+gpu_overrides_hint	AUTO segue o perfil. Um valor escolhido aqui substitui-o e fica até voltar a AUTO. Restabelecer para automático limpa a escolha de perfil e todos os ajustes.
+gpu_profile_auto	AUTOMÁTICO
+gpu_profile_heading	Perfil ativo
+gpu_profile_line	%1$s · %2$s
+gpu_profile_none	Nenhum perfil corresponde; são usados os ajustes guardados.
+gpu_reset	Restabelecer para automático
+gpu_settings_title	GPU e perfis
+gpu_unverified	não verificado
+home_old_launcher	LANÇADOR ANTIGO
+home_section_body	Este ecrã está a ser construído.
+home_tab_background	FUNDO
+home_tab_controls	CONTROLOS
+home_tab_extras	EXTRAS
+home_tab_game	JOGO
+home_tab_gpu	GPU / CONTROLADOR
+home_tab_hud	HUD
+home_tab_image	IMAGEM
+hud_opacity_value	Opacidade: %1$d%%
+hud_position_bl	EMBAIXO À ESQUERDA
+hud_position_br	EMBAIXO À DIREITA
+hud_position_tl	EM CIMA À ESQUERDA
+hud_position_tr	EM CIMA À DIREITA
+hud_settings_detail	Detalhe
+hud_settings_opacity_hint	Quão sólido é o fundo do HUD. Abaixo de 40 por cento o texto deixa de se ler sobre o relvado, por isso não se oferece menos.
+hud_settings_position	Canto
+hud_settings_size	Tamanho
+hud_settings_visible	Mostrar o HUD de desempenho
+hud_settings_visible_hint	A leitura de desempenho durante uma partida. Também pode ser alterada a qualquer momento no menu de pausa.
+hud_size_large	GRANDE
+hud_size_normal	NORMAL
+hud_size_small	PEQUENO
+image_advanced	Avançado: a escala numérica
+image_cooler	Mais fresco: agir um passo de calor mais cedo
+image_cooler_hint	Com a regra de calor ativa, a imagem desce um estado térmico do Android mais cedo: um telemóvel apenas morno já cede um quarto da margem e um quente cede tudo. Para uma sala quente, uma capa grossa ou um telemóvel no limite do estrangulamento (PES17_COOLER_BIAS).
+image_crowd_full	CHEIA
+image_crowd_half	METADE
+image_crowd_heading	Multidão
+image_crowd_hint	As bancadas. NENHUMA retira o desenho da multidão (PES17_CROWD_LEVEL=0) e deixa-as vazias; METADE desenha um desenho em cada dois (1), por isso as bancadas parecem mais dispersas sem cintilar; CHEIA desenha todos (2). O jogo continua a animar a multidão que mantém.
+image_crowd_none	NENHUMA
+image_dynres_heading	Resolução dinâmica
+image_fill	Encher o ecrã
+image_fill_hint	Desenha a imagem com a forma do ecrã e deixa o sistema escalá-la para o painel. Desligado mostra a imagem nas suas proporções, com barras onde o ecrã tem outra forma.
+image_fps_heading	Taxa de imagens
+image_fps_hint	Limita a partida a 30 ou 60 imagens por segundo (PES17_FPS_LIMIT). O jogo desenha a 60, por isso nada acima disso é oferecido: seria um número sem nada para limitar.
+image_off	desligado
+image_on	ligado
+image_shadows	Desenhar o buffer de sombras do jogo
+image_shadows_heading	Buffer de sombras
+image_shadows_hint	O buffer de sombras de vértices e a passagem que o enche (PES17_NO_SHADOW). O modo de pouca memória também o desliga, mas são duas escolhas distintas: desligar o modo de pouca memória deixa esta como a colocou.
+image_sharpen_heading	Nitidez
+image_sharpen_hint	O FSR 1 melhora a nitidez ao escalar: o EASU reconstrói as margens que a resolução interna perdeu e o RCAS afia-as depois. O RCAS lê a saída do EASU, por isso não há uma passagem de contraste adaptativo separada para ligar.
+image_summary	Interna %1$d%% · buffer %2$d%% · preenchimento: %3$s
+image_widescreen	Alargar a vista ao ecrã
+image_widescreen_hint	Enche um ecrã mais largo que 16:9 alargando as câmaras do jogo em vez de deixar barras negras nas laterais (PES17_ASPECT).
+language_name_de	Deutsch
+language_name_it	Italiano
+language_name_tr	Türkçe
+layouts_empty_hint	Ainda não há disposições guardadas. Coloque os controlos e guarde-a num dos cinco espaços.
+licences_hint	Os componentes incluídos nesta versão e a licença de cada um. Os textos completos estão no repositório de onde a versão foi construída.
+licences_missing	Não foi possível ler a lista de licenças desta versão. Os componentes são: esta aplicação (GPL-3.0-only), XenonRecomp (MIT), o interpretador de shaders derivado do Xenia (BSD-3-Clause), ffmpeg-xenia, os tipos de letra Barlow (SIL OFL 1.1) e AndroidX/Kotlin (Apache-2.0). O jogo e os controladores da comunidade não são distribuídos.
+licences_title	Licenças
+profile_delete_hint	Eliminar esta disposição guardada? Os controlos em uso não mudam.
+save	Guardar

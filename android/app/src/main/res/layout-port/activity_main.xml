@@ -103,6 +103,27 @@
                     style="@style/MenuEntry"
                     android:text="@string/entry_settings" />
 
+                <!-- A3: the pages the shell used to host, one row each. -->
+                <Button
+                    android:id="@+id/image_settings"
+                    style="@style/MenuEntry"
+                    android:text="@string/home_tab_image" />
+
+                <Button
+                    android:id="@+id/gpu_settings"
+                    style="@style/MenuEntry"
+                    android:text="@string/home_tab_gpu" />
+
+                <Button
+                    android:id="@+id/controls_hub"
+                    style="@style/MenuEntry"
+                    android:text="@string/home_tab_controls" />
+
+                <Button
+                    android:id="@+id/hud_settings"
+                    style="@style/MenuEntry"
+                    android:text="@string/home_tab_hud" />
+
                 <Button
                     android:id="@+id/driver"
                     style="@style/MenuEntry"

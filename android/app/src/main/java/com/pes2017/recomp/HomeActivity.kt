@@ -113,7 +113,6 @@ class HomeActivity : LocalizedActivity() {
             R.id.tab_gpu,
             R.id.tab_controls,
             R.id.tab_hud,
-            R.id.tab_background,
             R.id.tab_extras,
         ).map { findViewById(it) }
 
@@ -127,8 +126,6 @@ class HomeActivity : LocalizedActivity() {
                     TAB_GPU -> startActivity(Intent(this, GpuSettingsActivity::class.java))
                     TAB_CONTROLS -> startActivity(Intent(this, ControlsHubActivity::class.java))
                     TAB_HUD -> startActivity(Intent(this, HudSettingsActivity::class.java))
-                    TAB_BACKGROUND ->
-                        startActivity(Intent(this, BackgroundSettingsActivity::class.java))
                     else -> showTab(index)
                 }
             }
@@ -565,8 +562,7 @@ class HomeActivity : LocalizedActivity() {
         const val TAB_GPU = 2
         const val TAB_CONTROLS = 3
         const val TAB_HUD = 4
-        const val TAB_BACKGROUND = 5
-        const val TAB_EXTRAS = 6
+        const val TAB_EXTRAS = 5
 
         /** The tab names, in strip order. */
         val TAB_TITLES = intArrayOf(
@@ -575,7 +571,6 @@ class HomeActivity : LocalizedActivity() {
             R.string.home_tab_gpu,
             R.string.home_tab_controls,
             R.string.home_tab_hud,
-            R.string.home_tab_background,
             R.string.home_tab_extras,
         )
     }

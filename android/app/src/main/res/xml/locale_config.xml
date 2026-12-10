@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The eleven languages the app ships (res/values-ar, -fr, -es, -it, -de, -tr,
-  -ru, -pt-rPT, -hi, -id).
+  The ten languages the app ships (res/values-ar, -fr, -es, -it, -de, -tr,
+  -ru, -pt-rPT, -hi). Indonesian was removed by A16; an old choice for it
+  becomes English in Localization.ensure().
 
   Android 13 and later do not take an app's word for what it speaks: the
   framework keeps the chosen language per app and checks it against this list.
@@ -23,5 +24,4 @@
     <locale android:name="ru" />
     <locale android:name="pt-PT" />
     <locale android:name="hi" />
-    <locale android:name="id" />
 </locale-config>

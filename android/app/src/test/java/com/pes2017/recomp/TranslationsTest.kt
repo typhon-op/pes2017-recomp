@@ -90,7 +90,7 @@ class TranslationsTest {
     @Test
     fun everyLanguageIsSupported() {
         // The languages the settings page offers, in the folders that carry them.
-        val offered = setOf("ar", "de", "es", "fr", "hi", "id", "it", "pt-rPT", "ru", "tr")
+        val offered = setOf("ar", "de", "es", "fr", "hi", "it", "pt-rPT", "ru", "tr")
         assertEquals(offered, locales.map { it.name.removePrefix("values-") }.toSet())
     }
 
@@ -123,7 +123,7 @@ class TranslationsTest {
             "language_name_en", "language_name_ar", "language_name_fr",
             "language_name_es", "language_name_it", "language_name_de",
             "language_name_tr", "language_name_ru", "language_name_pt",
-            "language_name_hi", "language_name_id",
+            "language_name_hi",
         )) {
             assertTrue("$key is missing from the base strings", base.containsKey(key))
         }
@@ -154,11 +154,12 @@ class TranslationsTest {
         // Autonyms: each language is listed in its own spelling in every build.
         "language_name_en", "language_name_ar", "language_name_fr", "language_name_es",
         "language_name_it", "language_name_de", "language_name_tr", "language_name_ru",
-        "language_name_pt", "language_name_hi", "language_name_id",
-        // Loanwords Indonesian uses unchanged in this UI.
+        "language_name_pt", "language_name_hi",
+        // Loanwords the old Indonesian table used unchanged in this UI. The
+        // allow-list keeps naming them because they are still base strings; the
+        // Indonesian-only test that used it was removed with the language (A16).
         "menu", "qg_preset", "section_rendering", "hud_minimal", "hud_normal",
         "stick_switch_manual", "source_kind_folder",
-        // P7-T02: "video" is the Indonesian word itself, in either spelling.
         "background_video",
     )
 
@@ -200,17 +201,6 @@ class TranslationsTest {
             expected,
             declared,
         )
-    }
-
-    @Test
-    fun indonesianHasNoUnexplainedEnglishLeft() {
-        val indonesian = strings(File(res, "values-id"))
-        val stillEnglish = indonesian
-            .filter { (name, text) -> base[name] == text }
-            .keys
-            .filterNot(technicalEnglish::contains)
-            .sorted()
-        assertTrue("untranslated Indonesian strings: $stillEnglish", stillEnglish.isEmpty())
     }
 
     @Test

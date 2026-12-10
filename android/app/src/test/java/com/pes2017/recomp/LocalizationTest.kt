@@ -11,22 +11,23 @@ import org.junit.Test
  *
  * This is the half of the language pipeline that can be tested without a
  * device. It is the half that used to lose a choice: the stored tag was matched
- * exactly against `en, ar, fr, es, ru, pt, hi, id`, so a value like `in` (the
- * legacy ISO code Indonesian is still written with in places), `id-ID` or
- * `pt-BR` did not match, and [Localization.tagOf] answered English and wrote it
- * back. From then on the install was English whatever the selector said.
+ * exactly against the shipped tags, so a value like `pt-BR` or `es-419` did not
+ * match, and [Localization.tagOf] answered English and wrote it back. From then
+ * on the install was English whatever the selector said.
+ *
+ * Indonesian (`id` / `in`) no longer ships (A16): both codes must resolve to
+ * null so a saved Indonesian choice becomes English, not a missing folder.
  */
 class LocalizationTest {
 
     @Test
-    fun indonesianIsRecognisedUnderEveryCodeItIsWrittenWith() {
-        assertEquals("id", Localization.normalizeTag("id"))
-        assertEquals("id", Localization.normalizeTag("in"))
-        assertEquals("id", Localization.normalizeTag("id-ID"))
-        assertEquals("id", Localization.normalizeTag("in-ID"))
-        assertEquals("id", Localization.normalizeTag("ID"))
-        assertEquals("id", Localization.normalizeTag(" id "))
-        assertEquals("id", Localization.normalizeTag("id_id"))
+    fun indonesianIsRefusedUnderEveryCodeItWasWrittenWith() {
+        for (raw in listOf("id", "in", "id-ID", "in-ID", "ID", " id ", "id_id")) {
+            assertNull("$raw must not resolve to a shipped language", Localization.normalizeTag(raw))
+            assertEquals("en", Localization.tagFor(raw))
+        }
+        assertTrue("id" !in Localization.TAGS)
+        assertTrue("in" !in Localization.TAGS)
     }
 
     @Test
@@ -70,16 +71,17 @@ class LocalizationTest {
     fun eachLanguageNamesItsResourceFolderTheWayAndroidSpellsIt() {
         assertEquals("", Localization.resourceQualifier("en"))
         assertEquals("pt-rPT", Localization.resourceQualifier("pt"))
-        assertEquals("id", Localization.resourceQualifier("in"))
+        // `in` is not a shipped language any more: it answers English's base folder.
+        assertEquals("", Localization.resourceQualifier("in"))
         assertEquals("ar", Localization.resourceQualifier("ar"))
         assertEquals("hi", Localization.resourceQualifier("hi"))
     }
 
     @Test
     fun theLocaleActuallyCarriesTheLanguage() {
-        assertEquals("id", Localization.locale("id").language)
-        // Java normalises the legacy code too: `in` is `id`, never a third locale.
-        assertEquals("id", Localization.locale("in").language)
+        // Indonesian is not a shipped tag, so both codes resolve to English.
+        assertEquals("en", Localization.locale("id").language)
+        assertEquals("en", Localization.locale("in").language)
         assertEquals("pt", Localization.locale("pt").language)
         assertEquals("PT", Localization.locale("pt").country)
         assertEquals("ar", Localization.locale("ar").language)

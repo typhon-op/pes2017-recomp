@@ -13,7 +13,7 @@ import androidx.annotation.RequiresApi
 import java.util.Locale
 
 /**
- * The eleven languages the app speaks, and the one place the choice is applied.
+ * The ten languages the app speaks, and the one place the choice is applied.
  *
  * Every screen reads its text through `getString`, so the language is an
  * Android resource qualifier (`values-ar`, `values-fr`, ...) rather than a
@@ -45,24 +45,25 @@ object Localization {
     const val DEFAULT = "en"
 
     /** The stored tags, in the order the selector lists them. */
-    val TAGS = listOf("en", "ar", "fr", "es", "it", "de", "tr", "ru", "pt", "hi", "id")
+    val TAGS = listOf("en", "ar", "fr", "es", "it", "de", "tr", "ru", "pt", "hi")
 
     /**
      * A stored value as one of [TAGS], or null when it names no shipped
      * language.
      *
-     * The aliases matter: Android's old Indonesian code is `in`, and a value
-     * written by an older build or by the system can carry a region
-     * (`id-ID`, `pt-BR`, `es-419`). All of them name a language this app has,
-     * and matching only the exact tag would have thrown the preference away and
+     * A value written by an older build or by the system can carry a region
+     * (`pt-BR`, `es-419`). All of them name a language this app has, and
+     * matching only the exact tag would have thrown the preference away and
      * written English back on the next start.
+     *
+     * Indonesian (`id`, and Android's legacy `in`) is deliberately absent since
+     * A16: it no longer ships, so both codes resolve to null and the caller
+     * falls back to English. A saved `id` is rewritten to `en` by [ensure].
      */
     fun normalizeTag(raw: String?): String? {
         val cleaned = raw?.trim()?.replace('_', '-')?.takeIf { it.isNotEmpty() } ?: return null
         TAGS.firstOrNull { it.equals(cleaned, ignoreCase = true) }?.let { return it }
         return when (cleaned.substringBefore('-').lowercase(Locale.ROOT)) {
-            // `in` is the legacy ISO code for Indonesian, `id` the current one.
-            "in", "id" -> "id"
             "pt" -> "pt"
             "en" -> "en"
             "ar" -> "ar"
@@ -97,7 +98,6 @@ object Localization {
         "ru" -> R.string.language_name_ru
         "pt" -> R.string.language_name_pt
         "hi" -> R.string.language_name_hi
-        "id" -> R.string.language_name_id
         else -> R.string.language_name_en
     }
 

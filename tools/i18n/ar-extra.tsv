@@ -246,7 +246,6 @@ language_name_es	Español
 language_name_ru	Русский
 language_name_pt	Português (Portugal)
 language_name_hi	हिन्दी
-language_name_id	Bahasa Indonesia
 patch_import_game_files	تثبيت مجلد بلا DPFILIST.BIN
 patch_import_game_files_hint	محفوف بالمخاطر وغير موصى به: يستبدل ملفات اللعبة نفسها بدلًا من تثبيت حزمة بيانات. استخدمه فقط عندما تأتي الرقعة بملفات منفصلة.
 game_files_title	تثبيت مجلد بلا DpFileList.bin
@@ -413,3 +412,86 @@ patch_import_kind_archive	أرشيف
 patch_import_kind_folder	مجلد مفكوك
 patch_import_kind_multipart	أرشيف متعدد الأجزاء
 patch_import_help_strip	لا يُكتب شيء قبل «تثبيت patch» · الإلغاء يترك اللعبة كما كانت
+background_choose	اختيار فيديو
+background_current	جارٍ تشغيل %1$s
+background_gradient	تدرّج لوني
+background_hint	خلفية الشاشة الرئيسية. التدرّج اللوني لا يكلّف شيئًا وهو الافتراضي؛ يُفكّ ترميز المقطع أثناء ظهور الشاشة الرئيسية، لذا يبقى متوقفًا حتى تختار واحدًا. يُقرأ المقطع عبر منتقي ملفات الهاتف: لا يُنسخ شيء.
+background_none	لم يُختَر مقطع: يُرسم التدرّج اللوني.
+background_remove	إزالة الفيديو
+background_replace	استبدال الفيديو
+background_sound	تشغيل صوت المقطع
+background_title	الخلفية
+background_video	فيديو
+controls_hub_hint	كل أدوات التحكم في مكان واحد. قائمة الإيقاف المؤقت في المباراة تحتفظ بإدخالاتها.
+controls_hub_title	التحكم
+gpu_auto_value	تلقائي · %1$s
+gpu_detected_heading	وحدة GPU المكتشفة
+gpu_driver_line	واجهة Vulkan %1$d · إصدار برنامج التشغيل %2$d
+gpu_economy	الوضع الاقتصادي مفعّل: ذاكرة هذا الهاتف 4 غيغابايت أو أقل.
+gpu_facts	%1$s · المورّد %2$d · الجهاز %3$d
+gpu_field_scene	مقياس المشهد
+gpu_no_vulkan	لم يُبلّغ هذا الهاتف بعد عن وحدة GPU تدعم Vulkan. يعمل الفحص عند بدء مباراة؛ وحتى ذلك الحين تُستخدم الإعدادات المحفوظة.
+gpu_overrides_heading	تجاوزات لكل حقل
+gpu_overrides_hint	يتبع «تلقائي» الملف التعريفي. القيمة التي تختارها هنا تحلّ محلّه وتبقى حتى تختار «تلقائي» مجددًا. إعادة التعيين إلى التلقائي تمسح اختيار الملف التعريفي وكل التجاوزات.
+gpu_profile_auto	تلقائي
+gpu_profile_heading	الملف التعريفي النشط
+gpu_profile_line	%1$s · %2$s
+gpu_profile_none	لا يطابق أي ملف تعريفي؛ تُستخدم الإعدادات المحفوظة.
+gpu_reset	إعادة التعيين إلى التلقائي
+gpu_settings_title	GPU والملفات التعريفية
+gpu_unverified	غير مُتحقَّق منه
+home_old_launcher	المشغّل القديم
+home_section_body	هذه الشاشة قيد البناء.
+home_tab_background	الخلفية
+home_tab_controls	التحكم
+home_tab_extras	إضافي
+home_tab_game	اللعبة
+home_tab_gpu	GPU / برنامج التشغيل
+home_tab_hud	HUD
+home_tab_image	الصورة
+hud_opacity_value	العتامة: %1$d%%
+hud_position_bl	أسفل اليسار
+hud_position_br	أسفل اليمين
+hud_position_tl	أعلى اليسار
+hud_position_tr	أعلى اليمين
+hud_settings_detail	التفاصيل
+hud_settings_opacity_hint	مدى صلاب خلفية HUD. تحت 40 بالمئة يتوقف وضوح النص فوق الملعب، لذا لا يُعرض أقل من ذلك.
+hud_settings_position	الزاوية
+hud_settings_size	الحجم
+hud_settings_visible	إظهار HUD الأداء
+hud_settings_visible_hint	قراءة الأداء أثناء المباراة. يمكن تغييرها أيضًا في أي وقت من قائمة الإيقاف المؤقت.
+hud_size_large	كبير
+hud_size_normal	عادي
+hud_size_small	صغير
+image_advanced	متقدّم: المقياس الرقمي
+image_cooler	أبرد: التصرّف قبل درجة حرارة واحدة
+image_cooler_hint	مع تفعيل قاعدة الحرارة، تنخفض الصورة بحالة حرارية واحدة في Android أبكر: الهاتف الدافئ فقط يتنازل عن ربع الهامش والساخن عن كله. لغرفة حارة أو غلاف سميك أو هاتف على حدّ الخنق (PES17_COOLER_BIAS).
+image_crowd_full	كاملة
+image_crowd_half	نصف
+image_crowd_heading	الجمهور
+image_crowd_hint	المدرجات. «لا شيء» يسقط رسم الجمهور (PES17_CROWD_LEVEL=0) ويتركها فارغة؛ «نصف» يرسم رسمًا من كل اثنين (1) فتبدو المدرجات أقل ازدحامًا دون وميض؛ «كاملة» يرسمها كلها (2). تستمر اللعبة في تحريك الجمهور الذي تبقي عليه.
+image_crowd_none	لا شيء
+image_dynres_heading	الدقة الديناميكية
+image_fill	ملء الشاشة
+image_fill_hint	يرسم الصورة بشكل الشاشة ويترك النظام يكبّرها إلى اللوحة. عند الإيقاف يحتفظ الإطار بنسبه وتظهر أشرطة حيث تكون الشاشة بشكل مختلف.
+image_fps_heading	معدل الإطارات
+image_fps_hint	يحدّ المباراة بـ 30 أو 60 إطارًا في الثانية (PES17_FPS_LIMIT). ترسم اللعبة بـ 60، لذا لا يُعرض أعلى من ذلك: سيكون رقمًا لا شيء لتحديده.
+image_off	متوقف
+image_on	مفعّل
+image_shadows	رسم مخزن ظلال اللعبة
+image_shadows_heading	مخزن الظلال
+image_shadows_hint	مخزن ظلال الرؤوس والمرور الذي يملؤه (PES17_NO_SHADOW). وضع الذاكرة القليلة يوقفه أيضًا، لكنهما خياران منفصلان: إيقاف وضع الذاكرة القليلة يترك هذا كما وضعته.
+image_sharpen_heading	الحدّة
+image_sharpen_hint	يحدّ FSR 1 أثناء التكبير: يعيد EASU بناء الحواف التي أسقطتها الدقة الداخلية ثم يحدّها RCAS. يقرأ RCAS مخرجات EASU، لذا لا يوجد مرور تباين تكيّفي منفصل لتشغيله.
+image_summary	الداخلية %1$d%% · المخزن %2$d%% · ملء الشاشة: %3$s
+image_widescreen	توسيع العرض إلى الشاشة
+image_widescreen_hint	يملأ شاشة أعرض من 16:9 بتوسيع كاميرات اللعبة بدل ترك أشرطة سوداء على الجانبين (PES17_ASPECT).
+language_name_de	Deutsch
+language_name_it	Italiano
+language_name_tr	Türkçe
+layouts_empty_hint	لا توجد تخطيطات محفوظة بعد. رتّب لوحة التحكم ثم احفظها في أحد الأماكن الخمسة.
+licences_hint	المكوّنات التي تشملها هذه النسخة ورخصة كل منها. النصوص الكاملة في المستودع الذي بُنيت منه النسخة.
+licences_missing	تعذّرت قراءة قائمة الرخص من هذه النسخة. المكوّنات هي: هذا التطبيق (GPL-3.0-only) وXenonRecomp (MIT) ومفسّر التظليل المشتق من Xenia (BSD-3-Clause) وffmpeg-xenia وخطوط Barlow (SIL OFL 1.1) وAndroidX/Kotlin (Apache-2.0). اللعبة وبرامج تشغيل المجتمع لا تُوزّع.
+licences_title	الرخص
+profile_delete_hint	حذف هذا التخطيط المحفوظ؟ لوحة التحكم المستخدمة لا تتغيّر.
+save	حفظ

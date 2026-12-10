@@ -59,22 +59,17 @@
             android:name="android.game_mode_config"
             android:resource="@xml/game_mode_config" />
 
-        <!-- THE SHELL (P1-T02, launcher since P1-T04): the card/tab home screen
-             the later phases fill in. It owns the LAUNCHER filter now that P1-T03
-             has wired every path the old launcher had; the old launcher stays
-             installed for one release, reachable from EXTRAS. -->
+        <!-- THE SHELL (P1-T02). Since A2 the old main menu is the home screen
+             again, so the shell no longer owns the LAUNCHER filter. U10 is
+             decided as "park": it stays declared and its pages are rows on the
+             main menu, but no entry opens the shell itself. -->
         <activity
             android:name=".HomeActivity"
-            android:exported="true"
+            android:exported="false"
             android:theme="@style/Theme.PES17.Shell"
             android:screenOrientation="fullUser"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
-            tools:ignore="DiscouragedApi,LockedOrientationActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
 
         <!-- IMAGE (P2-T01): named resolutions and the picture's fit. -->
         <activity
@@ -140,15 +135,21 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
             tools:ignore="DiscouragedApi,LockedOrientationActivity" />
 
-        <!-- The launcher this shell replaced (P1-T04). It keeps every path and is
-             still exported so the shell's EXTRAS tab can open it for one
-             release, but it no longer claims the LAUNCHER filter. -->
+        <!-- THE MAIN MENU (A2): the previous release's launcher is the home
+             screen again and owns the LAUNCHER filter. It is landscape only,
+             as V0.2.5-native was (`sensorLandscape`, both directions), so the
+             `layout-port` copy of its layout is never inflated. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:screenOrientation="fullUser"
-            android:configChanges="keyboardHidden|uiMode|density"
-            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
 
         <!-- The run lives in its own process. It is ended by killing that
              process, which is the only way to stop a guest that is inside

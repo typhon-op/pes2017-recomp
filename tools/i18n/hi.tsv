@@ -574,7 +574,6 @@ language_name_es	Español
 language_name_ru	Русский
 language_name_pt	Português (Portugal)
 language_name_hi	हिन्दी
-language_name_id	Bahasa Indonesia
 patches	पैच
 patches_menu	पैच इंस्टॉल करें
 patches_hint	डेटा पैक इंस्टॉल करें और एडिट सेव संभालें। पैक गेम के बगल में dlc/SYSTEM00000000 में लिखा जाता है और अगली बार लॉन्च पर माउंट होता है; इसकी कॉपी रखने से पहले कुछ नहीं बदला जाता।

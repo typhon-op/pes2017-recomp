@@ -246,7 +246,6 @@ language_name_es	Español
 language_name_ru	Русский
 language_name_pt	Português (Portugal)
 language_name_hi	हिन्दी
-language_name_id	Bahasa Indonesia
 patch_import_game_files	INSTALAR CARPETA SIN DPFILIST.BIN
 patch_import_game_files_hint	ARRIESGADO Y NO RECOMENDADO: sustituye los propios archivos del juego en lugar de instalar un paquete de datos. Úsalo solo cuando un parche traiga archivos sueltos.
 game_files_title	Instalar carpeta sin DpFileList.bin
@@ -413,3 +412,86 @@ patch_import_kind_archive	archivo
 patch_import_kind_folder	carpeta extraída
 patch_import_kind_multipart	archivo multiparte
 patch_import_help_strip	NO SE ESCRIBE NADA HASTA INSTALAR PARCHE · CANCELAR DEJA EL JUEGO COMO ESTABA
+background_choose	ELEGIR UN VÍDEO
+background_current	Reproduciendo %1$s
+background_gradient	DEGRADADO
+background_hint	El fondo de la pantalla de inicio. El degradado no cuesta nada y es el predeterminado; un vídeo se decodifica mientras la pantalla de inicio está delante, así que sigue apagado hasta que elijas uno. El vídeo se lee con el selector de archivos del teléfono: no se copia nada.
+background_none	Ningún vídeo elegido: se dibuja el degradado.
+background_remove	QUITAR EL VÍDEO
+background_replace	CAMBIAR EL VÍDEO
+background_sound	Reproducir el sonido del vídeo
+background_title	Fondo
+background_video	VÍDEO
+controls_hub_hint	Todos los controles en un solo lugar. El menú de pausa de la partida conserva sus propias entradas.
+controls_hub_title	Controles
+gpu_auto_value	AUTO · %1$s
+gpu_detected_heading	GPU detectada
+gpu_driver_line	API Vulkan %1$d · versión del controlador %2$d
+gpu_economy	El modo económico está activo: este teléfono tiene 4 GB de RAM o menos.
+gpu_facts	%1$s · proveedor %2$d · dispositivo %3$d
+gpu_field_scene	Escala de escena
+gpu_no_vulkan	Este teléfono aún no ha informado una GPU Vulkan. La sonda se ejecuta al empezar una partida; hasta entonces se usan los ajustes guardados.
+gpu_overrides_heading	Ajustes por campo
+gpu_overrides_hint	AUTO sigue el perfil. Un valor elegido aquí lo sustituye y se mantiene hasta que vuelvas a elegir AUTO. Restablecer a automático borra la elección de perfil y todos los ajustes.
+gpu_profile_auto	AUTOMÁTICO
+gpu_profile_heading	Perfil activo
+gpu_profile_line	%1$s · %2$s
+gpu_profile_none	Ningún perfil coincide; se usan los ajustes guardados.
+gpu_reset	Restablecer a automático
+gpu_settings_title	GPU y perfiles
+gpu_unverified	sin verificar
+home_old_launcher	LANZADOR ANTIGUO
+home_section_body	Esta pantalla está en construcción.
+home_tab_background	FONDO
+home_tab_controls	CONTROLES
+home_tab_extras	EXTRAS
+home_tab_game	JUEGO
+home_tab_gpu	GPU / CONTROLADOR
+home_tab_hud	HUD
+home_tab_image	IMAGEN
+hud_opacity_value	Opacidad: %1$d%%
+hud_position_bl	ABAJO A LA IZQUIERDA
+hud_position_br	ABAJO A LA DERECHA
+hud_position_tl	ARRIBA A LA IZQUIERDA
+hud_position_tr	ARRIBA A LA DERECHA
+hud_settings_detail	Detalle
+hud_settings_opacity_hint	Cuán sólido es el fondo del HUD. Por debajo del 40 por ciento el texto deja de leerse sobre el campo, así que no se ofrece menos.
+hud_settings_position	Esquina
+hud_settings_size	Tamaño
+hud_settings_visible	Mostrar el HUD de rendimiento
+hud_settings_visible_hint	El indicador de rendimiento durante la partida. También se puede cambiar en cualquier momento desde el menú de pausa.
+hud_size_large	GRANDE
+hud_size_normal	NORMAL
+hud_size_small	PEQUEÑO
+image_advanced	Avanzado: la escala numérica
+image_cooler	Más frío: actúa un paso de calor antes
+image_cooler_hint	Con la regla de calor activa, la imagen baja un estado térmico de Android antes: un teléfono que solo está templado ya cede un cuarto del margen y uno caliente todo. Para una sala cálida, una funda gruesa o un teléfono al borde del limitador (PES17_COOLER_BIAS).
+image_crowd_full	LLENA
+image_crowd_half	MITAD
+image_crowd_heading	Público
+image_crowd_hint	Las gradas. NINGUNO omite el dibujo del público (PES17_CROWD_LEVEL=0) y las deja vacías; MITAD dibuja uno de cada dos dibujos (1), así que las gradas parecen más dispersas sin parpadear; LLENA los dibuja todos (2). El juego sigue animando el público que conserva.
+image_crowd_none	NADIE
+image_dynres_heading	Resolución dinámica
+image_fill	Llenar la pantalla
+image_fill_hint	Dibuja la imagen con la forma de la pantalla y deja que el sistema la escale al panel. Desactivado muestra el fotograma con sus proporciones y barras donde la pantalla tiene otra forma.
+image_fps_heading	Frecuencia de imágenes
+image_fps_hint	Limita la partida a 30 o 60 imágenes por segundo (PES17_FPS_LIMIT). El juego dibuja a 60, así que no se ofrece nada más: sería un número sin nada que limitar.
+image_off	apagado
+image_on	activado
+image_shadows	Dibujar el búfer de sombras del juego
+image_shadows_heading	Búfer de sombras
+image_shadows_hint	El búfer de sombras de vértices y la pasada que lo llena (PES17_NO_SHADOW). El modo de poca memoria también lo apaga, pero son dos elecciones distintas: apagar el modo de poca memoria deja esta como la pusiste.
+image_sharpen_heading	Nitidez
+image_sharpen_hint	FSR 1 enfoca mientras escala: EASU reconstruye los bordes que la resolución interna descartó y RCAS los enfoca después. RCAS lee la salida de EASU, así que no hay una pasada de contraste adaptativo separada que activar.
+image_summary	Interna %1$d%% · búfer %2$d%% · llenado: %3$s
+image_widescreen	Ensanchar la vista a la pantalla
+image_widescreen_hint	Llena una pantalla más ancha que 16:9 ensanchando las cámaras del juego en lugar de dejar barras negras a los lados (PES17_ASPECT).
+language_name_de	Deutsch
+language_name_it	Italiano
+language_name_tr	Türkçe
+layouts_empty_hint	Aún no hay diseños guardados. Coloca los controles y guárdalos en uno de los cinco espacios.
+licences_hint	Los componentes que incluye esta versión y la licencia de cada uno. Los textos completos están en el repositorio desde el que se construyó.
+licences_missing	No se pudo leer la lista de licencias de esta versión. Los componentes son: esta aplicación (GPL-3.0-only), XenonRecomp (MIT), el intérprete de sombreadores derivado de Xenia (BSD-3-Clause), ffmpeg-xenia, las fuentes Barlow (SIL OFL 1.1) y AndroidX/Kotlin (Apache-2.0). El juego y los controladores de la comunidad no se distribuyen.
+licences_title	Licencias
+profile_delete_hint	¿Eliminar este diseño guardado? Los controles en uso no cambian.
+save	Guardar

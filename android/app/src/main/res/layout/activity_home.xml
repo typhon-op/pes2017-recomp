@@ -268,11 +268,6 @@
             android:text="@string/home_tab_hud" />
 
         <Button
-            android:id="@+id/tab_background"
-            style="@style/TabEntry"
-            android:text="@string/home_tab_background" />
-
-        <Button
             android:id="@+id/tab_extras"
             style="@style/TabEntry"
             android:text="@string/home_tab_extras" />

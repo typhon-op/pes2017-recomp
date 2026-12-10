@@ -246,7 +246,6 @@ language_name_es	Español
 language_name_ru	Русский
 language_name_pt	Português (Portugal)
 language_name_hi	हिन्दी
-language_name_id	Bahasa Indonesia
 patch_import_game_files	УСТАНОВИТЬ ПАПКУ БЕЗ DPFILIST.BIN
 patch_import_game_files_hint	РИСКОВАННО, НЕ РЕКОМЕНДУЕТСЯ: заменяет собственные файлы игры вместо установки пакета данных. Используйте только если патч поставляется отдельными файлами.
 game_files_title	Установить папку без DpFileList.bin
@@ -413,3 +412,86 @@ patch_import_kind_archive	архив
 patch_import_kind_folder	распакованная папка
 patch_import_kind_multipart	архив из частей
 patch_import_help_strip	НИЧЕГО НЕ ЗАПИСЫВАЕТСЯ ДО УСТАНОВИТЬ ПАТЧ · ОТМЕНА ОСТАВЛЯЕТ ИГРУ КАК БЫЛА
+background_choose	ВЫБРАТЬ ВИДЕО
+background_current	Воспроизведение %1$s
+background_gradient	ГРАДИЕНТ
+background_hint	Фон главного экрана. Градиент ничего не стоит и включён по умолчанию; клип декодируется, пока главный экран на переднем плане, поэтому он остаётся выключенным, пока вы его не выберете. Клип читается через файловый менеджер телефона: ничего не копируется.
+background_none	Клип не выбран: рисуется градиент.
+background_remove	УБРАТЬ ВИДЕО
+background_replace	ЗАМЕНИТЬ ВИДЕО
+background_sound	Воспроизводить звук клипа
+background_title	Фон
+background_video	ВИДЕО
+controls_hub_hint	Все средства управления в одном месте. Меню паузы в матче сохраняет свои пункты.
+controls_hub_title	Управление
+gpu_auto_value	АВТО · %1$s
+gpu_detected_heading	Обнаруженная GPU
+gpu_driver_line	API Vulkan %1$d · версия драйвера %2$d
+gpu_economy	Экономный режим включён: на этом телефоне 4 ГБ ОЗУ или меньше.
+gpu_facts	%1$s · поставщик %2$d · устройство %3$d
+gpu_field_scene	Масштаб сцены
+gpu_no_vulkan	Этот телефон ещё не сообщил о GPU с Vulkan. Проверка выполняется при запуске матча; до этого используются сохранённые настройки.
+gpu_overrides_heading	Настройки по полям
+gpu_overrides_hint	АВТО следует профилю. Выбранное здесь значение заменяет его и остаётся до возврата к АВТО. Сброс на автоматический режим очищает выбор профиля и все настройки.
+gpu_profile_auto	АВТОМАТИЧЕСКИ
+gpu_profile_heading	Активный профиль
+gpu_profile_line	%1$s · %2$s
+gpu_profile_none	Профиль не найден; используются сохранённые настройки.
+gpu_reset	Сбросить на автоматический режим
+gpu_settings_title	GPU и профили
+gpu_unverified	не проверено
+home_old_launcher	СТАРЫЙ ЛАУНЧЕР
+home_section_body	Этот экран ещё строится.
+home_tab_background	ФОН
+home_tab_controls	УПРАВЛЕНИЕ
+home_tab_extras	ДОПОЛНИТЕЛЬНО
+home_tab_game	ИГРА
+home_tab_gpu	GPU / ДРАЙВЕР
+home_tab_hud	HUD
+home_tab_image	ИЗОБРАЖЕНИЕ
+hud_opacity_value	Непрозрачность: %1$d%%
+hud_position_bl	СНИЗУ СЛЕВА
+hud_position_br	СНИЗУ СПРАВА
+hud_position_tl	СВЕРХУ СЛЕВА
+hud_position_tr	СВЕРХУ СПРАВА
+hud_settings_detail	Подробности
+hud_settings_opacity_hint	Насколько плотный фон у HUD. Ниже 40 процентов текст перестаёт читаться на поле, поэтому меньше не предлагается.
+hud_settings_position	Угол
+hud_settings_size	Размер
+hud_settings_visible	Показывать HUD производительности
+hud_settings_visible_hint	Показания производительности во время матча. Их также можно изменить в любой момент в меню паузы.
+hud_size_large	БОЛЬШОЙ
+hud_size_normal	ОБЫЧНЫЙ
+hud_size_small	МАЛЫЙ
+image_advanced	Дополнительно: числовой масштаб
+image_cooler	Прохладнее: срабатывать на шаг раньше
+image_cooler_hint	При включённом тепловом правиле картинка снижается на один тепловой статус Android раньше: даже тёплый телефон уже отдаёт четверть запаса, а горячий — весь. Для жаркой комнаты, толстого чехла или телефона на грани троттлинга (PES17_COOLER_BIAS).
+image_crowd_full	ПОЛНАЯ
+image_crowd_half	ПОЛОВИНА
+image_crowd_heading	Трибуны
+image_crowd_hint	Трибуны. НЕТ убирает отрисовку толпы (PES17_CROWD_LEVEL=0) и оставляет их пустыми; ПОЛОВИНА рисует каждую вторую отрисовку (1), поэтому трибуны выглядят реже, но не мерцают; ПОЛНАЯ рисует все (2). Игра продолжает анимировать оставленную толпу.
+image_crowd_none	НЕТ
+image_dynres_heading	Динамическое разрешение
+image_fill	Заполнить экран
+image_fill_hint	Рисует картинку по форме экрана и позволяет системе растянуть её на панель. Выключено — кадр сохраняет свои пропорции, а по краям остаются полосы, если экран другой формы.
+image_fps_heading	Частота кадров
+image_fps_hint	Ограничивает матч до 30 или 60 кадров в секунду (PES17_FPS_LIMIT). Игра рисует 60, поэтому выше не предлагается: это было бы число, которое нечего ограничивать.
+image_off	выкл
+image_on	вкл
+image_shadows	Рисовать буфер теней игры
+image_shadows_heading	Буфер теней
+image_shadows_hint	Буфер теней вершин и проход, который его заполняет (PES17_NO_SHADOW). Режим малой памяти тоже его выключает, но это два разных выбора: выключение режима малой памяти оставляет этот переключатель как вы его поставили.
+image_sharpen_heading	Резкость
+image_sharpen_hint	FSR 1 повышает резкость при масштабировании: EASU восстанавливает края, потерянные внутренним разрешением, а RCAS затем их обостряет. RCAS читает вывод EASU, поэтому отдельного прохода адаптивного контраста для включения нет.
+image_summary	Внутреннее %1$d%% · буфер %2$d%% · заполнение: %3$s
+image_widescreen	Расширить вид на экран
+image_widescreen_hint	Заполняет экран шире 16:9, расширяя камеры игры, вместо чёрных полос по бокам (PES17_ASPECT).
+language_name_de	Deutsch
+language_name_it	Italiano
+language_name_tr	Türkçe
+layouts_empty_hint	Сохранённых раскладок пока нет. Разместите элементы управления и сохраните их в одно из пяти мест.
+licences_hint	Компоненты, которые включает эта сборка, и лицензия каждого. Полные тексты — в репозитории, из которого сделана сборка.
+licences_missing	Список лицензий не удалось прочитать из этой сборки. Компоненты: это приложение (GPL-3.0-only), XenonRecomp (MIT), интерпретатор шейдеров на основе Xenia (BSD-3-Clause), ffmpeg-xenia, шрифты Barlow (SIL OFL 1.1) и AndroidX/Kotlin (Apache-2.0). Игра и драйверы сообщества не распространяются.
+licences_title	Лицензии
+profile_delete_hint	Удалить эту сохранённую раскладку? Используемые элементы управления не изменятся.
+save	Сохранить
