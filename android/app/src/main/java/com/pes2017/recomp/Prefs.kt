@@ -1039,6 +1039,23 @@ class Prefs(context: Context) {
         set(value) = store.edit().putString(KEY_LAST_SOURCE, value).apply()
 
     /**
+     * The install source still waiting to be installed: its kind (`path`,
+     * `tree` or `document`) and its value, a real path or a URI.
+     *
+     * Written as soon as the player chooses it and cleared only when the game
+     * is installed, so leaving setup, a language change or the process being
+     * killed does not lose the choice. A URI is kept only with the permission
+     * Android gave for it (see InstallActivity.takePersistable).
+     */
+    var installSourceKind: String
+        get() = store.getString(KEY_INSTALL_SOURCE_KIND, "") ?: ""
+        set(value) = store.edit().putString(KEY_INSTALL_SOURCE_KIND, value).apply()
+
+    var installSourceValue: String
+        get() = store.getString(KEY_INSTALL_SOURCE_VALUE, "") ?: ""
+        set(value) = store.edit().putString(KEY_INSTALL_SOURCE_VALUE, value).apply()
+
+    /**
      * The Storage Access Framework tree the player chose for game-file
      * backups, as a persisted URI string. It survives a restart and an update;
      * empty means no folder has been picked yet.
@@ -1291,6 +1308,8 @@ class Prefs(context: Context) {
         private const val KEY_GAME_DIR = "gameDirectory"
         private const val KEY_LAST_BROWSED = "lastBrowsed"
         private const val KEY_LAST_SOURCE = "lastSource"
+        private const val KEY_INSTALL_SOURCE_KIND = "installSourceKind"
+        private const val KEY_INSTALL_SOURCE_VALUE = "installSourceValue"
         private const val KEY_GAME_BACKUP_TREE = "gameBackupTree"
         private const val KEY_GAME_BACKUP_NAME = "gameBackupName"
         private const val KEY_WELCOME = "seenWelcome"

@@ -259,6 +259,19 @@
                 android:text="@string/allow_all_files"
                 android:textSize="14sp" />
 
+            <!-- Shown only after the player comes back from Android's screen
+                 with access still off: the button above is still there, so the
+                 retry needs no second control, only a reason. -->
+            <TextView
+                android:id="@+id/access_note"
+                style="@style/SettingHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:text="@string/permission_still_off"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/source"
                 android:layout_width="match_parent"
@@ -296,6 +309,35 @@
                 android:layout_height="wrap_content"
                 android:paddingStart="0dp"
                 android:paddingEnd="0dp" />
+
+            <!-- The engine failed to start: the page is still usable, and
+                 these two are how the player tries again or sends the log. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                android:id="@+id/runtime_actions">
+
+                <Button
+                    android:id="@+id/retry"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:text="@string/try_again" />
+
+                <Button
+                    android:id="@+id/view_log"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:minHeight="48dp"
+                    android:text="@string/view_log" />
+            </LinearLayout>
 
             <Button
                 android:id="@+id/cancel"

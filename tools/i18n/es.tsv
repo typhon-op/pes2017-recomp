@@ -472,3 +472,9 @@ image_temp_off	Apagado
 image_temp_42	42 °C
 image_temp_40	40 °C
 image_temp_38	38 °C
+stay	Quedarse
+exit_setup_unsaved	Hay una carpeta de juego elegida, pero aún no instalada. ¿Salir de la configuración?
+try_again	Reintentar
+permission_still_off	El acceso a todos los archivos sigue desactivado, así que no se puede leer una carpeta de juego fuera de la app. Actívalo arriba o usa Archivos para copiar el juego a la app.
+source_unavailable	La fuente de juego elegida ya no existe o no se puede leer: %1$s. Elígela otra vez.
+gpu_measured	medido en el hardware

@@ -1205,4 +1205,9 @@
     <string name="driver_missing_extension">Bu sürücü %1$s Vulkan uzantısını gerektiriyor; bu telefon onu listelemiyor.</string>
     <string name="driver_pages_4k">Bu sürücü yalnızca 4 KB sayfalar için hizalı; 16 KB sayfalı bir telefonda yüklenmeyebilir.</string>
     <string name="gpu_measured">measured on hardware</string>
+    <string name="stay">Kal</string>
+    <string name="exit_setup_unsaved">Bir oyun klasörü seçildi ama henüz kurulmadı. Kurulumdan çıkılsın mı?</string>
+    <string name="try_again">Yeniden dene</string>
+    <string name="permission_still_off">Tüm dosyalara erişim hâlâ kapalı; uygulama dışındaki oyun klasörü okunamaz. Yukarıdan izin verin veya oyunu uygulamaya kopyalamak için Dosyalar\'ı kullanın.</string>
+    <string name="source_unavailable">Seçtiğiniz oyun kaynağı yok veya artık okunamıyor: %1$s. Yeniden seçin.</string>
 </resources>

@@ -2,7 +2,36 @@
 
 Everything needed to resume without rebuilding anything.
 
-## tfix21 (current, 2026-12-09)
+## tfix22 (current, 2026-12-11, versionCode 68)
+
+Archive: **`pes17-tfix22-checkpoint-2026-12-11-vc68.tar.zst`**, 910,975,399 B,
+SHA-256 `6a4a3d12bfc382380a50633362e7e8a4e027a46f3bdbfaca8996da88980ef7c9`,
+storage.to <https://storage.to/lOqczFxS6> (GoFile twin `https://gofile.io/d/i6lX1EG3`;
+the GoFile API refused a guest download from this machine). It is cut from branch
+`tfix22`, commit `78dd925dc0d39e7ead570ec686fc6f2d770005bd`, and holds `ppc/`
+(1,420 files, `balanced`), the whole `build-android/` tree (1,673 objects,
+`libppc_recomp.a` `5897de52…`), `build-tests/` (34 tests), the stripped engine
+`b9b8c1c0…` (the exact library in the approved APK), the unstripped link
+`549a9eec…`, and `apk/app-debug.apk` (`25e3d805…`, 59,091,499 B). Read
+`checkpoint/README-tfix22.md` inside the archive. It was built at
+`/workspace/chats/605ccb25728da10a1a903b47`, so a `ninja` run anywhere else treats
+every edge as stale; package with `-PprebuiltNative`, or relink from the existing
+`libppc_recomp.a` plus the changed runtime units instead.
+
+## Task T-ST1 and this checkpoint
+
+The fresh-install startup work (T-ST1, plan section T-ST1) is app-only: Kotlin in
+`android/app/src/main`, one `exit` view in `view_back_bar.xml`, and JVM tests in
+`android/app/src/test`. It changes no native source, so it needs **no engine rebuild** and
+does not invalidate this checkpoint. Package its APK with `-PprebuiltNative` from
+`engine/libpes17.so` (`b9b8c1c0…`). The engine relink (T-G1, T-F1) still comes last and
+still resumes from this checkpoint's `libppc_recomp.a` and `ppc/`.
+
+The round-4 decisions (Exit and Back, reuse of the existing all-files button, `Try again`
+and `View log`, and routing on `installed` rather than `seenWelcome`) change no native file
+and no build input, so this checkpoint stays valid and reusable as it is.
+
+## tfix21 (2026-12-09)
 
 Archive: **`pes17-tfix21-checkpoint-2026-12-09-vc63.tar.zst`**, 570,046,687 B,
 SHA-256 `5cbe1234446ccbab4559397feb9a21dc0013cd1f86c45ced403e7dab7848b05a`,

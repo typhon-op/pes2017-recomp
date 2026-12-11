@@ -472,3 +472,9 @@ image_temp_off	Desligado
 image_temp_42	42 °C
 image_temp_40	40 °C
 image_temp_38	38 °C
+stay	Ficar
+exit_setup_unsaved	Está escolhida uma pasta de jogo, mas ainda não está instalada. Sair da configuração?
+try_again	Tentar de novo
+permission_still_off	O acesso a todos os ficheiros continua desligado, por isso uma pasta de jogo fora da aplicação não pode ser lida. Permita-o acima, ou use Ficheiros para copiar o jogo para a aplicação.
+source_unavailable	A origem de jogo escolhida desapareceu ou já não pode ser lida: %1$s. Escolha-a outra vez.
+gpu_measured	medido no hardware

@@ -53,6 +53,11 @@ class InstallActivity : LocalizedActivity() {
     private lateinit var pickFolder: Button
     private lateinit var allFiles: Button
     private lateinit var cancel: Button
+    private lateinit var exitButton: Button
+    private lateinit var accessNote: TextView
+    private lateinit var retry: Button
+    private lateinit var viewLog: Button
+    private lateinit var runtimeActions: View
     private lateinit var languageRow: View
     private lateinit var languageValue: TextView
 
@@ -73,6 +78,25 @@ class InstallActivity : LocalizedActivity() {
 
     /** An install asked to begin as soon as the runtime behind this page is up. */
     private var startWhenReady = false
+
+    /**
+     * A source that is a URI rather than a path: a picked document, or a picked
+     * tree. It has to be copied in before the installer can read it, so it is
+     * kept here -- and in the preferences -- until the copy lands or the player
+     * picks something else.
+     */
+    private var pendingUri: Uri? = null
+    private var pendingKind: String = InstallSource.NONE
+
+    /** The player has been to Android's all-files screen; a return may need a reason. */
+    private var askedAccess = false
+
+    /** This page is closing on purpose: stop updating it, but keep a finished install. */
+    @Volatile
+    private var closing = false
+
+    @Volatile
+    private var retrying = false
 
     @Volatile
     private var copying = false
@@ -96,12 +120,19 @@ class InstallActivity : LocalizedActivity() {
     ) { result ->
         if (result.resultCode != Activity.RESULT_OK) return@registerForActivityResult
         val uri = result.data?.data ?: return@registerForActivityResult
+        takePersistable(uri)
+        showPending(uri, InstallSource.DOCUMENT, save = true)
         importDocument(uri)
     }
 
     private val tree = registerForActivityResult(
         ActivityResultContracts.OpenDocumentTree()
-    ) { uri -> if (uri != null) importTree(uri) }
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        takePersistable(uri)
+        showPending(uri, InstallSource.TREE, save = true)
+        importTree(uri)
+    }
 
     private val tick = object : Runnable {
         override fun run() {
@@ -143,10 +174,31 @@ class InstallActivity : LocalizedActivity() {
         pickFolder = findViewById(R.id.pick_folder)
         allFiles = findViewById(R.id.all_files)
         cancel = findViewById(R.id.cancel)
+        exitButton = findViewById(R.id.exit)
+        accessNote = findViewById(R.id.access_note)
+        retry = findViewById(R.id.retry)
+        viewLog = findViewById(R.id.view_log)
+        runtimeActions = findViewById(R.id.runtime_actions)
         languageRow = findViewById(R.id.language_row)
         languageValue = findViewById(R.id.language_value)
 
         sourceText.text = getString(R.string.no_source)
+
+        // Exit, in the header band. Hidden on every other screen that shares
+        // the bar; this is the one page a fresh install can be stuck on.
+        exitButton.visibility = View.VISIBLE
+        exitButton.contentDescription = getString(R.string.quit)
+        exitButton.setOnClickListener { confirmExit() }
+
+        // The engine failed: the page stays usable, and these two are the way
+        // to try it once more or to read the log. Neither one touches setup.
+        retry.setOnClickListener {
+            if (retrying) return@setOnClickListener
+            retry.visibility = View.GONE
+            viewLog.visibility = View.GONE
+            prepareRuntime()
+        }
+        viewLog.setOnClickListener { LogUi.show(this, NativeBridge.isLoaded()) }
 
         // The language is the one thing this page offers before any game file
         // exists. The value shown is the language's own name, the whole card is
@@ -165,6 +217,11 @@ class InstallActivity : LocalizedActivity() {
             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
             intent.addCategory(Intent.CATEGORY_OPENABLE)
             intent.type = "*/*"
+            // Keep the grant across a restart: the image is copied in later,
+            // and after a kill the URI is the only record of the choice.
+            intent.addFlags(
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+            )
             document.launch(intent)
         }
         pickFolder.setOnClickListener { tree.launch(null) }
@@ -179,22 +236,9 @@ class InstallActivity : LocalizedActivity() {
             cancel.isEnabled = false
         }
 
+        // Back and Exit do the same thing, because they mean the same thing.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (!running && !copying) {
-                    if (required) finishAffinity() else finish()
-                    return
-                }
-                AlertDialog.Builder(this@InstallActivity)
-                    .setMessage(R.string.install_running_warning)
-                    .setNegativeButton(R.string.cancel, null)
-                    .setPositiveButton(R.string.close) { _, _ ->
-                        copying = false
-                        try { activeCopyStream?.close() } catch (_: Throwable) {}
-                        if (NativeBridge.isLoaded()) NativeBridge.nativeCancelInstall()
-                    }
-                    .show()
-            }
+            override fun handleOnBackPressed() = confirmExit(fromBack = true)
         })
 
         // A source the player chose before the language rebuilt this page is
@@ -203,6 +247,13 @@ class InstallActivity : LocalizedActivity() {
         savedInstanceState?.getString(STATE_SOURCE)
             ?.takeIf { it.isNotEmpty() && File(it).exists() }
             ?.let { useSource(it) }
+
+        // A choice made on an earlier launch. It is read here, after the saved
+        // instance, because an actual state (a language rebuild) is newer than
+        // the preference. A source that has gone is named, not dropped.
+        if (source.isEmpty() && pendingUri == null) restoreSavedSource()
+
+        askedAccess = savedInstanceState?.getBoolean(STATE_ASKED_ACCESS) ?: false
 
         if (savedInstanceState == null) {
             // A folder the launcher could not run in place: copy its files in.
@@ -224,6 +275,10 @@ class InstallActivity : LocalizedActivity() {
         super.onResume()
         updateAllFiles()
         refreshLanguage()
+        // Back from Android's screen: whether or not access was allowed, the
+        // page says what it means and leaves the same button in place.
+        accessNote.visibility =
+            if (askedAccess && !GameFolder.hasAccess(this)) View.VISIBLE else View.GONE
     }
 
     /** The chosen language's own name, and whether the row may be tapped now. */
@@ -240,6 +295,7 @@ class InstallActivity : LocalizedActivity() {
         // by rebuilding the screen). A source the player has already chosen has
         // to come back with it, or the list they just navigated is lost.
         outState.putString(STATE_SOURCE, source)
+        outState.putBoolean(STATE_ASKED_ACCESS, askedAccess)
     }
 
     /**
@@ -253,16 +309,27 @@ class InstallActivity : LocalizedActivity() {
             onRuntimeReady()
             return
         }
+        retrying = true
+        runtimeActions.visibility = View.GONE
         progressText.text = getString(R.string.runtime_preparing)
         thread(name = "runtime-init") {
             val ready = NativeBridge.ensureInitialized(this)
             handler.post {
+                retrying = false
+                if (closing) return@post
                 runtimeReady = ready
                 if (ready) {
+                    runtimeActions.visibility = View.GONE
                     if (!running && !copying) progressText.text = ""
                 } else {
+                    // The page is still a working setup page. Only Install
+                    // waits for the engine; Try again and the log are how the
+                    // player reports what went wrong.
                     progressText.text =
                         NativeBridge.loadError() ?: getString(R.string.runtime_did_not_start)
+                    runtimeActions.visibility = View.VISIBLE
+                    retry.visibility = View.VISIBLE
+                    viewLog.visibility = View.VISIBLE
                 }
                 if (ready) onRuntimeReady() else updateBegin()
             }
@@ -277,7 +344,8 @@ class InstallActivity : LocalizedActivity() {
     }
 
     private fun updateBegin() {
-        begin.isEnabled = runtimeReady && !running && !copying && source.isNotEmpty()
+        begin.isEnabled = runtimeReady && !running && !copying &&
+            (source.isNotEmpty() || pendingUri != null)
     }
 
     /**
@@ -286,6 +354,8 @@ class InstallActivity : LocalizedActivity() {
      * older versions take the ordinary storage prompt instead.
      */
     private fun requestAllFiles() {
+        askedAccess = true
+        accessNote.visibility = View.GONE
         val intent = GameFolder.accessIntent(this)
         if (intent != null) {
             try {
@@ -309,6 +379,7 @@ class InstallActivity : LocalizedActivity() {
         if (!::allFiles.isInitialized) return
         allFiles.isEnabled = !running && !copying
         allFiles.visibility = if (GameFolder.hasAccess(this)) View.GONE else View.VISIBLE
+        if (GameFolder.hasAccess(this)) accessNote.visibility = View.GONE
     }
 
     companion object {
@@ -317,14 +388,163 @@ class InstallActivity : LocalizedActivity() {
         const val EXTRA_AUTO_START = "auto_start"
         const val EXTRA_REQUIRED = "required"
         private const val STATE_SOURCE = "chosen_source"
+        private const val STATE_ASKED_ACCESS = "asked_access"
     }
 
-    private fun useSource(path: String) {
+    private fun useSource(path: String, save: Boolean = true) {
         source = path
+        pendingUri = null
+        pendingKind = InstallSource.NONE
+        if (save) remember(InstallSource.PATH, path)
         sourceText.text = getString(R.string.chosen, path)
         updateBegin()
         updateAllFiles()
     }
+
+    // ---- keeping the choice ------------------------------------------------
+
+    /**
+     * Write the choice before anything else can happen to it. The value is a
+     * path or a URI; the kind says which, because a content URI cannot be
+     * opened as a file and a path has no permission to take.
+     */
+    private fun remember(kind: String, value: String) {
+        prefs.installSourceKind = if (kind == InstallSource.NONE) "" else kind
+        prefs.installSourceValue = value
+    }
+
+    private fun clearSavedSource() {
+        remember(InstallSource.NONE, "")
+        pendingUri = null
+        pendingKind = InstallSource.NONE
+    }
+
+    /** A chosen document or tree: shown as the source, copied in when Install is tapped. */
+    private fun showPending(uri: Uri, kind: String, save: Boolean) {
+        source = ""
+        pendingUri = uri
+        pendingKind = kind
+        if (save) remember(kind, uri.toString())
+        sourceText.text = getString(R.string.chosen, uriLabel(uri, kind))
+        updateBegin()
+        updateAllFiles()
+    }
+
+    private fun restoreSavedSource() {
+        val saved = InstallSource.saved(prefs.installSourceKind, prefs.installSourceValue)
+        when (saved.kind) {
+            InstallSource.PATH -> when (
+                InstallSource.restore(saved, InstallSource.pathExists(saved.value))
+            ) {
+                InstallSource.Restore.READY -> useSource(saved.value, save = false)
+                InstallSource.Restore.GONE -> sourceGone(saved.value)
+                InstallSource.Restore.NOTHING -> Unit
+            }
+            InstallSource.TREE, InstallSource.DOCUMENT -> {
+                val uri = try { Uri.parse(saved.value) } catch (_: Throwable) { null }
+                val readable = uri != null && uriReadable(uri, saved.kind == InstallSource.TREE)
+                when (InstallSource.restore(saved, readable)) {
+                    InstallSource.Restore.READY -> showPending(uri!!, saved.kind, save = false)
+                    InstallSource.Restore.GONE -> sourceGone(uriLabel(uri, saved.kind, saved.value))
+                    InstallSource.Restore.NOTHING -> Unit
+                }
+            }
+        }
+    }
+
+    /** Says why the stored source cannot be used, and forgets only that entry. */
+    private fun sourceGone(label: String) {
+        clearSavedSource()
+        source = ""
+        sourceText.text = getString(R.string.source_unavailable, label)
+        updateBegin()
+    }
+
+    private fun uriLabel(uri: Uri?, kind: String, fallback: String = ""): String {
+        if (uri == null) return fallback
+        return try {
+            if (kind == InstallSource.TREE) {
+                androidx.documentfile.provider.DocumentFile.fromTreeUri(this, uri)?.name
+                    ?: fallback.ifEmpty { uri.toString() }
+            } else {
+                documentName(uri)
+            }
+        } catch (_: Throwable) {
+            fallback.ifEmpty { uri.toString() }
+        }
+    }
+
+    /** Keep the read grant across a restart, where the provider allows it. */
+    private fun takePersistable(uri: Uri) {
+        try {
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        } catch (_: Throwable) {
+            // Some providers hand out a one-off grant. The probe below is what
+            // decides whether the stored URI still works.
+        }
+    }
+
+    /** Whether a stored URI can still be read on this launch. */
+    private fun uriReadable(uri: Uri, tree: Boolean): Boolean = try {
+        if (tree) {
+            androidx.documentfile.provider.DocumentFile.fromTreeUri(this, uri)?.canRead() == true
+        } else {
+            contentResolver.openInputStream(uri)?.use { true } ?: false
+        }
+    } catch (_: Throwable) {
+        false
+    }
+
+    // ---- leaving -----------------------------------------------------------
+
+    /**
+     * Back and Exit, one path.
+     *
+     * A finished install is never stopped. Everything else that would be lost
+     * -- a running copy, a running install, a chosen source -- gets one
+     * question, with Stay as the default button.
+     */
+    private fun confirmExit(fromBack: Boolean = false) {
+        if (closing) return
+        val decision = InstallExit.decide(
+            running = running,
+            copying = copying,
+            pendingSource = source.isNotEmpty() || pendingUri != null,
+            installed = installedAlready(),
+        )
+        if (decision == InstallExit.Decision.LEAVE) {
+            // Back on a page the launcher opened (a reinstall) returns to it;
+            // on the required first-run page -- and on Exit, always -- the app
+            // closes cleanly instead of leaving an empty screen.
+            if (fromBack && !required) finish() else leaveNow()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setMessage(if (running || copying) R.string.install_running_warning else R.string.exit_setup_unsaved)
+            .setNegativeButton(R.string.stay, null)
+            .setPositiveButton(R.string.quit) { _, _ ->
+                stopWork()
+                leaveNow()
+            }
+            .show()
+    }
+
+    /** Stops whatever is running, without touching what is already complete. */
+    private fun stopWork() {
+        closing = true
+        if (running && NativeBridge.isLoaded()) NativeBridge.nativeCancelInstall()
+        copying = false
+        try { activeCopyStream?.close() } catch (_: Throwable) {}
+        handler.removeCallbacks(tick)
+    }
+
+    private fun leaveNow() {
+        closing = true
+        finishAffinity()
+    }
+
+    private fun installedAlready(): Boolean = prefs.gameDirectory.isNotEmpty() &&
+        File(prefs.gameDirectory, GameFolder.XEX).isFile
 
     private fun gameDirectory(): File {
         // The app's own external folder: no permission needed to write it,
@@ -432,6 +652,12 @@ class InstallActivity : LocalizedActivity() {
             handler.post {
                 copying = false
                 progress.isIndeterminate = false
+                // A copy that finished as the page closed is still a valid
+                // source: keep it, and keep the URI for a retry if it did not.
+                if (closing) {
+                    if (failure == null) remember(InstallSource.PATH, destination.absolutePath)
+                    return@post
+                }
                 setBusy(false)
                 if (failure == null) {
                     progressText.text = ""
@@ -543,6 +769,15 @@ class InstallActivity : LocalizedActivity() {
             }
             handler.post {
                 copying = false
+                // The same rule as a document copy: an installation that
+                // reached the last rename is real, even if the page is going.
+                if (closing) {
+                    if (failure == null && safelyInstalled(target)) {
+                        prefs.gameDirectory = target.absolutePath
+                        clearSavedSource()
+                    }
+                    return@post
+                }
                 setBusy(false)
                 if (failure == null && safelyInstalled(target)) installedDone(target)
                 else {
@@ -588,7 +823,15 @@ class InstallActivity : LocalizedActivity() {
     // ---- installing ---------------------------------------------------------------
 
     private fun start() {
-        if (!runtimeReady || running) return
+        if (!runtimeReady || running || copying) return
+        // A URI chosen on an earlier launch, or one that has not been copied
+        // in yet: the copy is the first half of installing, so do it again
+        // here, with the same size confirmation it had the first time.
+        val pending = pendingUri
+        if (pending != null) {
+            if (pendingKind == InstallSource.TREE) importTree(pending) else importDocument(pending)
+            return
+        }
         val target = gameDirectory()
         target.mkdirs()
 
@@ -648,17 +891,34 @@ class InstallActivity : LocalizedActivity() {
     private fun finished(error: String?, target: File) {
         running = false
         handler.removeCallbacks(tick)
-        setBusy(false)
 
-        if (error == null) {
-            installedDone(target)
-        } else {
-            progressText.text = getString(R.string.install_failed, error)
-            AlertDialog.Builder(this)
-                .setTitle(R.string.install_game)
-                .setMessage(getString(R.string.install_failed, error))
-                .setPositiveButton(R.string.close, null)
-                .show()
+        // A finish outranks a cancel request made a moment too late. The
+        // installer only reports success when the last file was renamed, so a
+        // success is a complete installation and is written down even if the
+        // page is closing.
+        when (InstallExit.outcome(error)) {
+            InstallExit.Outcome.FINISHED -> {
+                prefs.gameDirectory = target.absolutePath
+                clearSavedSource()
+                if (closing) return
+                setBusy(false)
+                installedDone(target)
+            }
+            InstallExit.Outcome.CANCELLED -> {
+                if (closing) return
+                setBusy(false)
+                progressText.text = getString(R.string.install_cancelled)
+            }
+            InstallExit.Outcome.FAILED -> {
+                if (closing) return
+                setBusy(false)
+                progressText.text = getString(R.string.install_failed, error)
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.install_game)
+                    .setMessage(getString(R.string.install_failed, error))
+                    .setPositiveButton(R.string.close, null)
+                    .show()
+            }
         }
     }
 
@@ -670,6 +930,7 @@ class InstallActivity : LocalizedActivity() {
 
     private fun installedDone(target: File) {
         prefs.gameDirectory = target.absolutePath
+        clearSavedSource()
         progressText.text = getString(R.string.install_done)
         // The imported copy has done its job and is the size of a disc.
         File(getExternalFilesDir(null) ?: filesDir, "import").deleteRecursively()
@@ -695,6 +956,7 @@ class InstallActivity : LocalizedActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        closing = true
         handler.removeCallbacksAndMessages(null)
         copying = false
         try { activeCopyStream?.close() } catch (_: Throwable) {}

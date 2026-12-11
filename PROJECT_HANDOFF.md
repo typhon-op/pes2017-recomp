@@ -3485,3 +3485,234 @@ here.
   passes. GoFile: <https://gofile.io/d/VNGTNPBD>.
 - Device runs: none. No Vulkan validation-layer run. That the clamp fixes a
   real phone is unverified; the source gap it closes is verified.
+
+## 7.9 Baseline recovery, checkpoint reuse and the remaining work (2026-12-11)
+
+Planning round. No source file, build, APK, commit or push was made. The full plan is
+[docs/PLAN_2026-12-11_BASELINE_GRAPHICS_WHEELS.md](docs/PLAN_2026-12-11_BASELINE_GRAPHICS_WHEELS.md);
+this section is the record.
+
+### Starting state
+
+| Field | Value |
+|---|---|
+| Remote | `origin` = https://github.com/typhon-op/pes2017-recomp.git |
+| Branch | `freebuff/0e3c93fbbaf0ca9189a1bcf9`; the work branch `tfix22` was fetched, not checked out |
+| HEAD | `78dd925dc0d39e7ead570ec686fc6f2d770005bd` ("Texture descriptors follow the device's limits") |
+| Remote head of `tfix22` | the same commit |
+| Working tree | clean; no uncommitted work existed or was created |
+| Behind the APK? | **No.** The source tree inside the checkpoint is byte-identical to this HEAD, and the checkpoint records this commit. Nothing to reconcile, nothing preserved by force. |
+
+### The approved APK
+
+| Field | Value |
+|---|---|
+| Links | `https://storage.to/y91CsrvjU` used. `https://gofile.io/d/VNGTNPBD` could not be used: the GoFile content API answers `error-notPremium` from this machine. |
+| Name at the host | `app-debug-25e3d805.zip` (the bytes are the APK) |
+| Bytes / SHA-256 | 59,091,499 / `25e3d805e50c956960f35dad2abe5c828fe347c51438dff140958ad18a014fdf` |
+| Version | versionName `V0.3.0-drivers`; versionCode 68 from the Gradle default, not read from the binary manifest |
+| ABI | `arm64-v8a` only; 7 native libraries, all `ELF64`/`DYN`/`AArch64` |
+| Engine inside | `lib/arm64-v8a/libpes17.so`, 139,541,264 B, `b9b8c1c0ce2a0c5aa4442d963d57dd4949b794e815b31d0b1c7b5f007c7bb018` |
+| From `tfix22`? | Yes: the engine equals the checkpoint engine, and the checkpoint names `78dd925`. |
+| Signature | **not checked** (`apksigner` is absent here) |
+
+The other six libraries and their hashes are in §1.1 of the plan.
+
+### The engine checkpoint
+
+| Field | Value |
+|---|---|
+| Link | `https://storage.to/lOqczFxS6` (`https://gofile.io/d/i6lX1EG3` blocked as above) |
+| File / bytes / SHA-256 | `pes17-tfix22-checkpoint-2026-12-11-vc68.tar.zst` / 910,975,399 / `6a4a3d12bfc382380a50633362e7e8a4e027a46f3bdbfaca8996da88980ef7c9` |
+| Format | zstd tar; extracts clean; 3.8 GB |
+| Extracted to | `/tmp/ckpt` (a separate recovery directory; the archive in `downloads/` is untouched and git-ignored) |
+| Guest sources | `ppc/`, 1,420 files, `PROFILE` = `balanced` |
+| Build tree | `build-android/`, 2.0 GB, 1,673 objects, `libppc_recomp.a` 705,882,678 B `5897de52…`, linked `libpes17.so` 464,701,352 B `549a9eec…` |
+| Engine | `engine/libpes17.so` 139,541,264 B `b9b8c1c0…` — the same bytes as the APK's |
+| Tests | `build-tests/`, 34 binaries, matching the 34 `add_test` lines |
+| Furthest stage | final link and strip; nothing earlier is missing |
+| Built at | `/workspace/chats/605ccb25728da10a1a903b47` (not this chat) |
+
+**Reused:** yes. The guest archive, `ppc/` and the finished engine are valid for this
+source. `-PprebuiltNative` with `engine/libpes17.so` reproduces the APK payload. Any
+engine relink reuses `libppc_recomp.a` and compiles only the runtime units that change.
+Ninja in the restored tree would consider all 1,681 edges stale because its database
+names another absolute path; that is the one trap, and it is why the resume path is
+"compile the changed units, then link", not "run ninja".
+
+### Descriptor-limit audit
+
+All of §7.8 was checked against the source and holds: the five limits are read
+(`pipeline.cpp:1058`), the count is one for layout, pool and writes
+(`pipeline.cpp:733`, `texture_cache.cpp:1122,2171`), a shader beyond it is refused
+(`renderer_pipelines.cpp:422`, `renderer_libraries.cpp:330`), no remap exists, and 0
+slots fails start-up with the limit named. The descriptor test was compiled and run on
+this host: all checks pass. The full 34-test run and the link were **not** re-run here
+(no `cmake`/`ctest` on this machine); 34/34 is the previous round's record.
+
+Remaining limitation, unchanged: slots 16–31 cannot be served on a 16-slot driver, and
+there is **no evidence yet** that a title shader needs them. That needs one device log
+line.
+
+### Remaining work, one line each
+
+| ID | Task | State |
+|---|---|---|
+| T-G1 | Native BC first (Adreno included), CPU decode as the fallback — the reference's policy | planned |
+| T-G2 | Optional 16-bit BC1 decode (the reference's `NR_BC1_16` idea) | optional, later |
+| T-G3 | ETC2: no decoder, no upload path, no query. Fallback does **not** exist | investigated |
+| T-D1 | Measure whether shaders need slots 16–31 | needs a phone |
+| T-D2 | Joint slot compaction | blocked on T-D1 |
+| T-F1 | Framebuffer/image-dimension validation (targets are unchecked today) | planned |
+| T-S1 | Set-piece signal: none exists (`runtime/game_phase.h:20`) | blocked on owner |
+| T-W1 | Free Kick Wheel | blocked on T-S1 and the fifth-direction answer |
+| T-W2 | Corner Wheel | same |
+| T-L1 | `mentality_atk` sub `ATTACKING` → `ATTACK` | planned |
+| T-L2 | The "CROSS" name in Edit Controls | decided: pass button, PS glyphs |
+| T-ST1 | Fresh-install startup and white-screen recovery | planned; first app task |
+
+### Fresh-install startup (T-ST1), and the causes found in the source
+
+Requirement added in round 3: a genuinely fresh installation must open the installation
+screen, with no blank or white screen, no second launch, no existing preference and no
+game data. Planning only; nothing was changed.
+
+The redirect already exists (`MainActivity.kt:104-115`: cold start, `!seenWelcome`,
+`gameDirectory` empty → `InstallActivity` with `EXTRA_REQUIRED`, before the launcher is
+inflated and before the engine load). What does not hold yet:
+
+1. **The engine is initialised on the main thread in the launcher path**
+   (`MainActivity.kt:301` → `NativeBridge.ensureInitialized`, a 139 MB library plus the
+   runtime). Nothing draws until it returns. A fresh install skips this, but a second
+   launch and every existing user still pay it.
+2. **`seenWelcome` is written by the launcher before the setup screen draws**
+   (`MainActivity.kt:107`, `Prefs.kt:1066`). One crash there and setup is skipped for
+   ever.
+3. **The setup screen is gated on the engine.** `refresh()` returns at `!nativeReady`
+   before the automatic `InstallActivity` start, so a phone whose engine will not load
+   never reaches the installation menu.
+4. **The launcher finishes immediately after `startActivity`**, leaving the transition
+   with no content.
+5. **Blocking scans run in `onResume`** (`GameSources.find`, `GameFolder.autoDetect`,
+   folder size sums) and delay the first frame.
+6. **A permission denial is silent:** no permission is requested at start-up, and
+   `resumePendingFolder` returns without a message.
+
+**Decisions taken in round 4 (owner, 2026-12-11):**
+
+1. **Back and Exit.** Android Back may leave the installation screen. The screen gets a
+   clearly visible Exit button: same action as Back, in the header band beside the Back
+   arrow (`view_back_bar.xml` gains one `exit` view, `visibility="gone"`, shown only by the
+   installation screen), header style, label from the existing translated `@string/quit`,
+   48 dp target, TalkBack name, focus after Back. A confirmation guards an install in
+   progress, a copy, or a chosen source not yet installed; `Stay` is the default and
+   `Exit` really closes the app. The chosen source is written to a new `installSource`
+   preference and cleared only by a successful install, so an Exit, a language change or
+   a process kill loses nothing.
+2. **Permission.** The existing `all_files` button (`activity_install.xml:254-261`,
+   `@string/allow_all_files`) is reused with no change to its label, place, style or
+   behaviour. The audit found no defect in it: `requestAllFiles` (`InstallActivity.kt:286`)
+   already opens the all-files settings screen, and `onResume` → `updateAllFiles`
+   (`:308`) already refreshes it. First launch opens no permission prompt. The additions
+   are one explanation line after a denial, the button left for a retry, and the chosen
+   source kept. No second permission button is added.
+3. **Engine failure.** The installation screen shows `Try again` (one guarded restart of
+   `prepareRuntime`) and `View log` (the existing `LogUi`). Only Install is disabled;
+   language, both pickers, the permission button and Exit all work, and the launcher's
+   automatic setup start no longer depends on the engine.
+4. **Routing.** The destination rule becomes `installed ? LAUNCHER : SETUP_REQUIRED`.
+   `seenWelcome` no longer routes anything, so exiting before a valid game always returns
+   to the installation menu.
+
+The task's approach, tests, the nine acceptance criteria, the Exit-button criteria and the
+evidence list are in docs/PLAN_2026-12-11_BASELINE_GRAPHICS_WHEELS.md, section T-ST1. It
+adds a pure `Startup.kt` destination rule with JVM tests, moves the engine load and the
+folder scans off the main thread, gives every outcome a visible state, and keeps the
+existing-user path unchanged. It needs no engine and no checkpoint change, and must land
+before the first APK is packaged.
+
+No automated test can prove the first-launch navigation: this project has no
+`androidTest` set, and no device or emulator exists here. Criteria 1-9 of T-ST1 are
+**Pending user testing — not verified on real hardware**.
+
+### Exact places
+
+- Attacking label: `ControlLayout.kt:1507-1508`, `BuiltinLayout.kt:88`; drawn from
+  `element.sub` in `TouchOverlayView.drawMentality` (`:3300-3306`).
+- "CROSS": `ControlLayout.labelFor` returns it for id `a` under PlayStation glyphs
+  (`:1687`); id `b` carries it as its caption (`:1343`, `strings.xml:994`).
+- Skill Wheel sectors: `TrickWheel.SECTORS = 4` (`PadGestures.kt:510`).
+- Macro reuse: `SkillMacro.kt`, `MacroSequencer.kt`, `SwipeSequence.steps`
+  (`PadGestures.kt:189`).
+
+### Owner decisions (2026-12-11, round 2)
+
+1. A fifth sector (5 × 72°) in the two new wheels only; the Skill Wheel keeps four.
+2. The set-piece wheels are shown by a manual in-match toggle; no engine signal is
+   invented for a free kick or a corner.
+3. The "CROSS" name is the pass button (id `a`) in Edit Controls under PlayStation
+   glyphs; it becomes "X". The B button's caption is not changed.
+4. The attacking caption becomes "ATTACK", so the pad reads "↑ ATTACK".
+5. BC handling follows the PES 2018 reference. Its inspection is below.
+6. The engine rebuild is the final phase; app-only work ships first on the checkpoint
+   engine.
+
+### The competitor APK, inspected as a texture reference
+
+`PES-2018-PORT-ANDROID-VM-GAMEDROID-1.0-06.12.1803.apk`, 134,399,798 B, SHA-256
+`2825a342abc49ec3cdc280269c559b5ba9f0a38a44894175d441f8716556a088`. Read only; nothing
+from it enters this project.
+
+| Evidence | Reading |
+|---|---|
+| `runtime/thirdparty/SDL/src/gpu/vulkan/SDL_gpu_vulkan.c` in its strings | Its renderer is SDL3 GPU, not a hand-written Vulkan renderer like ours. Its code cannot be ported; only its policy can be followed. |
+| `… BC na CPU %d, controles inteiros %d …` | It has a CPU BC decode, and reports whether the run took it. |
+| `PES_NO_BC`, `NR_NO_BC`, `NR_LOG_BC` | BC can be disabled, and its use logged. |
+| `BC %d ASTC %d (HDR %d) ETC2 %d` | It queries the three feature bits. |
+| `astc` occurs 8 times in the 120 MB library: a feature line, an extension name and log text; no encoder, no transcode tables, no ASTC format use | **It does not convert BC to ASTC.** |
+| `NR_BC1_16`, `NR_NO_565`, `NR_565_HIGH_X` | 16-bit texture options exist; BC1 may decode to 16 bits when memory matters. |
+
+Static inspection cannot show which branch its Adreno run took; Adreno reports BC, so
+native sampling is the likely default, and the owner's Snapdragon test decides it. Our
+plan therefore keeps ASTC Mali-only and makes native BC the Adreno default, with
+`PES17_ADRENO_BC=all` restoring today's software decode.
+
+### Not claimed
+
+No device or emulator exists here. Nothing in this round says that any phone runs,
+renders, holds a frame rate, loads a driver, or accepts a touch. Every hardware
+dependent acceptance criterion stays **Pending user testing — not verified on real
+hardware**.
+
+## Real-device testing — user verification required
+
+To run once the first APK of this round exists. Use the APK named in the final report
+with its SHA-256.
+
+1. **Record the device:** model, SoC, GPU, Vulkan driver version, Android version, RAM.
+2. **Install:** uninstall any older build if the signature differs; the APK is debug
+   signed. Copy `default.xex` and the game data the same way as before.
+2a. **First launch, T-ST1:** after a clean install with no permissions and no game
+   files, tap the icon once. The installation screen must appear, with no Android
+   permission prompt on entry, no white or blank frame, and a visible Exit button.
+   Tap the existing `Allow access to all files` button and confirm it opens Android's
+   all-files screen for the app. Deny it: an explanation must appear and the button must
+   stay. Allow it: the button must go, and the chosen folder must become the source with
+   no relaunch. Then tap Exit with a source chosen: `Stay` must be the default and `Exit`
+   must close the app. Reopen: the installation menu must come back with the source still
+   chosen. Keep `boot-trail-launcher.txt`, `last-crash-launcher.txt` and `logcat`.
+2b. **Engine failure, T-ST1:** with the installation screen up, confirm that `Try again`
+   starts the engine once and `View log` opens the log, and that language, pickers, the
+   permission button and Exit still work while only Install is disabled.
+3. **Graphics:** start a match at 1.0x, then 0.5x, 1.5x and 3.0x. Look for a black
+   pitch, missing textures, pink or black crowd. Save `game.log` (it has the
+   `vulkan:` line, the `texture slots` line and the report block).
+4. **BC route:** on a Mali phone, and on a Snapdragon phone, check that the `vulkan: mali compatibility …` line and `mali_compat_status.txt` agree with the Graphics page.
+5. **Descriptor slots:** if `game.log` shows `shader needs N texture slots …`, send the
+   line and the `texture slots` line. This decides T-D1 and T-D2.
+6. **Labels:** open the pad, check the attacking button reads "ATTACK" and that an
+   existing saved layout still loads with the same assignments.
+7. **Set pieces:** when T-W1/T-W2 exist, take a free kick and a corner, use all five
+   directions, and check that no button stays down after the overlay is dismissed.
+8. **Report:** log, screenshots of the pad before and after the label change, and the
+   direction that did or did not work.

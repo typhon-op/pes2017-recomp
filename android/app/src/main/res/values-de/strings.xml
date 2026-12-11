@@ -1171,4 +1171,9 @@
     <string name="driver_missing_extension">Dieser Treiber braucht die Vulkan-Erweiterung %1$s, die dieses Gerät nicht führt.</string>
     <string name="driver_pages_4k">Dieser Treiber ist nur für 4-KB-Seiten ausgerichtet; auf Geräten mit 16-KB-Seiten lädt er vielleicht nicht.</string>
     <string name="gpu_measured">measured on hardware</string>
+    <string name="stay">Bleiben</string>
+    <string name="exit_setup_unsaved">Ein Spielordner ist gewählt, aber noch nicht installiert. Einrichtung verlassen?</string>
+    <string name="try_again">Erneut versuchen</string>
+    <string name="permission_still_off">Der Zugriff auf alle Dateien ist weiterhin aus, deshalb kann ein Spielordner außerhalb der App nicht gelesen werden. Erlaube ihn oben, oder nutze Dateien, um das Spiel in die App zu kopieren.</string>
+    <string name="source_unavailable">Die gewählte Spielquelle ist weg oder nicht mehr lesbar: %1$s. Wähle sie erneut.</string>
 </resources>

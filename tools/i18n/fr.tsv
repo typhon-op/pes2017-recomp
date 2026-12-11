@@ -472,3 +472,9 @@ image_temp_off	Désactivé
 image_temp_42	42 °C
 image_temp_40	40 °C
 image_temp_38	38 °C
+stay	Rester
+exit_setup_unsaved	Un dossier de jeu est choisi mais pas encore installé. Quitter la configuration ?
+try_again	Réessayer
+permission_still_off	L'accès à tous les fichiers est toujours désactivé : un dossier de jeu hors de l'application ne peut pas être lu. Autorisez-le ci-dessus, ou utilisez Fichiers pour copier le jeu dans l'application.
+source_unavailable	La source de jeu choisie a disparu ou n'est plus lisible : %1$s. Choisissez-la à nouveau.
+gpu_measured	mesuré sur le matériel

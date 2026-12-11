@@ -1185,4 +1185,9 @@
     <string name="driver_missing_extension">Questo driver richiede l\'estensione Vulkan %1$s, che questo telefono non elenca.</string>
     <string name="driver_pages_4k">Questo driver è allineato solo per pagine da 4 KB; su un telefono con pagine da 16 KB potrebbe non caricarsi.</string>
     <string name="gpu_measured">measured on hardware</string>
+    <string name="stay">Resta</string>
+    <string name="exit_setup_unsaved">È stata scelta una cartella di gioco ma non è ancora installata. Uscire dalla configurazione?</string>
+    <string name="try_again">Riprova</string>
+    <string name="permission_still_off">L\'accesso a tutti i file è ancora disattivato, quindi una cartella di gioco fuori dall\'app non può essere letta. Consentilo sopra, oppure usa File per copiare il gioco nell\'app.</string>
+    <string name="source_unavailable">La sorgente di gioco scelta non c\'è più o non è più leggibile: %1$s. Scegliela di nuovo.</string>
 </resources>

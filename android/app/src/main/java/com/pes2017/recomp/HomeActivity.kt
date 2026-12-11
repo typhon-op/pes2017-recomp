@@ -63,12 +63,17 @@ class HomeActivity : LocalizedActivity() {
         coldStart = savedInstanceState == null
         prefs = Prefs(this)
 
-        // A fresh install opens on setup, as before: there is no game to play
-        // and every row here is about one. The old launcher stays the one the
-        // icon opens until P1-T04, but a player who reaches the shell first gets
-        // the same first run.
-        if (coldStart && !prefs.seenWelcome && prefs.gameDirectory.isEmpty()) {
-            prefs.seenWelcome = true
+        // A fresh install opens on setup: there is no game to play and every
+        // row here is about one. The old launcher stays the one the icon opens
+        // until P1-T04, but a player who reaches the shell first gets the same
+        // rule -- the installation decides, not a stored flag.
+        val installed = Startup.isInstalled(
+            prefs.gameDirectory,
+            java.io.File(prefs.gameDirectory, GameFolder.XEX).isFile,
+        )
+        if (coldStart && Startup.destination(coldStart, installed, NativeBridge.isInitialized()) ==
+            Startup.Destination.SETUP_REQUIRED
+        ) {
             startActivity(
                 Intent(this, InstallActivity::class.java)
                     .putExtra(InstallActivity.EXTRA_REQUIRED, true)

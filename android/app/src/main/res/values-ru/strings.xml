@@ -52,6 +52,11 @@
     <string name="install_cancelled">Отменено. Скопированное сохранено, поэтому при повторном запуске установка продолжится с этого места.</string>
     <string name="install_not_recognised">скопированная игра не распознана</string>
     <string name="install_running_warning">Установка ещё идёт. Если выйти сейчас, она остановится; её можно будет продолжить позже.</string>
+    <string name="exit_setup_unsaved">Папка игры выбрана, но ещё не установлена. Выйти из настройки?</string>
+    <string name="stay">Остаться</string>
+    <string name="try_again">Повторить</string>
+    <string name="permission_still_off">Доступ ко всем файлам по-прежнему выключен, поэтому папку игры вне приложения нельзя прочитать. Разрешите его выше или скопируйте игру в приложение через «Файлы».</string>
+    <string name="source_unavailable">Выбранный источник игры пропал или больше не читается: %1$s. Выберите его снова.</string>
     <string name="no_space">Недостаточно свободного места: свободно %1$s, требуется около 7 ГБ.</string>
     <string name="unknown_reason">причина не указана</string>
     <string name="last_crash">В прошлый раз приложение остановилось</string>
@@ -963,6 +968,7 @@
     <string name="gpu_profile_none">Профиль не найден; используются сохранённые настройки.</string>
     <string name="gpu_profile_line">%1$s · %2$s</string>
     <string name="gpu_unverified">не проверено</string>
+    <string name="gpu_measured">измерено на оборудовании</string>
     <string name="gpu_economy">Экономный режим включён: на этом телефоне 4 ГБ ОЗУ или меньше.</string>
     <string name="gpu_overrides_heading">Настройки по полям</string>
     <string name="gpu_overrides_hint">АВТО следует профилю. Выбранное здесь значение заменяет его и остаётся до возврата к АВТО. Сброс на автоматический режим очищает выбор профиля и все настройки.</string>
@@ -1006,5 +1012,4 @@
     <string name="image_temp_heading">Предел температуры</string>
     <string name="sprint_glow">Свечение рывка</string>
     <string name="sprint_glow_hint">Цвет света на стике движения во время рывка. Он не меняет ввод: RB и кольцо рывка работают как раньше. Страница левого стика показывает цвет.</string>
-    <string name="gpu_measured">measured on hardware</string>
 </resources>

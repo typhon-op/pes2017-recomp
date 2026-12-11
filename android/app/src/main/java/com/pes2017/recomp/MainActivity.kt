@@ -93,18 +93,19 @@ class MainActivity : LocalizedActivity() {
         WrapperTheme.apply(this)
         coldStart = savedInstanceState == null
         prefs = Prefs(this)
-        // A fresh install opens on the setup screen, not on the launcher: the
-        // first thing a player has to do is point at their copy of the game,
-        // and every row of the launcher is about a game that is not there yet.
-        // It is remembered, so a later open starts on the launcher even when
-        // the player backed out of setup; an already-installed copy skips it.
-        //
-        // Nothing of the launcher is inflated and the runtime is not loaded
-        // before handing over: both were the solid white screen in front of
-        // setup, which is the only screen a fresh install needs. That work is
-        // skipped and the setup page starts the runtime behind itself.
-        if (coldStart && !prefs.seenWelcome && prefs.gameDirectory.isEmpty()) {
-            prefs.seenWelcome = true
+        // No installation means setup, every time, whatever any old flag says.
+        // The rule lives in Startup so a test can read it: a phone without a
+        // game has nothing the launcher can do, and the setup page is the only
+        // screen that can put one there. Nothing of the launcher is inflated
+        // and the runtime is not loaded first -- that was the white screen in
+        // front of setup, and setup starts the runtime behind itself.
+        val installed = Startup.isInstalled(
+            prefs.gameDirectory,
+            File(prefs.gameDirectory, GameFolder.XEX).isFile,
+        )
+        if (coldStart && Startup.destination(coldStart, installed, NativeBridge.isInitialized()) ==
+            Startup.Destination.SETUP_REQUIRED
+        ) {
             startActivity(
                 Intent(this, InstallActivity::class.java)
                     .putExtra(InstallActivity.EXTRA_REQUIRED, true)

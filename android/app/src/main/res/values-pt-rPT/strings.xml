@@ -52,6 +52,11 @@
     <string name="install_cancelled">Cancelado. O que foi copiado fica guardado, por isso começar de novo continua a partir daí.</string>
     <string name="install_not_recognised">o jogo copiado não foi reconhecido</string>
     <string name="install_running_warning">A instalação ainda está a decorrer. Sair agora para-a; pode ser continuada mais tarde.</string>
+    <string name="exit_setup_unsaved">Está escolhida uma pasta de jogo, mas ainda não está instalada. Sair da configuração?</string>
+    <string name="stay">Ficar</string>
+    <string name="try_again">Tentar de novo</string>
+    <string name="permission_still_off">O acesso a todos os ficheiros continua desligado, por isso uma pasta de jogo fora da aplicação não pode ser lida. Permita-o acima, ou use Ficheiros para copiar o jogo para a aplicação.</string>
+    <string name="source_unavailable">A origem de jogo escolhida desapareceu ou já não pode ser lida: %1$s. Escolha-a outra vez.</string>
     <string name="no_space">Não há espaço livre suficiente: %1$s livres e são precisos cerca de 7 GB.</string>
     <string name="unknown_reason">sem motivo indicado</string>
     <string name="last_crash">A aplicação parou da última vez</string>
@@ -963,6 +968,7 @@
     <string name="gpu_profile_none">Nenhum perfil corresponde; são usados os ajustes guardados.</string>
     <string name="gpu_profile_line">%1$s · %2$s</string>
     <string name="gpu_unverified">não verificado</string>
+    <string name="gpu_measured">medido no hardware</string>
     <string name="gpu_economy">O modo económico está ativo: este telemóvel tem 4 GB de RAM ou menos.</string>
     <string name="gpu_overrides_heading">Ajustes por campo</string>
     <string name="gpu_overrides_hint">AUTO segue o perfil. Um valor escolhido aqui substitui-o e fica até voltar a AUTO. Restabelecer para automático limpa a escolha de perfil e todos os ajustes.</string>
@@ -1006,5 +1012,4 @@
     <string name="image_temp_heading">Limite de temperatura</string>
     <string name="sprint_glow">Brilho do sprint</string>
     <string name="sprint_glow_hint">A cor da luz no stick de movimento enquanto faz sprint. Não altera nenhum comando: RB e o anel de sprint funcionam como antes. A página do stick esquerdo mostra a cor.</string>
-    <string name="gpu_measured">measured on hardware</string>
 </resources>

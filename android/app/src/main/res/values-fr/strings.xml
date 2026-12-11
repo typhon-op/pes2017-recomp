@@ -52,6 +52,11 @@
     <string name="install_cancelled">Annulé. Ce qui a été copié est conservé : relancer l’installation reprendra à cet endroit.</string>
     <string name="install_not_recognised">le jeu copié n’a pas été reconnu</string>
     <string name="install_running_warning">L’installation est toujours en cours. Quitter maintenant l’interrompt ; elle pourra reprendre plus tard.</string>
+    <string name="exit_setup_unsaved">Un dossier de jeu est choisi mais pas encore installé. Quitter la configuration ?</string>
+    <string name="stay">Rester</string>
+    <string name="try_again">Réessayer</string>
+    <string name="permission_still_off">L\'accès à tous les fichiers est toujours désactivé : un dossier de jeu hors de l\'application ne peut pas être lu. Autorisez-le ci-dessus, ou utilisez Fichiers pour copier le jeu dans l\'application.</string>
+    <string name="source_unavailable">La source de jeu choisie a disparu ou n\'est plus lisible : %1$s. Choisissez-la à nouveau.</string>
     <string name="no_space">Espace libre insuffisant : %1$s de disponible, environ 7 Go nécessaires.</string>
     <string name="unknown_reason">aucune raison indiquée</string>
     <string name="last_crash">L’application s’est arrêtée la dernière fois</string>
@@ -963,6 +968,7 @@
     <string name="gpu_profile_none">Aucun profil ne correspond ; les réglages enregistrés sont utilisés.</string>
     <string name="gpu_profile_line">%1$s · %2$s</string>
     <string name="gpu_unverified">non vérifié</string>
+    <string name="gpu_measured">mesuré sur le matériel</string>
     <string name="gpu_economy">Le mode économique est actif : ce téléphone a 4 Go de RAM ou moins.</string>
     <string name="gpu_overrides_heading">Réglages par champ</string>
     <string name="gpu_overrides_hint">AUTO suit le profil. Une valeur choisie ici le remplace et reste jusqu’au retour à AUTO. Réinitialiser en automatique efface le choix du profil et tous les réglages.</string>
@@ -1006,5 +1012,4 @@
     <string name="image_temp_heading">Limite de température</string>
     <string name="sprint_glow">Halo de sprint</string>
     <string name="sprint_glow_hint">La couleur de la lumière sur le stick de déplacement pendant un sprint. Elle ne change aucune entrée : RB et l\'anneau de sprint fonctionnent comme avant. La page du stick gauche montre la couleur.</string>
-    <string name="gpu_measured">measured on hardware</string>
 </resources>

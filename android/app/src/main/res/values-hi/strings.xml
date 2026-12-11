@@ -52,6 +52,11 @@
     <string name="install_cancelled">रद्द किया गया। जो कॉपी हो चुका है वह रखा जाता है, इसलिए फिर से शुरू करने पर वहीं से आगे बढ़ेगा।</string>
     <string name="install_not_recognised">कॉपी किया गया गेम पहचाना नहीं गया</string>
     <string name="install_running_warning">इंस्टॉल अभी चल रहा है। अभी निकलने से यह रुक जाएगा; बाद में जारी रखा जा सकता है।</string>
+    <string name="exit_setup_unsaved">गेम फ़ोल्डर चुना गया है पर अभी इंस्टॉल नहीं हुआ। सेटअप छोड़ें?</string>
+    <string name="stay">रुकें</string>
+    <string name="try_again">फिर कोशिश करें</string>
+    <string name="permission_still_off">सभी फ़ाइलों की पहुँच अभी बंद है, इसलिए ऐप के बाहर का गेम फ़ोल्डर पढ़ा नहीं जा सकता। ऊपर अनुमति दें, या गेम को ऐप में कॉपी करने के लिए फ़ाइलें चुनें।</string>
+    <string name="source_unavailable">चुना गया गेम स्रोत हट गया है या अब पढ़ा नहीं जा सकता: %1$s. इसे फिर चुनें।</string>
     <string name="no_space">पर्याप्त खाली जगह नहीं है: %1$s उपलब्ध, लगभग 7 GB चाहिए।</string>
     <string name="unknown_reason">कोई कारण नहीं बताया गया</string>
     <string name="last_crash">पिछली बार ऐप बंद हो गया था</string>
@@ -963,6 +968,7 @@
     <string name="gpu_profile_none">कोई प्रोफ़ाइल मेल नहीं खाई; सहेजी गई सेटिंग्स लागू होती हैं।</string>
     <string name="gpu_profile_line">%1$s · %2$s</string>
     <string name="gpu_unverified">असत्यापित</string>
+    <string name="gpu_measured">हार्डवेयर पर मापा गया</string>
     <string name="gpu_economy">किफ़ायती मोड चालू है: इस फ़ोन में 4 GB या कम RAM है।</string>
     <string name="gpu_overrides_heading">प्रति-फ़ील्ड सेटिंग्स</string>
     <string name="gpu_overrides_hint">AUTO प्रोफ़ाइल का पालन करता है। यहाँ चुना गया मान उसे बदल देता है और AUTO फिर चुनने तक रहता है। स्वतः पर रीसेट करने से प्रोफ़ाइल चुनाव और सभी सेटिंग्स मिट जाती हैं।</string>
@@ -1006,5 +1012,4 @@
     <string name="image_temp_heading">तापमान सीमा</string>
     <string name="sprint_glow">स्प्रिंट ग्लो</string>
     <string name="sprint_glow_hint">स्प्रिंट करते समय मूवमेंट स्टिक पर पड़ने वाली रोशनी का रंग। यह कोई इनपुट नहीं बदलता: RB और स्प्रिंट रिंग पहले जैसे ही काम करते हैं। लेफ़्ट स्टिक पेज रंग दिखाता है।</string>
-    <string name="gpu_measured">measured on hardware</string>
 </resources>
