@@ -101,3 +101,15 @@ them as unset whatever the environment says, and also drops the keys `F7`, `F10`
 | `PES17_RENDERDOC=<seconds>[:<frames>]` | captures that many world frames (4) once the run is that old; `PES17_RENDERDOC_OUT` names the file prefix. RenderDoc must be injected before the Vulkan instance exists: run under `tools/capture_by_hand.sh` or `renderdoccmd capture` |
 | `F10`, `F11` | with the window open: F10 captures the next four world frames; F11 captures every frame until pressed again (at most 120). The window runs a frame behind, so the picture in capture N was rendered in frame N-1 |
 | validation | `VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation` enables the validation layer; its messages go to the log as `validation error:` / `validation warning:` lines, counted at exit. Add `VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT` for hazards between submissions |
+
+## Crowd and sun shadow (E3, E5)
+
+| Switch | Read | What it does |
+|---|---|---|
+| `PES17_CROWD_LEVEL=0\|1\|2` | once | 0 drops every crowd draw; 1 drops the odd spectator billboard draws (atlas and composite always drawn); 2 is the original behaviour. Default 2 |
+| `PES17_CROWD_FRAMES=<n>` | once | separate diagnostic cadence, default 0 = every frame. n > 0 draws the spectator and composite passes only on frame numbers divisible by n; the atlas is always drawn |
+| `PES17_SUN_SHADOW_OFF=1` | once, in `renderer_draw.cpp` | skips the draws into the title's 1024x2048 sun shadow map and clears that map to far depth (1.0, the title tests LESS) once a frame. The scene's depth prepass is a different surface and keeps drawing. It is not `PES17_NO_SHADOW`, which is the guest vertex shadow buffer |
+
+The crowd log line, printed when level 1, a cadence, or a flip is in use:
+`crowd: level 1 seen 12 drawn 7 skipped 5 atlas 2 composite 1 frames 0`.
+`atlas` is the proof that level 1 still built and copied the atlas.

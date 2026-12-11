@@ -134,6 +134,9 @@ namespace vk::renderer::detail
         uint64_t clearedAtDraw = UINT64_MAX;
         // The frame that clear happened in, for the pass trace.
         uint64_t depthClearedIn = UINT64_MAX;
+        // E5: the frame the sun shadow map was cleared to far depth in, when
+        // the shadow pass is switched off.
+        uint64_t sunShadowClearedIn = UINT64_MAX;
     };
 
     struct Shader
@@ -756,6 +759,9 @@ namespace vk::renderer::detail
     void DestroyTarget(Target& target);
     // A new target leaves UNDEFINED and is cleared before a pass loads it.
     void ClearNewTarget(Target& target);
+    // E5: clears the sun shadow map to far depth once a frame when its pass is
+    // switched off. Never used for the scene's depth prepass.
+    void ClearSunShadow(Target& target);
     // Opens a rendering instance over the two targets (closing the one open,
     // if it is another), with the barriers a render pass's dependencies were.
     void BeginRendering(const Target& colour, const Target& depth, uint32_t width,

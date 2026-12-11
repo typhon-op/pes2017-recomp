@@ -62,7 +62,7 @@ All are `arm64-v8a`, LOAD `0x4000`, and byte-identical to `/tmp/prebuilt/arm64-v
 
 | Library | Bytes | SHA-256 | Source |
 |---|---:|---|---|
-| `libpes17.so` | 139,537,288 | `18295a33c85f4c74c28e23b897866648a9ee84a22590df94bae419ba59de842b` | `build-android/libpes17.so` (stripped) |
+| `libpes17.so` | 139,539,616 | `e5ddb051a4a122aa2ba652e2be2dba8652e9adfcc61ca799efc09f14935d05e2` | `build-android/libpes17.so` (stripped) |
 | `libmain_hook.so` | 4,248 | `318548cfd14bd1749de0457943085c0b472c3cccc8281c6694e4f8276f249508` | `build-android/adrenotools/src/hook/` |
 | `libhook_impl.so` | 44,104 | `1c747e5ebaa889c42931d0c01e6e86f8be9d71586a73be1ae53ff54c60db2d6e` | same |
 | `libfile_redirect_hook.so` | 4,032 | `0a644bb80413aea7063099356c34b6fc16fc75ae81b434ea3f3e4efaf00fc70a` | same |
@@ -82,13 +82,15 @@ The debug APK is **not committed** (large binary; the tracked container is the
 pinned `V0.2.6` APK). The built file is kept in the workspace at:
 
 ```
-downloads/app-debug-9e3a25795b940043d9275b01c57bbb4f361e60a91cbf10931daaad2c4ff20a70.apk
+downloads/app-debug-c01eff1c1329a09901676b099f901beae502c361f2a4649f5a6d6d6da400f605.apk
 ```
 
-59,085,895 B, SHA-256
-`9e3a25795b940043d9275b01c57bbb4f361e60a91cbf10931daaad2c4ff20a70`.
-The earlier 808-test build (`2be33d8f…`) is kept beside it; it carries the
-pre-E4 engine (`b8261731…`) and must not be confused with this one.
+59,087,183 B, SHA-256
+`c01eff1c1329a09901676b099f901beae502c361f2a4649f5a6d6d6da400f605`,
+MD5 `5acb3df0ec54b994b060f59e0979b42b`. Uploaded to GoFile:
+<https://gofile.io/d/Rb9JGuX9>; the server reports the same size and MD5.
+It carries the E3/E5 engine (`e5ddb051…`). Older builds (`9e3a2579…`, the
+pre-E4 `2be33d8f…`) are kept beside it and must not be confused with it.
 `downloads/` is git-ignored, so it survives a checkout of this repository but
 not a fresh clone. To recreate it, follow §3. The APK is a **debug** build; no
 device has installed or run it.

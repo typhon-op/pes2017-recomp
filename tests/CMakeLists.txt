@@ -94,6 +94,15 @@ add_executable(retire-ring-test
 target_include_directories(retire-ring-test PRIVATE "${PES17_RUNTIME}")
 add_test(NAME retire-ring COMMAND retire-ring-test)
 
+# ---- E3 and E5: the pure rules -----------------------------------------------
+add_executable(crowd-skip-test "${CMAKE_CURRENT_SOURCE_DIR}/crowd_skip_test.cpp")
+target_include_directories(crowd-skip-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME crowd-skip COMMAND crowd-skip-test)
+
+add_executable(sun-shadow-test "${CMAKE_CURRENT_SOURCE_DIR}/sun_shadow_test.cpp")
+target_include_directories(sun-shadow-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME sun-shadow COMMAND sun-shadow-test)
+
 # ---- the Mali compatibility decision ---------------------------------------
 # Which devices the BC-to-ASTC workaround applies to (runtime/gpu/vulkan/mali_compat.h).
 # The decision is a pure function of the mode and the device's own BC/ASTC

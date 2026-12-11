@@ -1802,3 +1802,20 @@ the same cost as a fresh build directory. Packaging an apk is unaffected.
 Framebuffers are retired with their views, so `InvalidateFramebuffers` no
 longer frees a framebuffer a submitted frame may name. Teardown waits for the
 device, then drains the ring (`FlushAllRetired`).
+
+## §0i — E3 and E5 (2026-12-11)
+
+| Item | State | Evidence |
+|---|---|---|
+| E3 atlas protected | done | `crowd_skip.h` `AlwaysDrawn`: AB28D67A (atlas) and 4934EC (composite) are never dropped |
+| E3 stable spectator subset | done (host) | odd spectator ordinals dropped at level 1; ordinal is the spectator stream's, reset each frame |
+| E3 level 2 unchanged | done | `KeepSpectator` returns true for level >= 2 |
+| E3 switches separate | done | `PES17_CROWD_FRAMES` default 0, `PES17_CROWD_ALTERNATE` kept |
+| E3 counters | done | `crowd: level N seen … drawn … skipped … atlas … composite …` each frame |
+| E3 tests | `crowd-skip` passes | `tests/crowd_skip_test.cpp` |
+| E5 switch | done | `PES17_SUN_SHADOW_OFF`, one read in `renderer_draw.cpp` |
+| E5 far-depth clear | done | `ClearSunShadow`: 1.0 (LESS), once a frame, only the 1024x2048 depth map |
+| E5 prepass preserved | done | gate is `sun_shadow.h`: depth, 1024 wide, 2048 tall only |
+| E5 tests | `sun-shadow` passes | `tests/sun_shadow_test.cpp` |
+| Competitor APK | checked | `2825a342…` is the file already examined: package `com.pes2018.port`, 1.0-06.12.1803. It is a PES 2018 build; its hashes do not apply to PES 2017 |
+| D17 / D9 | awaiting owner | `docs/DEVICE_CAPTURE_CHECKLIST.md`; validation only, not identification |

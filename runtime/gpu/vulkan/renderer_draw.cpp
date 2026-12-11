@@ -11,6 +11,8 @@
 #include "../internal.h"
 #include "../xe/memexport.h"
 #include "framegen.h"
+#include "crowd_skip.h"
+#include "sun_shadow.h"
 #include <atomic>
 
 #include <algorithm>
@@ -56,10 +58,10 @@ namespace vk::renderer::detail
         return level;
     }
 
-    // The crowd's draws seen so far in this frame, reset with the frame
-    // (FlipCrowdEvery), so the half-drawn level drops the same draws every frame: a
-    // sparser crowd rather than a flickering one.
-    uint32_t g_crowdDrawsThisFrame = 0;
+    // E3: the spectator stream's own ordinal, reset with the frame. The atlas
+    // and the composite never use it, so dropping spectators cannot touch them.
+    uint32_t g_spectatorOrdinal = 0;
+    crowd::Counts g_crowdCounts;
 
     bool CrowdOff()
     {
@@ -67,25 +69,35 @@ namespace vk::renderer::detail
         return base != g_crowdFlipped || CrowdLevel() == 0;
     }
 
-    // Every other crowd draw at level 1; nothing at level 2. Counted over the crowd's
-    // own draws, so it halves the crowd and leaves every other draw in the frame alone.
-    bool CrowdSkipped()
+    // PES17_CROWD_FRAMES: a separate diagnostic cadence, 0 by default.
+    uint64_t CrowdFrames()
     {
-        if (CrowdLevel() >= 2) return false;
-        return (g_crowdDrawsThisFrame++ & 1u) != 0;
+        static const uint64_t every = env::Number("PES17_CROWD_FRAMES", 0);
+        return every;
+    }
+
+    // E5: the sun shadow pass, start-up only. Not PES17_NO_SHADOW, which is the
+    // title's vertex shadow buffer in guest memory.
+    bool SunShadowOff()
+    {
+        static const bool off = env::Flag("PES17_SUN_SHADOW_OFF");
+        return off;
     }
 
     void FlipCrowdEvery()
     {
         static const uint64_t every = env::Number("PES17_CROWD_ALTERNATE", 0);
-        g_crowdDrawsThisFrame = 0;
+        // E3: what the frame actually did with the crowd. The atlas count is the
+        // proof that level 1 still built and copied it.
+        if (CrowdLevel() != 2 || g_crowdCounts.skipped)
+            LOGI("crowd: level %d seen %llu drawn %llu skipped %llu atlas %llu composite %llu frames %llu",
+                 CrowdLevel(), (unsigned long long)g_crowdCounts.seen,
+                 (unsigned long long)g_crowdCounts.drawn, (unsigned long long)g_crowdCounts.skipped,
+                 (unsigned long long)g_crowdCounts.atlas, (unsigned long long)g_crowdCounts.composite,
+                 (unsigned long long)CrowdFrames());
+        g_crowdCounts = {};
+        g_spectatorOrdinal = 0;
         if (every && g.frames && g.frames % every == 0) g_crowdFlipped = !g_crowdFlipped;
-    }
-
-    bool IsCrowdShader(uint64_t hash)
-    {
-        return (hash >> 40) == 0xB4BBEAull || (hash >> 40) == 0x70F64Aull ||
-               (hash >> 40) == 0x4934ECull || (hash >> 32) == 0xAB28D67Aull;
     }
     uint32_t g_drawLo = 0, g_drawHi = 0xFFFFFFFFu, g_frameDraw = 0;
     bool g_noVertexReuse = false;
@@ -780,9 +792,23 @@ void vk::renderer::Draw(const gpu::RegisterFile& r, const DrawCall& call)
         job.physicalBase = GuestPtr<uint8_t>(kernel::FromPhysical(0)); job.physicalSize = 0x20000000;
         xe_memexport::TraceVertices(job, [](const char* text) { LOGW("DUMP   cpu-vs %s", text); });
     }
-    // No crowd (PES17_NO_CROWD, Settings > Performance): its draws are dropped before they cost
-    // the recorder or the GPU anything. The title still animates it.
-    if (IsCrowdShader(call.pixelHash) && (CrowdOff() || CrowdSkipped())) { Skip("crowd level"); return; }
+    // The crowd (PES17_CROWD_LEVEL, Settings > Performance). Level 0 drops every
+    // crowd draw; level 1 drops half the spectator billboard draws by their own
+    // ordinal; the atlas and the composite are always drawn. The counters below
+    // are what the log prints at the end of the frame.
+    const crowd::Kind crowdKind = crowd::Classify(call.pixelHash);
+    if (crowdKind != crowd::Kind::None)
+    {
+        ++g_crowdCounts.seen;
+        if (crowdKind == crowd::Kind::Atlas) ++g_crowdCounts.atlas;
+        if (crowdKind == crowd::Kind::Composite) ++g_crowdCounts.composite;
+        bool drop = CrowdOff();
+        if (!drop && crowdKind != crowd::Kind::Atlas && !crowd::FrameAllowed(g.frames, CrowdFrames())) drop = true;
+        if (!drop && crowdKind == crowd::Kind::Spectator)
+            drop = !crowd::KeepSpectator(g_spectatorOrdinal++, CrowdLevel());
+        if (drop) { ++g_crowdCounts.skipped; Skip("crowd level"); return; }
+        ++g_crowdCounts.drawn;
+    }
     // Bisecting a frame (files/skip_ps: pixel shader hashes, one a line).
     for (uint64_t hash : g_skipPixelShaders)
         if (hash == call.pixelHash) { Skip("skip_ps"); return; }
@@ -961,6 +987,18 @@ void vk::renderer::Draw(const gpu::RegisterFile& r, const DrawCall& call)
                                                 useSamples),
                                         width, height, depthInfo.Format());
     if (!colourTarget || !depthTarget) return;
+
+    // E5: the sun shadow pass, switched off at start-up (`PES17_SUN_SHADOW_OFF=1`).
+    // Only the title's 1024x2048 shadow map matches; the scene's depth prepass is
+    // a different surface, so it keeps drawing. The map is cleared to far depth
+    // once a frame, so nothing frozen from the last frame is lit.
+    if (SunShadowOff() && sun_shadow::IsShadowMap(depthTarget->depth, depthTarget->width,
+                                                  depthTarget->height))
+    {
+        ClearSunShadow(*depthTarget);
+        Skip("sun shadow pass");
+        return;
+    }
 
     // In a frame dump, what the stencil buffer holds when a draw that tests it for EQUAL begins: the
     // crowd's composite is one, and it draws only where the billboard passes marked the stencil.

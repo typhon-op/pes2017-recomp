@@ -476,3 +476,18 @@ index counts, guest buffers read, and whether it builds or copies the atlas.
 
 This section is the evidence the rule waits on. No skipping rule may be
 chosen, and no hash identity may be guessed, until the table is filled.
+
+### E3 rule chosen (2026-12-11)
+
+From the frame dump in `docs/PORTING.md`: `AB28D67A` draws the sprite atlas,
+`B4BBEA` and `70F64A` are the G-buffer billboard passes, `4934EC` is the
+composite. Level 1 drops the odd billboard draws by the spectator stream's own
+ordinal; the atlas and the composite are always drawn. The atlas count in the
+`crowd:` line proves the atlas ran.
+
+### E5 gate (2026-12-11)
+
+`PES17_SUN_SHADOW_OFF=1` skips draws whose depth target is exactly 1024x2048
+(`docs/performance.md`: the sun shadow map is one 1024x2048 surface). That map
+is cleared to 1.0 (far; the title tests LESS) once a frame. The scene depth
+prepass is a different surface, so it cannot be caught by the gate.

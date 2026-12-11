@@ -1022,6 +1022,35 @@ namespace vk::renderer::detail
 
     // One-shot, on the set-up command buffer: a new target leaves UNDEFINED
     // and is cleared before any frame's render pass loads it.
+    // E5: the title tests depth with LESS, so 1.0 is far. A shadow map cleared
+    // to far depth lights the scene as if nothing cast a shadow: no frozen
+    // shadows from the last frame it held, no acne from stale depth.
+    void ClearSunShadow(Target& target)
+    {
+        if (!target.image || target.sunShadowClearedIn == g.frames) return;
+        if (!g.recording && !BeginFrame()) return;
+        EndPass();
+        const VkImageAspectFlags aspect =
+            VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT;
+        RecordBarrier(target.image, aspect, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL,
+                      VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                      VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT, VK_ACCESS_TRANSFER_WRITE_BIT,
+                      kDepthStages, VK_PIPELINE_STAGE_TRANSFER_BIT);
+        const VkClearDepthStencilValue value{ 1.0f, 0 };
+        const VkImageSubresourceRange range{ aspect, 0, 1, 0, 1 };
+        const VkImage image = target.image;
+        Record([=](VkCommandBuffer command) {
+            vkCmdClearDepthStencilImage(command, image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                                        &value, 1, &range);
+        });
+        RecordBarrier(target.image, aspect, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                      VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL,
+                      VK_ACCESS_TRANSFER_WRITE_BIT, kDepthAccess,
+                      VK_PIPELINE_STAGE_TRANSFER_BIT, kDepthStages);
+        target.sunShadowClearedIn = g.frames;
+        target.depthClearedIn = g.frames;
+    }
+
     void ClearNewTarget(Target& target)
     {
         VkCommandBufferBeginInfo begin{ VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO };

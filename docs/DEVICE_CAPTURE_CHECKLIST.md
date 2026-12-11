@@ -114,3 +114,16 @@ Return: `driver_status.txt`, `game.log`, screenshots of the driver page.
 
 D4 is the acceptance run for E4: the `perf: retire` line must show retired and
 flushed counts rising and held entries bounded, with no hitch at each change.
+
+## Status after the delivery build (2026-12-11)
+
+E3 and E5 are implemented and host-tested, so D17 and D9 are now **validation**,
+not identification:
+
+- **D17**: check that level 1 still shows the atlas (stands are not white or
+  empty), that the crowd is sparser but does not flicker, and that the log line
+  `crowd: … atlas > 0` appears every frame. Compare FULL, HALF, NONE.
+- **D9**: run once with `PES17_SUN_SHADOW_OFF=0` and once with `=1`. The second
+  run must show no player or stadium sun shadows, the scene must still draw its
+  depth correctly (no holes or z-fighting), and no frame may be black. Timings
+  for the shadow pass should disappear with the switch on.
