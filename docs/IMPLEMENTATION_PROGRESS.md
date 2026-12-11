@@ -566,9 +566,20 @@ device-verified**.
 `c9e9f427…`; this engine is a local build with no release asset, so pinning it would break
 `tools/fetch_engine.sh` for everyone else.
 
+### Pre-build validation after the rebuild
+
+| Check | Result |
+|---|---|
+| V1 full Gradle suite | **802 tests in 84 classes, 0 failures** |
+| V2 full host suite (`ctest`) | **29 of 30 pass**; `bc` is *not run* because this host has no `vulkan/vulkan.h` — an environment gap, unchanged from earlier sessions, not a failing check |
+| V3 static checks | LOAD `0x4000` on all seven libraries; `zipalign -c -P 16 4` passes; `engine_symbols.sh` finds every entry point |
+| V4 build inputs | `default.xex b914ec9a…`, NDK 28.2.13676358, `ppc/` reused, `libadrenotools c6f1d2df…` + `liblinkernsbypass aa397589…` |
+| V5 open questions | U18 (crowd rule) and the D9 evidence are still open, which is why E3/E5 were not improvised |
+| V6 difference audit | `git diff --stat 6a334a9..HEAD -- runtime cmake tests` → 20 files, 1,078 insertions, 50 deletions, all E-series and app-facing |
+| V7 driver-library inventory | one implemented loader backend: static `libadrenotools.a` inside `libpes17.so`, four hooks packaged, all `arm64-v8a`, `0x4000`, `DT_NEEDED` satisfiable; the plain-ICD path needs no extra library |
+
 **Next incomplete task:** E3 needs the device dumps; E4 and E5 are the two source tasks
-still open. Then V1–V7, I3/I3b verification against this APK, and Phase 7. The W0 rebuild
-is done.
+still open. Then I3/I3b verification against this APK and Phase 7. The W0 rebuild is done.
 
 ---
 
