@@ -85,7 +85,7 @@ internal object BuiltinLayout {
     { "id": "sw2", "x": 0.4958617687225342, "y": 0.8634780645370483, "size": 88, "alpha": 0.4000000059604645, "visible": true, "toggle": false, "when": "ALWAYS", "role": "NONE", "label": "ADV",
       "swipes": [1, 2, 4, 8, 0],
       "swipeActions": [ { "b": 1, "m": "LT" }, { "b": 2, "m": "LT" }, { "b": 4, "m": "LT" }, { "b": 8, "m": "LT" } ] },
-    { "id": "mentality_atk", "x": 0.6071235537528992, "y": 0.9120933413505554, "size": 60.599998474121094, "alpha": 0.44999998807907104, "visible": true, "toggle": false, "when": "ALWAYS", "role": "NONE", "label": "ATTACK", "sub": "ATTACKING" },
+    { "id": "mentality_atk", "x": 0.6071235537528992, "y": 0.9120933413505554, "size": 60.599998474121094, "alpha": 0.44999998807907104, "visible": true, "toggle": false, "when": "ALWAYS", "role": "NONE", "label": "ATTACK", "sub": "ATTACK" },
     { "id": "mentality_def", "x": 0.3847433924674988, "y": 0.9146807789802551, "size": 62.23999786376953, "alpha": 0.6700000166893005, "visible": true, "toggle": false, "when": "ALWAYS", "role": "NONE", "label": "DEFENSE", "sub": "DEFENSE" }
   ],
   "removed": ["look", "stick2"]

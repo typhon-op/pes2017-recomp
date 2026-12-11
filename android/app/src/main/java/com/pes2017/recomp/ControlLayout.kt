@@ -1504,8 +1504,11 @@ class ControlLayout private constructor(
                     // engine named a menu, which left the touch layout without
                     // its ATTACK and DEFENSE buttons in exactly the screens the
                     // player was looking at them from.
+                    // The word under the arrow is the button's own name. It
+                    // read "ATTACKING", which is a description of the stance,
+                    // not the label the pad shows anywhere else.
                     place("mentality_atk", ControlKind.MENTALITY, NativeBridge.UP, "ATTACK",
-                        410f, 222f, 132f, 0.55f, sub = "ATTACKING"),
+                        410f, 222f, 132f, 0.55f, sub = "ATTACK"),
                     place("mentality_def", ControlKind.MENTALITY, NativeBridge.DOWN, "DEFENSE",
                         410f, 150f, 132f, 0.55f, sub = "DEFENSE"),
                 ),
@@ -1684,7 +1687,9 @@ class ControlLayout private constructor(
             if (element.label != factoryLabel(element.id)) return element.label
             if (!playStation) return element.label
             return when (element.id) {
-                "a" -> "CROSS"
+                // The pass button, not B: in PlayStation glyphs it sits where
+                // the cross is, and the short name for that button is "X".
+                "a" -> "X"
                 "b" -> "CIRCLE"
                 "x" -> "SQUARE"
                 "y" -> "TRIANGLE"
