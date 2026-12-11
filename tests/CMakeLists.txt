@@ -70,6 +70,20 @@ target_include_directories(bc-test PRIVATE "${PES17_RUNTIME}")
 if(TARGET Vulkan::Vulkan)
     target_link_libraries(bc-test PRIVATE Vulkan::Vulkan)
     target_compile_definitions(bc-test PRIVATE PES17_HAVE_VULKAN=1)
+else()
+    # bc_decoder.cpp includes <vulkan/vulkan.h> for the format constants alone,
+    # and uses no Vulkan function. A host without the loader's development
+    # package can still compile it against the NDK's headers (V2).
+    find_path(PES17_VULKAN_HEADERS vulkan/vulkan.h
+        HINTS
+            "$ENV{ANDROID_NDK_HOME}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include"
+            "$ENV{ANDROID_NDK_ROOT}/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include")
+    if(PES17_VULKAN_HEADERS)
+        # -idirafter, not -I: the NDK's sysroot also carries Bionic's errno.h
+        # and other libc headers, which must not shadow the host's libc for a
+        # host binary. The Vulkan headers are found after the system ones.
+        target_compile_options(bc-test PRIVATE "-idirafter${PES17_VULKAN_HEADERS}")
+    endif()
 endif()
 add_test(NAME bc COMMAND bc-test)
 

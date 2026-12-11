@@ -77,10 +77,11 @@ object QuickGraphics {
 
         /** A11: the same window the native guard accepts (E7). */
         private fun panelSupports120(): Boolean = try {
-            val displays = (activity.getSystemService(android.content.Context.DISPLAY_SERVICE) as? android.hardware.display.DisplayManager)
-                ?.displays ?: return false
-            ActiveSettings.panelSupports120(displays.map { it.refreshRate }.toFloatArray()) ||
-                displays.any { d -> d.supportedModes.any { it.refreshRate >= 118f && it.refreshRate <= 121f } }
+            val displays = (activity.getSystemService(android.content.Context.DISPLAY_SERVICE)
+                as? android.hardware.display.DisplayManager)?.displays ?: return false
+            displays.any { d ->
+                d.supportedModes.any { it.refreshRate >= 118f && it.refreshRate <= 121f }
+            }
         } catch (_: Throwable) {
             false
         }
@@ -257,15 +258,15 @@ object QuickGraphics {
             )
             // A12/A13: the sprint glow is a pad drawing, not a render setting, so
             // it is written at once and the run picks it up on its next draw.
-            val glowIndex = SprintGlow.OPTIONS.indexOfFirst { it.id == prefs.sprintGlow }
             rows += PesMenu.Row(
                 activity.getString(R.string.sprint_glow),
                 detail = activity.getString(SprintGlow.option(prefs.sprintGlow).labelRes),
                 onAdjust = { m, d ->
-                    val at = if (glowIndex < 0) 0 else glowIndex
-                    prefs.sprintGlow = SprintGlow.OPTIONS[
-                        ((at + d) % SprintGlow.OPTIONS.size + SprintGlow.OPTIONS.size) % SprintGlow.OPTIONS.size
-                    ].id
+                    // Read the stored colour each press: a cached index would
+                    // keep stepping from the first colour after the write.
+                    val size = SprintGlow.OPTIONS.size
+                    val at = SprintGlow.OPTIONS.indexOfFirst { it.id == prefs.sprintGlow }.coerceAtLeast(0)
+                    prefs.sprintGlow = SprintGlow.OPTIONS[((at + d) % size + size) % size].id
                     m.refresh()
                 },
             )

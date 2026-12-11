@@ -626,6 +626,46 @@ release asset — S2), I5 handoff row, Phase 7 push to `tfix22`, and D1-D20.
 
 ---
 
+## 0g. Review, reproducibility and V2 (2026-12-11, second pass)
+
+Review of `cca81b9` found one real defect: the sprint-glow row cached the option
+index outside the press handler, so a second press stepped from the first colour
+again. It now reads `prefs.sprintGlow` on every press. The 120 support check was
+simplified to the display modes alone (it also read the current rate, which adds
+nothing).
+
+**V2 is now green.** `bc` was Not Run because the host lacks
+`vulkan/vulkan.h`. `tests/CMakeLists.txt` now finds the NDK's header directory
+and adds it with `-idirafter`, not `-I`: the NDK sysroot also carries Bionic's
+`errno.h`, which must not shadow the host libc. Full host suite: **30/30 pass**.
+
+| Check | Result |
+|---|---|
+| `:app:testDebugUnitTest` | **808 tests in 85 classes, 0 failures** |
+| `ctest` | **30/30 pass** (was 29/30) |
+| `:app:assembleDebug -PprebuiltNative=/tmp/prebuilt` | BUILD SUCCESSFUL |
+| APK | 59,092,399 B, `2be33d8fefeacfcef9d921f2436417c37fe42aef2f899afdfc801398a9d1dc2a`, vc 68 |
+| `tools/verify_apk.sh` | exit 0 |
+| `tools/driver_inventory.sh` | exit 0 |
+
+The APK is kept at `downloads/app-debug-2be33d8f…dc2a.apk` (git-ignored); the
+tracked container was restored, because the pin still names `V0.2.6` (S2).
+Build inputs, toolchain and commands are in `docs/BUILD_REPRODUCIBILITY.md`.
+
+**E3/E4/E5, examined again.**
+
+- **E3** needs `crowd_dump.sh` output from a phone: the four pixel hashes
+  (`0xB4BBEA`, `0x70F64A`, `0x4934EC`, `0xAB28D67A`) must be told apart before a
+  rule is chosen, and U18 picks the share. No code was shipped blind.
+- **E4** is implementable without a device: `renderer_targets.cpp` destroys
+  images and views at :283-323 and :725-733. The ring changes when those
+  destroys run, so the plan's full `ctest` is not enough evidence; it needs one
+  run that moves the scale to prove no GPU is still reading a retired image.
+- **E5** needs D9 (`PES17_GPU_TIMING`) to separate the sun-shadow draws from the
+  depth prepass; skipping all depth-only draws would break the prepass.
+
+---
+
 ## 1. Overall status
 
 | Field | Value |
