@@ -5,6 +5,7 @@
 #include "../../frame_rate.h"
 #include "../../log.h"
 #include "../../pacing.h"
+#include "../../output_rate.h"
 #include "../../crash.h"
 #include "../../platform.h"
 #include "../../console.h"
@@ -141,6 +142,9 @@ namespace
         std::atomic<bool> running{ false };
         std::atomic<bool> ready{ false };
         std::atomic<uint64_t> presented{ 0 };
+        // E7: how many real frames were shown, and how many made frames between
+        // them. The ratio is the made-frames-per-real-frame the report carries.
+        std::atomic<uint64_t> realFrames{ 0 }, madeFrames{ 0 };
         // What each present showed, for PresenterReport: the frame through the upscaler, the frame
         // through the plain blit, a present with nothing to show, and frames let go unshown.
         std::atomic<uint64_t> upscaledPresents{ 0 }, blitPresents{ 0 }, emptyPresents{ 0 }, droppedFrames{ 0 };
@@ -405,6 +409,12 @@ namespace
     // decodes BC textures in software. Requiring either would reject a driver
     // PES renders with, and the steps after this one (vkCreateDevice, the
     // swapchain, command pool, pipeline layouts) are what decide the rest.
+    // The reason code the record carries when verification fails. Set here
+    // because only this function can tell a wrong vendor from a wrong device;
+    // the retry below reuses it, so the page explains the same failure the log
+    // does.
+    const char* g_verifyCode = "verify_function";
+
     bool VerifyCustomDriver(android::driver::policy::Check& failure)
     {
 #ifdef PES17_ANDROID
@@ -431,11 +441,24 @@ namespace
         failure = android::driver::policy::Verify(caps);
         if (android::driver::policy::Failed(failure))
         {
+            g_verifyCode = failure == android::driver::policy::Check::kIdentification
+                               ? (caps.expectedVendor && caps.vendorID != caps.expectedVendor
+                                      ? "verify_vendor"
+                                      : "verify_device")
+                           : failure == android::driver::policy::Check::kRequiredFunction
+                               ? "verify_function"
+                               : "instance";
             LOGW("vulkan: the imported driver is not usable (%s): %04X:%04X %s, image limit %u",
                  android::driver::policy::Describe(failure), p.vendorID, p.deviceID, p.deviceName,
                  p.limits.maxImageDimension2D);
+            // E8: the record says which check failed, with the facts it answered.
+            android::driver::RecordDevice(p.vendorID, p.deviceID, p.driverVersion, p.apiVersion);
+            android::driver::RecordFailure(g_verifyCode,
+                                           android::driver::policy::Describe(failure));
             return false;
         }
+        // E8: what the loaded driver answered, in the run record and the log.
+        android::driver::RecordDevice(p.vendorID, p.deviceID, p.driverVersion, p.apiVersion);
         LOGI("vulkan: imported driver verified: %04X:%04X %s, driver %08X (Vulkan %u.%u, %s)",
              p.vendorID, p.deviceID, p.deviceName, p.driverVersion,
              VK_API_VERSION_MAJOR(p.apiVersion), VK_API_VERSION_MINOR(p.apiVersion),
@@ -706,7 +729,10 @@ namespace
     // console's 60 Hz and the device can say when a present reaches it. A
     // display at another rate cannot show 60 frames a second evenly anyway,
     // and the title keeps its own 60.
-    void FollowTheDisplay()
+    // Reads the display's rate and decides what the guest's blank follows.
+    // Split from starting the waiter thread so a new surface can re-read the
+    // rate (E7) without a second waiter.
+    void AdoptDisplayRate()
     {
         double hz = 0;
 #ifdef PES17_ANDROID
@@ -731,15 +757,38 @@ namespace
         g.periodNs = g.displayPeriodNs > 0 ? g.displayPeriodNs
                                            : 1e9 / (hz > 0 ? hz : 60.0);
         if (!g.presentWait) return;
+        // E7: 118-121 Hz is the intended 2x case -- a made frame between each
+        // two the title draws -- and is accepted per the guard below, not by
+        // whatever the panel happens to report. Any other rate above 61 is a
+        // rate this build does not use, and says so once.
+        const bool twoX = hz >= 118.0 && hz <= 121.0;
         if (hz >= 59.0 && hz <= 61.0)
         {
             g.nominalNs = g.periodNs;
             LOGI("vulkan: the display runs at %.4f Hz; the guest's blank follows it", hz);
         }
+        else if (twoX)
+        {
+            const uint32_t limit = frame_rate::Limit();
+            const bool made = vk::framegen::Wanted(limit, g.periodNs);
+            const frame_rate::OutputRate rate = frame_rate::OutputFor(hz, limit, made);
+            g.nominalNs = 0;
+            if (rate.out == 120)
+                LOGI("vulkan: %s display=%.2f (the made frame is between each two the title draws)",
+                     rate.reason, hz);
+            else
+                LOGW("vulkan: out=120 refused: %s (display %.2f Hz); the output stays 60",
+                     rate.reason, hz);
+        }
         else
             LOGI("vulkan: the display runs at %.3f Hz, not 60; the guest's blank keeps its own"
                  " clock", hz);
-        g.waiter = std::thread(Waiter);
+    }
+
+    void FollowTheDisplay()
+    {
+        AdoptDisplayRate();
+        if (g.presentWait) g.waiter = std::thread(Waiter);
     }
 
     // How much longer the guest's blank may be than the display's while
@@ -1375,7 +1424,10 @@ namespace
             vkCmdClearColorImage(frame.commands, image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &colour, 1, &range);
         }
         // A made frame carries no present id: the id is the real frame's, on its own present.
-        if (!SubmitAndPresent(frame, imageIndex, shown.serial, made ? 0 : shown.serial) || !made) return;
+        if (!SubmitAndPresent(frame, imageIndex, shown.serial, made ? 0 : shown.serial)) return;
+        if (!made) { g.realFrames.fetch_add(1, std::memory_order_relaxed); return; }
+        g.madeFrames.fetch_add(1, std::memory_order_relaxed);
+        g.realFrames.fetch_add(1, std::memory_order_relaxed);
 
         // The real frame, from framegen's copy of it: the renderer has its image back already.
         // FIFO holds this present until the made one has had its blank.
@@ -1505,6 +1557,9 @@ namespace
         if (!CreateSurfaceForWindow()) return;
         g.remakeSwapchain = true;
         RemakeSwapchain();
+        // E7: the rate is re-read with the surface, because a player can move
+        // to a different display mode -- or rotate -- while the title runs.
+        AdoptDisplayRate();
         LOGI("vulkan: presenting to the new surface (%ux%u)", g.extent.width, g.extent.height);
     }
 #endif
@@ -1585,6 +1640,14 @@ namespace
         if (!up && android::driver::policy::ShouldFallBack(custom, failure))
         {
             std::string error;
+            // E8/E11: the failure is recorded with its code before the system
+            // driver is opened. A verification failure already wrote its own
+            // code; the start-up stages map to the code the page knows.
+            const char* code = failure == android::driver::policy::Check::kInstance   ? "instance"
+                             : failure == android::driver::policy::Check::kSurface    ? "surface"
+                             : failure == android::driver::policy::Check::kIdentification ? g_verifyCode
+                                                                                       : "verify_function";
+            android::driver::RecordFailure(code, android::driver::policy::Describe(failure));
             LOGW("vulkan: the imported driver failed (%s); falling back to the system's",
                  android::driver::policy::Describe(failure));
             android::SetStatus((std::string("Imported driver failed: ") +
@@ -1779,8 +1842,11 @@ namespace
             if (queued) DrawOneFrame(false);
             else if (!g.presented.load(std::memory_order_relaxed)) DrawOneFrame(true);
         }
-        LOGI("vulkan: presenter stopped after %llu frames, %llu swapchains",
-             (unsigned long long)g.presented.load(), (unsigned long long)g.swapchainsMade);
+        LOGI("vulkan: presenter stopped after %llu frames, %llu swapchains; perf: real=%llu made=%llu"
+             " made-per-real=%.2f",
+             (unsigned long long)g.presented.load(), (unsigned long long)g.swapchainsMade,
+             (unsigned long long)g.realFrames.load(), (unsigned long long)g.madeFrames.load(),
+             g.realFrames.load() ? double(g.madeFrames.load()) / double(g.realFrames.load()) : 0.0);
     }
 }
 

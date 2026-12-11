@@ -92,6 +92,26 @@ add_executable(driver-policy-test
 target_include_directories(driver-policy-test PRIVATE "${PES17_RUNTIME}")
 add_test(NAME driver-policy COMMAND driver-policy-test)
 
+# ---- the run record of the selected driver -----------------------------------
+# What driver.cpp writes to driver_status.txt and the Drivers page reads back
+# (runtime/android/driver_status.h): the five states and no others, the backend
+# chosen before the first vkCreateInstance (E11), the selection stamp and
+# package, the driver's dotted version and API, and a reason code for every
+# failure (E8). Header-only, so it runs where there is no phone or driver.
+add_executable(driver-status-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/driver_status_test.cpp")
+target_include_directories(driver-status-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME driver-status COMMAND driver-status-test)
+
+# ---- the GPU probe's answer text ---------------------------------------------
+# What nativeProbeGpu returns (runtime/android/gpu_probe_report.h): the keys
+# the app already reads unchanged, plus the loader's own Vulkan version, the
+# swapchain answer and a bounded extension list (E9). Header-only.
+add_executable(gpu-probe-report-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/gpu_probe_report_test.cpp")
+target_include_directories(gpu-probe-report-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME gpu-probe-report COMMAND gpu-probe-report-test)
+
 # ---- the shader/pipeline cache key -------------------------------------------
 # Each (vendor, GPU, driver build, imported driver) gets its own cache directory
 # (runtime/gpu/vulkan/cache_key.h). Header-only, so the rule that a switched

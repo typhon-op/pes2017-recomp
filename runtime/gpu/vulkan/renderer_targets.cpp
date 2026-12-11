@@ -519,7 +519,17 @@ namespace vk::renderer::detail
         const VkImageAspectFlags aspect = key.depth
             ? (VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT)
             : VK_IMAGE_ASPECT_COLOR_BIT;
-        if (!MakeImage(target, usage, aspect)) { Skip("render target allocation"); return nullptr; }
+        if (!MakeImage(target, usage, aspect))
+        {
+            // E1: a failed image says what was asked for and the device's own
+            // limit, so "render target allocation" is not the whole story.
+            LOGW("renderer: the %s target %ux%u (scene %.4g of 1280x720) could not be made;"
+                 " the device's image limit is %u",
+                 key.depth ? "depth" : "colour", HostOf(target.width, target.scale),
+                 HostOf(target.height, target.scale), double(target.scale), g.maxImageDimension);
+            Skip("render target allocation");
+            return nullptr;
+        }
 
         LOGI("renderer: %s target %ux%u at EDRAM tile %u (%s), %ux for the title's %ux",
              key.depth ? "depth" : "colour", HostOf(target.width, target.scale), HostOf(target.height, target.scale),
@@ -553,8 +563,25 @@ namespace vk::renderer::detail
             else ++found;
         }
         g.sceneScale = wanted;
-        LOGI("renderer: the scene scale is now %.4g of 1280x720 (%ux%u), was %.4g (heat status %d)", wanted,
-             HostOf(1280, wanted), HostOf(720, wanted), was, g.thermalStatus.load(std::memory_order_relaxed));
+        // E10: the value, which ceiling won, the thermal status, and the temperature
+        // reading with its source. One cap, three inputs, and the log names the one
+        // that set it -- so a picture that fell before the limit was reached is
+        // explained by the line rather than guessed at.
+        const int thermal = g.thermalStatus.load(std::memory_order_relaxed);
+        const int tempTenths = g.deviceTempTenths.load(std::memory_order_relaxed);
+        const int tempSource = g.deviceTempSource.load(std::memory_order_relaxed);
+        char reading[96] = "not read";
+        if (g.dynScale.TemperatureValid())
+            std::snprintf(reading, sizeof reading, "%d.%d C from %s", tempTenths / 10,
+                          tempTenths % 10,
+                          tempSource == 1 ? "the thermal zone"
+                                          : tempSource == 2 ? "the battery (approximate)"
+                                                            : "an unnamed sensor");
+        LOGI("renderer: the scene scale is now %.4g of 1280x720 (%ux%u), was %.4g; ceiling=%s"
+             " (cap %d/16, floor %d/16, player %d/16), heat status %d, temperature %s",
+             wanted, HostOf(1280, wanted), HostOf(720, wanted), was,
+             vk::dynscale::Controller::CapName(g.dynScale.CapCeiling()), g.dynScale.Cap(),
+             g.dynScale.Floor(), g.dynScale.Ceiling(), thermal, reading);
     }
 
     VkRenderPass GetRenderPass(VkFormat colourFormat, VkFormat depthFormat, VkSampleCountFlagBits samples)

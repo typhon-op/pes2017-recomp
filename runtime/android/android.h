@@ -256,6 +256,20 @@ namespace android::driver
     // GPU: the run continues on the system driver instead of failing, and the
     // record PES17_DRIVER_STATUS says so.
     bool FallBackToSystem(std::string& error);
+
+    // ---- what the run record says (E8, E11) --------------------------------
+    // The backend Open() resolved: "adrenotools", "icd", "system" or "none".
+    // It is fixed before the first vkCreateInstance and never chosen later.
+    const char* BackendName();
+    // The facts the opened driver answered, once a physical device exists.
+    // `driverVersion` and `apiVersion` are the Vulkan-packed fields.
+    void RecordDevice(uint32_t vendorID, uint32_t deviceID, uint32_t driverVersion,
+                      uint32_t apiVersion);
+    // A start-up failure, with its reason code (`instance`, `surface`,
+    // `verify_vendor`, `verify_device`, `verify_function`, ...) and the sentence
+    // the page shows. Written as `state=failed`; FallBackToSystem then rewrites
+    // it as `state=fallback` with the same code.
+    void RecordFailure(const char* code, const char* sentence);
 }
 
 // ---- the phone's own Vulkan, for the driver screen -------------------------
@@ -272,6 +286,11 @@ namespace android::gpu
         uint32_t driverID = 0;
         uint32_t driverVersion = 0;
         uint32_t apiVersion = 0;
+        // E9: the loader's own Vulkan version (0 when it cannot say, i.e. 1.0),
+        // whether the device offers VK_KHR_swapchain, and its extension names.
+        uint32_t loaderApiVersion = 0;
+        bool swapchain = false;
+        std::string extensions;
         std::string deviceName;
         // What the device can do, read off the same physical device by the same
         // enumeration (gpu/capability.h). All zero when nothing was found, which is

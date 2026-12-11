@@ -16,6 +16,7 @@
 #ifdef PES17_ANDROID
 
 #include "android.h"
+#include "gpu_probe_report.h"
 #include "log.h"
 
 #include <dlfcn.h>
@@ -55,7 +56,8 @@ namespace
     // than failing the probe.
     vk::caps::Facts Facts(const VkPhysicalDevice& device, const VkPhysicalDeviceProperties& properties,
                           PFN_vkGetPhysicalDeviceFeatures features,
-                          PFN_vkEnumerateDeviceExtensionProperties extensions)
+                          PFN_vkEnumerateDeviceExtensionProperties extensions,
+                          std::string& deviceExtensions)
     {
         vk::caps::Facts facts;
         facts.vendorID = properties.vendorID;
@@ -92,6 +94,14 @@ namespace
                             facts.astcLdr = true;
                         if (std::strcmp(extension.extensionName, "VK_KHR_texture_compression_astc_hdr") == 0)
                             facts.astcHdr = true;
+                    }
+                    // E9: the same list, kept for the report. UD3's verdict and a
+                    // support report both need the names, not only two flags.
+                    for (const VkExtensionProperties& extension : list)
+                    {
+                        if (!deviceExtensions.empty()) deviceExtensions += ",";
+                        deviceExtensions += extension.extensionName;
+                        if (deviceExtensions.size() >= android::gpu::report::kMaxExtensionChars) break;
                     }
                 }
             }
@@ -144,6 +154,12 @@ android::gpu::Probe android::gpu::ProbeSystem()
         getInstanceProcAddr(instance, "vkEnumerateDeviceExtensionProperties"));
     const auto destroy =
         reinterpret_cast<PFN_vkDestroyInstance>(getInstanceProcAddr(instance, "vkDestroyInstance"));
+    // E9: the loader's own version, which is not the device's. A loader that
+    // cannot answer is Vulkan 1.0, which is a fact and not a failure.
+    const auto instanceVersion =
+        reinterpret_cast<PFN_vkEnumerateInstanceVersion>(getInstanceProcAddr(nullptr, "vkEnumerateInstanceVersion"));
+    uint32_t loaderApiVersion = 0;
+    if (instanceVersion) instanceVersion(&loaderApiVersion);
 
     if (enumerate && properties)
     {
@@ -183,8 +199,12 @@ android::gpu::Probe android::gpu::ProbeSystem()
                         result.driverID = driverID;
                         result.driverVersion = p.driverVersion;
                         result.apiVersion = p.apiVersion;
+                        result.loaderApiVersion = loaderApiVersion;
                         result.deviceName = p.deviceName;
-                        result.caps = vk::caps::Derive(Facts(device, p, features, extensions));
+                        std::string deviceExtensions;
+                        result.caps = vk::caps::Derive(Facts(device, p, features, extensions, deviceExtensions));
+                        result.extensions = deviceExtensions;
+                        result.swapchain = deviceExtensions.find("VK_KHR_swapchain") != std::string::npos;
                         found = true;
                         if (known) break;
                     }
@@ -197,9 +217,11 @@ android::gpu::Probe android::gpu::ProbeSystem()
     // Logged once per process, by the probe rather than by every caller: this is the
     // one line a measurement is attributed to (docs/IMPLEMENTATION_PROGRESS.md §9),
     // and a second instance would only repeat it. A phone without Vulkan logs
-    // nothing here -- the app's own "not detected" is the record there.
+    // nothing here -- the app's own "not detected" is the record there. E9 adds
+    // the loader's version and the swapchain answer to the same line.
     if (result.ok)
-        LOGI("gpu: %s", vk::caps::Describe(result.caps).c_str());
+        LOGI("gpu: %s (loader Vulkan %s, swapchain %s)", vk::caps::Describe(result.caps).c_str(),
+             android::gpu::report::Version(result.loaderApiVersion).c_str(), result.swapchain ? "yes" : "no");
     // The library stays loaded on purpose: its instance is gone, and unloading a
     // loader the rest of the process may reach for is not worth the risk.
     return result;

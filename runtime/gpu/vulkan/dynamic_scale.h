@@ -135,6 +135,32 @@ namespace vk::dynscale
         // the temperature target. Nothing may raise the picture above it.
         int Cap() const { return std::min(ceiling_, std::min(ThermalCeiling(), TemperatureCeiling())); }
 
+        /** Which of the three ceilings set Cap() (E10). */
+        enum class CapSource { kPlayer, kHeat, kTemperature };
+
+        // The strictest input wins, and ties go to the temperature target: it is the
+        // player's own number, so naming it explains the picture better than naming
+        // the phone's status. A cap equal to the player's scale means no ceiling moved.
+        CapSource CapCeiling() const
+        {
+            const int heat = ThermalCeiling();
+            const int temperature = TemperatureCeiling();
+            if (temperature < ceiling_ && temperature <= heat) return CapSource::kTemperature;
+            if (heat < ceiling_) return CapSource::kHeat;
+            return CapSource::kPlayer;
+        }
+
+        static const char* CapName(CapSource source)
+        {
+            switch (source)
+            {
+            case CapSource::kHeat:        return "heat";
+            case CapSource::kTemperature: return "temperature";
+            case CapSource::kPlayer:
+            default:                      return "player";
+            }
+        }
+
         // Whether any rule can move the scale: either switch, or a temperature limit that is
         // being read. A limit with no sensor reporting still leaves the controller active so
         // that a reading arriving later takes effect; it simply caps nothing until then.

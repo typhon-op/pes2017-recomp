@@ -81,11 +81,13 @@ Skate3-Port's equivalent files were maintained by hand.
   `fmul` followed by `fadd` must not be fused by the host compiler, and every
   access goes through one base pointer. Pinyon Shift, UnleashedRecomp and
   Skate3 all do this.
-- `-march=armv8.2-a+fp16+dotprod` (CMake option `PES_ARMV82`, default on): turns
-  every guest `lwarx`/`stwcx.` (a `std::atomic` compare-exchange) into an inline
-  LSE instruction instead of a call into the outline-atomics helpers. The app
-  checks `/proc/cpuinfo` for `atomics`, `asimddp`, `fphp` before loading the
-  library, because a SIGILL inside `loadLibrary` cannot be caught.
+- `-march=armv8-a -moutline-atomics` is what the shipped engine is built with,
+  not `-march=armv8.2-a+fp16+dotprod`. The LSE path is still used: the outline
+  atomics' LSE-bodied variants run behind a dispatch byte set from
+  `.init_array` when the core has the atomics feature, so an ARMv8.0 core keeps
+  the load/store-exclusive loop. The start log says `abi=armv8-a lse=dispatch`
+  (runtime/android/jni.cpp), and the built file is checked with
+  `tools/find_lse_instructions.py --require-dispatch`.
 - `-Wl,-Bsymbolic-functions`: calls between the generated units never need
   the PLT. Pinyon Shift measured PLT stubs falling from 1.6 % to 0.1 % of
   cycles.

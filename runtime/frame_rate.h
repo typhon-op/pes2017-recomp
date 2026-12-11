@@ -24,10 +24,10 @@
 #include "display_clock.h"
 #include "env.h"
 #include "pacing.h"
+#include "output_rate.h"
 
 namespace frame_rate
 {
-    constexpr uint32_t kConsole = 60;
 
     // com_maxfps: 0 is no limit, and 1000 is the most the title takes.
     inline uint32_t Limit()
@@ -133,4 +133,5 @@ namespace frame_rate
 
     // Frames are retired at the blank, one a blank, as on the console.
     inline bool Console() { return Limit() == kConsole; }
+
 }

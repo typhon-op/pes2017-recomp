@@ -81,7 +81,14 @@ class ApplyOptionsCoverageTest {
      * before it may be used (`GameActivity.applyDriverChoice`, presenter.cpp's
      * VerifyCustomDriver). It is a choice about the driver, not a picture option.
      */
-    private val driverSwitches = setOf("PES17_DRIVER_EXPECT_VENDOR", "PES17_DRIVER_EXPECT_DEVICE")
+    // The driver selection and its facts are set by applyDriver(), not applyOptions():
+    // the package is chosen at run start, and the record carries its name (E8).
+    private val driverSwitches = setOf(
+        "PES17_DRIVER_EXPECT_VENDOR",
+        "PES17_DRIVER_EXPECT_DEVICE",
+        "PES17_DRIVER_PACKAGE",
+        "PES17_DRIVER_STATUS",
+    )
 
     private val prefsWrite = Regex("""prefs\.([a-zA-Z]+)\s*=""")
     private val prefDeclared = Regex("""\b(?:var|val)\s+([a-zA-Z]+)\s*:""")

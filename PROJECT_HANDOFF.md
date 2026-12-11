@@ -2074,9 +2074,11 @@ here -- the build floor in the section above is unchanged and still not met.
   `libpes17_v8a.so` and stops the build on a single hit, instead of packaging
   it behind a `|| true` as before. The same `|| true` also hid the 16 KB
   alignment check for the v8a library; both now run only when the file exists.
-  The root cause of the 4,973 LSE is now stated in `CMakeLists.txt`: they come
-  from `PES_ARMV82`'s `-march=armv8.2-a+fp16+dotprod`, which is the optimized
-  Snapdragon path working as designed.
+  The 4,973 LSE come from the optimized Snapdragon path, which is now built
+  differently: the shipped engine uses `-march=armv8-a -moutline-atomics`, and
+  its LSE instructions sit inside outlined-atomic helpers behind a dispatch
+  byte set at load time -- so an ARMv8.0 core never executes one. The start
+  log states `abi=armv8-a lse=dispatch`.
 - **An apk that lacks the compatibility engine now says so.** The
   `-PprebuiltNative` path required only `libpes17.so`, so a packaged build could
   silently carry one engine and stop on a pre-ARMv8.2 phone at

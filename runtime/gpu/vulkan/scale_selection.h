@@ -22,6 +22,26 @@ namespace vk::scale
     inline constexpr double kHighest = 3.0;
     inline constexpr double kStep = 0.25;
 
+    // Why the applied scale is not the request (E2). The app shows the applied
+    // scale and this reason beside it, so a step-down always has a cause named.
+    enum class Reason
+    {
+        kNone,        // the request was applied
+        kHalfStep,    // the two half steps are moved one quarter toward 1x
+        kImageLimit,  // the device's maxImageDimension2D could not hold it
+    };
+
+    inline const char* Describe(Reason reason)
+    {
+        switch (reason)
+        {
+        case Reason::kHalfStep:   return "half_step";
+        case Reason::kImageLimit: return "image_limit";
+        case Reason::kNone:
+        default:                  return "none";
+        }
+    }
+
     // What was asked and what the device allows, which are the same unless the
     // image limit stepped the request down. The app shows `applied`; `requested`
     // stays the player's preference and is never rewritten by a step-down.
@@ -35,6 +55,7 @@ namespace vk::scale
         // offers: unsupported for a reason of its own (below), not by the
         // device's image limit.
         bool halfStep = false;
+        Reason reason = Reason::kNone;
     };
 
     // The request as the engine reads it: nothing outside 0.5..3, rounded to a
@@ -46,7 +67,12 @@ namespace vk::scale
         return float(std::round(clamped / kStep) * kStep);
     }
 
-    inline Selection Select(double asked, uint32_t maxImageDimension2D)
+    // `halfStepFix` is PES17_SCALE_NO_HALFSTEP, read once by the renderer and
+    // passed in: on (the default) the two half steps are drawn one quarter step
+    // toward 1x, as they have been; off, the request is drawn exactly as asked,
+    // for measuring the black match view at 0.5x and 1.5x (E1). It is a switch,
+    // not a second policy: nothing else about the selection changes.
+    inline Selection Select(double asked, uint32_t maxImageDimension2D, bool halfStepFix = true)
     {
         Selection selection;
         selection.requested = Requested(asked);
@@ -74,7 +100,7 @@ namespace vk::scale
         // `requested` (what the player chose, which the app shows beside the
         // drawn scale) stay exactly as they were. 0.5x costs more pixels this
         // way; it is the lowest scale the engine can draw correctly at all.
-        if (selection.applied == 0.5f || selection.applied == 1.5f)
+        if (halfStepFix && (selection.applied == 0.5f || selection.applied == 1.5f))
         {
             selection.applied += selection.applied < 1.0f ? float(kStep) : -float(kStep);
             selection.halfStep = true;
@@ -82,6 +108,9 @@ namespace vk::scale
         selection.width = uint32_t(std::lround(double(kTitleWidth) * double(selection.applied)));
         selection.height = uint32_t(std::lround(double(kTitleHeight) * double(selection.applied)));
         selection.supported = selection.applied == selection.requested;
+        selection.reason = selection.halfStep            ? Reason::kHalfStep
+                           : !selection.supported        ? Reason::kImageLimit
+                                                         : Reason::kNone;
         return selection;
     }
 }

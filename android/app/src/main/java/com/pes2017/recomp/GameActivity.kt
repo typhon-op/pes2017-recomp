@@ -1285,12 +1285,16 @@ class GameActivity : LocalizedActivity(), NativeListener {
             // The device ids the package declares, when it declares any. The
             // runtime rejects a matching vendor on the wrong device and falls
             // back to the system driver (driver_policy.h).
-            val declaredIds: List<Int> = try {
-                val meta = File(directory, "meta.json")
-                if (meta.isFile) DriverPackage.parse(meta.readText())?.gpuIds.orEmpty() else emptyList()
+            val meta: DriverMeta? = try {
+                val file = File(directory, "meta.json")
+                if (file.isFile) DriverPackage.parse(file.readText()) else null
             } catch (_: Exception) {
-                emptyList()
+                null
             }
+            val declaredIds: List<Int> = meta?.gpuIds.orEmpty()
+            // The name the run record carries (E8), so the Drivers page can say
+            // which package a fallback was about.
+            NativeBridge.nativeSetOption("PES17_DRIVER_PACKAGE", meta?.name.orEmpty())
             NativeBridge.nativeSetOption(
                 "PES17_DRIVER_EXPECT_DEVICE",
                 if (declaredIds.isEmpty()) ""
@@ -1300,6 +1304,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
         } else {
             NativeBridge.nativeSetOption("PES17_DRIVER_EXPECT_VENDOR", "")
             NativeBridge.nativeSetOption("PES17_DRIVER_EXPECT_DEVICE", "")
+            NativeBridge.nativeSetOption("PES17_DRIVER_PACKAGE", "")
             NativeBridge.nativeSelectDriver("", "")
         }
     }

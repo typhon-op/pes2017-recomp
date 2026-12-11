@@ -2,8 +2,8 @@
 
 **Read this file first in every session. It is the single source of truth for state.**
 
-Last updated: 2026-12-10 (Revision 8 audit of the delivered APK, and Phase 2: A7 and UD1–UD9 done; build `V0.3.0-drivers`, versionCode 68, engine `542fa56a…41bf`)
-Document version: 7
+Last updated: 2026-12-10 (native milestone: E11, E8, E1, E2, E6, E7, E9, E10 and the loader rebuild; engine `b8261731…beb57`, APK `d470eb18…2a1`)
+Document version: 8
 
 ---
 
@@ -491,20 +491,101 @@ produce a working driver build without them.
 
 ---
 
+## 0e. Native milestone: E11 + E8, the loader rebuild, and E1, E2, E6, E7, E9, E10 (2026-12-10)
+
+Continues from `e458627`. The native build directory was **resumed, not rebuilt**: `build-android/`
+kept its 1,665 object files, `libppc_recomp.a` (705,882,678 B) and the generated `ppc/`
+tree. `android/fetch_deps.sh` cloned `libadrenotools` at `c6f1d2df…`, and its submodule
+`liblinkernsbypass` at `aa397589…`. CMake was re-run in the same directory and printed
+`Custom Vulkan drivers: libadrenotools`. The rebuild relinked **247 edges**: the `pes17`
+target's own units (the compile definition `PES17_HAVE_ADRENOTOOLS=1` changed), the four
+hook targets, `libadrenotools.a` and the final link. No `.cpp` was regenerated, no object
+deleted, and `ninja -t clean` was not used.
+
+| Task | State | Evidence |
+|---|---|---|
+| **E11** — loader backend resolved before Vulkan | **DONE** (source + host test) | `runtime/android/driver.cpp`: `Open()` is the one place a backend is chosen (`adrenotools`, `icd`, `system`) and it records `backend=` and `path=` in the run record **before** returning the entry point the first `vkCreateInstance` uses. Refusals record `state=failed`/`fallback` with a code (`no_loader`, `hooks_missing`, `dlopen`, `no_vulkan`); no path falls back silently. Start log: `driver: state=… backend=… path=… reason=…`. `runtime/android/driver_status.h` + `tests/driver_status_test.cpp` |
+| **E8** — driver status record | **DONE** (source + host test) | The record carries `state`, `backend`, `path`, `driver`, `package`, `requested`, `vendor`/`device`/`version`/`api` (dotted, only once a device answered), `reason_code` and `reason`. `RecordDevice()` fills the facts after enumeration; `RecordFailure()` writes the code the presenter derived (`verify_vendor`, `verify_device`, `verify_function`, `instance`, `surface`). `GameActivity.applyDriver()` passes the package name as `PES17_DRIVER_PACKAGE`. States stay `custom/fallback/failed/system/none`; the page’s reader (`DriverStatus.kt`) already reads these keys. |
+| **E1** — scale switch and failure log | **DONE** | `scale_selection.h` gains the `halfStepFix` argument; `renderer.cpp` reads `PES17_SCALE_NO_HALFSTEP` **once** (default off) and passes it. A failed target image now logs the requested size, the scene scale and `maxImageDimension2D` (`renderer_targets.cpp`). `scale_selection_test` covers both switch values. |
+| **E2** — `ScaleReason` | **DONE** | `vk::scale::Reason { none, half_step, image_limit }` in `scale_selection.h`, kept in `State`/`ScaleInfo`, named in the log, and reported as the **7th** float of `nativeScaleReport` (old six indices unchanged). |
+| **E6** — start-up log | **DONE** | `android: abi=armv8-a lse=dispatch adrenotools=on` (compile-time truth from `PES17_HAVE_ADRENOTOOLS`). `docs/RECOMP_RESEARCH.md:84` and the `PROJECT_HANDOFF.md` note no longer name `armv8.2-a+fp16+dotprod`. |
+| **E7** — 120 output | **DONE** (source + host test) | New pure `runtime/output_rate.h` (`OutputFor`): 120 only for a 118–121 Hz panel **and** limit 60 **and** frame generation on; every refusal names its reason and the output stays 60. `presenter.cpp` logs `out=120 real=60 limit=60 made=on`, re-reads the rate on `AdoptNewSurface()` without a second waiter thread, and counts real and made frames (`perf: real=… made=… made-per-real=…`). `frame_pacing_test` drives the decision. |
+| **E9** — GPU probe facts | **DONE** (source + host test) | `gpu_probe.cpp` reads `vkEnumerateInstanceVersion`, records `VK_KHR_swapchain` and the device's extension names; new pure `runtime/android/gpu_probe_report.h` formats `loader_api`, `swapchain` and `extensions` beside the unchanged `ok/vendor/device/driver/version/api/name/caps` keys. `tests/gpu_probe_report_test.cpp`. |
+| **E10** — thermal policy report | **DONE** | `Controller::CapCeiling()` names the winning ceiling (`player`/`heat`/`temperature`); `ApplySceneScale` logs value, winning ceiling, cap, floor, player scale, thermal status and temperature with its source; the start log says the temperature limit works with the heat rule on or off. `dynamic_scale_test` sweeps player scale × status × heat × cooler × limit × reading and checks the cap stays inside `[floor, player]` and that the named ceiling explains it. |
+| **E3** — Half Crowd means fewer spectators | **NOT DONE** | The plan requires the four crowd pixel hashes to be separated first, with `tools/crowd_dump.sh` and `tools/crowd_windows.py` on a device. There is no device here, so no rule was shipped; `renderer_draw.cpp` still skips every second crowd draw (including the atlas copy). No `crowd_skip.h` was written, and the existing rule was not claimed as E3. |
+| **E4** — deferred destruction | **NOT DONE** | A 32-entry `RetiredTarget` ring with byte caps and `perf:` counters changes the lifetime of every render target; it needs the host suite and a device run to validate, and no device exists here. Left as an explicit gap rather than a half-implemented lifetime change. |
+| **E5** — shadow skip switch | **NOT DONE** | Identifying only the sun-shadow-map draws (as opposed to the general depth-only prepass) needs the `PES17_GPU_TIMING`/dump evidence the plan’s D9 run collects. Skipping all depth-only draws would break the depth prepass, so no blind rule was added. |
+| **W0** — rebuild with the loader | **DONE for the loader; see hashes** | `strings libpes17.so` finds `adrenotools_open_libvulkan` **4 times** and `this build has no libadrenotools` **0 times**. Explicit 16 KB link options for the four hook targets are read from the build (all `LOAD … 0x4000`), and every hook’s `DT_NEEDED` is a platform library or `libhook_impl.so`/`libc++_shared.so`, both packaged. |
+
+### The rebuilt native libraries
+
+Stripped with `llvm-strip --strip-unneeded`, then packaged; the APK hashes equal the
+staged files byte for byte.
+
+| Library | Bytes | SHA-256 |
+|---|---:|---|
+| `libpes17.so` | 139,530,664 | `b8261731c630017ef17f741471d54921af4547cc270dee18bb3985ee1b4beb57` |
+| `libmain_hook.so` | 4,248 | `318548cfd14bd1749de0457943085c0b472c3cccc8281c6694e4f8276f249508` |
+| `libhook_impl.so` | 44,104 | `1c747e5ebaa889c42931d0c01e6e86f8be9d71586a73be1ae53ff54c60db2d6e` |
+| `libfile_redirect_hook.so` | 4,032 | `0a644bb80413aea7063099356c34b6fc16fc75ae81b434ea3f3e4efaf00fc70a` |
+| `libgsl_alloc_hook.so` | 4,344 | `13edc89dafb44a01642ed1aa8e2598a017c02136d7205782e721ce48cd9b9a8e` |
+| `libc++_shared.so` | 1,253,544 | `b17919df195f29b0a238468c04171b93cedcdffbe0d30cdc634327cf7f7889bc` |
+| `libarchive-jni.so` | 2,031,592 | `92332de41e661c2a5ce05df65c8a0a6367a99a2cb201e3b3eec7039c9cbc669e` |
+
+The engine is **not** `c9e9f427…` (the reference) and not `542fa56a…` (the previous
+local build): it carries the new sources and the loader. Its unstripped build output is
+464,503,936 B.
+
+| Gate | Result |
+|---|---|
+| `find_lse_instructions.py --require-dispatch` | ok: every LSE instruction is inside an outlined-atomic helper behind a dispatch byte |
+| `find_mte_instructions.py --expect-none` | ok: 1 `stg`, behind `getauxval(AT_HWCAP2)` and the `HWCAP2_MTE` bit |
+| `verify_android_libs.sh` | every LOAD segment `0x4000` |
+| `engine_symbols.sh` | app wants 47 entry points; engine exports 52; all present |
+
+### The APK
+
+| Field | Value |
+|---|---|
+| File | `android/app/build/outputs/apk/debug/app-debug.apk` |
+| Size | **59,088,295 B** |
+| SHA-256 | `d470eb1880b695abc0ab9d070645791ba70aa915b665a6934039dd67394ae2a1` |
+| Version | versionCode 68, `V0.3.0-drivers`, minSdk 26, target 35 |
+| Native libraries | 7, all `arm64-v8a`, all `0x4000` aligned; each hash equals the staged file above |
+| `zipalign -c -P 16 4` | passes |
+| `values-id` entries | 0 |
+| Unit tests | **802 tests, 0 failures** (`:app:testDebugUnitTest`) |
+
+**Driver-loading status, said precisely:** imported ✓, validated ✓, selected ✓, and for the
+first time the loader and its four hooks are **in the APK** — but no driver was loaded,
+because there is no phone or emulator here. D13/D14 remain the owner’s proof. The engine
+was not run either: every runtime, fps, thermal and driver-load claim stays **not
+device-verified**.
+
+**`tools/engine_pin.sh` was not moved.** It still names the published container and
+`c9e9f427…`; this engine is a local build with no release asset, so pinning it would break
+`tools/fetch_engine.sh` for everyone else.
+
+**Next incomplete task:** E3 needs the device dumps; E4 and E5 are the two source tasks
+still open. Then V1–V7, I3/I3b verification against this APK, and Phase 7. The W0 rebuild
+is done.
+
+---
+
 ## 1. Overall status
 
 | Field | Value |
 |---|---|
 | Project state | **IMPLEMENTING** |
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
-| Current phase | Revision 8 Phase 2 — A7 and UD1–UD9 done; Phase 3 (E1–E11) not started |
-| Current task | None in progress; the next is **E11 + E8** (loader backend and its status record), because W0 cannot make a working driver build without them |
-| Next task | E11, E8, then E1–E7, E9, E10; V1–V7; the W0 rebuild with `android/fetch_deps.sh` |
+| Current phase | Revision 8 Phase 3 — E11, E8, E1, E2, E6, E7, E9, E10 done; E3, E4, E5 open; W0 rebuilt with the loader |
+| Current task | None in progress; the engine now carries the loader and its four hooks |
+| Next task | E3 (needs device dumps), E4, E5; then V1–V7, I3/I3b and Phase 7 |
 | Branch | `freebuff/605ccb25728da10a1a903b47` (the task branch; base `74e24d7`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |
 | Builds | JVM/Gradle **and** debug APK: `:app:testDebugUnitTest :app:assembleDebug -PprebuiltNative=<staged engine>` with JDK 17 + Android SDK 35 + NDK r28c. The native engine **is** now buildable here: `ppc/` is generated from the owner's `default.xex` and `ninja -C build-android pes17` produces `libpes17.so` (see P0-T02 in §4) |
-| Tests | **802 unit tests in 84 classes, 0 failures** (§0d); the engine's host checks build and pass with `g++` (see §4); the changed native translation units compile for `aarch64-linux-android28` with NDK r28c (`-Wall -Wextra`); `tools/fetch_engine.sh` against the pinned container |
+| Tests | **802 unit tests in 84 classes, 0 failures** (§0e); host `ctest` for driver-status, driver-policy, driver-cache, scale-selection, dynamic-scale, gpu-probe-report and frame-pacing all pass; the changed native translation units compile for `aarch64-linux-android26` with NDK r28c; the instruction gates pass on the shipped engine |
 | Release | none |
 
 **Implementation approval status:** **Given** — the owner's 2026-12-08 instruction explicitly authorizes execution of P0–P11, one task at a time, each committed and pushed to `origin/tfix20`.

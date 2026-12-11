@@ -57,6 +57,7 @@ namespace vk::renderer::detail
         info.height = g.presentHeight;
         info.maxImageDimension = g.maxImageDimension;
         info.supported = info.applied == info.requested;
+        info.reason = g.scaleReason;
         return info;
     }
 }
@@ -232,25 +233,33 @@ bool vk::renderer::Initialise()
         // and it is what the app is told and shows, so no screen can go on naming
         // a scale the engine stepped down from.
         const double asked = env::Real("PES17_SCALE", 1.0);
-        const vk::scale::Selection chosen = vk::scale::Select(asked, properties.limits.maxImageDimension2D);
+        // PES17_SCALE_NO_HALFSTEP (E1): read once, here, and passed into the
+        // pure selection. Off by default: the half steps are drawn one quarter
+        // step toward 1x as before. On, the request is drawn as asked, which is
+        // what measuring the black match view at exactly 0.5x and 1.5x needs.
+        const bool halfStepFix = !env::Flag("PES17_SCALE_NO_HALFSTEP");
+        const vk::scale::Selection chosen =
+            vk::scale::Select(asked, properties.limits.maxImageDimension2D, halfStepFix);
         g.requestedScale = chosen.requested;
         g.scale = chosen.applied;
+        g.scaleReason = chosen.reason;
         g.maxImageDimension = properties.limits.maxImageDimension2D;
         g.presentWidth = chosen.width;
         g.presentHeight = chosen.height;
         if (chosen.halfStep)
             LOGW("renderer: PES17_SCALE=%g asks for %.2fx, one of the two scales whose match view comes out"
-                 " black: drawing at the %s quarter step instead, a %ux%u frame",
+                 " black: drawing at the %s quarter step instead, a %ux%u frame (reason=half_step)",
                  asked, chosen.requested, chosen.requested < 1.0f ? "next" : "previous",
                  chosen.width, chosen.height);
         else if (!chosen.supported)
             LOGW("renderer: PES17_SCALE=%g asks for %.2fx, which the device's %u-pixel images do not hold:"
-                 " drawing at %.2fx, a %ux%u frame",
+                 " drawing at %.2fx, a %ux%u frame (reason=image_limit)",
                  asked, chosen.requested, properties.limits.maxImageDimension2D,
                  chosen.applied, chosen.width, chosen.height);
-        if (g.scale != 1.0f)
-            LOGI("renderer: drawing at %.2fx the title's sizes, a %ux%u frame", g.scale,
-                 g.presentWidth, g.presentHeight);
+        if (g.scale != 1.0f || g.scaleReason != vk::scale::Reason::kNone)
+            LOGI("renderer: drawing at %.2fx the title's sizes, a %ux%u frame (asked %.2fx, reason=%s)",
+                 g.scale, g.presentWidth, g.presentHeight, g.requestedScale,
+                 vk::scale::Describe(g.scaleReason));
         // PES17_BALL_SCALE: the ball model drawn this many times larger (1 = off).
         double ballAsked = env::Real("PES17_BALL_SCALE", 1.0);
 #ifdef PES17_ANDROID
@@ -317,10 +326,11 @@ bool vk::renderer::Initialise()
                 g.dynScale.SetDeviceTemperature(g.deviceTempTenths.load(std::memory_order_relaxed));
                 if (tempLimit > 0)
                     LOGI("renderer: temperature limit %d C: the scene scale is capped by the SoC temperature "
-                         "(source: %s)", tempLimit,
+                         "(source: %s); it is independent of the heat rule, which is %s", tempLimit,
                          g.deviceTempSource.load(std::memory_order_relaxed) == 1 ? "thermal zone" :
                          g.deviceTempSource.load(std::memory_order_relaxed) == 2 ? "battery (approximate)" :
-                         "no reading yet");
+                         "no reading yet",
+                         g.heatScale ? "on" : "off");
                 LOGI("renderer: the scene scale moves with %s%s%s: %u/16 to %u/16, passes under %.1f ms",
                      g.heatScale ? "the phone's heat" : "", g.heatScale && g.loadScale ? " and " : "",
                      g.loadScale ? "the GPU time" : "", unsigned(g.dynScale.Floor()),

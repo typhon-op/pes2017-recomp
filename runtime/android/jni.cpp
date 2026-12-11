@@ -15,6 +15,7 @@
 #include "../gpu/vulkan/renderer.h"
 #include "../gpu/debug_watch.h"
 #include "android.h"
+#include "gpu_probe_report.h"
 #include "../run.h"
 #include "../log.h"
 #include "../env.h"
@@ -330,6 +331,16 @@ PES17_NATIVE(jboolean, nativeInit)(JNIEnv* env, jobject, jstring filesDir, jstri
 #endif
     LOGI("android: files %s", g_paths.files.c_str());
     LOGI("android: external %s", g_paths.external.c_str());
+    // E6: the instruction baseline, how the LSE path is chosen, and whether the
+    // custom-driver loader is in this build. A support report can then tell a
+    // SIGILL on an ARMv8.0 core from a missing loader without guessing.
+    LOGI("android: abi=armv8-a lse=dispatch adrenotools=%s",
+#if PES17_HAVE_ADRENOTOOLS
+         "on"
+#else
+         "off"
+#endif
+    );
     return JNI_TRUE;
 }
 
@@ -389,13 +400,21 @@ PES17_NATIVE(jstring, nativeProbeGpu)(JNIEnv* env, jobject)
     }
     // `caps=` is the router's input (P3-T01) in the same key=value form the app's
     // GpuProbe parser already reads; it ignores keys it does not use, so the line
-    // is additive for the Drivers page.
-    std::snprintf(text, sizeof text,
-                  "ok=1\nvendor=%04X\ndevice=%04X\ndriver=%u\nversion=%u\napi=%u\nname=%s\ncaps=%s\n",
-                  probe.vendorID, probe.deviceID, probe.driverID, probe.driverVersion,
-                  probe.apiVersion, probe.deviceName.c_str(),
-                  vk::caps::Describe(probe.caps).c_str());
-    return FromString(env, text);
+    // is additive for the Drivers page. E9 adds loader_api, swapchain and the
+    // device's extension names through the same formatter the host test drives.
+    android::gpu::report::Input input;
+    input.vendorID = probe.vendorID;
+    input.deviceID = probe.deviceID;
+    input.driverID = probe.driverID;
+    input.driverVersion = probe.driverVersion;
+    input.apiVersion = probe.apiVersion;
+    input.loaderApiVersion = probe.loaderApiVersion;
+    input.swapchain = probe.swapchain;
+    input.deviceName = probe.deviceName.c_str();
+    input.caps = vk::caps::Describe(probe.caps).c_str();
+    input.extensions = probe.extensions;
+    const std::string report = android::gpu::report::Format(input);
+    return FromString(env, report.c_str());
 }
 
 PES17_NATIVE(jboolean, nativeStart)(JNIEnv* env, jobject, jstring gameDirectory)
@@ -879,18 +898,23 @@ PES17_NATIVE(void, nativeStats)(JNIEnv* env, jobject, jfloatArray out)
 
 // What the internal resolution actually is: { requested %, applied %, frame
 // width, frame height, the device's image limit, 1 when the request was
-// applied }. The overlay, the settings pages and a capture read this, so none of
-// them can show the request as though the engine had drawn it.
+// applied, the reason code (0 none, 1 half_step, 2 image_limit) }. The overlay,
+// the settings pages and a capture read this, so none of them can show the
+// request as though the engine had drawn it -- and E2 gives the step-down a
+// named cause beside it.
 PES17_NATIVE(jfloatArray, nativeScaleReport)(JNIEnv* env, jobject)
 {
     const auto scale = vk::renderer::detail::GetScaleInfo();
-    const jfloat values[6] = {
+    const jfloat values[7] = {
         jfloat(scale.requested * 100.0f), jfloat(scale.applied * 100.0f),
         jfloat(scale.width), jfloat(scale.height),
         jfloat(scale.maxImageDimension), scale.supported ? 1.0f : 0.0f,
+        jfloat(scale.reason == vk::scale::Reason::kHalfStep   ? 1
+               : scale.reason == vk::scale::Reason::kImageLimit ? 2
+                                                                 : 0),
     };
-    jfloatArray out = env->NewFloatArray(6);
-    if (out) env->SetFloatArrayRegion(out, 0, 6, values);
+    jfloatArray out = env->NewFloatArray(7);
+    if (out) env->SetFloatArrayRegion(out, 0, 7, values);
     return out;
 }
 

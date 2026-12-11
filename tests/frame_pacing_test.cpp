@@ -19,6 +19,7 @@
 //
 // Header-only: no Vulkan, Android or environment.
 #include "pacing.h"
+#include "output_rate.h"
 
 #include <chrono>
 #include <cmath>
@@ -323,6 +324,31 @@ int main()
               "an early one is negative");
         Check(std::llabs(pacing::PhaseError(phase + int64_t(period), period, phase, 1)) == 0,
               "one whole period away folds back to zero");
+    }
+
+    // E7: the 2x output is allowed only on a 118-121 Hz panel, with the
+    // console's 60 as the limit, and with frame generation on. Every refusal
+    // names its reason, and the output is 60 in each case.
+    {
+        const frame_rate::OutputRate accepted = frame_rate::OutputFor(120.0, 60, true);
+        Check(accepted.out == 120, "120 Hz, limit 60, frame generation on: the output is 120");
+        Check(std::string(accepted.reason) == "out=120 real=60 limit=60 made=on",
+              "and the log line is the one the plan names");
+        for (double hz : { 119.0, 120.0, 121.0 })
+            Check(frame_rate::OutputFor(hz, 60, true).out == 120, "the whole 118-121 band is 120");
+        for (double hz : { 0.0, 59.94, 60.0, 90.0, 117.9, 121.1, 144.0 })
+        {
+            const frame_rate::OutputRate rate = frame_rate::OutputFor(hz, 60, true);
+            Check(rate.out == 60, "a display that is not 120 Hz stays 60");
+            Check(std::string(rate.reason) == "the display is not 120 Hz", "and says why");
+        }
+        const frame_rate::OutputRate slow = frame_rate::OutputFor(120.0, 30, true);
+        Check(slow.out == 60, "a limit other than 60 refuses 120");
+        Check(std::string(slow.reason) == "the frame limit is not 60", "and names the limit");
+        const frame_rate::OutputRate noGen = frame_rate::OutputFor(120.0, 60, false);
+        Check(noGen.out == 60, "without frame generation the output is 60");
+        Check(std::string(noGen.reason) == "frame generation is off (PES17_FRAMEGEN)",
+              "and names frame generation");
     }
 
     std::printf("%d checks, %d failed\n", g_checks, g_failures);

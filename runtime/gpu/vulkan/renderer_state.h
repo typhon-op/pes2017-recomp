@@ -18,6 +18,7 @@
 #include "bindings.h"
 #include "dynamic_scale.h"
 #include "scale_math.h"
+#include "scale_selection.h"
 #include "texture_cache.h"
 #include "pipeline.h"
 #include "recorder.h"
@@ -282,6 +283,8 @@ namespace vk::renderer::detail
         // the request down; `scale` above is what is drawn, `requestedScale` is
         // the preference the app keeps and offers again on a device that holds it.
         float requestedScale = 1.0f;
+        // E2: why the applied scale is not the request, kept beside it.
+        vk::scale::Reason scaleReason = vk::scale::Reason::kNone;
         uint32_t maxImageDimension = 0;
         // PES17_SCENE_SCALE (0.5-1): the full-frame surfaces are drawn this much
         // smaller each way and everything that reads them follows; the present
@@ -897,6 +900,7 @@ namespace vk::renderer::detail
         uint32_t width = 0, height = 0;    // the applied frame
         uint32_t maxImageDimension = 0;    // the device's maxImageDimension2D
         bool supported = true;             // applied == requested
+        vk::scale::Reason reason = vk::scale::Reason::kNone;  // why they differ
     };
     ScaleInfo GetScaleInfo();
     void SetCutsceneActive(bool active);

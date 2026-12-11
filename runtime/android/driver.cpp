@@ -25,6 +25,9 @@
 #ifdef PES17_ANDROID
 
 #include "android.h"
+#include "driver_status.h"
+
+namespace driver_status = android::driver::status;
 #include "../log.h"
 
 #include <dlfcn.h>
@@ -52,6 +55,19 @@ namespace
     bool g_customFailed = false;
     void* g_handle = nullptr;
     void* g_getInstanceProcAddr = nullptr;
+
+    // The record (runtime/android/driver_status.h). The backend is decided
+    // once, in Open(), before anything asks for vkCreateInstance; the facts
+    // are filled in later from the physical device that backend enumerated.
+    driver_status::Backend g_backend = driver_status::Backend::kNone;
+    std::string g_backendPath;
+    driver_status::Reason g_reason = driver_status::Reason::kNone;
+    std::string g_sentence;
+    bool g_recorded = false;      // a record exists for this run
+    std::string g_requested;      // the selected folder at start, kept across a fallback
+    std::string g_recordedState = "none";
+    bool g_deviceKnown = false;
+    uint32_t g_vendor = 0, g_device = 0, g_driverVersion = 0, g_apiVersion = 0;
 
     // The Android Vulkan HAL, as hardware/hwvulkan.h declares it. Declared
     // here rather than included: the NDK does not ship those headers, and all
@@ -178,6 +194,15 @@ namespace
         return ::stat(path.c_str(), &info) == 0;
     }
 
+    // The loader and the hooks it dlopens by name. A build without them cannot
+    // load anything, and the record says which one was missing.
+    bool HaveHooks(const std::string& hooks)
+    {
+        for (const char* hook : { "libmain_hook.so", "libhook_impl.so" })
+            if (!Exists(hooks + hook)) return false;
+        return true;
+    }
+
     // A folder name, for the cache key and the driver line.
     std::string Basename(const std::string& path)
     {
@@ -188,26 +213,65 @@ namespace
     }
 
     /**
-     * What happened to the driver on this run, beside the status record the and
-     * Mali compatibility mode writes: the Drivers page reads it back to say that
-     * an imported driver failed rather than leaving a silent fallback (or a
-     * crash) as the only evidence. Best effort: a run never depends on it.
+     * What happened to the driver on this run: the Drivers page reads it back
+     * to say that an imported driver failed rather than leaving a silent
+     * fallback (or a crash) as the only evidence. Best effort: a run never
+     * depends on it.
+     *
+     * Every field is in the record, not only the state: the backend and the
+     * path it opened (E11), the selection stamp, the package and the driver's
+     * own facts (E8). The write is atomic -- a page reading while the run
+     * starts sees the old record or the new one, never half of either.
      */
-    void WriteStatus(const char* state, const std::string& reason)
+    void WriteStatus(const char* state, driver_status::Reason reason, const std::string& sentence)
     {
+        g_reason = reason;
+        g_sentence = sentence;
+        g_recordedState = state;
+        g_recorded = true;
+
+        // The line in game.log, which is the record's other copy: a support
+        // report always has the backend that was chosen and what it opened.
+        LOGI("driver: state=%s backend=%s path=%s driver=%s reason=%s", state,
+             driver_status::BackendName(g_backend), g_backendPath.c_str(), g_identity.c_str(),
+             driver_status::ReasonCode(reason));
+
         const char* path = ::getenv("PES17_DRIVER_STATUS");
         if (!path || !path[0]) return;
+
+        driver_status::Record record;
+        record.state = state;
+        record.backend = g_backend;
+        record.path = g_backendPath;
+        record.driver = g_identity;
+        if (const char* package = ::getenv("PES17_DRIVER_PACKAGE")) record.package = package;
+        record.requested = g_requested;
+        record.reason = reason;
+        record.sentence = sentence;
+        record.deviceKnown = g_deviceKnown;
+        record.vendor = g_vendor;
+        record.device = g_device;
+        record.driverVersion = g_driverVersion;
+        record.apiVersion = g_apiVersion;
+        const std::string text = driver_status::Format(record);
+
         const std::string final(path);
         const std::string temporary = final + ".tmp";
-        std::FILE* file = std::fopen(temporary.c_str(), "w");
+        std::FILE* file = std::fopen(temporary.c_str(), "wb");
         if (!file) return;
-        std::fprintf(file, "state=%s\ndriver=%s\nreason=%s\n", state, g_identity.c_str(),
-                     reason.c_str());
+        std::fwrite(text.data(), 1, text.size(), file);
         const bool written = std::fclose(file) == 0;
         if (!written || std::rename(temporary.c_str(), final.c_str()) != 0)
         {
             std::remove(temporary.c_str());
         }
+    }
+
+    /** Rewrites the record with the facts a device answered, if one did. */
+    void RewriteWithFacts()
+    {
+        if (!g_recorded) return;
+        WriteStatus(g_recordedState.c_str(), g_reason, g_sentence);
     }
 
     // Android's own loader in front of the vendor driver. Kept apart so the
@@ -223,6 +287,8 @@ namespace
             if (g_getInstanceProcAddr)
             {
                 g_description = std::string("the system's ") + name;
+                g_backend = driver_status::Backend::kSystem;
+                g_backendPath = name;
                 LOGI("driver: %s", g_description.c_str());
                 return g_getInstanceProcAddr;
             }
@@ -242,6 +308,7 @@ void android::driver::Select(const char* directory, const char* libraryName)
     std::lock_guard lock(g_lock);
     g_directory = directory ? directory : "";
     g_libraryName = libraryName ? libraryName : "";
+    g_requested = g_directory;
     g_identity = (g_directory.empty() || g_libraryName.empty()) ? "system" : Basename(g_directory);
     if (g_directory.empty() || g_libraryName.empty())
         LOGI("driver: the system's Vulkan");
@@ -261,6 +328,17 @@ void* android::driver::Open(std::string& error)
 
     const Paths& paths = GetPaths();
     std::string how;
+
+    // E11: the one place a backend is chosen. Nothing here is deferred to a
+    // later call: when Open returns, the record already names the backend, its
+    // path and why it could not be used, and the instance that follows is
+    // created on that backend. The only later change is FallBackToSystem(),
+    // which rewrites the same record and says so.
+    g_backend = driver_status::Backend::kNone;
+    g_backendPath.clear();
+    g_reason = driver_status::Reason::kNone;
+    g_sentence.clear();
+    if (!g_requested.empty() || g_directory.empty()) g_requested = g_directory;
 
     if (!g_directory.empty() && !g_libraryName.empty())
     {
@@ -302,14 +380,17 @@ void* android::driver::Open(std::string& error)
             if (g_getInstanceProcAddr)
             {
                 g_description = g_libraryName + " (adrenotools, " + how + ")";
+                g_backend = driver_status::Backend::kAdrenotools;
+                g_backendPath = hooks;
                 LOGI("driver: %s", g_description.c_str());
-                WriteStatus("custom", g_description);
+                WriteStatus("custom", driver_status::Reason::kNone, g_description);
                 return g_getInstanceProcAddr;
             }
             dlclose(g_handle);
             g_handle = nullptr;
         }
         // Its refusals are silent, so the reason is worth narrowing down.
+        g_reason = HaveHooks(hooks) ? driver_status::Reason::kOpen : driver_status::Reason::kHooksMissing;
         const char* err = dlerror();
         LOGW("driver: adrenotools could not load %s (%s); driver dir %s, hooks %s,"
              " redirect %s", g_libraryName.c_str(),
@@ -329,10 +410,13 @@ void* android::driver::Open(std::string& error)
             if (g_getInstanceProcAddr)
             {
                 g_description = g_libraryName + " (" + how + ")";
+                g_backend = driver_status::Backend::kIcd;
+                g_backendPath = path;
                 LOGI("driver: %s, loaded directly", g_description.c_str());
-                WriteStatus("custom", g_description);
+                WriteStatus("custom", driver_status::Reason::kNone, g_description);
                 return g_getInstanceProcAddr;
             }
+            g_reason = driver_status::Reason::kOpen;
             LOGW("driver: %s has no Vulkan entry point", path.c_str());
             dlclose(g_handle);
             g_handle = nullptr;
@@ -351,19 +435,24 @@ void* android::driver::Open(std::string& error)
             LOGW("driver: this build has no libadrenotools, so an imported driver can only be"
                  " loaded if it needs nothing from /system -- which a Turnip build does."
                  " Run android/fetch_deps.sh and build again.");
+            g_reason = driver_status::Reason::kNoLoader;
 #endif
         }
         g_customFailed = true;
-        WriteStatus("failed", "the imported driver could not be opened; using the system's");
+        if (g_reason == driver_status::Reason::kNone) g_reason = driver_status::Reason::kOpen;
     }
 
     // The system's loader.
     if (void* entry = OpenSystem(error))
     {
-        WriteStatus(UsingCustom() ? "fallback" : "system", g_description);
+        if (UsingCustom())
+            WriteStatus("fallback", g_reason,
+                        "the imported driver could not be opened; using the system's");
+        else
+            WriteStatus("system", driver_status::Reason::kNone, g_description);
         return entry;
     }
-    WriteStatus("none", error);
+    WriteStatus("none", driver_status::Reason::kNoVulkan, error);
     return nullptr;
 }
 
@@ -382,11 +471,40 @@ bool android::driver::FallBackToSystem(std::string& error)
     g_getInstanceProcAddr = nullptr;
     if (void* entry = OpenSystem(error))
     {
-        WriteStatus("fallback", "the imported driver failed after loading; the system's is in use");
+        WriteStatus("fallback", g_reason, g_sentence.empty()
+                        ? "the imported driver failed after loading; the system's is in use"
+                        : g_sentence.c_str());
         return true;
     }
-    WriteStatus("none", error);
+    WriteStatus("none", driver_status::Reason::kNoVulkan, error);
     return false;
+}
+
+const char* android::driver::BackendName()
+{
+    std::lock_guard lock(g_lock);
+    return driver_status::BackendName(g_backend);
+}
+
+void android::driver::RecordDevice(uint32_t vendorID, uint32_t deviceID, uint32_t driverVersion,
+                                   uint32_t apiVersion)
+{
+    std::lock_guard lock(g_lock);
+    if (!g_recorded) return;
+    g_deviceKnown = true;
+    g_vendor = vendorID;
+    g_device = deviceID;
+    g_driverVersion = driverVersion;
+    g_apiVersion = apiVersion;
+    RewriteWithFacts();
+}
+
+void android::driver::RecordFailure(const char* code, const char* sentence)
+{
+    std::lock_guard lock(g_lock);
+    g_reason = driver_status::ReasonOf(code);
+    g_sentence = sentence ? sentence : "";
+    WriteStatus("failed", g_reason, g_sentence);
 }
 
 #endif  // PES17_ANDROID

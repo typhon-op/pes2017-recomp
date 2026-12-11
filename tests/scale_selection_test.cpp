@@ -257,6 +257,41 @@ namespace
         Check(!none.supported && none.requested == 1.75f, "and the player's request is kept, reported as unsupported");
     }
 
+    // E1 and E2: the switch that draws the half steps as asked, and the reason
+    // every step-down carries. With the switch off, 0.5x and 1.5x are drawn
+    // exactly as requested (the measurement the black match view needs), and a
+    // scale the device's images cannot hold still steps down with its cause.
+    void HalfStepSwitch()
+    {
+        for (double asked : { 0.5, 1.5 })
+        {
+            const Selection asAsked = vk::scale::Select(asked, 16384, false);
+            Check(asAsked.applied == float(asked), "with the switch off the request is drawn");
+            Check(asAsked.halfStep == false, "and it is not reported as a half-step correction");
+            Check(asAsked.supported, "so the app is told it was applied");
+            Check(asAsked.reason == vk::scale::Reason::kNone, "and no reason is reported");
+            Check(asAsked.width == uint32_t(std::lround(1280.0 * asked)), "with the frame the request asks for");
+        }
+        // Every other offered scale is unchanged by the switch.
+        for (double asked : { 0.75, 1.0, 1.25, 1.75, 2.0, 3.0 })
+        {
+            const Selection on = vk::scale::Select(asked, 16384, true);
+            const Selection off = vk::scale::Select(asked, 16384, false);
+            Check(on.applied == off.applied, "a non-half scale does not depend on the switch");
+            Check(on.reason == vk::scale::Reason::kNone, "and has no reason");
+        }
+        // The reason is the cause, not a summary: a half step says half_step,
+        // the device's image limit says image_limit, and nothing else says any.
+        Check(vk::scale::Select(0.5, 16384).reason == vk::scale::Reason::kHalfStep,
+              "0.5x reports half_step");
+        Check(vk::scale::Select(2.0, 3328).reason == vk::scale::Reason::kImageLimit,
+              "a device-stepped request reports image_limit");
+        Check(std::string(vk::scale::Describe(vk::scale::Reason::kHalfStep)) == "half_step",
+              "the half_step name is the one the app reads");
+        Check(std::string(vk::scale::Describe(vk::scale::Reason::kImageLimit)) == "image_limit",
+              "the image_limit name is the one the app reads");
+    }
+
     // The requested and the applied scale stay different things: the request is
     // what the app hands over and keeps, the applied is what it must show.
     void Distinct()
@@ -277,6 +312,7 @@ int main()
     Rounding();
     Invariants();
     Distinct();
+    HalfStepSwitch();
     std::printf("%d checks, %d failures\n", g_checks, g_failures);
     return g_failures ? 1 : 0;
 }

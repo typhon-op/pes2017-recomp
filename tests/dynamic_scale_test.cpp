@@ -418,6 +418,55 @@ namespace
         Check(k.Ceiling() == 12, "and the ceiling is still the player's");
     }
 
+    // E10: one cap, three inputs, and the log can name the one that set it.
+    // Every combination of the heat rule, the cooler bias and the temperature
+    // limit stays between the floor and the player's scale, and the named
+    // ceiling agrees with the cap it produced.
+    void Ceilings()
+    {
+        for (int player : { 8, 12, 16 })
+        for (int status = 0; status <= 6; status++)
+        for (bool heat : { false, true })
+        for (bool cooler : { false, true })
+        for (int limit : { 0, 38, 40, 42 })
+        for (int reading : { 0, 300, 380, 410, 450, 700 })
+        {
+            Controller c;
+            c.Configure(player, 8, 13.0);
+            c.SetRules(heat, false);
+            c.SetCooler(cooler);
+            c.SetThermal(status);
+            c.SetTemperatureLimitC(limit);
+            c.SetDeviceTemperature(reading);
+            c.SetDeviceTemperature(reading);
+            const int cap = c.Cap();
+            if (cap > player || cap < c.Floor())
+            {
+                std::printf("FAIL: cap %d outside [%d, %d] (player %d, heat %d, cooler %d, status %d, limit %d, reading %d)\n",
+                            cap, c.Floor(), player, heat, cooler, status, limit, reading);
+                ++g_failures;
+            }
+            ++g_checks;
+            const auto source = c.CapCeiling();
+            const bool named = (source == Controller::CapSource::kPlayer && cap == player) ||
+                               (source == Controller::CapSource::kHeat && cap == c.ThermalCeiling() &&
+                                c.ThermalCeiling() < player) ||
+                               (source == Controller::CapSource::kTemperature &&
+                                cap == c.TemperatureCeiling() && c.TemperatureCeiling() < player);
+            if (!named)
+            {
+                std::printf("FAIL: the named ceiling does not explain the cap\n");
+                ++g_failures;
+            }
+            ++g_checks;
+            // The names are the log's vocabulary.
+            Check(std::string(Controller::CapName(source)) == "player" ||
+                      std::string(Controller::CapName(source)) == "heat" ||
+                      std::string(Controller::CapName(source)) == "temperature",
+                  "a ceiling name is one of the three the log uses");
+        }
+    }
+
     void Bounds()
     {
         Controller c;
@@ -445,6 +494,7 @@ int main()
     EveryInternalScale();
     HeatAboveOne();
     Temperature();
+    Ceilings();
     Bounds();
     std::printf("%d checks, %d failures\n", g_checks, g_failures);
     return g_failures ? 1 : 0;
