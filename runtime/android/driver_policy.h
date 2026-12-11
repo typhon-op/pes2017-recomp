@@ -33,6 +33,35 @@
 
 namespace android::driver::policy
 {
+    /**
+     * The GPU families the runtime knows. Activation is a separate decision from
+     * recognition: only Adreno has a loader path this project has verified, so
+     * the runtime refuses a custom driver for every other family even if a
+     * preference (or an older build) selected one.
+     */
+    enum class Family
+    {
+        kUnknown,
+        kAdreno,
+        kMali,
+        kPowerVR,
+        kXclipse,
+    };
+
+    /** The family named by PES17_DRIVER_ACTIVATION, or kUnknown. */
+    inline Family FamilyOf(const char* name)
+    {
+        if (!name) return Family::kUnknown;
+        if (std::strcmp(name, "adreno") == 0) return Family::kAdreno;
+        if (std::strcmp(name, "mali") == 0) return Family::kMali;
+        if (std::strcmp(name, "powervr") == 0) return Family::kPowerVR;
+        if (std::strcmp(name, "xclipse") == 0) return Family::kXclipse;
+        return Family::kUnknown;
+    }
+
+    /** Whether this family may activate an imported driver (P4-T01/T02). */
+    inline bool AllowsCustomActivation(Family family) { return family == Family::kAdreno; }
+
     enum class Check
     {
         kNone,              // it came up and the renderer can use it

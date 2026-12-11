@@ -25,6 +25,7 @@
 #ifdef PES17_ANDROID
 
 #include "android.h"
+#include "driver_policy.h"
 #include "driver_status.h"
 
 namespace driver_status = android::driver::status;
@@ -342,6 +343,20 @@ void* android::driver::Open(std::string& error)
 
     if (!g_directory.empty() && !g_libraryName.empty())
     {
+        // P4: activation is not recognition. Only Adreno has a loader path this
+        // project has verified, so a custom driver for any other family is
+        // refused here, before any dlopen. The app passes the family key in
+        // PES17_DRIVER_ACTIVATION; a missing or unknown value is refused too.
+        const policy::Family family = policy::FamilyOf(::getenv("PES17_DRIVER_ACTIVATION"));
+        if (!policy::AllowsCustomActivation(family))
+        {
+            g_customFailed = true;
+            g_reason = driver_status::Reason::kPolicy;
+            LOGW("driver: activation is blocked for GPU family %s; using the system's",
+                 ::getenv("PES17_DRIVER_ACTIVATION") ? ::getenv("PES17_DRIVER_ACTIVATION") : "unknown");
+        }
+        else
+        {
 #if PES17_HAVE_ADRENOTOOLS
         // The imported driver, loaded so that Android's WSI stays above it.
         // The temporary folder is where the loader writes the patched copy of
@@ -440,6 +455,7 @@ void* android::driver::Open(std::string& error)
         }
         g_customFailed = true;
         if (g_reason == driver_status::Reason::kNone) g_reason = driver_status::Reason::kOpen;
+        }
     }
 
     // The system's loader.
@@ -447,7 +463,9 @@ void* android::driver::Open(std::string& error)
     {
         if (UsingCustom())
             WriteStatus("fallback", g_reason,
-                        "the imported driver could not be opened; using the system's");
+                        g_reason == driver_status::Reason::kPolicy
+                            ? "activation is not permitted for this GPU family; using the system's"
+                            : "the imported driver could not be opened; using the system's");
         else
             WriteStatus("system", driver_status::Reason::kNone, g_description);
         return entry;
@@ -505,6 +523,19 @@ void android::driver::RecordFailure(const char* code, const char* sentence)
     g_reason = driver_status::ReasonOf(code);
     g_sentence = sentence ? sentence : "";
     WriteStatus("failed", g_reason, g_sentence);
+}
+
+void android::driver::ConfirmGoodFrame()
+{
+    std::lock_guard lock(g_lock);
+    // Once per process: the first frame that reached the screen is the proof.
+    static bool confirmed = false;
+    if (confirmed) return;
+    confirmed = true;
+    const char* path = ::getenv("PES17_DRIVER_LAUNCH");
+    if (!path || !path[0]) return;
+    if (std::remove(path) == 0)
+        LOGI("driver: the first rendered frame was presented; launch marker cleared");
 }
 
 #endif  // PES17_ANDROID

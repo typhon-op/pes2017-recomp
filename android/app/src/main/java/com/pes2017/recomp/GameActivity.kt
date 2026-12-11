@@ -1108,6 +1108,10 @@ class GameActivity : LocalizedActivity(), NativeListener {
         // that failed and fell back to the system driver is visible there
         // instead of being a silent change of behaviour.
         NativeBridge.nativeSetOption("PES17_DRIVER_STATUS", "${filesDir.absolutePath}/${DriverActivity.STATUS_FILE}")
+        // T-DRV6: the launch marker the runtime removes after the first frame
+        // it really presented. A marker still here at the next launch means the
+        // previous attempt did not reach a rendered frame.
+        NativeBridge.nativeSetOption("PES17_DRIVER_LAUNCH", "${filesDir.absolutePath}/${DriverRecovery.FILE}")
         NativeBridge.nativeSetOption("PES17_FSR_SHARPNESS", String.format(Locale.US, "%.1f", prefs.fsrSharpness))
         // For trying other caps without a rebuild: a number in files/fps_limit
         // (adb shell "echo 40 > /sdcard/Android/data/com.pes2017.recomp/files/fps_limit") wins over the switch.
@@ -1317,6 +1321,12 @@ class GameActivity : LocalizedActivity(), NativeListener {
         val directory = prefs.driverDirectory
         val library = prefs.driverLibrary
         val expected = prefs.gpuInfo()?.vendor
+        val markerFile = File(filesDir, DriverRecovery.FILE)
+        val marker = try {
+            if (markerFile.isFile) DriverRecovery.parse(markerFile.readText()) else null
+        } catch (_: Exception) {
+            null
+        }
         // A stored selection from the other family (an older build, a restored
         // settings file) is not a driver this GPU can run. Clear it rather than
         // handing the loader a package it must fail on: the system driver is
@@ -1325,18 +1335,42 @@ class GameActivity : LocalizedActivity(), NativeListener {
         if (directory.isNotEmpty() && library.isNotEmpty() &&
             expected != null && storedVendor != null && storedVendor != expected
         ) {
-            prefs.driverDirectory = ""
-            prefs.driverLibrary = ""
-            NativeBridge.nativeSetOption("PES17_DRIVER_EXPECT_VENDOR", "")
-            NativeBridge.nativeSetOption("PES17_DRIVER_EXPECT_DEVICE", "")
-            NativeBridge.nativeSelectDriver("", "")
-            android.util.Log.w(
-                "PES17",
-                "Driver: the stored selection is a ${storedVendor.key} package on a ${expected.key} GPU; using the system driver",
+            clearDriverSelection("Driver: the stored selection is a ${storedVendor.key} package on a ${expected.key} GPU; using the system driver")
+            return
+        }
+        // T-DRV6: a marker for this package means the previous launch did not
+        // present a rendered frame. The runtime holds the package back even if
+        // this check is missed; the count stops a crash loop.
+        val pending = DriverRecovery.pending(marker, directory, library)
+        if (pending != null && DriverRecovery.resetsToSystem(marker, directory, library)) {
+            clearDriverSelection(
+                "Driver: ${pending.failures + 1} failed launches for ${pending.packageName.ifEmpty { "this package" }}; " +
+                    "reset to the system driver",
+            )
+            return
+        }
+        if (pending != null) {
+            // Do not load it again this run. The Drivers page prompts with the
+            // system driver as the default recovery action.
+            writeLaunchMarker(
+                DriverRecovery.attempt(marker, directory, library, pending.packageName),
+                markerFile,
+            )
+            selectSystemDriver(
+                "Driver: the previous launch did not reach a rendered frame; using the system driver",
             )
             return
         }
         if (directory.isNotEmpty() && library.isNotEmpty()) {
+            // Native code refuses anything but Adreno before it calls a loader,
+            // so a hand-written preference cannot bypass this policy.
+            val family = storedVendor ?: expected
+            if (!DriverActivation.permits(family)) {
+                selectSystemDriver(
+                    "Driver: activation is not permitted for ${family?.key ?: "this GPU"}; using the system driver",
+                )
+                return
+            }
             // The GPU this package must enumerate. The runtime checks it after
             // vkCreateInstance and falls back to the system driver if it does
             // not match (presenter.cpp, VerifyCustomDriver).
@@ -1359,19 +1393,59 @@ class GameActivity : LocalizedActivity(), NativeListener {
             val declaredIds: List<Int> = meta?.gpuIds.orEmpty()
             // The name the run record carries (E8), so the Drivers page can say
             // which package a fallback was about.
-            NativeBridge.nativeSetOption("PES17_DRIVER_PACKAGE", meta?.name.orEmpty())
+            val packageName = meta?.name.orEmpty()
+            NativeBridge.nativeSetOption("PES17_DRIVER_PACKAGE", packageName)
             NativeBridge.nativeSetOption(
                 "PES17_DRIVER_EXPECT_DEVICE",
                 if (declaredIds.isEmpty()) ""
                 else declaredIds.joinToString(",") { String.format(java.util.Locale.US, "%04X", it) },
             )
+            // The marker goes down BEFORE the loader is handed the package, and
+            // only the runtime's first real present removes it.
+            writeLaunchMarker(
+                DriverRecovery.attempt(marker, directory, library, packageName),
+                markerFile,
+            )
+            NativeBridge.nativeSetOption("PES17_DRIVER_ACTIVATION", family?.key ?: "")
             NativeBridge.nativeSelectDriver(directory, library)
         } else {
+            NativeBridge.nativeSetOption("PES17_DRIVER_ACTIVATION", "")
             NativeBridge.nativeSetOption("PES17_DRIVER_EXPECT_VENDOR", "")
             NativeBridge.nativeSetOption("PES17_DRIVER_EXPECT_DEVICE", "")
             NativeBridge.nativeSetOption("PES17_DRIVER_PACKAGE", "")
+            try {
+                markerFile.delete()
+            } catch (_: Exception) {
+            }
             NativeBridge.nativeSelectDriver("", "")
         }
+    }
+
+    private fun writeLaunchMarker(marker: DriverLaunchMarker, file: File) {
+        try {
+            file.writeText(DriverRecovery.format(marker))
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun selectSystemDriver(log: String) {
+        NativeBridge.nativeSetOption("PES17_DRIVER_ACTIVATION", "")
+        NativeBridge.nativeSetOption("PES17_DRIVER_EXPECT_VENDOR", "")
+        NativeBridge.nativeSetOption("PES17_DRIVER_EXPECT_DEVICE", "")
+        NativeBridge.nativeSetOption("PES17_DRIVER_PACKAGE", "")
+        NativeBridge.nativeSelectDriver("", "")
+        android.util.Log.w("PES17", log)
+    }
+
+    /** Clears the stored choice, the marker and the native selection. */
+    private fun clearDriverSelection(log: String) {
+        prefs.driverDirectory = ""
+        prefs.driverLibrary = ""
+        try {
+            File(filesDir, DriverRecovery.FILE).delete()
+        } catch (_: Exception) {
+        }
+        selectSystemDriver(log)
     }
 
     // ---- the pause menu ----------------------------------------------------------

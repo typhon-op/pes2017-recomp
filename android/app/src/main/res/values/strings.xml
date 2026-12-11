@@ -1116,6 +1116,7 @@
     <string name="image_off">off</string>
     <string name="driver_section_powervr" translatable="false">PowerVR</string>
     <string name="driver_section_xclipse" translatable="false">Xclipse</string>
+    <string name="driver_catalogue_open" translatable="false">Driver catalogue</string>
     <string name="image_sharpen_heading">Sharpening</string>
     <string name="image_sharpen_hint">FSR 1 sharpens as it scales: EASU rebuilds the edges the internal resolution threw away and RCAS then sharpens them. RCAS reads EASU&#8217;s output, so there is no separate contrast-adaptive pass to switch on.</string>
     <string name="image_dynres_heading">Dynamic resolution</string>

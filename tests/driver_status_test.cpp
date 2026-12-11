@@ -105,7 +105,7 @@ int main()
     // ---- the codes round-trip ------------------------------------------------
     for (Reason reason : { Reason::kNone, Reason::kNoLoader, Reason::kHooksMissing, Reason::kOpen,
                            Reason::kVerifyVendor, Reason::kVerifyDevice, Reason::kVerifyFunction,
-                           Reason::kInstance, Reason::kSurface, Reason::kNoVulkan })
+                           Reason::kInstance, Reason::kSurface, Reason::kNoVulkan, Reason::kPolicy })
     {
         if (ReasonOf(ReasonCode(reason)) != reason)
         {
@@ -121,6 +121,8 @@ int main()
         Expect(state, IsKnownState(state), true);
     Expect("active is not a state", IsKnownState("active"), false);
     Expect("loaded is not a state", IsKnownState("loaded"), false);
+
+    ExpectText("policy code", ReasonCode(Reason::kPolicy), "policy");
 
     // ---- backend names -------------------------------------------------------
     ExpectText("adrenotools name", BackendName(Backend::kAdrenotools), "adrenotools");

@@ -68,6 +68,7 @@ namespace android::driver::status
         kInstance,       // vkCreateInstance failed
         kSurface,        // the window had no surface for it
         kNoVulkan,       // no Vulkan implementation exists on the device
+        kPolicy,         // the GPU family's activation policy blocks a custom driver
     };
 
     inline const char* ReasonCode(Reason reason)
@@ -83,6 +84,7 @@ namespace android::driver::status
         case Reason::kInstance:       return "instance";
         case Reason::kSurface:        return "surface";
         case Reason::kNoVulkan:       return "no_vulkan";
+        case Reason::kPolicy:         return "policy";
         case Reason::kNone:
         default:                      return "none";
         }
@@ -95,7 +97,7 @@ namespace android::driver::status
         for (Reason reason : { Reason::kNoLoader, Reason::kHooksMissing, Reason::kOpen,
                                Reason::kVerifyVendor, Reason::kVerifyDevice,
                                Reason::kVerifyFunction, Reason::kInstance, Reason::kSurface,
-                               Reason::kNoVulkan })
+                               Reason::kNoVulkan, Reason::kPolicy })
         {
             if (std::strcmp(code, ReasonCode(reason)) == 0) return reason;
         }

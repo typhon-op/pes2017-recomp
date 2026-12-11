@@ -141,6 +141,19 @@
                         android:textSize="14sp" />
                 </LinearLayout>
 
+                <Button
+                    android:id="@+id/driver_catalogue"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_crystal_import"
+                    android:fontFamily="sans-serif-medium"
+                    android:stateListAnimator="@null"
+                    android:text="@string/driver_catalogue_open"
+                    android:textAllCaps="false"
+                    android:textColor="@color/pes_crystal_ink"
+                    android:textSize="13sp" />
+
                 <TextView
                     android:id="@+id/driver_download_hint"
                     android:layout_width="match_parent"

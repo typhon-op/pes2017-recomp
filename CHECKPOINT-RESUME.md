@@ -31,6 +31,26 @@ The round-4 decisions (Exit and Back, reuse of the existing all-files button, `T
 and `View log`, and routing on `installed` rather than `seenWelcome`) change no native file
 and no build input, so this checkpoint stays valid and reusable as it is.
 
+## Competitor driver review (2026-12-11, tfix22)
+
+Read-only. The owner's APK (134,399,798 B, `2825a342…`, `com.pes2018.port`
+1.0-06.12.1803) uses the same adrenotools mechanism as v70, with no family-specific
+loader: family comes from `GL_RENDERER`, packages are imported with shallow checks, and
+`PES_GPU_DRIVER` is passed in `config.txt`. Full text: plan §10. It changes no source,
+build input or driver, so this checkpoint and the v70 APK stay valid. Two app-side tasks
+were added (post-crash revert prompt, curated source list) and the PowerVR statement was
+corrected: `JimVulkan/img-pvr` v1.0.0 exists (GE8320, DDK 1.11) but stays recognition-only.
+
+## Vendor driver backends (2026-12-11, tfix22)
+
+Investigation and planning only, in `docs/PLAN_2026-12-11_BASELINE_GRAPHICS_WHEELS.md`
+§8 (findings) and §9 (tasks T-DRV0, T-M1, T-M2, T-PV1, T-X1, T-DRV3, T-DRV4, T-DRV5).
+No native source, Gradle source or driver binary changed, so this checkpoint and the v70
+APK stay valid and no rebuild is needed for it. The v70 APK packaged the seven
+`lib/arm64-v8a` libraries listed in `PROJECT_HANDOFF.md` §7.10 and no `assets/drivers/`.
+When the vendor backends are implemented they are app-side; the engine rebuild (T-P1 stage
+2) is still the last phase.
+
 ## tfix21 (2026-12-09)
 
 Archive: **`pes17-tfix21-checkpoint-2026-12-09-vc63.tar.zst`**, 570,046,687 B,

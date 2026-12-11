@@ -88,6 +88,8 @@ class ApplyOptionsCoverageTest {
         "PES17_DRIVER_EXPECT_DEVICE",
         "PES17_DRIVER_PACKAGE",
         "PES17_DRIVER_STATUS",
+        "PES17_DRIVER_LAUNCH",
+        "PES17_DRIVER_ACTIVATION",
     )
 
     private val prefsWrite = Regex("""prefs\.([a-zA-Z]+)\s*=""")

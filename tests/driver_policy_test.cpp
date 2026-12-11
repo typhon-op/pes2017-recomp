@@ -130,6 +130,15 @@ int main()
                ParseDeviceIds("zzz,0x1234", ids, 8) == 1 && ids[0] == 0x1234, true);
     }
 
+    // ---- activation is a separate decision from recognition (P4) -----------
+    Expect("Adreno activation is permitted",
+           AllowsCustomActivation(FamilyOf("adreno")), true);
+    Expect("Mali activation is blocked", AllowsCustomActivation(FamilyOf("mali")), false);
+    Expect("PowerVR activation is blocked", AllowsCustomActivation(FamilyOf("powervr")), false);
+    Expect("Xclipse activation is blocked", AllowsCustomActivation(FamilyOf("xclipse")), false);
+    Expect("a missing family is blocked", AllowsCustomActivation(FamilyOf(nullptr)), false);
+    Expect("an unknown family is blocked", AllowsCustomActivation(FamilyOf("radeon")), false);
+
     // ---- every failure has a sentence for the status line and log ----------
     for (Check check : { Check::kNone, Check::kInstance, Check::kSurface, Check::kDevice,
                          Check::kIdentification, Check::kRequiredFunction })

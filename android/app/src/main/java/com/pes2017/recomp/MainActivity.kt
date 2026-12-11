@@ -805,7 +805,15 @@ class MainActivity : LocalizedActivity() {
                 prefs.driverLibrary = ""
                 safely(Unit) { NativeBridge.nativeSelectDriver("", "") }
             }
-            DriverDecision.APPLY -> safely(Unit) { NativeBridge.nativeSelectDriver(directory, library) }
+            // A family whose activation is blocked (Mali, PowerVR, Xclipse) never
+            // reaches the runtime as the selected custom driver.
+            DriverDecision.APPLY -> safely(Unit) {
+                if (DriverActivation.permits(DriverVendor.ofStorePath(directory))) {
+                    NativeBridge.nativeSelectDriver(directory, library)
+                } else {
+                    NativeBridge.nativeSelectDriver("", "")
+                }
+            }
             DriverDecision.CLEAR_MISSING -> {
                 // A driver that was deleted from underneath the setting.
                 prefs.driverDirectory = ""

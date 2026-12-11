@@ -266,10 +266,14 @@ namespace android::driver
     void RecordDevice(uint32_t vendorID, uint32_t deviceID, uint32_t driverVersion,
                       uint32_t apiVersion);
     // A start-up failure, with its reason code (`instance`, `surface`,
-    // `verify_vendor`, `verify_device`, `verify_function`, ...) and the sentence
-    // the page shows. Written as `state=failed`; FallBackToSystem then rewrites
-    // it as `state=fallback` with the same code.
+    // `verify_vendor`, `verify_device`, `verify_function`, `policy`, ...) and the
+    // sentence the page shows. Written as `state=failed`; FallBackToSystem then
+    // rewrites it as `state=fallback` with the same code.
     void RecordFailure(const char* code, const char* sentence);
+    // T-DRV6: the first frame this run really presented. Removes the launch
+    // marker (PES17_DRIVER_LAUNCH) once, so the next launch knows the custom
+    // driver reached the screen. A dlopen or a Vulkan instance is not this.
+    void ConfirmGoodFrame();
 }
 
 // ---- the phone's own Vulkan, for the driver screen -------------------------

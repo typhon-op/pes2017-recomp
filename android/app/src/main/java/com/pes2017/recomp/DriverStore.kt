@@ -57,8 +57,15 @@ class DriverStore(private val context: Context, val hint: DriverVendor? = null) 
             else -> ""
         }
 
+        /** The family's activation rule, as a reason the page can show. */
+        val activationReason: ActivationReason get() = DriverActivation.reason(family)
+
+        /** Whether this family may activate an imported driver at all (P4). */
+        val activationPermitted: Boolean get() = DriverActivation.permits(family)
+
         /** Whether the row may become the active driver. */
-        val selectable: Boolean get() = enabled && assessment.verdict.selectable
+        val selectable: Boolean get() =
+            enabled && assessment.verdict.selectable && activationPermitted
     }
 
     private val prefs by lazy { Prefs(context) }

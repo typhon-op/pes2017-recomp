@@ -3742,3 +3742,102 @@ with its SHA-256.
    directions, and check that no button stays down after the overlay is dismissed.
 8. **Report:** log, screenshots of the pad before and after the label change, and the
    direction that did or did not work.
+
+## Vendor driver backends: Mali, PowerVR and Xclipse (2026-12-11) — investigation and plan
+
+Planning only. No driver-loading code was added, no native source changed, no engine
+rebuilt, no driver binary packaged, nothing committed. The v70 Adreno/Turnip stack is
+untouched. The full report and the task list are in
+`docs/PLAN_2026-12-11_BASELINE_GRAPHICS_WHEELS.md` §8 and §9.
+
+### What was inspected
+
+* `runtime/android/driver.cpp` — the one place a backend is chosen: adrenotools, then a
+  plain ICD `dlopen`, then the system loader, with `FallBackToSystem` after any failure.
+  Turnip arrives as an `.adpkg.zip` (`meta.json` + library) and is loaded by
+  `adrenotools_open_libvulkan` with the custom-driver and file-redirect flags.
+* `DriverVendor.kt` — four families are recognized (`0x5143`, `0x13B5`, `0x1010`, and
+  `0x1002` only with an "Xclipse" name). The Drivers page has Adreno and Mali sections.
+* `DriverPackage.kt`, `DriverInspection.kt`, `DriverVerdict.kt` — vendor-neutral checks:
+  ARM64 shared object, not glibc, `DT_NEEDED` against a platform list, 16 KB `p_align`,
+  one Vulkan entry point, declared GPU ids/families/Vulkan level/extensions.
+* `BundledDriver.kt` — optional `assets/drivers/mali/*.zip`, seeded but never selected.
+* The v70 APK: seven `lib/arm64-v8a` libraries (engine, C++ runtime, archive JNI, and the
+  four hook libraries) and **no** `assets/drivers/` entry.
+
+### Findings, in one line each
+
+| Family | Finding |
+|---|---|
+| Adreno | Works as designed. Keep it; it is the regression baseline for any refactor. |
+| Mali | Real packages exist (PanVK built on `mali_kbase`: `zenithblue-oss/panvk-kbase-android` v26.3.1, `JimVulkan/mali-panvk` r10; plus `malisx2`). They load through **the same** adrenotools mechanism, so a Mali backend is policy and preflight, not a new loader. Only Mali-G610 is Khronos-conformant. Vendor `libGLES_mali.so` blobs cannot be side-loaded without root. |
+| PowerVR | No public, portable alternative package. Mesa `pvr` needs `drm/imagination`; Android phones use `pvrsrvkm`. The only non-root route found is a libhybris chroot driving the stock HAL — not an app-side driver. No backend can be built from verified parts. |
+| Xclipse | RADV ports exist (`JimVulkan/radv-xclipse` v1.9.0 for 920/940/950, Android 14+). Samsung ships a proprietary `vulkan.samsung.so` HAL (Vulkan 1.3.279; ids `0x73A0`, `0x02600200`, `0x03600200`) and does not support third-party ICDs. The failure mode of a bad RADV load can be a phone reboot. |
+
+### The design that follows
+
+One `Graphics Drivers` page and one selection format, with a backend per family:
+`AdrenoBackend` (today's code, unchanged), `MaliBackend` (same loader + GPU-id allowlist,
+Vulkan-level floor, `libui`/gralloc dependency check, `…vulkan….so` name rule, Midgard and
+`/dev/mali0` handling), `XclipseBackend` (RADV package, id allowlist, warning, reset), and
+no PowerVR backend — recognition plus a named refusal. Generic `dlopen` stays the third
+fallback for a self-contained ICD and is never presented as vendor support.
+
+Task list: T-DRV0 (interface), T-M1/T-M2 (Mali), T-PV1 (PowerVR non-support), T-X1
+(Xclipse), T-DRV3 (safety rails), T-DRV4 (packaging), T-DRV5 (device matrix). The engine
+rebuild stays the final phase.
+
+### Not verified
+
+No package was downloaded or inspected. No device or emulator exists here: whether any
+Mali or Xclipse package loads, enumerates or presents on a real phone is **Pending user
+testing — not verified on real hardware**.
+
+## The competitor's driver stack, inspected (2026-12-11) — read-only
+
+Owner's link, downloaded and hashed:
+`PES-2018-PORT-ANDROID-VM-GAMEDROID-1.0-06.12.1803.apk`, 134,399,798 B,
+SHA-256 `2825a342abc49ec3cdc280269c559b5ba9f0a38a44894175d441f8716556a088` — the same
+file as `downloads/competitor.apk` from the earlier texture study. No code or binary from
+it is used. Full text: plan §10.
+
+### What it does
+
+* **Seven libraries**, no `libadrenotools.so`: `libmain100.so` (118,544,552 B),
+  `libmain105.so` (120,577,816 B), `libhook_impl.so` (277,648 B, statically linked
+  adrenotools with `linkernsbypass_*`), `libmain_hook.so`, `libfile_redirect_hook.so`,
+  `libgsl_alloc_hook.so`, `libarchive-jni.so`. No driver package in `assets/`.
+* **GPU family from `GL_RENDERER`** via `EGL14`, cached in prefs; families `adreno`,
+  `mali`/`immortalis`, `xclipse`, `powervr`, else `outra`. No Vulkan ids anywhere.
+* **Import** a zip or `.so` into `files/gpu_drivers/<name>/`; `meta.json` gives
+  `libraryName`; validation is ELF64/AArch64/`ET_DYN`, not glibc, has `libc.so`, has one
+  Vulkan entry point, ≤512 MB. **No `DT_NEEDED`, 16 KB, `minApi` or GPU-id check.**
+* **Activation** writes `PES_GPU_DRIVER=<folder>/<libraryName>` into `config.txt`; the
+  engine reads it and calls `adrenotools_open_libvulkan` with the app native library dir
+  as hooks. After `vkCreateInstance` it checks the GPU; on failure it logs
+  "Driver customizado falhou … usando o driver do sistema" and opens the system loader.
+* **Recovery:** `gpu_driver_testing` written before launch, `gpu_driver_failed` written by
+  native, both cleared next start, then a dialog offers "Back to system driver".
+* **Curated sources:** `K11MCH1/AdrenoToolsDrivers` (Adreno),
+  `faux123/panvk-faux123-driver-rg556` + `JimVulkan/mali-panvk` (Mali),
+  `JimVulkan/radv-xclipse` (Xclipse), `JimVulkan/img-pvr` (PowerVR), plus a free-text
+  GitHub repo. Releases are filtered to `.zip`, without `glibc`/`armv7`/`armeabi`.
+
+### What this changes for us
+
+* Their loader is our loader. There is **no separate Mali, PowerVR or Xclipse code
+  path** — only different default repositories and a family label. Recognition plus a
+  repository is not vendor support.
+* Our validation is stricter (vendor/device ids, `DT_NEEDED`, 16 KB alignment, `minApi`,
+  declared families and extensions). Keep it.
+* **Adopt** the post-crash revert prompt and a displayed (not installed) source list.
+* **PowerVR correction:** `JimVulkan/img-pvr` v1.0.0 does publish an arm64/armv7 zip with
+  `libvulkan_powervr.so` on DDK 1.11, tested on a GE8320 only. Our earlier statement that
+  no public package exists is wrong; the plan is corrected in §8.3 and §10.4. It stays
+  recognition-only until a device test passes.
+
+### Not established
+
+No device result exists in the APK for any family. Whether its Mali or Xclipse paths
+render, and whether its PowerVR path loads at all, is unknown; no test evidence was
+supplied.

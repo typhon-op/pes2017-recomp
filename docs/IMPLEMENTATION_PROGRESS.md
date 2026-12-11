@@ -1834,3 +1834,65 @@ device, then drains the ring (`FlushAllRetired`).
 | GPU page shows matched profile, measured/unverified, automatic, note | `GpuSettingsActivity.showProfile`; `gpu_measured` string in 10 locales |
 | Driver-aware matching | not implemented; limitation in `docs/gpu-profiles.md` |
 | Tests | Android 822/822; native unchanged 33/33 |
+
+## §0k — Vendor driver backends investigated (2026-12-11)
+
+Investigation and planning only. No source, build, APK or driver binary changed in this
+round; the v70 APK and its hashes stand. The report is plan §8; the tasks are plan §9.
+
+| Item | State | Evidence |
+|---|---|---|
+| v70 Adreno/Turnip path preserved | unchanged | `runtime/android/driver.cpp`; no edit this round |
+| Adrenotools as the loader, not a vendor backend | verified | `Open()` calls `adrenotools_open_libvulkan` with `ADRENOTOOLS_DRIVER_CUSTOM`; vendors differ only in policy |
+| Turnip hook libraries packaged | verified | v70 APK: `libhook_impl.so`, `libmain_hook.so`, `libfile_redirect_hook.so`, `libgsl_alloc_hook.so` |
+| Mali packages exist and are importable | verified (package claims) | panvk-kbase v26.3.1, `JimVulkan/mali-panvk` r10, `malisx2` |
+| Mali loads through the same mechanism | verified | upstream libadrenotools; Dolphin and PPSSPP Mali support |
+| Mali vendor-blob side-load | not possible | vendor-namespace `DT_NEEDED`; needs root/ROM |
+| Mali-G52 | package target, device unknown | panvk-kbase tested-list claim only |
+| PowerVR alternative package | none found | Mesa `pvr` needs `drm/imagination`; Android uses `pvrsrvkm` |
+| PowerVR backend | not feasible, recognition only | plan §8.3 |
+| Xclipse RADV package | exists, Android 14+ | `JimVulkan/radv-xclipse` v1.9.0; second 940 port |
+| Xclipse stock stack | `vulkan.samsung.so`, Vulkan 1.3.279, ids `0x73A0`/`0x02600200`/`0x03600200` | community device probes |
+| `assets/drivers/` in v70 | absent | `unzip -l` |
+| New tasks recorded | plan §9: T-DRV0, T-M1, T-M2, T-PV1, T-X1, T-DRV3, T-DRV4, T-DRV5 | same document |
+| Engine rebuild | still the final phase | plan §6 item 7 |
+| Device results | **awaiting owner** | no hardware here |
+
+## §0l — Competitor driver stack inspected (2026-12-11)
+
+Read-only review of the owner's APK. No source, build or driver binary changed; the v70
+APK stands. Report: plan §10. Nothing from the competitor is used.
+
+| Item | State | Evidence |
+|---|---|---|
+| File | verified | `2825a342…`, 134,399,798 B, `com.pes2018.port` 1.0-06.12.1803, arm64 only |
+| Bundled drivers | none | `assets/` = three `spirv` blobs only |
+| Loader | static adrenotools in `libmain100.so`; hooks in `libhook_impl.so` | identical hook strings, `linkernsbypass_*` |
+| GPU identity | `GL_RENDERER` via EGL14, cached | `b3.q()` decompiled |
+| Family set | adreno / mali / xclipse / powervr / outra | same method; only `outra` is refused |
+| Import validation | shallow: ELF64/ARM64/DYN, libc not glibc, one Vulkan entry | `b3.d()` decompiled |
+| Missing checks | `DT_NEEDED`, 16 KB `p_align`, `minApi`, GPU ids, family match | same method |
+| Activation | `PES_GPU_DRIVER` line in `config.txt` | `LauncherActivity` ~line 1928 |
+| Fallback | in-process system loader + status text | native strings |
+| Crash prompt | `gpu_driver_testing`/`gpu_driver_failed` + revert dialog | Java + native strings |
+| Curated sources | Adreno, Mali (2), Xclipse, PowerVR repos | `z0.run` bytecode, strings |
+| Mali loading | same generic path, no Mali code | verified; hardware unverified |
+| PowerVR loading | generic path; `img-pvr` v1.0.0 exists (GE8320, DDK 1.11) | verified package, unverified load |
+| Xclipse loading | generic path; `radv-xclipse` repo | verified repo, unverified load |
+| Our v70 compared | stronger checks, no crash prompt, narrower sources | plan §10.5 |
+| New tasks | T-DRV6, T-DRV7; T-PV1 revised | plan §10.6 |
+
+## 0m — Driver-management milestone (v71)
+
+Implemented T-DRV0/T-M1/T-M2/T-PV1/T-X1/T-DRV3/T-DRV4/T-DRV6/T-DRV7:
+- DriverActivation.kt: activation permitted for Adreno only; Mali/PowerVR/Xclipse blocked.
+- DriverCatalogue.kt: five data-driven entries.
+- DriverRecovery.kt: launch marker and recovery rules.
+- DriverStore: activationPermitted/selectable gating.
+- DriverVendor: canActivate gate.
+- DriverActivity: catalogue dialog, details, recovery prompt, stage display.
+- GameActivity: recovery hold-back, reset after 3 failures, native activation gate, marker write.
+- Native: driver_status Reason::kPolicy, driver_policy Family/AllowsCustomActivation, driver.cpp activation gate, ConfirmGoodFrame, presenter call after first real present.
+- Tests: DriverManagementTest.kt, native policy/status tests updated.
+
+Build: Android unit tests 869? passed; native ctest 36/36 passed; APK v71 59,144,171 B SHA-256 9d0be6c4fce3901720f6b10b95c6025b248bff551dd4efc76b0c93ee9ab58700.

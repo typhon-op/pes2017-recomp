@@ -1334,6 +1334,13 @@ namespace
             g.waitWake.notify_one();
         }
 
+        // T-DRV6: the first real frame the queue accepted is the proof a custom
+        // driver reached the screen. A made frame (presentId 0) and the idle
+        // blank are not: only a picture the title produced counts. Confirming
+        // removes the launch marker so the next start does not report a crash.
+        if (presentId && (presented == VK_SUCCESS || presented == VK_SUBOPTIMAL_KHR))
+            android::driver::ConfirmGoodFrame();
+
         g.frameIndex = (g.frameIndex + 1) % kFramesInFlight;
         g.presented.fetch_add(1, std::memory_order_relaxed);
         return true;

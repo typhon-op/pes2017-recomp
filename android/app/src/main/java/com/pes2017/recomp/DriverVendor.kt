@@ -165,6 +165,16 @@ object DriverSelection {
     }
 
     fun isSystem(directory: String): Boolean = directory.isEmpty()
+
+    /**
+     * Whether a package may actually become the active driver (P4). The
+     * structural check above is not enough: a Mali package can be imported and
+     * valid while activation is still blocked, because no device profile has
+     * been verified. Keeping the two answers apart is what stops a valid package
+     * from reading as a supported one.
+     */
+    fun canActivate(detected: DriverVendor?, section: DriverVendor, directory: String, library: String): Boolean =
+        canSelect(detected, section, directory, library) && DriverActivation.permits(section)
 }
 
 /**
