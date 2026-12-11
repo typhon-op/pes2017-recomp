@@ -141,6 +141,39 @@ unchanged ppc code from the checkpoint.
 scenarios, the BC log on Snapdragon, the framebuffer refusal at 1.5x/3x, the highest
 texture slot line, and the two wheels.
 
+
+## T-P1b — Driver stack in the v70 apk — inspected, not device-tested
+
+`tools/verify_apk.sh` passes (I3/I3b) and all seven packaged libraries are byte-identical
+to the files staged from this build.
+
+| Library | Built here | sha256 |
+|---|---|---|
+| libpes17.so | yes (relinked) | dc9411b6…ceccec1 |
+| libhook_impl.so | yes | 4064f13a12dc32c6d9b8c09e78cd9da18c7fc9dd83b7d5e47ba5671d51ac64be |
+| libmain_hook.so | yes | e7f5f36bafb90af0880edf148b240f7c83ed869fa40a8cb8d853114dadfb669a |
+| libfile_redirect_hook.so | yes | 173206dda3477a714daf95f1dab6a160067390139277c9c030181baa25ae050a |
+| libgsl_alloc_hook.so | yes | 76e0ad7d35d21be9669939a2f6d1f468dce278fafb5625d1d783e80a9dc612cc |
+| libc++_shared.so | no (NDK STL) | b17919df…7889bc |
+| libarchive-jni.so | no (Maven `me.zhanghai.android.libarchive:1.1.6`) | 92332de4…c669e |
+
+The v69 apk carried the checkpoint's hook libraries; v70 replaces them with the ones this
+build produced (`init_hook_param`, `hook_*`, `android_dlopen_ext`,
+`android_load_sphal_library`, `fopen`, `gsl_memory_*` all exported and resolved by
+`adrenotools_open_libvulkan`).
+
+Driver loading evidence: `android::driver::Open()` runs from `vk::loader::Open()` before
+`vkCreateInstance`; three backends are compiled in (`kAdrenotools`, `kIcd`, `kSystem`);
+`VerifyCustomDriver` checks the enumerated vendor/device and `ReopenSystem` falls back.
+Imported drivers are validated by `DriverInspection` (ELF header plus `NEEDED`) and
+`DriverPacket`/`meta.json`, chosen through `DriverActivity` (SAF), and kept in
+`Prefs.driverDirectory`/`driverLibrary`.
+
+Not present: `assets/drivers/mali` (the bundled Mali package is optional; `BundledDriver`
+seeds nothing without it), and any PowerVR or Xclipse driver. PowerVR and Xclipse are
+recognised only to refuse a package for the wrong family; a user-imported ICD is still
+tried on any vendor through the `kIcd` path.
+
 ## Not started
 
 T-W1/T-W2 (wheels), T-D2 (needs T-D1's answer), T-G2 (opt-in only, needs a device
