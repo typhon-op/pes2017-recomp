@@ -8,6 +8,7 @@
 #include "recorder.h"
 #include "texture_formats.h"
 #include "bc_decoder.h"
+#include "bc_policy.h"
 #include "mali_compat.h"
 #include "texture_store.h"
 #include "../texture.h"
@@ -126,10 +127,16 @@ namespace
     bool DecodeInSoftware(uint32_t xenosFormat)
     {
         if (!vk::bc::IsBCFormat(xenosFormat)) return false;
+        // One rule (bc_policy.h): hardware wherever the driver reports the
+        // format, the CPU only for a format it does not sample, or when a flag
+        // asks for the decoder. Adreno included -- the old wholesale workaround
+        // is now PES17_ADRENO_BC=all, which turns the feature off in pipeline.cpp
+        // and so lands every format here.
         static const bool force = std::getenv("PES17_FORCE_BC_DECOMPRESS") != nullptr;
-        if (force) return true;
-        if (!vk::pipeline::TextureCompressionBC()) return true;
-        if (!vk::pipeline::BcFormatSampled(xenosFormat)) return true;
+        const vk::bc::Route route = vk::bc::DecideRoute(
+            vk::pipeline::TextureCompressionBC(), vk::pipeline::BcFormatSampled(xenosFormat),
+            force, false);
+        if (route.software) return true;
         if (vk::bc::AdrenoMode() != vk::bc::AdrenoBC::kDxt1Only) return false;
         // 18 is DXT1 and 51 its 16_16_16_16 alias: the two that carry a 1-bit
         // alpha mode, and the sizes the driver samples wrong for a frame.

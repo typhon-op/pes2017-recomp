@@ -122,6 +122,24 @@ add_executable(descriptor-limits-test
 target_include_directories(descriptor-limits-test PRIVATE "${PES17_RUNTIME}")
 add_test(NAME descriptor-limits COMMAND descriptor-limits-test)
 
+# ---- where a BC texture is sampled from --------------------------------------
+# runtime/gpu/vulkan/bc_policy.h is the rule behind T-G1: hardware wherever the
+# driver reports the format, the CPU only where it does not. Header-only, so the
+# test needs nothing but the include path.
+add_executable(bc-policy-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/bc_policy_test.cpp")
+target_include_directories(bc-policy-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME bc-policy COMMAND bc-policy-test)
+
+# ---- render targets against the device's size limits --------------------------
+# runtime/gpu/vulkan/target_limits.h is T-F1's pre-allocation check: an extent
+# past maxImageDimension2D or either framebuffer limit is refused with the name
+# of the limit that stopped it.
+add_executable(target-limits-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/target_limits_test.cpp")
+target_include_directories(target-limits-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME target-limits COMMAND target-limits-test)
+
 # ---- when an imported driver falls back to the system one --------------------
 # The pure rule behind presenter.cpp's retry (runtime/android/driver_policy.h):
 # a custom driver is dropped for every start-up failure, the system driver is

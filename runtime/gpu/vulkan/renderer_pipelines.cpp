@@ -428,6 +428,9 @@ namespace vk::renderer::detail
             const uint32_t slots = vk::pipeline::TextureSlots();
             const uint32_t vertexSlots = vk::limits::TextureSlotCount(vertex.translation.textureMask);
             const uint32_t pixelSlots = vk::limits::TextureSlotCount(pixel.translation.textureMask);
+            // T-D1: the worst mask this run, printed in the report, so one
+            // device log answers whether a 16-slot driver would lose draws.
+            vk::pipeline::NoteTextureSlots(std::max(vertexSlots, pixelSlots));
             if (vertexSlots > slots || pixelSlots > slots)
             {
                 static std::atomic<uint32_t> told{ 0 };

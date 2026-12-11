@@ -8,14 +8,15 @@ namespace vk::bc
     // Whether this Xenos texture format is a Block-Compressed format (BC1..BC5).
     bool IsBCFormat(uint32_t xenosFormat);
 
-    // How much of the Snapdragon workaround applies where the driver's own BC
-    // sampling is left enabled (pipeline.cpp turns it off on Adreno, because
-    // its compressed-sampling path renders BC1-with-1-bit-alpha surfaces black
-    // or missing for a frame at a time). PES17_ADRENO_BC picks a narrower rule
-    // for a driver that proves clean:
-    //   hw    -- keep the driver's BC sampling, as PES17_FORCE_BC_HW=1 does
+    // How much of the Snapdragon workaround applies. Since T-G1 the default is
+    // the reference APK's policy: the driver's own BC sampling, per format, on
+    // every vendor. The old wholesale workaround (its compressed-sampling path
+    // rendered BC1-with-1-bit-alpha surfaces black for a frame at a time) is now
+    // opt-in:
+    //   all   -- feature off on Adreno; every BC format decodes in software
+    //   hw    -- keep the driver's sampling, as PES17_FORCE_BC_HW=1 does
     //   dxt1  -- keep it, and decode only the BC1 family in software
-    // Unset, or anything else, is every BC format in software.
+    // Unset is hw.
     enum class AdrenoBC { kAll, kHardware, kDxt1Only };
     AdrenoBC AdrenoMode();
 

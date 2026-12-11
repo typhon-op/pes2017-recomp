@@ -86,6 +86,11 @@ namespace vk::pipeline
     // How many texture bindings the device's limits allow (1..32), fixed for
     // the run. 0 before Initialise or when the device cannot carry the set.
     uint32_t TextureSlots();
+    // T-D1: the highest slot count any pipeline has asked for this run, and the
+    // call that records it. Read by the report block so one device log answers
+    // whether a 16-slot driver would lose draws, without a second run.
+    void     NoteTextureSlots(uint32_t slots);
+    uint32_t HighestTextureSlots();
     void* SetLayout(uint32_t set);
     void* Layout();
     void* Cache();

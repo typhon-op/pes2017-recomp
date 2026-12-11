@@ -2,6 +2,7 @@
 // rendering instances they are drawn in, and clearing them.
 #include "renderer_state.h"
 #include "retire_ring.h"
+#include "target_limits.h"
 #include "../../log.h"
 
 #include <algorithm>
@@ -575,6 +576,27 @@ namespace vk::renderer::detail
         target.guestFormat = guestFormat;
         target.samples = HostSamples(key.samples);
         if (target.format == VK_FORMAT_UNDEFINED) { Skip("render target format"); return nullptr; }
+
+        // T-F1: the size the image will really have, checked against the three
+        // device limits before anything is allocated. A supported scale is not
+        // changed here: a target that cannot hold it is refused with a name, so
+        // a black surface has a reason in the log instead of a bare allocation
+        // failure. maxFramebufferWidth/Height were never read before this.
+        {
+            const uint32_t hostW = HostOf(target.width, target.scale);
+            const uint32_t hostH = HostOf(target.height, target.scale);
+            const vk::targets::Limit limit{ g.maxImageDimension, g.maxFramebufferWidth,
+                                           g.maxFramebufferHeight };
+            if (!vk::targets::Fits(hostW, hostH, limit))
+            {
+                LOGW("renderer: the %s target %ux%u (title %ux%u at %.4g) is past the device's %s;"
+                     " the draw is skipped rather than allocated",
+                     key.depth ? "depth" : "colour", hostW, hostH, target.width, target.height,
+                     double(target.scale), vk::targets::Reason(hostW, hostH, limit));
+                Skip("render target limit");
+                return nullptr;
+            }
+        }
 
         // TRANSFER_DST because targets are cleared with transfer commands --
         // on a new target, after a resolve, and for the EDRAM clear idiom. An

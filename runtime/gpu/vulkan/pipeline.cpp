@@ -1,6 +1,7 @@
 #include "pipeline.h"
 #include "bindings.h"
 #include "bc_decoder.h"
+#include "bc_policy.h"
 #include "descriptor_limits.h"
 #include "mali_compat.h"
 #include "cache_key.h"
@@ -102,11 +103,17 @@ namespace
         // How many texture bindings the layout declares, from the device's own
         // limits (descriptor_limits.h). 32 unless the driver reports less.
         uint32_t textureSlots = 0;
+        // T-D1: the worst slot count any shader asked for this run.
+        uint32_t highestTextureSlots = 0;
         // BC1, BC2, BC3, BC4, BC5: whether the driver samples each (with linear filtering and as a
         // copy destination), which is what Xenia asks of each format before using it.
         bool bcSampled[5]{};
         // ASTC 4x4 LDR, UNORM and sRGB: what a BC1 texture is transcoded to where BC is absent.
         bool astcSampled = false;
+        // ETC2 RGB sampling, logged beside ASTC. T-G3: no ETC2 upload path exists,
+        // so this is a diagnostic, not a route -- one device log now separates
+        // "no BC, no ASTC" from "no BC, ASTC".
+        bool etc2Sampled = false;
         std::string name = "none";
 
         VkDescriptorSetLayout sets[3]{};
@@ -290,35 +297,29 @@ bool vk::pipeline::CreateDevice(void* physicalDevice, uint32_t family,
              " fetch will fault");
     // Compressed BC textures (BC1..BC5) used throughout the title. Strict drivers
     // (Mali, etc.) require this feature to be explicitly enabled before creating BC images.
-    enabled.textureCompressionBC = supported.textureCompressionBC;
     enabled.textureCompressionASTC_LDR = supported.textureCompressionASTC_LDR;
-    g.textureCompressionBC = supported.textureCompressionBC;
-    // Adreno's compressed-sampling path has a known BC1-with-1-bit-alpha flicker:
-    // surfaces sampling as black one frame and lit the next, missing geometry,
-    // and vertex garbage in vegetation. The screenshot ban against it is the
-    // same picture the Poco X6 Pro testers sent on Snapdragon devices that Mali
-    // phones never show. Mali keeps hardware BC; colour ranges, lighting and
-    // fog render identically with the hardware path there. Push Snapdragon
-    // devices to the software BC decoder, whose results are correct on both.
-    // PES17_FORCE_BC_HW=1 puts it back when a driver proves clean.
-    // The env flag is also available to users who hit this on another GPU vendor.
+    // T-G1, the reference policy: sample BC wherever the driver reports it,
+    // Adreno included, and decode on the CPU only what the driver cannot sample.
+    //
+    // Adreno's sampling was disabled wholesale after Snapdragon testers saw
+    // BC1-with-1-bit-alpha surfaces flicker black. The reference APK samples BC
+    // natively on the same phones, so the workaround is now opt-in through the
+    // same flag it always had: PES17_ADRENO_BC=all (PES17_FORCE_BC_HW wins, and
+    // PES17_FORCE_BC_DECOMPRESS forces the decoder per texture).
     const vk::bc::AdrenoBC adrenoBc = vk::bc::AdrenoMode();
-    if (physicalProperties.vendorID == 0x5143 && supported.textureCompressionBC &&
-        !env::Flag("PES17_FORCE_BC_HW") && adrenoBc == vk::bc::AdrenoBC::kAll)
-    {
-        enabled.textureCompressionBC = VK_FALSE;
-        g.textureCompressionBC = false;
-        LOGW("vulkan: Adreno BC sampling disabled (known black/missing-geometry flicker);"
-             " textures decode in software -- PES17_FORCE_BC_HW=1 re-enables hardware BC,"
-             " PES17_ADRENO_BC=dxt1 keeps it for everything but the BC1 family");
-    }
-    else if (physicalProperties.vendorID == 0x5143 && supported.textureCompressionBC &&
-             adrenoBc != vk::bc::AdrenoBC::kAll)
-    {
-        LOGW("vulkan: PES17_ADRENO_BC=%s: the driver's BC sampling is on"
-             " (was off as the Adreno workaround); the BC1 family still decodes in software",
-             adrenoBc == vk::bc::AdrenoBC::kHardware ? "hw" : "dxt1");
-    }
+    const bool adrenoAll = physicalProperties.vendorID == 0x5143 &&
+        supported.textureCompressionBC &&
+        !env::Flag("PES17_FORCE_BC_HW") && adrenoBc == vk::bc::AdrenoBC::kAll;
+    const vk::bc::Route bcRoute = vk::bc::DecideRoute(
+        supported.textureCompressionBC, true, false, adrenoAll);
+    enabled.textureCompressionBC = bcRoute.sampling ? VK_TRUE : VK_FALSE;
+    g.textureCompressionBC = bcRoute.sampling;
+    if (adrenoAll)
+        LOGW("vulkan: PES17_ADRENO_BC=all: Adreno BC sampling disabled; every BC texture"
+             " decodes in software. Unset it for the reference policy (BC on the driver).");
+    else if (physicalProperties.vendorID == 0x5143 && supported.textureCompressionBC)
+        LOGI("vulkan: Adreno BC sampling on, as the reference does; PES17_ADRENO_BC=all"
+             " restores the old software decode");
     if (!supported.textureCompressionBC)
         LOGW("vulkan: the device does not report textureCompressionBC support");
     {
@@ -331,6 +332,18 @@ bool vk::pipeline::CreateDevice(void* physicalDevice, uint32_t family,
                         (unorm.optimalTilingFeatures & kNeeded) == kNeeded &&
                         (srgb.optimalTilingFeatures & kNeeded) == kNeeded;
         LOGI("vulkan: ASTC 4x4 sampling %s", g.astcSampled ? "supported" : "NOT supported");
+    }
+    {
+        // T-G3: the same three features ASTC is asked for, so the two answers
+        // are comparable. Nothing uploads ETC2; this only says whether the
+        // device could, which is what a report needs to tell apart.
+        constexpr VkFormatFeatureFlags kNeeded = VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT |
+            VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT | VK_FORMAT_FEATURE_TRANSFER_DST_BIT;
+        VkFormatProperties etc2{};
+        vkGetPhysicalDeviceFormatProperties(physical, VK_FORMAT_ETC2_R8G8B8_UNORM_BLOCK, &etc2);
+        g.etc2Sampled = (etc2.optimalTilingFeatures & kNeeded) == kNeeded;
+        LOGI("vulkan: ETC2 RGB sampling %s (no upload path; diagnostic only)",
+             g.etc2Sampled ? "supported" : "NOT supported");
     }
     {
         static const struct { VkFormat format; VkFormat srgb; const char* name; } kBc[5] = {
@@ -368,6 +381,18 @@ bool vk::pipeline::CreateDevice(void* physicalDevice, uint32_t family,
     // g.bcSampled and the upload path exactly as they were.
     vk::mali::Configure(physicalProperties.vendorID, supported.textureCompressionBC, bcAllSampled,
                         g.astcSampled);
+    {
+        // One line answers which branch a device log took: the feature, each
+        // format's own answer, and how many formats the CPU will decode.
+        int cpuFormats = 0;
+        for (int i = 0; i < 5; ++i)
+            if (vk::bc::DecideRoute(g.textureCompressionBC, g.bcSampled[i], false, false).software)
+                ++cpuFormats;
+        LOGI("vulkan: BC sampling %s, BC1..5 per-format %d%d%d%d%d, BC decoded on the CPU %d",
+             g.textureCompressionBC ? "on" : "off",
+             int(g.bcSampled[0]), int(g.bcSampled[1]), int(g.bcSampled[2]),
+             int(g.bcSampled[3]), int(g.bcSampled[4]), cpuFormats);
+    }
     // The title's occlusion queries are a sample count it compares against a
     // threshold, and without this a query is only allowed to answer "some".
     enabled.occlusionQueryPrecise = supported.occlusionQueryPrecise;
@@ -1119,6 +1144,11 @@ uint32_t vk::pipeline::QueueFamily() { return g.family; }
 bool     vk::pipeline::PreciseOcclusionQueries() { return g.preciseQueries; }
 float    vk::pipeline::MaxAnisotropy() { return g.maxAnisotropy; }
 uint32_t vk::pipeline::TextureSlots() { return g.textureSlots; }
+void     vk::pipeline::NoteTextureSlots(uint32_t slots)
+{
+    if (slots > g.highestTextureSlots) g.highestTextureSlots = slots;
+}
+uint32_t vk::pipeline::HighestTextureSlots() { return g.highestTextureSlots; }
 bool     vk::pipeline::NonSeamlessCubes() { return g.nonSeamlessCubes; }
 // PES17_NO_PIPELINE_LIBRARIES=1 builds whole pipelines at the first draw instead.
 bool     vk::pipeline::PipelineLibraries()

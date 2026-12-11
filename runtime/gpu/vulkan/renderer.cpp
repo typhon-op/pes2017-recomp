@@ -244,6 +244,8 @@ bool vk::renderer::Initialise()
         g.scale = chosen.applied;
         g.scaleReason = chosen.reason;
         g.maxImageDimension = properties.limits.maxImageDimension2D;
+        g.maxFramebufferWidth = properties.limits.maxFramebufferWidth;
+        g.maxFramebufferHeight = properties.limits.maxFramebufferHeight;
         g.presentWidth = chosen.width;
         g.presentHeight = chosen.height;
         if (chosen.halfStep)

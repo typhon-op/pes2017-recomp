@@ -2010,6 +2010,10 @@ std::string vk::PresenterReport()
         add("limits: maxImageDimension2D %u, maxFramebufferWidth %u, maxColorAttachments %u, maxPerStageDescriptorSamplers %u\n",
             props.limits.maxImageDimension2D, props.limits.maxFramebufferWidth, props.limits.maxColorAttachments,
             props.limits.maxPerStageDescriptorSamplers);
+        // T-D1: the worst shader mask this run and the layout built for it, so
+        // one log answers whether a 16-slot driver would lose draws. Read-only.
+        add("textures: highest slot wanted %u, layout declares %u\n",
+            vk::pipeline::HighestTextureSlots(), vk::pipeline::TextureSlots());
         if (g.surface)
         {
             uint32_t modes = 0;

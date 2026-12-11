@@ -33,11 +33,15 @@ namespace vk::bc
         static const AdrenoBC mode = []
         {
             const char* value = env::Text("PES17_ADRENO_BC");
-            if (!value) return AdrenoBC::kAll;
+            // T-G1: the reference APK samples BC natively on Snapdragon, so
+            // hardware is the default. `all` (and the old misspelling-tolerant
+            // fallback) restores the software decode the workaround used.
+            if (!value) return AdrenoBC::kHardware;
             if (!std::strcmp(value, "hw")) return AdrenoBC::kHardware;
+            if (!std::strcmp(value, "all") || !std::strcmp(value, "cpu")) return AdrenoBC::kAll;
             if (!std::strcmp(value, "dxt1") || !std::strcmp(value, "narrow")) return AdrenoBC::kDxt1Only;
-            LOGW("vulkan: PES17_ADRENO_BC=%s is neither hw nor dxt1; the whole workaround applies", value);
-            return AdrenoBC::kAll;
+            LOGW("vulkan: PES17_ADRENO_BC=%s is not all, hw or dxt1; BC stays on the driver", value);
+            return AdrenoBC::kHardware;
         }();
         return mode;
     }
