@@ -1210,4 +1210,6 @@
     <string name="try_again">Yeniden dene</string>
     <string name="permission_still_off">Tüm dosyalara erişim hâlâ kapalı; uygulama dışındaki oyun klasörü okunamaz. Yukarıdan izin verin veya oyunu uygulamaya kopyalamak için Dosyalar\'ı kullanın.</string>
     <string name="source_unavailable">Seçtiğiniz oyun kaynağı yok veya artık okunamıyor: %1$s. Yeniden seçin.</string>
+    <string name="set_piece_wheel">Duran top çarkı</string>
+    <string name="set_piece_details">Maçta DURAN TOP düğmesiyle görünür. Kornerin beşinci yönü atanmamış.</string>
 </resources>

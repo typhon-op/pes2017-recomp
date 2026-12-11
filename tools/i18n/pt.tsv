@@ -478,3 +478,5 @@ try_again	Tentar de novo
 permission_still_off	O acesso a todos os ficheiros continua desligado, por isso uma pasta de jogo fora da aplicação não pode ser lida. Permita-o acima, ou use Ficheiros para copiar o jogo para a aplicação.
 source_unavailable	A origem de jogo escolhida desapareceu ou já não pode ser lida: %1$s. Escolha-a outra vez.
 gpu_measured	medido no hardware
+set_piece_wheel	Roda de bolas paradas
+set_piece_details	Mostrada no jogo pelo botão BOLA PARADA. A quinta direção de canto não está atribuída.

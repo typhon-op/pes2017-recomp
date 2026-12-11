@@ -545,7 +545,13 @@ object TrickWheel {
  * walks it through continuous rolling, direction changes and cancellations
  * without a phone.
  */
-class WheelGesture(private val holdMs: Long = TrickWheel.HOLD_MS) {
+class WheelGesture(
+    private val holdMs: Long = TrickWheel.HOLD_MS,
+    /** The direction table: four for the skill wheels, five for a set piece. */
+    private val sectorOf: (Float, Float, Float) -> Int = TrickWheel::sector,
+    /** The hold rule that belongs to the same table. */
+    private val holdAt: (Long) -> Boolean = TrickWheel::isHold,
+) {
 
     /** The finger that owns the gesture, or -1. */
     var pointer: Int = -1
@@ -598,7 +604,7 @@ class WheelGesture(private val holdMs: Long = TrickWheel.HOLD_MS) {
      */
     fun aim(dx: Float, dy: Float, radius: Float) {
         if (pointer < 0) return
-        sector = TrickWheel.sector(dx, dy, radius)
+        sector = sectorOf(dx, dy, radius)
     }
 
     /** What the owner's lift decided, or null when this finger does not own it. */
@@ -614,7 +620,7 @@ class WheelGesture(private val holdMs: Long = TrickWheel.HOLD_MS) {
         val chosen = sector
         pointer = -1
         sector = -1
-        return Release(TrickWheel.isHold(held), chosen)
+        return Release(holdAt(held), chosen)
     }
 
     /** A cancel, pause, phase change or the editor: nothing of the gesture survives. */

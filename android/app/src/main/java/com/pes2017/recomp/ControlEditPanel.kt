@@ -539,6 +539,10 @@ class ControlEditPanel(
      */
     private fun showSkillWheel() {
         val element = current ?: return
+        if (element.kind == ControlKind.SET_PIECE) {
+            showSetPieceWheel(element)
+            return
+        }
         val labels = (0 until TrickWheel.SECTORS).map { sector ->
             val move = element.trickMove(sector)
             activity.getString(
@@ -550,6 +554,25 @@ class ControlEditPanel(
         listScreen(activity.getString(R.string.skill_wheel), labels) { which ->
             if (which < TrickWheel.SECTORS) pickSkillMove(element, which) else showSkillDetails()
         }
+    }
+
+    /**
+     * The five set-piece directions, in ring order, as the commands they send.
+     * Read-only: the free kick's five are the game's own set-piece commands, and
+     * the corner's fifth is unassigned on purpose, so there is nothing here to
+     * rebind -- the list is how the player sees which wedge is which.
+     */
+    private fun showSetPieceWheel(element: ControlElement) {
+        val labels = (0 until SetPieceWheel.SECTORS).map { sector ->
+            val action = SetPieceWheel.actionAt(element.id, sector)
+            activity.getString(
+                R.string.skill_wheel_sector,
+                SetPieceWheel.sectorName(sector),
+                if (action.bound) SwipeLabels.describe(element, action)
+                else activity.getString(R.string.button_none),
+            )
+        } + activity.getString(R.string.set_piece_details)
+        listScreen(activity.getString(R.string.set_piece_wheel), labels) { }
     }
 
     /**
@@ -1351,7 +1374,9 @@ class ControlEditPanel(
         // pad's modifiers and the menu buttons are the title's, so offering four
         // directions for them only invited bindings that could not work.
         swipes.visibility = if (offersSwipes(element)) View.VISIBLE else View.GONE
-        wheel.visibility = if (element.kind == ControlKind.TRICK) View.VISIBLE else View.GONE
+        wheel.visibility = if (element.kind == ControlKind.TRICK ||
+            element.kind == ControlKind.SET_PIECE
+        ) View.VISIBLE else View.GONE
         mapping.visibility = if (element.kind == ControlKind.LATCH) View.VISIBLE else View.GONE
         size.isEnabled = true
         opacity.isEnabled = true

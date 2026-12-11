@@ -1176,4 +1176,6 @@
     <string name="try_again">Erneut versuchen</string>
     <string name="permission_still_off">Der Zugriff auf alle Dateien ist weiterhin aus, deshalb kann ein Spielordner außerhalb der App nicht gelesen werden. Erlaube ihn oben, oder nutze Dateien, um das Spiel in die App zu kopieren.</string>
     <string name="source_unavailable">Die gewählte Spielquelle ist weg oder nicht mehr lesbar: %1$s. Wähle sie erneut.</string>
+    <string name="set_piece_wheel">Standardsituationen-Rad</string>
+    <string name="set_piece_details">Wird im Spiel vom Schalter STANDARD angezeigt. Die fünfte Eckballrichtung ist nicht belegt.</string>
 </resources>

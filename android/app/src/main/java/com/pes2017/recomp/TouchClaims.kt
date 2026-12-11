@@ -94,6 +94,7 @@ internal class TouchClaims {
         // button mask, so none may reach newPresses.
         if (element.kind == ControlKind.STICK || element.kind == ControlKind.SKILL ||
             element.kind == ControlKind.TRICK ||
+            element.kind == ControlKind.SET_PIECE || element.kind == ControlKind.SET_PIECE_SHOW ||
             element.kind == ControlKind.STICK_MODE || element.kind == ControlKind.TACTICAL ||
             element.kind == ControlKind.MENTALITY
         ) {

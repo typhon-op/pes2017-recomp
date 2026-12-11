@@ -82,6 +82,38 @@ asked for; the report now prints
 
 **Pending user testing:** one match log answers whether a 16-slot driver would lose draws.
 
+## T-W1 / T-W2 — Free Kick and Corner wheels — implemented, needs a device
+
+- `SetPieceWheel.kt` (new): five 72-degree sectors from the right (the fifth wedge
+  centred on 144 degrees), the same quarter-radius deadzone, no centre action. The free
+  kick's five are LB+X, LB+A, LB+B, LB+Y, LB+RB; the corner's are the four d-pad
+  directions and the fifth is unassigned.
+- Two new controls (`wheel_fk`, `wheel_corner`, kind `SET_PIECE`) and one switch
+  (`setpiece`, kind `SET_PIECE_SHOW`). All three ship **off**, like the swipe patch, so
+  no pad changes until the player turns them on in the editor. Saved layouts gain them at
+  their factory positions because parsing builds the defaults first; the JSON format
+  stays version 10 and no saved value is reinterpreted.
+- The switch arms a 12-second window; a second tap renews it, and a tap inside a live
+  window turns it off. No runtime set-piece signal is invented (T-S1).
+- `WheelGesture` now takes its direction table, so the skill wheels keep four sectors
+  and the set-piece wheels use five, with one gesture per control.
+- Commands play through `emitSwipe` -> `SwipeSequence`, which already ends with an
+  all-clear; cancel, pause and detach clear both gestures.
+- The editor's wheel button now lists a set-piece wheel's five directions in ring order
+  (read-only) with the game's own command names.
+- New strings in all 9 translated locales.
+
+Tests: `SetPieceWheelTest` (9) covers the direction table, boundaries, deadzone, both
+action tables, the unassigned fifth sector, the window, the three new controls being
+present and off, and that the skill wheel is still four sectors.
+
+**Automated result:** `./gradlew :app:testDebugUnitTest` — BUILD SUCCESSFUL, 856 tests,
+0 failures.
+
+**Pending user testing:** enabling the three controls, the ring's placement at the
+chosen spots, the twelve-second window, each of the ten commands in a real free kick and
+corner, and that a cancelled hold leaves no button down.
+
 ## Not started
 
 T-W1/T-W2 (wheels), T-D2 (needs T-D1's answer), T-G2 (opt-in only, needs a device

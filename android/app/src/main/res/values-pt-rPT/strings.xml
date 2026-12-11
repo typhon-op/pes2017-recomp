@@ -55,6 +55,8 @@
     <string name="exit_setup_unsaved">Está escolhida uma pasta de jogo, mas ainda não está instalada. Sair da configuração?</string>
     <string name="stay">Ficar</string>
     <string name="try_again">Tentar de novo</string>
+    <string name="set_piece_wheel">Roda de bolas paradas</string>
+    <string name="set_piece_details">Mostrada no jogo pelo botão BOLA PARADA. A quinta direção de canto não está atribuída.</string>
     <string name="permission_still_off">O acesso a todos os ficheiros continua desligado, por isso uma pasta de jogo fora da aplicação não pode ser lida. Permita-o acima, ou use Ficheiros para copiar o jogo para a aplicação.</string>
     <string name="source_unavailable">A origem de jogo escolhida desapareceu ou já não pode ser lida: %1$s. Escolha-a outra vez.</string>
     <string name="no_space">Não há espaço livre suficiente: %1$s livres e são precisos cerca de 7 GB.</string>

@@ -478,3 +478,5 @@ try_again	Reintentar
 permission_still_off	El acceso a todos los archivos sigue desactivado, así que no se puede leer una carpeta de juego fuera de la app. Actívalo arriba o usa Archivos para copiar el juego a la app.
 source_unavailable	La fuente de juego elegida ya no existe o no se puede leer: %1$s. Elígela otra vez.
 gpu_measured	medido en el hardware
+set_piece_wheel	Rueda de balón parado
+set_piece_details	La muestra el interruptor BALÓN PARADO en el partido. La quinta dirección de córner no está asignada.

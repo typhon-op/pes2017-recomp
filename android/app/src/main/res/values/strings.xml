@@ -67,6 +67,8 @@
     <string name="exit_setup_unsaved">A game folder is chosen but not installed yet. Leave setup?</string>
     <string name="stay">Stay</string>
     <string name="try_again">Try again</string>
+    <string name="set_piece_wheel">Set-piece wheel</string>
+    <string name="set_piece_details">Shown by the SET PIECE switch in a match. The fifth corner direction is not assigned.</string>
     <string name="permission_still_off">All files access is still off, so a game folder outside the app cannot be read. Allow it above, or use Files to copy the game into the app.</string>
     <string name="source_unavailable">The game source you chose is gone or can no longer be read: %1$s. Choose it again.</string>
     <string name="no_space">There is not enough free space: %1$s free, about 7 GB needed.</string>

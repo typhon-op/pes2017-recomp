@@ -1190,4 +1190,6 @@
     <string name="try_again">Riprova</string>
     <string name="permission_still_off">L\'accesso a tutti i file è ancora disattivato, quindi una cartella di gioco fuori dall\'app non può essere letta. Consentilo sopra, oppure usa File per copiare il gioco nell\'app.</string>
     <string name="source_unavailable">La sorgente di gioco scelta non c\'è più o non è più leggibile: %1$s. Scegliela di nuovo.</string>
+    <string name="set_piece_wheel">Ruota dei calci piazzati</string>
+    <string name="set_piece_details">Mostrata in partita dall\'interruttore CALCIO PIAZZATO. La quinta direzione d\'angolo non è assegnata.</string>
 </resources>

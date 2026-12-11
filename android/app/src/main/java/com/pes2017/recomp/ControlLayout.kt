@@ -43,6 +43,19 @@ enum class ControlKind {
     SWIPE,
 
     /**
+     * A set-piece wheel: five directions, held open, one command on the lift
+     * (`SetPieceWheel`). Like TRICK it holds no bit while the thumb is down.
+     */
+    SET_PIECE,
+
+    /**
+     * The switch that shows the two set-piece wheels for a bounded window. It
+     * sends nothing: no runtime signal names a free kick or a corner, so the
+     * player asks for the wheels instead.
+     */
+    SET_PIECE_SHOW,
+
+    /**
      * One tap, one skill: pressing it plays the timed macro its `value` names
      * (an index into [SkillCatalog]), so a feint that needs a two-part stick
      * gesture and a left-stick exit is a thumb on a button. It holds no bit of
@@ -1389,6 +1402,24 @@ class ControlLayout private constructor(
                     // the same thing the code does.
                     place("trick", ControlKind.TRICK, 0, "SKILL", -240f, -268f, 64f, 0.45f, shownWhen = PhaseMask.ALWAYS),
                     place("trick2", ControlKind.TRICK, 0, "SKILL 2", -132f, -268f, 64f, 0.45f, shownWhen = PhaseMask.ALWAYS),
+
+                    // The two set-piece wheels and the switch that shows them.
+                    // Five sectors each (SetPieceWheel): the free kick's five
+                    // commands, and the corner's four directions plus one the
+                    // owner has not assigned. The switch arms a twelve-second
+                    // window -- no runtime signal says a set piece is happening,
+                    // so the player asks for the wheels instead of the pad
+                    // guessing. Match only; the editor still draws all three.
+                    // They ship off, like the swipe patch: a new control that
+                    // appears on a pad nobody edited is a control in the way.
+                    // The editor's ball list has them, dimmed, and one tap puts
+                    // them on the pad.
+                    place(SetPieceWheel.TOGGLE, ControlKind.SET_PIECE_SHOW, 0, "SET PIECE",
+                        -352f, -268f, 64f, 0.55f, visible = false),
+                    place(SetPieceWheel.FREE_KICK, ControlKind.SET_PIECE, 0, "FREE KICK",
+                        -240f, -342f, 64f, 0.45f, visible = false, shownWhen = PhaseMask.MATCH),
+                    place(SetPieceWheel.CORNER, ControlKind.SET_PIECE, 0, "CORNER",
+                        -132f, -342f, 64f, 0.45f, visible = false, shownWhen = PhaseMask.MATCH),
 
                     // Four-way swipes, hidden until the player binds a direction:
                     // an unbound swipe stays out of the way rather than

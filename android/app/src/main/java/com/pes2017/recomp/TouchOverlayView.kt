@@ -328,6 +328,23 @@ class TouchOverlayView @JvmOverloads constructor(
      */
     private val wheelTwo = WheelGesture()
 
+    // The two set-piece wheels. Same hold as a skill wheel, five sectors, and a
+    // window the player opens with the SET PIECE switch: no runtime signal says
+    // a free kick or a corner is happening (runtime/game_phase.h), so the wheels
+    // appear when the player asks and hide themselves when the window ends.
+    private val setPieceGestures = mutableMapOf<String, WheelGesture>()
+    @Volatile
+    private var setPieceUntil = 0L
+
+    private fun setPieceGesture(id: String): WheelGesture = setPieceGestures.getOrPut(id) {
+        WheelGesture(SetPieceWheel.HOLD_MS, SetPieceWheel::sector, SetPieceWheel::isHold)
+    }
+
+    private fun setPieceArmed(): Boolean =
+        SetPieceWheel.isArmed(setPieceUntil, SystemClock.uptimeMillis())
+
+    private fun cancelSetPieces() { setPieceGestures.values.forEach { it.cancel() } }
+
     /** The gesture that belongs to a skill button: [wheelTwo] only for `trick2`. */
     private fun wheelFor(element: ControlElement): WheelGesture =
         if (element.id == "trick2") wheelTwo else wheel
@@ -904,6 +921,8 @@ class TouchOverlayView @JvmOverloads constructor(
             if (element.stowed) continue
             if (!available(element)) continue
             if (!showAll && !element.shownIn(gamePhase, stance)) continue
+            // The set-piece wheels are touchable only inside the switch's window.
+            if (element.kind == ControlKind.SET_PIECE && !showAll && !setPieceArmed()) continue
             // A faded d-pad is gone as far as a touch is concerned: the tap
             // falls through to the pitch, and the press that wakes it wakes it.
             if (element.kind == ControlKind.DPAD && !showAll && dpadIsHidden()) continue
@@ -982,6 +1001,7 @@ class TouchOverlayView @JvmOverloads constructor(
         removeCallbacks(wheelTick)
         wheel.cancel()
         wheelTwo.cancel()
+        cancelSetPieces()
         skillPointer = -1
         // The runtime's own flick sequencer has to be empty before the macro
         // starts: `android::input::Poll` lets a draining pulse *overwrite* the
@@ -1074,6 +1094,7 @@ class TouchOverlayView @JvmOverloads constructor(
         skillFrameIndex = 0L
         wheel.cancel()
         wheelTwo.cancel()
+        cancelSetPieces()
         removeCallbacks(wheelTick)
         skillPointer = -1
         leftSmoothing.reset()
@@ -1120,6 +1141,7 @@ class TouchOverlayView @JvmOverloads constructor(
 
         for (element in layout.elements) {
             if (!element.shownIn(gamePhase, stance)) continue
+            if (element.kind == ControlKind.SET_PIECE && !setPieceArmed()) continue
             // Fingers only: a latch is a source of its own and is merged below,
             // so a latched button is not also counted as a thumb on the glass.
             val on = claims.isHeld(element.id)
@@ -1132,6 +1154,10 @@ class TouchOverlayView @JvmOverloads constructor(
                         if (element.value == 0) leftTrigger = 255 else rightTrigger = 255
                     }
                 }
+                // A set-piece wheel holds no bit while the thumb is down, and
+                // the switch that shows it sends nothing at all: both are read
+                // on the lift, like the skill wheel and the tactical button.
+                ControlKind.SET_PIECE, ControlKind.SET_PIECE_SHOW -> Unit
                 ControlKind.STICK -> {
                     val position = stickPositions[element.id]
                     // The right stick is always an analogue stick: its thumb's
@@ -1415,6 +1441,7 @@ class TouchOverlayView @JvmOverloads constructor(
         removeCallbacks(wheelTick)
         wheel.cancel()
         wheelTwo.cancel()
+        cancelSetPieces()
         // A macro is an input like any other: everything up ends it, releases
         // the frame it was holding and leaves the thumb in charge again.
         removeCallbacks(skillTick)
@@ -1523,6 +1550,7 @@ class TouchOverlayView @JvmOverloads constructor(
         removeCallbacks(wheelTick)
         wheel.cancel()
         wheelTwo.cancel()
+        cancelSetPieces()
         // The macro's ticker must not hold a detached view alive either.
         removeCallbacks(skillTick)
         SkillPlayback.stop()
@@ -1660,6 +1688,18 @@ class TouchOverlayView @JvmOverloads constructor(
                             // Opening is a repaint as well: if the hold ran out
                             // between two samples the ring appears on this one
                             // instead of waiting for a callback.
+                            if (gesture.isOpen(now)) changed = true
+                        }
+                        ControlKind.SET_PIECE -> {
+                            val gesture = setPieceGesture(element.id)
+                            if (id != gesture.pointer) continue
+                            val now = SystemClock.uptimeMillis()
+                            val before = gesture.sector
+                            gesture.aim(x - gesture.originX, y - gesture.originY, radius(element))
+                            if (gesture.sector != before) {
+                                if (gesture.isOpen(now) && gesture.sector >= 0) triggerHaptic()
+                                changed = true
+                            }
                             if (gesture.isOpen(now)) changed = true
                         }
                         else -> Unit
@@ -1839,6 +1879,17 @@ class TouchOverlayView @JvmOverloads constructor(
             ControlKind.SKILL -> playSkill(element.value)
             // The wheel opens on a hold, and the move is chosen by where the
             // thumb is when it lifts: nothing to send while it is down.
+            ControlKind.SET_PIECE -> {
+                val gesture = setPieceGesture(element.id)
+                if (gesture.press(pointerId, x, y, SystemClock.uptimeMillis())) {
+                    removeCallbacks(wheelTick)
+                    postDelayed(wheelTick, SetPieceWheel.HOLD_MS)
+                    invalidate()
+                }
+            }
+            // One tap arms the twelve-second window, the next tap inside it
+            // starts it again; a tap while it is off puts the wheels away.
+            ControlKind.SET_PIECE_SHOW -> Unit
             ControlKind.TRICK -> {
                 // A wheel already open owns the gesture. A second thumb landing
                 // on the button must not close it or move its origin out from
@@ -1966,6 +2017,39 @@ class TouchOverlayView @JvmOverloads constructor(
             if (done != null) {
                 removeCallbacks(wheelTick)
                 if (done.wasHold) playSkill(released.element.trickMove(done.sector))
+                invalidate()
+            }
+        }
+        if (released.element.kind == ControlKind.SET_PIECE) {
+            // The same rule: a held thumb, a sector, one command on the lift.
+            // The action is a compound pad state, so it goes through the swipe
+            // sequencer, which ends with an all-clear -- nothing stays down if
+            // the sequence is cancelled.
+            val done = setPieceGesture(released.element.id)
+                .release(pointerId, SystemClock.uptimeMillis())
+            if (done != null) {
+                removeCallbacks(wheelTick)
+                if (done.wasHold && done.sector >= 0) {
+                    val action = SetPieceWheel.actionAt(released.element.id, done.sector)
+                    if (action.bound) emitSwipe(action)
+                }
+                invalidate()
+            }
+        }
+        if (released.element.kind == ControlKind.SET_PIECE_SHOW) {
+            // A tap toggles the window; a thumb that slid off said something
+            // else. It sends no input of its own.
+            val start = pressedAt
+            val tapSlop = 18f * density
+            if (start == null || hypot(x - start[0], y - start[1]) <= tapSlop) {
+                val now = SystemClock.uptimeMillis()
+                if (SetPieceWheel.isArmed(setPieceUntil, now)) {
+                    setPieceUntil = 0L
+                } else {
+                    setPieceUntil = SetPieceWheel.arm(now)
+                    postDelayed({ invalidate() }, SetPieceWheel.WINDOW_MS + 80L)
+                }
+                triggerHaptic()
                 invalidate()
             }
         }
@@ -2884,6 +2968,7 @@ class TouchOverlayView @JvmOverloads constructor(
             // decide together, so a match's controls stay up through the
             // pre-match screens instead of blinking out and back.
             if (!editing && !element.shownIn(gamePhase, stance, matchState)) continue
+            if (!editing && element.kind == ControlKind.SET_PIECE && !setPieceArmed()) continue
             val faded = editing && !element.shownIn(gamePhase, stance, matchState)
             val stanceAlpha = element.alphaOn(stance)
             // An off control is its own state in the editor: dimmed to 0.30,
@@ -2904,9 +2989,20 @@ class TouchOverlayView @JvmOverloads constructor(
                 ControlKind.SWIPE -> drawSwipe(canvas, element, alpha, faded)
                 ControlKind.TACTICAL -> drawTactical(canvas, element, alpha, faded)
                 ControlKind.BUTTON, ControlKind.TRIGGER, ControlKind.SKILL, ControlKind.CUSTOM,
-                ControlKind.LATCH -> drawButton(canvas, element, alpha, faded)
+                ControlKind.LATCH, ControlKind.SET_PIECE_SHOW ->
+                    drawButton(canvas, element, alpha, faded)
                 ControlKind.MENTALITY -> drawMentality(canvas, element, alpha, faded)
                 ControlKind.STICK_MODE -> drawStickMode(canvas, element, alpha, faded)
+                ControlKind.SET_PIECE -> {
+                    drawButton(canvas, element, alpha, faded)
+                    val gesture = setPieceGesture(element.id)
+                    val owner = gesture.pointer
+                    if (owner >= 0 && claims.elementFor(owner) === element &&
+                        gesture.isOpen(SystemClock.uptimeMillis())
+                    ) {
+                        drawSetPieceRing(canvas, element, alpha, gesture)
+                    }
+                }
                 ControlKind.TRICK -> {
                     drawButton(canvas, element, alpha, faded)
                     // Open is derived every frame from the owning finger and
@@ -3093,6 +3189,64 @@ class TouchOverlayView @JvmOverloads constructor(
             }
         }
         // The deadzone is drawn too: a thumb inside it has chosen nothing.
+        fill.color = Color.argb((alpha * 200f).toInt().coerceIn(0, 255), 9, 12, 18)
+        canvas.drawCircle(cx, cy, inner, fill)
+        text.textAlign = previousAlign
+        text.textSize = previousSize
+    }
+
+    /**
+     * The set-piece ring: five wedges, the same geometry as the skill wheel at
+     * 72 degrees each, labelled with the command each one sends. The fifth
+     * corner sector is unassigned, so it stays blank rather than naming a
+     * button that will not be pressed.
+     */
+    private fun drawSetPieceRing(
+        canvas: Canvas, element: ControlElement, alpha: Float, gesture: WheelGesture,
+    ) {
+        val cx = gesture.originX
+        val cy = gesture.originY
+        val r = radius(element)
+        val outer = r * 1.95f
+        val inner = r * 0.72f
+        val step = 360f / SetPieceWheel.SECTORS
+        val half = step / 2f
+        val previousAlign = text.textAlign
+        val previousSize = text.textSize
+        text.textAlign = Paint.Align.CENTER
+        text.textSize = max(8f, r * 0.24f)
+        for (sector in 0 until SetPieceWheel.SECTORS) {
+            val start = -half - step * sector
+            val chosen = sector == gesture.sector
+            tempRect.set(cx - outer, cy - outer, cx + outer, cy + outer)
+            fill.color = if (chosen) {
+                Color.argb((alpha * 205f).toInt().coerceIn(0, 255), 250, 204, 21)
+            } else {
+                Color.argb((alpha * 130f).toInt().coerceIn(0, 255), 15, 23, 42)
+            }
+            canvas.drawArc(tempRect, start, step, true, fill)
+            if (chosen) {
+                stroke.color = Color.argb(235, 254, 249, 195)
+                stroke.strokeWidth = max(1.5f, density * 1.5f)
+                canvas.drawArc(tempRect, start, step, true, stroke)
+            }
+            val action = SetPieceWheel.actionAt(element.id, sector)
+            if (!action.bound) continue
+            val name = SwipeLabels.describe(element, action)
+            if (name.isEmpty()) continue
+            val radians = Math.toRadians(-step.toDouble() * sector)
+            val labelRadius = (inner + outer) * 0.5f
+            val lx = cx + (Math.cos(radians) * labelRadius).toFloat()
+            val ly = cy + (Math.sin(radians) * labelRadius).toFloat()
+            text.color = if (chosen) Color.WHITE else Color.argb(225, 226, 232, 240)
+            val lines = WheelLabel.lines(name)
+            val lineHeight = text.textSize * 1.02f
+            val first = ly - (lines.size - 1) * lineHeight / 2f -
+                (text.descent() + text.ascent()) * 0.5f
+            lines.forEachIndexed { index, line ->
+                canvas.drawText(line, lx, first + index * lineHeight, text)
+            }
+        }
         fill.color = Color.argb((alpha * 200f).toInt().coerceIn(0, 255), 9, 12, 18)
         canvas.drawCircle(cx, cy, inner, fill)
         text.textAlign = previousAlign

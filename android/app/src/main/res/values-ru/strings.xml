@@ -55,6 +55,8 @@
     <string name="exit_setup_unsaved">Папка игры выбрана, но ещё не установлена. Выйти из настройки?</string>
     <string name="stay">Остаться</string>
     <string name="try_again">Повторить</string>
+    <string name="set_piece_wheel">Колесо стандартов</string>
+    <string name="set_piece_details">Показывается в матче переключателем СТАНДАРТ. Пятое направление углового не назначено.</string>
     <string name="permission_still_off">Доступ ко всем файлам по-прежнему выключен, поэтому папку игры вне приложения нельзя прочитать. Разрешите его выше или скопируйте игру в приложение через «Файлы».</string>
     <string name="source_unavailable">Выбранный источник игры пропал или больше не читается: %1$s. Выберите его снова.</string>
     <string name="no_space">Недостаточно свободного места: свободно %1$s, требуется около 7 ГБ.</string>

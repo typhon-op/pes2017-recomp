@@ -55,6 +55,8 @@
     <string name="exit_setup_unsaved">Hay una carpeta de juego elegida, pero aún no instalada. ¿Salir de la configuración?</string>
     <string name="stay">Quedarse</string>
     <string name="try_again">Reintentar</string>
+    <string name="set_piece_wheel">Rueda de balón parado</string>
+    <string name="set_piece_details">La muestra el interruptor BALÓN PARADO en el partido. La quinta dirección de córner no está asignada.</string>
     <string name="permission_still_off">El acceso a todos los archivos sigue desactivado, así que no se puede leer una carpeta de juego fuera de la app. Actívalo arriba o usa Archivos para copiar el juego a la app.</string>
     <string name="source_unavailable">La fuente de juego elegida ya no existe o no se puede leer: %1$s. Elígela otra vez.</string>
     <string name="no_space">No hay espacio libre suficiente: %1$s libres y hacen falta unos 7 GB.</string>

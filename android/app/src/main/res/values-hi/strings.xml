@@ -55,6 +55,8 @@
     <string name="exit_setup_unsaved">गेम फ़ोल्डर चुना गया है पर अभी इंस्टॉल नहीं हुआ। सेटअप छोड़ें?</string>
     <string name="stay">रुकें</string>
     <string name="try_again">फिर कोशिश करें</string>
+    <string name="set_piece_wheel">सेट-पीस व्हील</string>
+    <string name="set_piece_details">मैच में सेट पीस स्विच से दिखती है। कॉर्नर की पाँचवीं दिशा निर्धारित नहीं है।</string>
     <string name="permission_still_off">सभी फ़ाइलों की पहुँच अभी बंद है, इसलिए ऐप के बाहर का गेम फ़ोल्डर पढ़ा नहीं जा सकता। ऊपर अनुमति दें, या गेम को ऐप में कॉपी करने के लिए फ़ाइलें चुनें।</string>
     <string name="source_unavailable">चुना गया गेम स्रोत हट गया है या अब पढ़ा नहीं जा सकता: %1$s. इसे फिर चुनें।</string>
     <string name="no_space">पर्याप्त खाली जगह नहीं है: %1$s उपलब्ध, लगभग 7 GB चाहिए।</string>

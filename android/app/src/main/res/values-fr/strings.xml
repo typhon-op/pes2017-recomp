@@ -55,6 +55,8 @@
     <string name="exit_setup_unsaved">Un dossier de jeu est choisi mais pas encore installé. Quitter la configuration ?</string>
     <string name="stay">Rester</string>
     <string name="try_again">Réessayer</string>
+    <string name="set_piece_wheel">Roue de coup de pied arrêté</string>
+    <string name="set_piece_details">Affichée par le commutateur COUP FRANC en match. La cinquième direction de corner n\'est pas assignée.</string>
     <string name="permission_still_off">L\'accès à tous les fichiers est toujours désactivé : un dossier de jeu hors de l\'application ne peut pas être lu. Autorisez-le ci-dessus, ou utilisez Fichiers pour copier le jeu dans l\'application.</string>
     <string name="source_unavailable">La source de jeu choisie a disparu ou n\'est plus lisible : %1$s. Choisissez-la à nouveau.</string>
     <string name="no_space">Espace libre insuffisant : %1$s de disponible, environ 7 Go nécessaires.</string>
