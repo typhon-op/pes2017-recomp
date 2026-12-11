@@ -89,7 +89,12 @@ downloads/app-debug-c01eff1c1329a09901676b099f901beae502c361f2a4649f5a6d6d6da400
 `c01eff1c1329a09901676b099f901beae502c361f2a4649f5a6d6d6da400f605`,
 MD5 `5acb3df0ec54b994b060f59e0979b42b`. Uploaded to GoFile:
 <https://gofile.io/d/Rb9JGuX9>; the server reports the same size and MD5.
-It carries the E3/E5 engine (`e5ddb051…`). Older builds (`9e3a2579…`, the
+It carries the E3/E5 engine (`e5ddb051…`).
+
+Permanent copy: branch `artifact-apk` of the same repository holds the APK
+(commit `b14fc58`), so the link does not expire:
+<https://github.com/typhon-op/pes2017-recomp/raw/artifact-apk/PES2017-debug-c01eff1c.apk>.
+Downloaded anonymously and re-hashed: 59,087,183 B, `c01eff1c…` (match). Older builds (`9e3a2579…`, the
 pre-E4 `2be33d8f…`) are kept beside it and must not be confused with it.
 `downloads/` is git-ignored, so it survives a checkout of this repository but
 not a fresh clone. To recreate it, follow §3. The APK is a **debug** build; no
