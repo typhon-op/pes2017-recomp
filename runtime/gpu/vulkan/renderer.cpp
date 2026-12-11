@@ -657,6 +657,8 @@ void vk::renderer::Shutdown()
         if (shader.module) vkDestroyShaderModule(g.device, shader.module, nullptr);
     }
     for (auto& [key, target] : g.targets) DestroyTarget(target);
+    // E4: the targets and framebuffers above were retired, not freed.
+    FlushAllRetired();
     g.pipelines.clear();
     g.shaders.clear();
     for (auto& last : g.lastShader) last = {};

@@ -40,6 +40,20 @@ namespace vk::renderer::detail
         if (wasRecording) BeginFrame();
     }
 
+    /**
+     * E4: hands the open command buffer to the queue and waits for the recorder
+     * thread, without stopping the device. Used before a target is retired, so
+     * no command already recorded still names it. The image itself is freed by
+     * FlushRetired once its keep window has passed.
+     */
+    void EndFrameForRetire()
+    {
+        const bool wasRecording = g.recording;
+        if (wasRecording) Submit(true);
+        vk::record::Drain();
+        if (wasRecording) BeginFrame();
+    }
+
     bool BeginFrame()
     {
         if (g.recording) return true;
@@ -51,6 +65,9 @@ namespace vk::renderer::detail
         State::Slot& slot = g.slots[g.slot];
         if (!WaitForSlot(slot, "a frame slot's fence")) return false;
         NoteCompleted();
+        // E4: this slot has completed, so every resource retired at least
+        // kFrameSlots frames ago has no submitted work left that can name it.
+        FlushRetired(g.frames);
         if (g.timingOn) CollectPassTimings(g.slot);
         g.arenaBase = slot.arenaBase;
         vk::textures::BeginUploads(g.slot);

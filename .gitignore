@@ -109,3 +109,6 @@ rad_installer.exe
 
 # Kotlin/Gradle scratch state
 /android/.kotlin/
+
+# Built APKs kept for the owner (large; never committed)
+downloads/

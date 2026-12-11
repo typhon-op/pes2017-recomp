@@ -62,7 +62,7 @@ All are `arm64-v8a`, LOAD `0x4000`, and byte-identical to `/tmp/prebuilt/arm64-v
 
 | Library | Bytes | SHA-256 | Source |
 |---|---:|---|---|
-| `libpes17.so` | 139,530,664 | `b8261731c630017ef17f741471d54921af4547cc270dee18bb3985ee1b4beb57` | `build-android/libpes17.so` (stripped) |
+| `libpes17.so` | 139,537,288 | `18295a33c85f4c74c28e23b897866648a9ee84a22590df94bae419ba59de842b` | `build-android/libpes17.so` (stripped) |
 | `libmain_hook.so` | 4,248 | `318548cfd14bd1749de0457943085c0b472c3cccc8281c6694e4f8276f249508` | `build-android/adrenotools/src/hook/` |
 | `libhook_impl.so` | 44,104 | `1c747e5ebaa889c42931d0c01e6e86f8be9d71586a73be1ae53ff54c60db2d6e` | same |
 | `libfile_redirect_hook.so` | 4,032 | `0a644bb80413aea7063099356c34b6fc16fc75ae81b434ea3f3e4efaf00fc70a` | same |
@@ -70,8 +70,11 @@ All are `arm64-v8a`, LOAD `0x4000`, and byte-identical to `/tmp/prebuilt/arm64-v
 | `libc++_shared.so` | 1,253,544 | `b17919df195f29b0a238468c04171b93cedcdffbe0d30cdc634327cf7f7889bc` | NDK r28c |
 | `libarchive-jni.so` | 2,031,592 | `92332de41e661c2a5ce05df65c8a0a6367a99a2cb201e3b3eec7039c9cbc669e` | prebuilt |
 
-The unstripped engine is `build-android/libpes17.so`, 464,503,936 B. The stripped
-file is what the APK carries; `tools/verify_apk.sh` compares them.
+The unstripped engine is `build-android/libpes17.so`, 464,547,024 B, SHA-256
+`09ed986881235448fb6b9c4fb26a5366bcc06c3b188a275ee16fa450c3c511d2`. The
+stripped file is what the APK carries: stripping that build output again
+gives the same `18295a33…` file byte for byte, and `tools/verify_apk.sh`
+compares the packaged copy to `/tmp/prebuilt`.
 
 ## 5. Artifact
 
@@ -79,11 +82,13 @@ The debug APK is **not committed** (large binary; the tracked container is the
 pinned `V0.2.6` APK). The built file is kept in the workspace at:
 
 ```
-downloads/app-debug-2be33d8fefeacfcef9d921f2436417c37fe42aef2f899afdfc801398a9d1dc2a.apk
+downloads/app-debug-9e3a25795b940043d9275b01c57bbb4f361e60a91cbf10931daaad2c4ff20a70.apk
 ```
 
-59,092,399 B, SHA-256
-`2be33d8fefeacfcef9d921f2436417c37fe42aef2f899afdfc801398a9d1dc2a`.
+59,085,895 B, SHA-256
+`9e3a25795b940043d9275b01c57bbb4f361e60a91cbf10931daaad2c4ff20a70`.
+The earlier 808-test build (`2be33d8f…`) is kept beside it; it carries the
+pre-E4 engine (`b8261731…`) and must not be confused with this one.
 `downloads/` is git-ignored, so it survives a checkout of this repository but
 not a fresh clone. To recreate it, follow §3. The APK is a **debug** build; no
 device has installed or run it.

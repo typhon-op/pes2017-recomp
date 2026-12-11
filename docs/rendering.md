@@ -457,3 +457,22 @@ shrinks. `PES17_PIPELINE_CACHE=<file>` persists the driver's `VkPipelineCache`.
 - Memory export in shaders.
 - Multiple render targets, the console's sample positions, and alpha to
   coverage (`RB_COLORCONTROL`'s alpha-to-mask bit).
+
+## Crowd hash separation (E3) — pending capture
+
+The crowd is drawn through four pixel-shader hashes (`renderer_draw.cpp`,
+`IsCrowdShader`):
+
+| Hash (top bits) | Known now | To record |
+|---|---|---|
+| `0xAB28D67A` (`hash >> 32`) | the atlas composite; the draw that copies the crowd atlas | index count, buffers read, whether skipping it empties the stand |
+| `0xB4BBEA` (`hash >> 40`) | spectator family | count, buffers, ordinal stability across frames |
+| `0x70F64A` (`hash >> 40`) | spectator family | same |
+| `0x4934EC` (`hash >> 40`) | spectator family | same |
+
+Method: `tools/crowd_dump.sh` with the title running, then
+`tools/crowd_windows.py` on the dump. Record for each hash: draws a frame,
+index counts, guest buffers read, and whether it builds or copies the atlas.
+
+This section is the evidence the rule waits on. No skipping rule may be
+chosen, and no hash identity may be guessed, until the table is filled.

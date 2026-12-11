@@ -87,6 +87,13 @@ else()
 endif()
 add_test(NAME bc COMMAND bc-test)
 
+# ---- E4: deferred destruction ------------------------------------------------
+# The ring is pure, so its ordering, caps and accounting are host-checked.
+add_executable(retire-ring-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/retire_ring_test.cpp")
+target_include_directories(retire-ring-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME retire-ring COMMAND retire-ring-test)
+
 # ---- the Mali compatibility decision ---------------------------------------
 # Which devices the BC-to-ASTC workaround applies to (runtime/gpu/vulkan/mali_compat.h).
 # The decision is a pure function of the mode and the device's own BC/ASTC

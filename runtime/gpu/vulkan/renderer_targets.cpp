@@ -1,15 +1,86 @@
 // EDRAM surfaces as Vulkan images: making them, reading them back, the
 // rendering instances they are drawn in, and clearing them.
 #include "renderer_state.h"
+#include "retire_ring.h"
 #include "../../log.h"
 
 #include <algorithm>
 #include <atomic>
+#include <cstdio>
+#include <string>
 
 #ifdef PES17_HAVE_VULKAN
 
 namespace vk::renderer::detail
 {
+    namespace
+    {
+        // One retired Vulkan object. Image, view, memory and framebuffer may be
+        // set in any combination; all are destroyed in the same flush.
+        struct RetiredResource
+        {
+            VkImage image = VK_NULL_HANDLE;
+            VkDeviceMemory memory = VK_NULL_HANDLE;
+            VkImageView view = VK_NULL_HANDLE;
+            VkFramebuffer framebuffer = VK_NULL_HANDLE;
+        };
+
+        using RetireRing = retire::Ring<RetiredResource>;
+
+        // 32 entries and 256 MiB: enough for a scale change's full-frame
+        // surfaces, bounded so a churn cannot grow memory without limit.
+        RetireRing& Retired()
+        {
+            static RetireRing ring(32, 256ull << 20, kFrameSlots);
+            return ring;
+        }
+
+        void DestroyNow(const RetiredResource& resource)
+        {
+            if (resource.framebuffer) vkDestroyFramebuffer(g.device, resource.framebuffer, nullptr);
+            if (resource.view) vkDestroyImageView(g.device, resource.view, nullptr);
+            if (resource.image) vkDestroyImage(g.device, resource.image, nullptr);
+            if (resource.memory) vkFreeMemory(g.device, resource.memory, nullptr);
+        }
+
+        // Handles that must not be freed while a frame could still name them.
+        void RetireResource(RetiredResource resource, uint64_t bytes)
+        {
+            const auto forced = Retired().Retire(resource, bytes, g.frames);
+            if (forced.empty()) return;
+            // A cap was reached. Making the device idle is the safe price for
+            // the rare case; the normal path never waits.
+            RetireBeforeDestroy();
+            for (const RetiredResource& one : forced) DestroyNow(one);
+        }
+
+    }
+
+    void FlushRetired(uint64_t frame)
+    {
+        for (const RetiredResource& one : Retired().Collect(frame)) DestroyNow(one);
+    }
+
+    void FlushAllRetired()
+    {
+        // Teardown only: nothing is recording, and the device must not name a
+        // handle that is about to go.
+        vk::record::Drain();
+        if (g.device) vkDeviceWaitIdle(g.device);
+        for (const RetiredResource& one : Retired().Drain()) DestroyNow(one);
+    }
+
+    std::string RetireReport()
+    {
+        const RetireRing::Counters c = Retired().Get();
+        char line[160];
+        std::snprintf(line, sizeof(line), "retired=%llu flushed=%llu forced=%llu held=%llu (%llu KiB)",
+                      (unsigned long long)c.retired, (unsigned long long)c.flushed,
+                      (unsigned long long)c.forced, (unsigned long long)c.entries,
+                      (unsigned long long)(c.bytesHeld / 1024));
+        return line;
+    }
+
     bool MakeImage(Target& target, VkImageUsageFlags usage, VkImageAspectFlags aspect)
     {
         VkImageCreateInfo info{ VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO };
@@ -31,6 +102,7 @@ namespace vk::renderer::detail
 
         VkMemoryRequirements needs{};
         vkGetImageMemoryRequirements(g.device, target.image, &needs);
+        target.bytes = needs.size;
         const uint32_t type = FindMemory(needs.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
         if (type == UINT32_MAX)
         {
@@ -280,9 +352,8 @@ namespace vk::renderer::detail
 
     void DestroySingle(Target& target)
     {
-        if (target.singleView) vkDestroyImageView(g.device, target.singleView, nullptr);
-        if (target.singleImage) vkDestroyImage(g.device, target.singleImage, nullptr);
-        if (target.singleMemory) vkFreeMemory(g.device, target.singleMemory, nullptr);
+        RetireResource({ target.singleImage, target.singleMemory, target.singleView, VK_NULL_HANDLE },
+                       target.bytes);
         target.singleView = VK_NULL_HANDLE;
         target.singleImage = VK_NULL_HANDLE;
         target.singleMemory = VK_NULL_HANDLE;
@@ -292,9 +363,7 @@ namespace vk::renderer::detail
     void DestroyTarget(Target& target)
     {
         InvalidateFramebuffers();
-        if (target.view) vkDestroyImageView(g.device, target.view, nullptr);
-        if (target.image) vkDestroyImage(g.device, target.image, nullptr);
-        if (target.memory) vkFreeMemory(g.device, target.memory, nullptr);
+        RetireResource({ target.image, target.memory, target.view, VK_NULL_HANDLE }, target.bytes);
         DestroySingle(target);
     }
 
@@ -490,7 +559,7 @@ namespace vk::renderer::detail
         if (found != g.targets.end())
         {
             // The surface grew. Rare enough to rebuild rather than plan for.
-            RetireBeforeDestroy();
+            EndFrameForRetire();
             DestroyTarget(found->second);
             width = std::min(2048u, std::max(width, found->second.width));
             height = std::min(4096u, std::max(height, found->second.height));
@@ -552,7 +621,7 @@ namespace vk::renderer::detail
         // The full-frame surfaces carry their scale (Target::scale) and the resolves out of
         // them carry it too (renderer_resolve.cpp makes a copy over when its scale differs),
         // so only these are rebuilt: the next draw into one makes it at the new size.
-        RetireBeforeDestroy();
+        EndFrameForRetire();
         for (auto found = g.targets.begin(); found != g.targets.end();)
         {
             if (found->second.width >= 1152 && found->second.scale != wanted)
@@ -721,8 +790,10 @@ namespace vk::renderer::detail
 
     void InvalidateFramebuffers()
     {
+        // A framebuffer names views that may be in a submitted frame, so it is
+        // retired with them instead of freed here (E4).
         for (auto& [k, fb] : g.legacyFramebuffers)
-            if (fb) vkDestroyFramebuffer(g.device, fb, nullptr);
+            if (fb) RetireResource({ VK_NULL_HANDLE, VK_NULL_HANDLE, VK_NULL_HANDLE, fb }, 0);
         g.legacyFramebuffers.clear();
     }
 

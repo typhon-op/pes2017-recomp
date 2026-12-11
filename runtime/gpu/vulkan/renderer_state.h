@@ -117,6 +117,9 @@ namespace vk::renderer::detail
         VkImage singleImage = VK_NULL_HANDLE;
         VkDeviceMemory singleMemory = VK_NULL_HANDLE;
         VkImageView singleView = VK_NULL_HANDLE;
+        // E4: the allocation's size, for the deferred-destruction byte budget
+        // (vkGetImageMemoryRequirements at creation).
+        uint64_t bytes = 0;
         bool singleReady = false;   // holds a resolve of some rectangle
         // A surface nothing presents looks exactly like a surface nothing draws into.
         uint64_t draws = 0, presented = 0;
@@ -950,6 +953,17 @@ namespace vk::renderer::detail
     // buffer for the probe: which = 0 the frame the swap presents (before the blit), 1 the present image
     // after the blit and before the colour table. Recorded into the frame's command stream.
     void ProbeCopy(VkImage image, VkImageLayout layout, uint32_t width, uint32_t height, uint32_t which);
+
+    // E4: deferred destruction. Targets and framebuffers retired during a
+    // frame are destroyed at BeginFrame once the slots that could name them
+    // have completed. FlushAllRetired is for device teardown only.
+    void FlushRetired(uint64_t frame);
+    void FlushAllRetired();
+    // Submits and drains the open command buffer without stopping the device,
+    // so a retired target can be handed to the ring mid-frame (E4).
+    void EndFrameForRetire();
+    // One line for the perf report: retired, flushed, forced and bytes held.
+    std::string RetireReport();
     bool BlackProbeEnabled();
     // The black-frame guard (PES17_BLACK_GUARD, Settings > Black-frame guard): the frame is read back (as the
     // probe does, which waits for the GPU) and a black frame that follows one that was not is replaced, in

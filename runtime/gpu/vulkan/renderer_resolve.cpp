@@ -1204,6 +1204,8 @@ void vk::renderer::Swap(uint32_t frontBuffer)
                  600.0 / took, took * 1000.0 / 600.0, g.vertexBytesCopied / 600.0 / 1048576.0,
                  g.vertexBytesReused / 600.0 / 1048576.0, (fence - lastFence) / 600.0 / 1e6,
                  (unsigned long long)g.windowWriteBacks);
+            // E4: retired GPU resources, so a stuck ring is visible, not silent.
+            LOGI("perf: retire %s", RetireReport().c_str());
             {
                 // The process's CPU time (user + system, every thread) over the window, a frame, and
                 // whether the crowd was drawn in it (the flip is made after this report's frame).

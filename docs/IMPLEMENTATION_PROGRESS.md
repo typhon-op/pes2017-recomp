@@ -1786,3 +1786,19 @@ Caveat, stated because it is the difference between a 2-minute job and a
 path `/workspace/chats/c212292931dea08b795b887f`. At that path ninja resumes with
 nothing to do; anywhere else a `ninja` run recompiles all 1,681 edges, which is
 the same cost as a fresh build directory. Packaging an apk is unaffected.
+
+## §0h — E4 deferred destruction (2026-12-11)
+
+| Item | State | Evidence |
+|---|---|---|
+| E4 `RetiredTarget` / `retiring` collection | done (host) | `runtime/gpu/vulkan/retire_ring.h` |
+| Flush at `BeginFrame` | done | `renderer_frame.cpp`, `FlushRetired(g.frames)` after the slot fence |
+| Max 32 entries, 256 MiB budget | done | ring constructor in `renderer_targets.cpp`; over-cap path waits for the device |
+| Accounting and `perf:` counters | done | `perf: retire retired=… flushed=… forced=… held=…` |
+| Never free a target under an open command buffer | done | `EndFrameForRetire()` submits and drains before retirement |
+| Host tests | 21 checks, `retire-ring` | `tests/retire_ring_test.cpp`; ctest 31/31 |
+| D4 device run | **awaiting owner** | `docs/DEVICE_CAPTURE_CHECKLIST.md` group A/E4 note |
+
+Framebuffers are retired with their views, so `InvalidateFramebuffers` no
+longer frees a framebuffer a submitted frame may name. Teardown waits for the
+device, then drains the ring (`FlushAllRetired`).
