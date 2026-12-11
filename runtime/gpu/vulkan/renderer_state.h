@@ -292,6 +292,10 @@ namespace vk::renderer::detail
         // E2: why the applied scale is not the request, kept beside it.
         vk::scale::Reason scaleReason = vk::scale::Reason::kNone;
         uint32_t maxImageDimension = 0;
+        // T-F1: the two framebuffer limits, read once at start-up and checked
+        // against every render target before it is created.
+        uint32_t maxFramebufferWidth = 0;
+        uint32_t maxFramebufferHeight = 0;
         // PES17_SCENE_SCALE (0.5-1): the full-frame surfaces are drawn this much
         // smaller each way and everything that reads them follows; the present
         // stretches the frame back. Only with scale 1.
@@ -908,10 +912,6 @@ namespace vk::renderer::detail
         float applied = 1.0f;              // after the device's image limit
         uint32_t width = 0, height = 0;    // the applied frame
         uint32_t maxImageDimension = 0;    // the device's maxImageDimension2D
-        // T-F1: the two framebuffer limits, read once at start-up and checked
-        // against every render target before it is created.
-        uint32_t maxFramebufferWidth = 0;
-        uint32_t maxFramebufferHeight = 0;
         bool supported = true;             // applied == requested
         vk::scale::Reason reason = vk::scale::Reason::kNone;  // why they differ
     };

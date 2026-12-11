@@ -112,3 +112,7 @@ rad_installer.exe
 
 # Built APKs kept for the owner (large; never committed)
 downloads/
+
+# Throwaway native build tree and the prebuilt libraries packaged from it.
+/android-build/
+/prebuilt/
