@@ -1,6 +1,7 @@
 #include "pipeline.h"
 #include "bindings.h"
 #include "bc_decoder.h"
+#include "descriptor_limits.h"
 #include "mali_compat.h"
 #include "cache_key.h"
 #include "../../env.h"
@@ -33,6 +34,7 @@ bool     vk::pipeline::StaticStates() { return true; }
 bool     vk::pipeline::TextureCompressionBC() { return false; }
 bool     vk::pipeline::BcFormatSampled(uint32_t) { return false; }
 bool     vk::pipeline::AstcSampled() { return false; }
+uint32_t vk::pipeline::TextureSlots() { return 0; }
 std::mutex& vk::pipeline::QueueMutex() { static std::mutex m; return m; }
 void*    vk::pipeline::SetLayout(uint32_t) { return nullptr; }
 void*    vk::pipeline::Layout() { return nullptr; }
@@ -97,6 +99,9 @@ namespace
         // Culling and the depth and stencil tests built into each pipeline instead of set per draw.
         bool staticStates = false;
         bool textureCompressionBC = false;
+        // How many texture bindings the layout declares, from the device's own
+        // limits (descriptor_limits.h). 32 unless the driver reports less.
+        uint32_t textureSlots = 0;
         // BC1, BC2, BC3, BC4, BC5: whether the driver samples each (with linear filtering and as a
         // copy destination), which is what Xenia asks of each format before using it.
         bool bcSampled[5]{};
@@ -714,10 +719,18 @@ namespace
             constants[i].stageFlags = both;
         }
 
-        // The layout declares every texture slot, so every shader -- each
-        // declaring only the slots it samples -- is compatible with it.
+        // The layout declares every texture slot the device allows, so every
+        // shader -- each declaring only the slots it samples -- is compatible
+        // with it. The count is 32 on any driver that reports 32 or more; a
+        // lower answer is clamped, and a shader that samples beyond it is
+        // refused by renderer_pipelines.cpp with a diagnostic.
+        if (g.textureSlots == 0 || g.textureSlots > kTextureSlots)
+        {
+            LOGW("pipeline: no usable texture slot count (%u)", g.textureSlots);
+            return false;
+        }
         VkDescriptorSetLayoutBinding textures[kTextureSlots]{};
-        for (uint32_t i = 0; i < kTextureSlots; i++)
+        for (uint32_t i = 0; i < g.textureSlots; i++)
         {
             textures[i].binding = i;
             textures[i].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
@@ -736,7 +749,7 @@ namespace
         struct Set { const VkDescriptorSetLayoutBinding* bindings; uint32_t count; };
         Set sets[3];
         sets[bindings::kConstantSet] = { constants, bindings::kConstantBlocks };
-        sets[bindings::kTextureSet] = { textures, kTextureSlots };
+        sets[bindings::kTextureSet] = { textures, g.textureSlots };
         sets[bindings::kArenaSet] = { &memory, 1 };
         for (uint32_t i = 0; i < 3; i++)
         {
@@ -1038,6 +1051,34 @@ bool vk::pipeline::Initialise(void* device, void* physical, void* queue, uint32_
              VK_API_VERSION_PATCH(props.apiVersion));
     }
 
+    // How many texture bindings this device can carry. The five limits are
+    // the ones a combined image sampler counts against; maxPerStageResources
+    // also counts the constant and arena descriptors, which are taken off
+    // first. A device below them all fails here with the answer named.
+    {
+        vk::limits::DeviceLimits limits{};
+        limits.maxPerStageDescriptorSamplers = props.limits.maxPerStageDescriptorSamplers;
+        limits.maxPerStageDescriptorSampledImages = props.limits.maxPerStageDescriptorSampledImages;
+        limits.maxDescriptorSetSamplers = props.limits.maxDescriptorSetSamplers;
+        limits.maxDescriptorSetSampledImages = props.limits.maxDescriptorSetSampledImages;
+        limits.maxPerStageResources = props.limits.maxPerStageResources;
+        const vk::limits::Selection chosen = vk::limits::ChooseTextureSlots(limits);
+        g.textureSlots = chosen.slots;
+        LOGI("vulkan: texture slots %u of %u (per-stage samplers %u, per-stage sampled images %u,"
+             " set samplers %u, set sampled images %u, per-stage resources %u; limited by %s)",
+             chosen.slots, vk::limits::kTextureSlotsWanted,
+             limits.maxPerStageDescriptorSamplers, limits.maxPerStageDescriptorSampledImages,
+             limits.maxDescriptorSetSamplers, limits.maxDescriptorSetSampledImages,
+             limits.maxPerStageResources, chosen.limitedBy);
+        if (chosen.slots == 0)
+        {
+            LOGE("vulkan: this driver cannot carry one texture descriptor (%s = %u);"
+                 " the renderer cannot start", chosen.limitedBy, chosen.limit);
+            Shutdown();
+            return false;
+        }
+    }
+
     if (!CreateSetLayouts()) { Shutdown(); return false; }
     CreateCache();
     LOGI("pipeline: layout ready on %s", g.name.c_str());
@@ -1077,6 +1118,7 @@ void*    vk::pipeline::Queue() { return g.queue; }
 uint32_t vk::pipeline::QueueFamily() { return g.family; }
 bool     vk::pipeline::PreciseOcclusionQueries() { return g.preciseQueries; }
 float    vk::pipeline::MaxAnisotropy() { return g.maxAnisotropy; }
+uint32_t vk::pipeline::TextureSlots() { return g.textureSlots; }
 bool     vk::pipeline::NonSeamlessCubes() { return g.nonSeamlessCubes; }
 // PES17_NO_PIPELINE_LIBRARIES=1 builds whole pipelines at the first draw instead.
 bool     vk::pipeline::PipelineLibraries()

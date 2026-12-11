@@ -83,6 +83,9 @@ namespace vk::pipeline
     void OnDeviceLost(void (*handler)(const char* why));
 
     // Opaque: VkDescriptorSetLayout, VkPipelineLayout, VkPipelineCache.
+    // How many texture bindings the device's limits allow (1..32), fixed for
+    // the run. 0 before Initialise or when the device cannot carry the set.
+    uint32_t TextureSlots();
     void* SetLayout(uint32_t set);
     void* Layout();
     void* Cache();

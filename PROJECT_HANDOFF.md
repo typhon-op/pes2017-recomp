@@ -3425,3 +3425,63 @@ engine older than the sources beside it.
   (U1-U5, S1-S2).
 - No device run was made for any of this. Nothing above changes what §7.6 lists
   as unverified.
+
+## 7.8 Texture descriptor capacity follows the device limits (2026-12-11)
+
+The texture set declared 32 combined image samplers and nothing compared that
+with the device's limits. Vulkan guarantees only 16 per-stage samplers, so a
+driver that reports 16 could reject the set layout and leave no renderer.
+Source-verified gap; no device failure has been observed.
+
+### What changed
+
+- `runtime/gpu/vulkan/descriptor_limits.h` (new): pure rules. The count is the
+  smallest of `maxPerStageDescriptorSamplers`,
+  `maxPerStageDescriptorSampledImages`, `maxDescriptorSetSamplers`,
+  `maxDescriptorSetSampledImages`, and `maxPerStageResources` minus the six
+  descriptors the constant and arena sets already use. Capped at the 32 the
+  translator can name. A device that cannot carry one slot selects 0.
+- `pipeline.cpp`: fills those five limits from `VkPhysicalDeviceLimits`,
+  logs the choice (`vulkan: texture slots N of 32 (...; limited by ...)`), and
+  builds set 1 with that count. 32 is kept on every driver that reports 32 or
+  more, so Adreno and current Mali are unchanged. A 0 answer fails start-up
+  with the limit and its value named.
+- `texture_cache.cpp`: descriptor pool size and descriptor writes use the same
+  count. Bindings above it are never written.
+- `renderer_pipelines.cpp`: a translation that samples a slot past the count is
+  refused before `vkCreateGraphicsPipelines`, with the slot and the count in
+  the log (first eight times). The draw is skipped; no driver error.
+- Shaders are unchanged: each still declares only the slots it samples, at
+  binding = slot. A layout with fewer bindings is compatible with every shader
+  whose highest slot fits. That is why the clamp is safe without touching the
+  translator.
+- Pipeline cache keys do not change. The set layout is per-device state, and
+  the persistent blob is already keyed by vendor, device, driver and cache
+  UUID.
+
+### What this does not do
+
+It does not remap texture slots. A translation that samples slot 16 or higher
+cannot run on a 16-slot driver; the draw is refused with a clear message. Full
+16-slot operation for such shaders needs a joint vertex/pixel slot compaction
+across the translator, the draw's texture-set builder, its cache key and the
+set layout. That is a separate change with real shader risk, and is not done
+here.
+
+### Evidence
+
+- Native tests: 34/34 pass (`ctest --test-dir build-tests`), including the new
+  `descriptor-limits` test: 32 kept; 16 from each of the five limits;
+  `maxPerStageResources - 6`; 0 on exhaustion; mask fit/fail.
+- Native compile: the four changed units and the missing generated stub were
+  rebuilt with the build's own commands, then `libppc_recomp.a` and
+  `libpes17.so` were re-archived and re-linked. The link succeeded; the
+  unstripped engine is 464,701,352 B (`549a9eec…`), the stripped one packaged
+  in the APK is 139,541,264 B (`b9b8c1c0…`).
+- APK: `app-debug.apk`, SHA-256
+  `25e3d805e50c956960f35dad2abe5c828fe347c51438dff140958ad18a014fdf`,
+  59,091,499 B. Packaged `libpes17.so` matches the stripped engine and
+  packaged `gpu_profiles.json` matches the source; `tools/verify_apk.sh`
+  passes. GoFile: <https://gofile.io/d/VNGTNPBD>.
+- Device runs: none. No Vulkan validation-layer run. That the clamp fixes a
+  real phone is unverified; the source gap it closes is verified.

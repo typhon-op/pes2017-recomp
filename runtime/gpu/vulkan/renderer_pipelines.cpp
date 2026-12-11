@@ -8,6 +8,7 @@
 #include "../../report.h"
 #include "pipeline.h"
 #include "cache_key.h"
+#include "descriptor_limits.h"
 
 #include <chrono>
 #include <condition_variable>
@@ -415,6 +416,27 @@ namespace vk::renderer::detail
             std::lock_guard lock(g_pipelinesMutex);
             auto found = g.pipelines.find(key);
             if (found != g.pipelines.end()) return found->second;
+        }
+
+        // The texture layout declares only as many bindings as the device's
+        // limits allow (pipeline.cpp). A shader that samples a slot past that
+        // cannot be built against it: say which slot and which count, and
+        // skip the draw instead of letting the driver reject the pipeline
+        // with a less clear error. Checked here so the linked and the whole-
+        // pipeline paths are both covered.
+        {
+            const uint32_t slots = vk::pipeline::TextureSlots();
+            const uint32_t vertexSlots = vk::limits::TextureSlotCount(vertex.translation.textureMask);
+            const uint32_t pixelSlots = vk::limits::TextureSlotCount(pixel.translation.textureMask);
+            if (vertexSlots > slots || pixelSlots > slots)
+            {
+                static std::atomic<uint32_t> told{ 0 };
+                if (told++ < 8)
+                    LOGE("renderer: shader needs %u texture slots (vertex %u, pixel %u), but this"
+                         " driver allows %u; the draw is skipped",
+                         std::max(vertexSlots, pixelSlots), vertexSlots, pixelSlots, slots);
+                return VK_NULL_HANDLE;
+            }
         }
 
         if (made) *made = true;

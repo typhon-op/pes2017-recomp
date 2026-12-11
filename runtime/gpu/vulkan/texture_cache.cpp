@@ -1116,9 +1116,18 @@ namespace
 
     bool AddDescriptorPool()
     {
+        // The same count the set layout declares (pipeline.cpp): 32 unless the
+        // device's limits are lower. A pool that claimed more than the layout
+        // would simply hold descriptors nothing can bind.
+        const uint32_t slots = vk::pipeline::TextureSlots();
+        if (slots == 0)
+        {
+            Fail("no texture slot capacity", nullptr);
+            return false;
+        }
         VkDescriptorPoolSize size{};
         size.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-        size.descriptorCount = kSetsPerPool * vk::textures::kSlots;
+        size.descriptorCount = kSetsPerPool * slots;
         VkDescriptorPoolCreateInfo info{ VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO };
         // A set nothing binds any more is freed on its own (SweepSets).
         info.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
@@ -2156,6 +2165,11 @@ void* vk::textures::DescriptorSet(const uint64_t ids[kSlots], const uint8_t* kin
     VkDescriptorSetLayout layout =
         static_cast<VkDescriptorSetLayout>(vk::pipeline::SetLayout(1));
     if (!layout) return nullptr;
+    // Only the bindings the layout has are written. A shader that samples a
+    // slot past this count is refused at pipeline creation, so no draw can
+    // read an unwritten binding.
+    const uint32_t slots = vk::pipeline::TextureSlots();
+    if (slots == 0 || slots > kSlots) { Fail("no texture slot capacity", nullptr); return nullptr; }
 
     VkDescriptorSetAllocateInfo allocate{ VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO };
     allocate.descriptorSetCount = 1;
@@ -2188,7 +2202,7 @@ void* vk::textures::DescriptorSet(const uint64_t ids[kSlots], const uint8_t* kin
 
     VkDescriptorImageInfo images[kSlots]{};
     VkWriteDescriptorSet writes[kSlots]{};
-    for (uint32_t i = 0; i < kSlots; i++)
+    for (uint32_t i = 0; i < slots; i++)
     {
         const uint8_t want = kinds ? kinds[i] : 0;
         const Image* image = Find(ids[i]);
@@ -2206,7 +2220,7 @@ void* vk::textures::DescriptorSet(const uint64_t ids[kSlots], const uint8_t* kin
         writes[i].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
         writes[i].pImageInfo = &images[i];
     }
-    vkUpdateDescriptorSets(g.device, kSlots, writes, 0, nullptr);
+    vkUpdateDescriptorSets(g.device, slots, writes, 0, nullptr);
     g.sets[key] = { set, g.allocPool, g.frame };
     g.descriptorSets++;
     return set;

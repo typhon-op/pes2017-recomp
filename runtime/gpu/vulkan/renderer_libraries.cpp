@@ -25,6 +25,7 @@
 // A device without pipeline libraries gets whole pipelines, compiled at the
 // first draw as before (renderer_pipelines.cpp).
 #include "renderer_state.h"
+#include "descriptor_limits.h"
 #include "../../crash.h"
 #include "../../log.h"
 #include "../../pacing_trace.h"
@@ -322,7 +323,14 @@ namespace vk::renderer::detail
             entry.module = VK_NULL_HANDLE;
             return entry;
         }
-        if (vk::pipeline::PipelineLibraries()) entry.library = ShaderLibrary(type, entry.module);
+        // A shader that samples a slot the device's texture layout does not
+        // have cannot make a library against that layout. Leave the library
+        // out; the draw refuses this shader with the slot and the count in
+        // its own diagnostic (renderer_pipelines.cpp), before any link.
+        const bool fits = vk::limits::TextureSlotCount(entry.translation.textureMask) <=
+                          vk::pipeline::TextureSlots();
+        if (vk::pipeline::PipelineLibraries() && fits)
+            entry.library = ShaderLibrary(type, entry.module);
         return entry;
     }
 
