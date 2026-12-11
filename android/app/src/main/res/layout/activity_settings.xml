@@ -201,6 +201,19 @@
                         android:layout_height="wrap_content"
                         android:text="@string/stretch_to_screen_hint" />
 
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/shadow_buffer"
+                        style="@style/SettingSwitch"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/image_shadows" />
+
+                    <TextView
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/image_shadows_hint" />
+
                     <TextView
                         android:id="@+id/ball_scale_label"
                         style="@style/SettingLabel"

@@ -39,6 +39,7 @@ class MainActivity : LocalizedActivity() {
 
     private lateinit var prefs: Prefs
     private lateinit var status: TextView
+    private lateinit var activeRun: TextView
     private lateinit var footer: TextView
     private lateinit var play: Button
     private lateinit var installButton: Button
@@ -119,6 +120,7 @@ class MainActivity : LocalizedActivity() {
         try { DeviceProfile.ensureAniso(prefs) } catch (_: Throwable) {}
 
         status = findViewById(R.id.status)
+        activeRun = findViewById(R.id.active_run)
         footer = findViewById(R.id.footer)
         play = findViewById(R.id.play)
         installButton = findViewById(R.id.install)
@@ -531,7 +533,74 @@ class MainActivity : LocalizedActivity() {
 
     // ---- the menu's state ------------------------------------------------------------
 
+    /**
+     * A15: the second panel. It reports what the next run will use, resolved by
+     * the same layers and the same function `GameActivity.applyOptions()` uses,
+     * so the panel cannot describe a run that will not happen. The engine's own
+     * scale report is not available from the launcher process, so the internal
+     * resolution shown is the request; the engine confirms or steps it down at
+     * start and the IMAGE page's panel reports that answer during a run.
+     */
+    private fun showActiveRun() {
+        val active = ActiveSettings.active(
+            profile = activeProfile(),
+            stored = storedValues(),
+            internalScalePercent = prefs.renderScale,
+            stretchToScreen = prefs.stretchToScreen,
+            sceneScaleExplicit = prefs.sceneScaleExplicit,
+            frameGeneration = prefs.frameGeneration,
+            overrides = GpuProfiles.Overrides.parse(prefs.shellProfileOverrides),
+            economy = economy(),
+        )
+        activeRun.text = getString(
+            R.string.active_summary,
+            active.frameLimit,
+            active.internalScalePercent,
+            getString(ActiveSettings.crowdLabel(active.crowdLevel)),
+            active.scenePercent,
+        )
+    }
+
+    /** The options a run starts from, exactly as `GameActivity.applyOptions()` reads them. */
+    private fun storedValues(): GpuRouter.Values = GpuRouter.Values(
+        sceneScalePercent = prefs.sceneScalePercent,
+        multisampling = prefs.multisampling,
+        fsr = prefs.fsr,
+        fpsLimit = prefs.fpsLimit,
+        lowMemory = prefs.lowMemory,
+        heatScale = prefs.heatScale,
+        loadScale = prefs.loadScale,
+        maxAniso = prefs.maxAniso,
+        crowdLevel = prefs.crowdLevel,
+        shadows = prefs.shadows,
+    )
+
+    /** The player's pick, else the match of the cached probe; null routes nothing. */
+    private fun activeProfile(): GpuProfiles.Profile? = try {
+        val profiles = GpuProfiles.load(assets)
+        val chosen = prefs.shellProfileId
+        if (chosen.isNotEmpty()) profiles?.firstOrNull { it.id == chosen }
+        else prefs.gpuInfo()?.let { info ->
+            GpuProfiles.match(profiles, GpuProfiles.Identity(info.vendorId, info.deviceId, info.name))
+        }
+    } catch (_: Throwable) {
+        null
+    }
+
+    private fun economy(): Boolean = GpuRouter.economy(totalMemoryMB())
+
+    /** The phone's RAM in MB, for economy mode; 0 when it cannot be read. */
+    private fun totalMemoryMB(): Long = try {
+        val manager = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+        val info = android.app.ActivityManager.MemoryInfo()
+        manager.getMemoryInfo(info)
+        info.totalMem / (1024L * 1024L)
+    } catch (_: Throwable) {
+        0L
+    }
+
     private fun refresh() {
+        showActiveRun()
         if (!nativeReady) {
             status.text = getString(
                 R.string.status_library_missing,

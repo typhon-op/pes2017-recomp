@@ -583,6 +583,49 @@ still open. Then I3/I3b verification against this APK and Phase 7. The W0 rebuil
 
 ---
 
+## 0f. Revision 8 reconciliation: Phase 1 gaps closed, the page/APK checks scripted (2026-12-11)
+
+Authoritative plan read in full this session: `PES2017_ANDROID_COMPLETE_IMPLEMENTATION_PLAN.md`,
+Revision 8 (consolidated), 233,586 B, 231,626 characters. Repository state at the start:
+branch `freebuff/605ccb25728da10a1a903b47`, HEAD `02dfe49`, tree clean except the ignored
+`downloads/` and the untracked audit. No native source was touched, so the engine was **not**
+rebuilt and the incremental `build-android` tree was kept.
+
+| Task | State | Evidence |
+|---|---|---|
+| **A11** — 120 FPS | **DONE** (source + tests; runtime not measured) | `ActiveSettings.fpsSwitch` now sends no limit for 120 and `HIGH_RATE`/`offeredLimits`/`panelSupports120` hold the offer rule; `GameActivity` asks for the 118-121 Hz mode, sends `PES17_FRAMEGEN=1` for 120, hints the compositor at 120, and registers a `DisplayManager.DisplayListener` that pushes only 118-121 Hz through `nativeSetRefreshRate` (E7 re-reads it on `AdoptNewSurface`). `ActiveSettingsTest` asserts the switch and the offer rule. |
+| **A12** — pause-menu parity | **DONE** (source) | `QuickGraphics` adds the shared Stretch to Screen row and the sprint-glow row, and offers 120 only on a 118-121 Hz panel. `MainMenuReachabilityTest.bothMenusShareOneKeyPerSetting` pins the shared keys. |
+| **A4** — SETTINGS rows | **DONE** (source) | The title's shadow buffer switch (`shadow_buffer`, `Prefs.shadows`, `PES17_NO_SHADOW`) joins `activity_settings.xml`; the temperature, crowd and 120 rows were already there. Same test pins the key. |
+| **A15** — second main-menu panel | **DONE** (source) | `active_title`/`active_run` added to both `activity_main.xml` files; `MainActivity.showActiveRun()` uses `ActiveSettings.active()` with `GpuRouter.resolve`, the player's overrides and economy mode. It says the launcher shows the request, not the engine's confirmed scale. `MainMenuReachabilityTest.theMainMenuHasTheActiveRunPanel`. |
+| **A5** — reachability | **DONE** (source) | Two new tests: every setting is reachable from both menus and names one key; the panel exists in both layouts. |
+| **A10** — scale reason row | **DONE** (already present) | `QuickGraphics.scaleDetail()` uses `NativeBridge.scaleReading`: confirmed, stepped down (asked → applied), unavailable and unreported are four distinct sentences. |
+| **UD4 / UD8** — page tests | **DONE** (source-level) | New `DriverPageTest`: one list, one Import, one System row, every layout control found by the activity, no vendor section, download reason present, loaded only from the run record. Robolectric is not a dependency, so the test reads layout + activity like `MainMenuReachabilityTest`. |
+| **V7** — driver-library inventory | **DONE** | New `tools/driver_inventory.sh`; run here: exit 0 on `/tmp/prebuilt/arm64-v8a` and the APK. Checks AArch64, ET_DYN, `0x4000` LOAD, every `DT_NEEDED`, the loader symbol and the four hooks. |
+| **I3** — APK verification | **DONE** | New `tools/verify_apk.sh <apk> <staged>`; run here: exit 0. It checks one ABI, the V7 library set, packaged-vs-build-output hashes, alignment, `zipalign -c -P 16 4`, the loader strings, no `values-id` and no reference library. |
+
+**Checks run.**
+
+- `:app:testDebugUnitTest` → **808 tests in 85 classes, 0 failures** (was 802; +6:
+  `DriverPageTest` 4, `MainMenuReachabilityTest` 2, plus the new `ActiveSettingsTest`
+  assertions).
+- `:app:assembleDebug -PprebuiltNative=/tmp/prebuilt` → BUILD SUCCESSFUL.
+- APK `android/app/build/outputs/apk/debug/app-debug.apk`, **60,604,371 B**,
+  SHA-256 `35dc94f7ce19ec112ce9a76c672c8631ddb01f45f74b05883fbc6845df9658cf`,
+  versionCode 68, `V0.3.0-drivers`; 7 `arm64-v8a` libraries, each equal to its
+  staged file; engine `b8261731…` (the loader build); `values-id` 0.
+- `tools/driver_inventory.sh` → ok. `tools/verify_apk.sh` → ok.
+- No device and no emulator exist here. **Not device-verified:** the 120 row,
+  the listener's push, the second panel, the pause-menu rows, the shadow row and
+  every driver load.
+
+**Still open from the plan.** E3 (needs the four crowd hashes separated and
+D17), E4 (deferred destruction), E5 (shadow skip; needs D9), V2 (`bc` host test:
+no `vulkan/vulkan.h`), V5 (decisions U6-U23/S1/S2), W0 step 9 (the pin still
+names the published engine; moving it would break `fetch_engine.sh` with no
+release asset — S2), I5 handoff row, Phase 7 push to `tfix22`, and D1-D20.
+
+---
+
 ## 1. Overall status
 
 | Field | Value |
@@ -591,7 +634,7 @@ still open. Then I3/I3b verification against this APK and Phase 7. The W0 rebuil
 | Implementation started | **Yes — 2026-12-08, branch `tfix20`** |
 | Current phase | Revision 8 Phase 3 — E11, E8, E1, E2, E6, E7, E9, E10 done; E3, E4, E5 open; W0 rebuilt with the loader |
 | Current task | None in progress; the engine now carries the loader and its four hooks |
-| Next task | E3 (needs device dumps), E4, E5; then V1–V7, I3/I3b and Phase 7 |
+| Next task | E3 (needs U18 + device dumps), E4, E5; then V2 (`bc` host header), V5 decisions, W0 pin (S2), Phase 7 push |
 | Branch | `freebuff/605ccb25728da10a1a903b47` (the task branch; base `74e24d7`) |
 | HEAD | see §11 session log for the latest commit |
 | Working tree | clean at each pushed task |

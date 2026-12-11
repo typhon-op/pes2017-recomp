@@ -104,7 +104,13 @@ class ActiveSettingsTest {
     fun theFrameLimitSwitchSendsNothingFor60AndTheStoredNumberOtherwise() {
         assertEquals("", ActiveSettings.fpsSwitch(frameGeneration = false, fpsLimit = 60))
         assertEquals("30", ActiveSettings.fpsSwitch(frameGeneration = false, fpsLimit = 30))
-        assertEquals("120", ActiveSettings.fpsSwitch(frameGeneration = false, fpsLimit = 120))
+        // A11: 120 is the 2x output -- it turns frame generation on and leaves
+        // the limit at the console's 60 (E7's guard requires exactly that).
+        assertEquals("", ActiveSettings.fpsSwitch(frameGeneration = false, fpsLimit = 120))
+        assertTrue(ActiveSettings.offeredLimits(true).contains(120))
+        assertFalse(ActiveSettings.offeredLimits(false).contains(120))
+        assertTrue(ActiveSettings.panelSupports120(floatArrayOf(60f, 120f)))
+        assertFalse(ActiveSettings.panelSupports120(floatArrayOf(60f, 90f)))
         // Frame generation pins 30 whatever is stored, and the panel says so.
         assertEquals("30", ActiveSettings.fpsSwitch(frameGeneration = true, fpsLimit = 60))
         assertEquals(30, read(frameGeneration = true).frameLimit)

@@ -30,6 +30,8 @@ class MainMenuReachabilityTest {
 
     private val mainActivity: String = File(sources, "MainActivity.kt").readText()
     private val manifest: String = File(res, "../AndroidManifest.xml").readText()
+    private val settings: String = File(sources, "SettingsActivity.kt").readText()
+    private val quick: String = File(sources, "QuickGraphics.kt").readText()
 
     /** The rows A3 puts between SETTINGS and GRAPHICS DRIVER. */
     private val newRows = mapOf(
@@ -79,6 +81,44 @@ class MainMenuReachabilityTest {
         val home = File(sources, "HomeActivity.kt").readText()
         assertFalse(home.contains("BackgroundSettingsActivity"))
         assertFalse(home.contains("R.id.tab_background"))
+    }
+
+    /** A4/A5/A12: one key per setting, and both menus name the same key. */
+    @Test
+    fun bothMenusShareOneKeyPerSetting() {
+        val keys = listOf(
+            "crowdLevel" to "Prefs.crowdLevel",
+            "temperatureLimit" to "Prefs.temperatureLimit",
+            "fpsLimit" to "GraphicsOptions.FPS_LIMIT",
+            "stretchToScreen" to "stretchToScreen",
+            "shadows" to "shadow_buffer",
+        )
+        for ((key, _) in keys) {
+            assertTrue("Settings does not write $key", settings.contains("prefs.$key"))
+        }
+        assertTrue("the pause menu has no crowd level", quick.contains("v.crowdLevel"))
+        assertTrue("the pause menu has no temperature limit", quick.contains("v.tempLimit"))
+        assertTrue("the pause menu does not share the fps limit", quick.contains("ActiveSettings.offeredLimits"))
+        assertTrue("the pause menu has no Stretch to Screen row", quick.contains("prefs.stretchToScreen"))
+        assertTrue("the pause menu has no sprint glow row", quick.contains("prefs.sprintGlow"))
+        assertFalse("the pause menu offers Background", quick.contains("Background"))
+        // A4: the shadow row is the same key and the same words as the IMAGE page.
+        assertTrue(
+            "Settings has no shadow row",
+            File(res, "layout/activity_settings.xml").readText().contains("@+id/shadow_buffer"),
+        )
+    }
+
+    /** A15: the second panel exists on the main menu and is filled from the run's rules. */
+    @Test
+    fun theMainMenuHasTheActiveRunPanel() {
+        for (file in listOf("layout/activity_main.xml", "layout-port/activity_main.xml")) {
+            val text = File(res, file).readText()
+            assertTrue("$file has no active-run panel", text.contains("@+id/active_run"))
+            assertFalse("$file still hard-codes the summary", text.contains("active_summary"))
+        }
+        assertTrue("MainActivity does not fill the panel", mainActivity.contains("showActiveRun()"))
+        assertTrue("MainActivity does not use the shared rules", mainActivity.contains("ActiveSettings.active("))
     }
 
     @Test

@@ -101,6 +101,9 @@ class SettingsActivity : LocalizedActivity() {
             { getString(R.string.resolution, it + 35) }) { prefs.resolutionScale = (it + 35) / 100f }
         switch(R.id.widescreen, prefs.widescreen) { prefs.widescreen = it }
         switch(R.id.stretch_to_screen, prefs.stretchToScreen) { prefs.stretchToScreen = it }
+        // A4: the title's vertex shadow buffer, the same key and the same words
+        // the IMAGE page uses. Not the sun shadow map.
+        switch(R.id.shadow_buffer, prefs.shadows) { prefs.shadows = it; presetTouched() }
         bar(R.id.ball_scale, R.id.ball_scale_label, 20, (prefs.ballScalePercent - 100) / 10,
             { getString(R.string.ball_scale, 100 + it * 10) }) { prefs.ballScalePercent = 100 + it * 10 }
         bar(R.id.scene_scale, R.id.scene_scale_label, GraphicsOptions.SCENE_PERCENT.size - 1,

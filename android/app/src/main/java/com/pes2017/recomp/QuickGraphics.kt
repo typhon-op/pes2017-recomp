@@ -72,6 +72,19 @@ object QuickGraphics {
          */
         private val crowdLevels = intArrayOf(Prefs.ALL_CROWD, Prefs.HALF_CROWD, Prefs.NO_CROWD)
 
+        /** A11: 120 is offered only on a panel with a 118-121 Hz mode. */
+        private val fpsLimits = ActiveSettings.offeredLimits(panelSupports120())
+
+        /** A11: the same window the native guard accepts (E7). */
+        private fun panelSupports120(): Boolean = try {
+            val displays = (activity.getSystemService(android.content.Context.DISPLAY_SERVICE) as? android.hardware.display.DisplayManager)
+                ?.displays ?: return false
+            ActiveSettings.panelSupports120(displays.map { it.refreshRate }.toFloatArray()) ||
+                displays.any { d -> d.supportedModes.any { it.refreshRate >= 118f && it.refreshRate <= 121f } }
+        } catch (_: Throwable) {
+            false
+        }
+
         /** Chosen tier when the values still match it, for the checked dot. */
         private fun tierName(tier: DeviceProfile.Tier): String = activity.getString(
             when (tier) {
@@ -175,11 +188,17 @@ object QuickGraphics {
                     m.refresh()
                 },
             )
+            // A11: 120 is the 2x output and is offered only where the panel can
+            // show it; a stored 120 on a 60 Hz phone reads as the console's 60
+            // here instead of promising a rate the run will refuse.
+            if (v.fps >= ActiveSettings.HIGH_RATE && fpsLimits.last() < ActiveSettings.HIGH_RATE) {
+                v.fps = ImageOptions.TITLE_RATE
+            }
             rows += PesMenu.Row(
                 activity.getString(R.string.qg_fps),
                 detail = activity.getString(R.string.qg_fps_value, v.fps),
                 onAdjust = { m, d ->
-                    v.fps = GraphicsOptions.step(GraphicsOptions.FPS_LIMIT, v.fps, d)
+                    v.fps = GraphicsOptions.step(fpsLimits, v.fps, d)
                     touched()
                     m.refresh()
                 },
@@ -226,6 +245,27 @@ object QuickGraphics {
                 detail = activity.getString(ActiveSettings.temperatureLabel(v.tempLimit)),
                 onAdjust = { m, d ->
                     v.tempLimit = GraphicsOptions.step(Prefs.TEMPERATURE_LIMITS, v.tempLimit, d)
+                    m.refresh()
+                },
+            )
+            // A12: Stretch to Screen is the main menu's key, unchanged, and it
+            // applies as the next match starts like the size rows above.
+            rows += PesMenu.Row(
+                activity.getString(R.string.stretch_to_screen),
+                detail = activity.getString(if (prefs.stretchToScreen) R.string.on else R.string.off),
+                onAdjust = { m, _ -> prefs.stretchToScreen = !prefs.stretchToScreen; m.refresh() },
+            )
+            // A12/A13: the sprint glow is a pad drawing, not a render setting, so
+            // it is written at once and the run picks it up on its next draw.
+            val glowIndex = SprintGlow.OPTIONS.indexOfFirst { it.id == prefs.sprintGlow }
+            rows += PesMenu.Row(
+                activity.getString(R.string.sprint_glow),
+                detail = activity.getString(SprintGlow.option(prefs.sprintGlow).labelRes),
+                onAdjust = { m, d ->
+                    val at = if (glowIndex < 0) 0 else glowIndex
+                    prefs.sprintGlow = SprintGlow.OPTIONS[
+                        ((at + d) % SprintGlow.OPTIONS.size + SprintGlow.OPTIONS.size) % SprintGlow.OPTIONS.size
+                    ].id
                     m.refresh()
                 },
             )
