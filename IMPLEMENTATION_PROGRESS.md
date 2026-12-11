@@ -114,6 +114,33 @@ present and off, and that the skill wheel is still four sectors.
 chosen spots, the twelve-second window, each of the ten commands in a real free kick and
 corner, and that a cancelled hold leaves no button down.
 
+## T-P1 — Native engine relink and APK — done in this workspace, not device-tested
+
+The engine was rebuilt from the recovered checkpoint, not from zero:
+
+| Item | Value |
+|---|---|
+| Checkpoint build tree reused | 1,406 `ppc_recomp` objects and `libppc_recomp.a` (5897de52…), copied from `/tmp/ckpt/build-android` |
+| Recompiled | the 156 runtime units whose sources are newer than the checkpoint's objects (all of `runtime/`), including `pipeline.cpp`, `texture_cache.cpp`, `renderer_targets.cpp`, `renderer.cpp`, `presenter.cpp` |
+| Rebuilt | libadrenotools at upstream `8fae8ce` (the pinned revision in `android/fetch_deps.sh` no longer exists) |
+| NDK | 28.2.13676358, Clang 19.0.1, Release, `-O3 -g` |
+| Built library | `android-build/libpes17.so`, 464,222,016 B unstripped, `f2b004f9…a587fb` |
+| Stripped (shipped) | `prebuilt/arm64-v8a/libpes17.so`, 139,601,248 B, `dc9411b6f37c9b80ef6e4fe4fe27ac657b22b80dc952d69a58106ce3bceccec1` |
+| APK | `downloads/pes17-tfix22-v69-tst1-wheels.apk`, 59,129,479 B, `d074ec3bcde6379f22acd54a8bd399293776075ae73b69f708db072d64cdc2fd` |
+| versionCode | 69 (was 68) |
+| Packaged engine | sha256 `dc9411b6…ceccec1` — equals the stripped build output |
+| ABI | `arm64-v8a` only, 7 libraries, `libpes17.so` ELF64 AArch64, stripped |
+
+The ppc archive is not recompiled: `build.ninja` was edited in the throwaway build directory to
+make `libppc_recomp.a` a phony target, because the checkpoint's object files could not be
+reused under the new build path (Ninja's dep files and command log name the old chat
+path). That edit lives only in `android-build/`, which is git-ignored; the engine itself is
+unchanged ppc code from the checkpoint.
+
+**Pending user testing:** install this APK over v68 on a phone and run the T-ST1 nine
+scenarios, the BC log on Snapdragon, the framebuffer refusal at 1.5x/3x, the highest
+texture slot line, and the two wheels.
+
 ## Not started
 
 T-W1/T-W2 (wheels), T-D2 (needs T-D1's answer), T-G2 (opt-in only, needs a device
