@@ -2917,7 +2917,33 @@ No sensor capability is invented: sysfs SoC zone first, system thermal status
 as a cap, headroom as a trip signal only, battery as a flagged last resort, and
 "no sensor" as a visible state. No exact skin temperature is promised.
 
-### 8. The 32-entry / 64 MB retirement limit, resolved
+### 7.10 Round 5 — implementation evidence (2026-12-11)
+
+Everything in this section is from this workspace. No phone or emulator exists here;
+hardware items stay **Pending user testing**.
+
+| Task | State | Evidence |
+|---|---|---|
+| T-ST1 | implemented, committed `870a310` | `Startup.kt`, `InstallSource.kt`, source persistence/URIs, Exit + Back, `Try again`, permissions text; 850 unit tests green |
+| T-L1, T-L2 | implemented, committed `72c19c6` | `AttentionLabelTest` |
+| T-G1, T-F1, T-D1, T-G3 log | implemented, committed `096f0ee` | `bc_policy_test`, `target_limits_test`, `descriptor_limits_test` pass under g++ here; device log needed for the answers |
+| T-W1, T-W2 | implemented, committed `1a91adf` | `SetPieceWheelTest`, 856 unit tests green |
+
+Notes that a later reader needs:
+
+* The JDK 17 and Android SDK 35 used for the unit tests were installed in this workspace
+  and are not part of the repository.
+* `third_party/libadrenotools` is fetched at build time. The pinned revision in
+  `android/fetch_deps.sh` no longer exists upstream (`upload-pack: not our ref`); this
+  build uses its current `HEAD` (`8fae8ce`). Nothing else builds differently.
+* The engine was relinked in this workspace from the recovered checkpoint's build tree:
+  1,406 reused object files and `libppc_recomp.a`, with only the runtime units this round
+  changed recompiled. The exact hashes are recorded in `IMPLEMENTATION_PROGRESS.md`.
+* Real-device acceptance for T-ST1 (nine scenarios), the BC route on Snapdragon, the
+  framebuffer refusal at 1.5x and 3x, the highest texture slot, and the ten set-piece
+  commands is **not verified here**.
+
+## 8. The 32-entry / 64 MB retirement limit, resolved
 
 Part 2 proposed a cap. This is what the cap does, and why it does not need a
 blocking fallback.
