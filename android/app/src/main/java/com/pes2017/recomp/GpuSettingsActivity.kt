@@ -139,14 +139,19 @@ class GpuSettingsActivity : LocalizedActivity() {
 
     private fun showProfile(profile: GpuProfiles.Profile?) {
         val economy = economy()
+        // What is in force, how sure it is, whether it was picked or matched,
+        // and the profile's own note. "generic" is said to be the fallback
+        // rather than shown as if it were a GPU-specific entry.
+        val auto = prefs.shellProfileId.isEmpty()
         profileLine.text = when {
             profile == null -> getString(R.string.gpu_profile_none)
-            profile.unverified -> getString(
-                R.string.gpu_profile_line,
-                profile.id,
-                getString(R.string.gpu_unverified),
-            )
-            else -> profile.id
+            profile.id == GpuProfiles.GENERIC -> getString(R.string.gpu_profile_none)
+            else -> buildString {
+                val status = getString(if (profile.unverified) R.string.gpu_unverified else R.string.gpu_measured)
+                append(getString(R.string.gpu_profile_line, profile.id, status))
+                if (auto) append(" · ").append(getString(R.string.gpu_profile_auto))
+                if (profile.note.isNotEmpty()) append("\n").append(profile.note)
+            }
         } + if (economy) "\n" + getString(R.string.gpu_economy) else ""
 
         profileBox.removeAllViews()

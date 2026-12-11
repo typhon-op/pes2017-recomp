@@ -1006,4 +1006,5 @@
     <string name="image_temp_heading">Предел температуры</string>
     <string name="sprint_glow">Свечение рывка</string>
     <string name="sprint_glow_hint">Цвет света на стике движения во время рывка. Он не меняет ввод: RB и кольцо рывка работают как раньше. Страница левого стика показывает цвет.</string>
+    <string name="gpu_measured">measured on hardware</string>
 </resources>

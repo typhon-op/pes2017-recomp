@@ -1135,6 +1135,13 @@ class GameActivity : LocalizedActivity(), NativeListener {
             "PES17_NO_SHADOW",
             if (ImageOptions.shadowsOff(routed.lowMemory, routed.shadows)) "1" else "",
         )
+        // The sun shadow pass (E5), a different switch from PES17_NO_SHADOW above:
+        // only a profile that states sunShadow turns it off, so an old profile or a
+        // profile without the field keeps the engine's default of drawing shadows.
+        NativeBridge.nativeSetOption(
+            "PES17_SUN_SHADOW_OFF",
+            ImageOptions.sunShadowSwitch(routed.sunShadow),
+        )
         // Full synchronous precompile at boot when the player asked for it in
         // Settings; otherwise the tiered instant-boot budget + background warmup.
         NativeBridge.nativeSetOption("PES17_SHADER_PREWARM_ALL", if (prefs.prewarmAllShaders) "1" else "")

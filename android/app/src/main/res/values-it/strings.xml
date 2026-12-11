@@ -1184,4 +1184,5 @@
     <string name="driver_needs_vulkan_api">Questo driver richiede Vulkan %1$s; questo telefono ha una versione precedente.</string>
     <string name="driver_missing_extension">Questo driver richiede l\'estensione Vulkan %1$s, che questo telefono non elenca.</string>
     <string name="driver_pages_4k">Questo driver è allineato solo per pagine da 4 KB; su un telefono con pagine da 16 KB potrebbe non caricarsi.</string>
+    <string name="gpu_measured">measured on hardware</string>
 </resources>

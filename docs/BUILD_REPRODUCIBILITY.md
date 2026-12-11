@@ -82,11 +82,11 @@ The debug APK is **not committed** (large binary; the tracked container is the
 pinned `V0.2.6` APK). The built file is kept in the workspace at:
 
 ```
-downloads/app-debug-c01eff1c1329a09901676b099f901beae502c361f2a4649f5a6d6d6da400f605.apk
+downloads/app-debug-7285e34e49c11382df17fd42a0a4846e379ad0936fa9e60d6edfa321e9817681.apk
 ```
 
-59,087,183 B, SHA-256
-`c01eff1c1329a09901676b099f901beae502c361f2a4649f5a6d6d6da400f605`,
+59,090,215 B, SHA-256
+`7285e34e49c11382df17fd42a0a4846e379ad0936fa9e60d6edfa321e9817681`,
 MD5 `5acb3df0ec54b994b060f59e0979b42b`. Uploaded to GoFile:
 <https://gofile.io/d/Rb9JGuX9>; the server reports the same size and MD5.
 It carries the E3/E5 engine (`e5ddb051…`).

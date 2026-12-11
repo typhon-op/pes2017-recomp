@@ -1006,4 +1006,5 @@
     <string name="image_temp_heading">حد درجة الحرارة</string>
     <string name="sprint_glow">وهج الاندفاع</string>
     <string name="sprint_glow_hint">لون الضوء على عصا الحركة أثناء الاندفاع. لا يغيّر أي إدخال: يعمل RB وحلقة الاندفاع كما كانا. تعرض صفحة العصا اليسرى اللون.</string>
+    <string name="gpu_measured">measured on hardware</string>
 </resources>

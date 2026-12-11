@@ -56,12 +56,19 @@ object GpuProfiles {
         /** `PES17_CROWD_LEVEL`: 0 none, 1 half, 2 all. */
         val crowdLevel: Int? = null,
         val shadows: Boolean? = null,
+        /**
+         * Whether the sun shadow pass is off (`PES17_SUN_SHADOW_OFF=1`). This is
+         * **not** [shadows]: that field is the title's vertex shadow buffer.
+         * Absent means "the profile does not state it", which leaves the
+         * engine's default (shadows drawn) in place.
+         */
+        val sunShadow: Boolean? = null,
     ) {
         /** True when the profile changes nothing. */
         val empty: Boolean
             get() = sceneScalePercent == null && multisampling == null && fsr == null &&
                 fpsLimit == null && lowMemory == null && heatScale == null && loadScale == null &&
-                maxAniso == null && crowdLevel == null && shadows == null
+                maxAniso == null && crowdLevel == null && shadows == null && sunShadow == null
     }
 
     data class Profile(
@@ -227,6 +234,7 @@ object GpuProfiles {
             maxAniso = number(json, "maxAniso"),
             crowdLevel = number(json, "crowdLevel"),
             shadows = bool(json, "shadows"),
+            sunShadow = bool(json, "sunShadow"),
         )
     }
 
@@ -266,9 +274,39 @@ object GpuProfiles {
             profiles.firstOrNull { profile -> profile.names.any { identity.name.contains(it) } }
                 ?.let { return it }
         }
+        // A vendor-only match is for entries that name no model at all. An entry
+        // with names is a family entry: guessing it from the vendor alone would
+        // give every unknown Qualcomm part the measured 650 configuration.
         if (identity.vendorId != 0) {
-            profiles.firstOrNull { identity.vendorId in it.vendorIds }?.let { return it }
+            profiles.firstOrNull { identity.vendorId in it.vendorIds && it.names.isEmpty() }
+                ?.let { return it }
+        }
+        // A numeric Adreno fallback, after every exact answer and before generic.
+        // The rule is documented in docs/gpu-profiles.md; it only reuses profiles
+        // the database already has, and an unknown part never invents one.
+        adrenoFamily(identity.name)?.let { wanted ->
+            profiles.firstOrNull { it.id == wanted }?.let { return it }
         }
         return profiles.firstOrNull { it.id == GENERIC }
     }
+
+    /**
+     * The profile id a numeric Adreno model falls into, or `null` when the name
+     * is not an Adreno or the number is outside the families the database has.
+     * Only the model number is read: "Adreno (TM) 660", "Adreno 660" and
+     * "adreno-660" all give 660. A name with no three-digit model ("Adreno",
+     * "Adreno 6xx") gives `null` and falls through to generic.
+     */
+    fun adrenoFamily(name: String): String? {
+        val match = ADRENO.find(name) ?: return null
+        val model = match.groupValues[1].toIntOrNull() ?: return null
+        return when {
+            model in 800..899 -> "adreno-8xx"
+            model in 700..799 -> "adreno-7xx"
+            model in 600..699 -> "adreno-6xx"
+            else -> null
+        }
+    }
+
+    private val ADRENO = Regex("adreno[^0-9]*([0-9]{3})", RegexOption.IGNORE_CASE)
 }

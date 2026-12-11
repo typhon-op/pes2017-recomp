@@ -1819,3 +1819,18 @@ device, then drains the ring (`FlushAllRetired`).
 | E5 tests | `sun-shadow` passes | `tests/sun_shadow_test.cpp` |
 | Competitor APK | checked | `2825a342…` is the file already examined: package `com.pes2018.port`, 1.0-06.12.1803. It is a PES 2018 build; its hashes do not apply to PES 2017 |
 | D17 / D9 | awaiting owner | `docs/DEVICE_CAPTURE_CHECKLIST.md`; validation only, not identification |
+
+## §0j — GPU profile improvements (2026-12-11)
+
+| Change | Evidence |
+|---|---|
+| `sunShadow` optional field (Settings, Values, JSON parse, `PES17_SUN_SHADOW_OFF`) | `GpuProfiles.kt`, `GpuRouter.kt`, `GameActivity.kt`, `ImageOptions.sunShadowSwitch`; tests in `GpuProfileImprovementsTest` |
+| No shipped profile sets `sunShadow` | none measured; absent keeps the engine default |
+| Numeric Adreno fallback (600–699/700–799/800–899) | `GpuProfiles.adrenoFamily`; runs after id/name/vendor-only and before generic |
+| Vendor match limited to entries with no names | fixes unknown Qualcomm parts getting the measured `adreno-650` |
+| `adreno-650` untouched | shipped-asset test pins its values |
+| `mali-g52` no longer forces crowd 0 or vertex shadows off | asset test; note updated; still unverified |
+| `powervr` documented generic fallback, no values | asset test |
+| GPU page shows matched profile, measured/unverified, automatic, note | `GpuSettingsActivity.showProfile`; `gpu_measured` string in 10 locales |
+| Driver-aware matching | not implemented; limitation in `docs/gpu-profiles.md` |
+| Tests | Android 822/822; native unchanged 33/33 |

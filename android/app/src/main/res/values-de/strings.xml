@@ -1170,4 +1170,5 @@
     <string name="driver_needs_vulkan_api">Dieser Treiber braucht Vulkan %1$s; dieses Gerät hat eine ältere Version.</string>
     <string name="driver_missing_extension">Dieser Treiber braucht die Vulkan-Erweiterung %1$s, die dieses Gerät nicht führt.</string>
     <string name="driver_pages_4k">Dieser Treiber ist nur für 4-KB-Seiten ausgerichtet; auf Geräten mit 16-KB-Seiten lädt er vielleicht nicht.</string>
+    <string name="gpu_measured">measured on hardware</string>
 </resources>

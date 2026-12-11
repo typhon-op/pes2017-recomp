@@ -58,6 +58,13 @@ object ImageOptions {
     fun shadowsOff(lowMemory: Boolean, shadows: Boolean): Boolean = lowMemory || !shadows
 
     /**
+     * The value `PES17_SUN_SHADOW_OFF` is sent: "1" skips the sun shadow pass and
+     * clears its map to far depth; "" leaves the engine's default. This is not
+     * [shadowsOff]: that one is the guest vertex shadow buffer.
+     */
+    fun sunShadowSwitch(off: Boolean): String = if (off) "1" else ""
+
+    /**
      * Whether cooler mode is doing anything: it biases the heat rule, so it reads
      * as inert until that rule is on.
      */

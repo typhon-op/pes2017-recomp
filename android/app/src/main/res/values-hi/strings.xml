@@ -1006,4 +1006,5 @@
     <string name="image_temp_heading">तापमान सीमा</string>
     <string name="sprint_glow">स्प्रिंट ग्लो</string>
     <string name="sprint_glow_hint">स्प्रिंट करते समय मूवमेंट स्टिक पर पड़ने वाली रोशनी का रंग। यह कोई इनपुट नहीं बदलता: RB और स्प्रिंट रिंग पहले जैसे ही काम करते हैं। लेफ़्ट स्टिक पेज रंग दिखाता है।</string>
+    <string name="gpu_measured">measured on hardware</string>
 </resources>

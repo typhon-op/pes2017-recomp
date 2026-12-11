@@ -1204,4 +1204,5 @@
     <string name="driver_needs_vulkan_api">Bu sürücü Vulkan %1$s gerektiriyor; bu telefonun sürümü daha düşük.</string>
     <string name="driver_missing_extension">Bu sürücü %1$s Vulkan uzantısını gerektiriyor; bu telefon onu listelemiyor.</string>
     <string name="driver_pages_4k">Bu sürücü yalnızca 4 KB sayfalar için hizalı; 16 KB sayfalı bir telefonda yüklenmeyebilir.</string>
+    <string name="gpu_measured">measured on hardware</string>
 </resources>

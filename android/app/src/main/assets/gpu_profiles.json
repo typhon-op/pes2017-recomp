@@ -11,7 +11,10 @@
     {
       "id": "adreno-650",
       "vendorId": 20803,
-      "names": ["Adreno (TM) 650", "Adreno 650"],
+      "names": [
+        "Adreno (TM) 650",
+        "Adreno 650"
+      ],
       "unverified": false,
       "note": "The Snapdragon 865 the port was tuned and measured on: High tier, heat rule on, no load rule (its GPU time never went over budget in a slow match).",
       "settings": {
@@ -30,7 +33,10 @@
     {
       "id": "adreno-8xx",
       "vendorId": 20803,
-      "names": ["Adreno (TM) 8", "Adreno 8"],
+      "names": [
+        "Adreno (TM) 8",
+        "Adreno 8"
+      ],
       "unverified": true,
       "note": "Adreno 830 and the rest of the 8xx family: the High tier, the same values as the measured 650 until one is measured. Not measured.",
       "settings": {
@@ -49,7 +55,10 @@
     {
       "id": "adreno-7xx",
       "vendorId": 20803,
-      "names": ["Adreno (TM) 7", "Adreno 7"],
+      "names": [
+        "Adreno (TM) 7",
+        "Adreno 7"
+      ],
       "unverified": true,
       "note": "Adreno 710/720/730/740/750: the Medium tier in the DeviceProfile ladder, above the 6xx entry parts. Not measured.",
       "settings": {
@@ -67,7 +76,10 @@
     {
       "id": "adreno-6xx",
       "vendorId": 20803,
-      "names": ["Adreno (TM) 6", "Adreno 6"],
+      "names": [
+        "Adreno (TM) 6",
+        "Adreno 6"
+      ],
       "unverified": true,
       "note": "The Adreno 6xx entry parts (the measured 650 has its own entry above): the Medium tier. Not measured.",
       "settings": {
@@ -85,7 +97,9 @@
     {
       "id": "mali-immortalis",
       "vendorId": 5045,
-      "names": ["Immortalis"],
+      "names": [
+        "Immortalis"
+      ],
       "unverified": true,
       "note": "Immortalis-G715 and later (Mali's raytracing-era part): the Medium tier. Not measured.",
       "settings": {
@@ -102,7 +116,9 @@
     {
       "id": "mali-g720",
       "vendorId": 5045,
-      "names": ["Mali-G720"],
+      "names": [
+        "Mali-G720"
+      ],
       "unverified": true,
       "note": "Mali-G720 (Dimensity 8300/9300 class): the Medium tier. Not measured.",
       "settings": {
@@ -119,7 +135,9 @@
     {
       "id": "mali-g710",
       "vendorId": 5045,
-      "names": ["Mali-G710"],
+      "names": [
+        "Mali-G710"
+      ],
       "unverified": true,
       "note": "Mali-G710 (Dimensity 9000 class): the Medium tier. Not measured.",
       "settings": {
@@ -136,7 +154,9 @@
     {
       "id": "mali-g78",
       "vendorId": 5045,
-      "names": ["Mali-G78"],
+      "names": [
+        "Mali-G78"
+      ],
       "unverified": true,
       "note": "Mali-G78 (Exynos 2100 / Dimensity 1200 class): the Medium tier. Not measured.",
       "settings": {
@@ -153,7 +173,9 @@
     {
       "id": "mali-g68",
       "vendorId": 5045,
-      "names": ["Mali-G68"],
+      "names": [
+        "Mali-G68"
+      ],
       "unverified": true,
       "note": "Mali-G68 (Dimensity 900 class): the Low tier, between the G57 and the G78. Not measured.",
       "settings": {
@@ -170,7 +192,9 @@
     {
       "id": "mali-g57",
       "vendorId": 5045,
-      "names": ["Mali-G57"],
+      "names": [
+        "Mali-G57"
+      ],
       "unverified": true,
       "note": "Mali-G57 MC2 (Helio G99 class): the Low tier, 30 FPS, no multisampling or FSR, 2x anisotropy. Not measured.",
       "settings": {
@@ -188,9 +212,11 @@
     {
       "id": "mali-g52",
       "vendorId": 5045,
-      "names": ["Mali-G52"],
+      "names": [
+        "Mali-G52"
+      ],
       "unverified": true,
-      "note": "Mali-G52 MC2 (Helio G85 class): the Lowest tier, every lever at its cheapest safe value. Not measured.",
+      "note": "Mali-G52 MC2 (Helio G85 class): the Lowest tier for scene size, frame rate, multisampling, FSR and anisotropy. The crowd and the vertex shadow buffer are left to the player: this part is too weak to prove either is free, but nothing measured says they fail. Unverified.",
       "settings": {
         "sceneScalePercent": 50,
         "multisampling": false,
@@ -199,15 +225,15 @@
         "lowMemory": true,
         "heatScale": true,
         "loadScale": true,
-        "maxAniso": 1,
-        "crowdLevel": 0,
-        "shadows": false
+        "maxAniso": 1
       }
     },
     {
       "id": "mali-g76",
       "vendorId": 5045,
-      "names": ["Mali-G76"],
+      "names": [
+        "Mali-G76"
+      ],
       "unverified": true,
       "note": "Mali-G76 MC4 (Helio G95 class): the Medium tier. Not measured.",
       "settings": {
@@ -223,8 +249,12 @@
     },
     {
       "id": "xclipse",
-      "vendorIds": [4098],
-      "names": ["Xclipse"],
+      "vendorIds": [
+        4098
+      ],
+      "names": [
+        "Xclipse"
+      ],
       "unverified": true,
       "note": "Samsung Xclipse (AMD RDNA, vendor id 0x1002): matched by name first because 0x1002 is also a desktop Radeon's id. The Medium tier from its RDNA class; not measured.",
       "settings": {
@@ -241,9 +271,11 @@
     {
       "id": "powervr",
       "vendorId": 4112,
-      "names": ["PowerVR"],
+      "names": [
+        "PowerVR"
+      ],
       "unverified": true,
-      "note": "PowerVR (vendor id 0x1010): known to exist, nothing measured and no override claimed yet, so this profile states no settings.",
+      "note": "PowerVR (vendor id 0x1010): a documented generic fallback. No PowerVR device has been measured, so this entry states no settings and changes nothing; the app's own stored values apply. Do not treat it as PowerVR support.",
       "settings": {}
     }
   ]

@@ -42,6 +42,12 @@ object GpuRouter {
         /** `PES17_CROWD_LEVEL`: 0 none, 1 half, 2 all (see `Prefs.crowdLevel`). */
         val crowdLevel: Int,
         val shadows: Boolean,
+        /**
+         * Whether the sun shadow pass is off. Not [shadows] (the vertex shadow
+         * buffer); absent in a profile means false here, which leaves the
+         * engine's default of drawing shadows unchanged.
+         */
+        val sunShadow: Boolean = false,
     )
 
     /** Economy mode's ceiling: 4 GB of RAM, the phones it exists for (P3-T05). */
@@ -105,6 +111,7 @@ object GpuRouter {
         maxAniso = settings.maxAniso ?: maxAniso,
         crowdLevel = settings.crowdLevel ?: crowdLevel,
         shadows = settings.shadows ?: shadows,
+        sunShadow = settings.sunShadow ?: sunShadow,
     )
 
     private fun Values.with(overrides: GpuProfiles.Overrides): Values = copy(
@@ -131,10 +138,11 @@ object GpuRouter {
         val unverified = if (profile == null || profile.unverified) 1 else 0
         return String.format(
             Locale.US,
-            "gpu: profile=%s unverified=%d economy=%d scene=%d msaa=%d fsr=%d fps=%d lowMemory=%d heat=%d load=%d aniso=%d crowd=%d shadows=%d",
+            "gpu: profile=%s unverified=%d economy=%d scene=%d msaa=%d fsr=%d fps=%d lowMemory=%d heat=%d load=%d aniso=%d crowd=%d shadows=%d sunShadow=%d",
             id, unverified, bit(economy), values.sceneScalePercent, bit(values.multisampling),
             bit(values.fsr), values.fpsLimit, bit(values.lowMemory), bit(values.heatScale),
             bit(values.loadScale), values.maxAniso, values.crowdLevel, bit(values.shadows),
+            bit(values.sunShadow),
         )
     }
 

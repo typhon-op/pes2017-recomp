@@ -1006,4 +1006,5 @@
     <string name="image_temp_heading">Limite de temperatura</string>
     <string name="sprint_glow">Brilho do sprint</string>
     <string name="sprint_glow_hint">A cor da luz no stick de movimento enquanto faz sprint. Não altera nenhum comando: RB e o anel de sprint funcionam como antes. A página do stick esquerdo mostra a cor.</string>
+    <string name="gpu_measured">measured on hardware</string>
 </resources>

@@ -1142,6 +1142,7 @@
     <string name="gpu_profile_none">No profile matched; the stored settings are used.</string>
     <string name="gpu_profile_line">%1$s · %2$s</string>
     <string name="gpu_unverified">unverified</string>
+    <string name="gpu_measured">measured on hardware</string>
     <string name="gpu_economy">Economy mode is on: this phone has 4 GB of RAM or less.</string>
     <string name="gpu_overrides_heading">Per-field overrides</string>
     <string name="gpu_overrides_hint">AUTO follows the profile. A value you pick here replaces it and stays until you pick AUTO again. Resetting to automatic clears both the profile choice and every override.</string>
