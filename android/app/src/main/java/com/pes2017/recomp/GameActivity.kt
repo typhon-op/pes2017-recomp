@@ -157,6 +157,41 @@ class GameActivity : LocalizedActivity(), NativeListener {
     private val statsValues = FloatArray(9)
     private var started = false
 
+    /** When this screen was created, for the heartbeat's seconds. */
+    private val aliveSince = SystemClock.elapsedRealtime()
+
+    /**
+     * One line a second while the run is up.
+     *
+     * A run that stops with no word from Java and no error from the engine is
+     * the failure this build exists to explain, and the report could only say
+     * "it paused". The heartbeat says how long the run lived and what the
+     * engine answered in its last seconds, so the end of the file is the state
+     * at the moment the screen went away. One line a second costs nothing next
+     * to a frame.
+     */
+    private val aliveTick = object : Runnable {
+        override fun run() {
+            if (!started) return
+            val seconds = (SystemClock.elapsedRealtime() - aliveSince) / 1000
+            val phase = if (NativeBridge.isLoaded()) {
+                runCatching { NativeBridge.nativeGamePhase().toString() }.getOrDefault("?")
+            } else {
+                "not loaded"
+            }
+            val match = if (NativeBridge.isLoaded()) {
+                runCatching { NativeBridge.nativeMatchState().toString() }.getOrDefault("?")
+            } else {
+                "not loaded"
+            }
+            Diagnostics.event("alive", "${seconds}s phase=$phase match=$match")
+            // One snapshot while the run is up, so a process that dies without
+            // a pause still leaves the system's account of its last seconds.
+            if (seconds == 3L) Diagnostics.snapshotLogcat(this@GameActivity, "run")
+            handler.postDelayed(this, 1000)
+        }
+    }
+
     /**
      * Set while the pause dialog is open. The dialog is the pause: the guest is
      * stopped behind it, and its dismissal is what starts it again -- unless the
@@ -545,6 +580,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
         startHardwareMonitor()
         handler.post(statsTick)
         handler.post(phasePoll)
+        handler.post(aliveTick)
     }
 
     // ---- the screen ---------------------------------------------------------
@@ -2028,6 +2064,8 @@ class GameActivity : LocalizedActivity(), NativeListener {
     private fun quit() {
         if (quitting) return
         quitting = true
+        Diagnostics.event("game", "quit: ending the run on purpose")
+        Diagnostics.snapshotLogcat(this, "quit")
         overlay.layout.save(this)
         // Nothing stays held or queued from the pause menu: the touch pad lets
         // go of every finger and latch, the menu is taken down without its own
@@ -2333,6 +2371,8 @@ class GameActivity : LocalizedActivity(), NativeListener {
         applyDeveloperTools()
         handler.post(statsTick)
         handler.post(phasePoll)
+        handler.removeCallbacks(aliveTick)
+        handler.post(aliveTick)
     }
 
     /** The temperature sampler: started with the match, stopped with the window. */
@@ -2350,6 +2390,15 @@ class GameActivity : LocalizedActivity(), NativeListener {
 
     override fun onPause() {
         super.onPause()
+        // The whole question this build answers: did the app leave on purpose,
+        // or was it taken away? Both are one line, and the logcat snapshot
+        // beside it carries the system's own account.
+        Diagnostics.event(
+            "game",
+            "onPause finishing=$isFinishing config=$isChangingConfigurations started=$started quitting=$quitting",
+        )
+        Diagnostics.snapshotLogcat(this, "pause")
+        handler.removeCallbacks(aliveTick)
         stopTempSampler()
         // Clear the compositor hint before the window goes away, so the panel
         // is not left at a fixed 30 Hz for the launcher or another app.
@@ -2368,6 +2417,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        Diagnostics.event("window", if (hasFocus) "focus gained" else "focus lost")
         if (hasFocus) {
             goFullscreen()
         } else if (::overlay.isInitialized) {
@@ -2642,7 +2692,24 @@ class GameActivity : LocalizedActivity(), NativeListener {
         thermalListener = null
     }
 
+    override fun onStop() {
+        Diagnostics.event("game", "onStop finishing=$isFinishing config=$isChangingConfigurations")
+        super.onStop()
+    }
+
+    override fun onUserLeaveHint() {
+        // Called when the player leaves the screen (Home, Recents, another app)
+        // rather than the app finishing it: the one hint that separates a
+        // person leaving from the system taking the window.
+        Diagnostics.event("game", "onUserLeaveHint")
+        super.onUserLeaveHint()
+    }
+
     override fun onDestroy() {
+        Diagnostics.event(
+            "game",
+            "onDestroy finishing=$isFinishing config=$isChangingConfigurations started=$started quitting=$quitting",
+        )
         displayListener?.let { listener ->
             (getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager)
                 ?.unregisterDisplayListener(listener)

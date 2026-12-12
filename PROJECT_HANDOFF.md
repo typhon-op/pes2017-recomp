@@ -3876,3 +3876,18 @@ APK `release/pes17-tfix22-v73-diag.apk`, 59,161,607 B, SHA-256 `7718d71f…`, ve
 **Device verification still required.** Install v73, press KICK OFF once, wait for the
 return to the menu, press EXPORT DIAGNOSTICS and send the file. The cause of the Adreno 830
 failure is not known yet; the report is what will show it.
+
+## v74-diag2 (evidence only)
+
+The first report (v73) shows four runs that each started the engine and were paused 1.2–2.3 s
+later with no frame presented, no Vulkan error and no crash; the engine's `android: paused`
+line comes only from the activity's own `onPause`. The report could not say who took the
+window, because logcat was filtered to the exporting process and the pause line had no
+`isFinishing`/`onUserLeaveHint` detail. v74 changes nothing about rendering: it adds a logcat
+snapshot of the `:game` process (main, crash and events buffers), lifecycle detail, a
+one-second `alive` heartbeat, and a launcher line that says whether the run's process is still
+alive after the return. APK `release/pes17-tfix22-v74-diag2.apk`, SHA-256 `ec5c70c1…`,
+versionCode 74, `V0.3.2-diag2`, GoFile https://gofile.io/d/nM8oNpNL. 874 unit tests pass.
+
+**Device step:** install v74, press KICK OFF once, wait for the return to the menu, press
+EXPORT DIAGNOSTICS, send the file.

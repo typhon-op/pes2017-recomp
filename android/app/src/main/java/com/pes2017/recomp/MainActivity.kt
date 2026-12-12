@@ -371,6 +371,19 @@ class MainActivity : LocalizedActivity() {
         resumePendingFolder()
         refresh()
         UpdateUi.resume(this)
+        // A launcher that comes back from a run says whether that run's
+        // process is still alive. Alive after the screen went away means the
+        // app left on purpose; gone means the process died, which is the one
+        // thing the game's own log cannot write down.
+        Diagnostics.event("launcher", "resumed, game process alive=" + gameProcessAlive())
+    }
+
+    /** Whether the run's process exists right now. */
+    private fun gameProcessAlive(): Boolean = try {
+        val manager = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
+        manager.runningAppProcesses?.any { it.processName == "$packageName:game" } == true
+    } catch (_: Throwable) {
+        false
     }
 
     // ---- choosing the game folder ------------------------------------------------

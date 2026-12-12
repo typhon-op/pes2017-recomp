@@ -51,6 +51,10 @@ object Diagnostics {
     /** The report's own cap, so a broken run cannot fill the phone. */
     private const val MAX_REPORT_BYTES = 3 * 1024 * 1024
 
+    /** Lines taken from each logcat buffer, and the cap on one snapshot file. */
+    private const val LOGCAT_LINES = "800"
+    private const val MAX_SNAPSHOT_BYTES = 512 * 1024
+
     private val sequence = AtomicLong(0L)
 
     @Volatile private var started = false
@@ -154,6 +158,55 @@ object Diagnostics {
         writer = thread
     }
 
+    /**
+     * Writes this process's own logcat beside the event log.
+     *
+     * Called the moment the screen goes away, because that is the question the
+     * event log cannot answer on its own: whether the app asked to leave or the
+     * system took it. The three buffers are kept apart -- main for the system's
+     * own lines, crash for a signal, events for what the activity manager did --
+     * and a refusal is written down rather than left out. Runs on its own
+     * thread: the caller is usually a pause callback.
+     */
+    fun snapshotLogcat(context: Context, tag: String) {
+        val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+        val folder = try {
+            File(context.filesDir, FOLDER).apply { mkdirs() }
+        } catch (_: Throwable) {
+            return
+        }
+        val name = "$stamp-${android.os.Process.myPid()}-$tag-logcat.txt"
+        val uid = android.os.Process.myUid()
+        Thread({
+            val text = buildString {
+                append("== logcat, uid ").append(uid).append(" ==\n")
+                append(capture("logcat", "-d", "-t", LOGCAT_LINES, "--uid=$uid"))
+                append("\n== logcat, crash buffer ==\n")
+                append(capture("logcat", "-d", "-b", "crash", "-t", "200"))
+                append("\n== logcat, events buffer ==\n")
+                append(capture("logcat", "-d", "-b", "events", "-t", "200"))
+            }
+            try {
+                File(folder, name).writeText(text.take(MAX_SNAPSHOT_BYTES))
+                prune(folder)
+            } catch (_: Throwable) {
+                // A full disk costs the snapshot, not the run.
+            }
+        }, "diagnostics-logcat").apply {
+            isDaemon = true
+            start()
+        }
+    }
+
+    private fun capture(vararg command: String): String = try {
+        val process = ProcessBuilder(*command).redirectErrorStream(true).start()
+        val text = process.inputStream.bufferedReader().use { it.readText() }
+        process.waitFor()
+        text.take(200 * 1024).ifBlank { "(empty)" }
+    } catch (_: Throwable) {
+        "(unavailable)"
+    }
+
     /** "game" for the run's process, "launcher" for the rest. */
     fun processName(): String = try {
         val name = File("/proc/self/cmdline").readText().trim('\u0000')
@@ -162,14 +215,34 @@ object Diagnostics {
         "launcher"
     }
 
-    /** Keeps the newest [KEEP_SESSIONS] files so a second attempt keeps the first. */
+    /**
+     * Keeps the newest [KEEP_SESSIONS] files so a second attempt keeps the first.
+     * Event logs and logcat snapshots are counted apart: a snapshot must not
+     * push out the event log of the attempt before it.
+     */
     private fun prune(folder: File) {
         try {
-            val files = folder.listFiles()?.filter { it.isFile }?.sortedByDescending { it.name }
-                ?: return
-            files.drop(KEEP_SESSIONS - 1).forEach { it.delete() }
+            val files = folder.listFiles()?.filter { it.isFile } ?: return
+            files.filter { it.name.endsWith(".log") }
+                .sortedByDescending { it.name }
+                .drop(KEEP_SESSIONS - 1)
+                .forEach { it.delete() }
+            files.filter { it.name.endsWith("-logcat.txt") }
+                .sortedByDescending { it.name }
+                .drop(4)
+                .forEach { it.delete() }
         } catch (_: Throwable) {
         }
+    }
+
+    /** The newest logcat snapshots, newest first. */
+    fun snapshots(context: Context): List<File> = try {
+        File(context.filesDir, FOLDER).listFiles()
+            ?.filter { it.isFile && it.name.endsWith("-logcat.txt") }
+            ?.sortedByDescending { it.name }
+            ?: emptyList()
+    } catch (_: Throwable) {
+        emptyList()
     }
 
     /** Session files, newest first, for the report and for a "is there anything" check. */
@@ -268,6 +341,17 @@ object Diagnostics {
             append("\n-- ").append(file.name).append(" --\n")
             append(readTail(file, NATIVE_LOG_BYTES))
             if (file.length() > NATIVE_LOG_BYTES) append("\n(truncated: the file is larger)\n")
+        }
+
+        // ---- the process logcat, taken when a screen went away --------------
+        val snapshots = snapshots(context).take(2)
+        if (snapshots.isNotEmpty()) {
+            append("\n== process logcat ==\n")
+            for (file in snapshots) {
+                append("\n-- ").append(file.name).append(" --\n")
+                append(readTail(file, 300 * 1024))
+                if (file.length() > 300 * 1024) append("\n(truncated: the file is larger)\n")
+            }
         }
 
         // ---- the runtime's own log -------------------------------------------

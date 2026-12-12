@@ -1937,3 +1937,54 @@ GoFile: https://gofile.io/d/DylaZFIA (the server's MD5 `344dec2b…` equals the 
 
 **Not verified:** nothing here was run on a phone. The Adreno 830 Kick Off failure is not
 diagnosed and not fixed; the report the owner exports is what will identify it.
+
+### v74-diag2 — what the first report could not say
+
+The first exported report (`pes17-diagnostics-20261212-115819.txt`, v73) answered some of the
+question and not the rest. What it showed on the POCO 2510DPC44G (Adreno 830, Vulkan 1.3.284,
+driver 80320030): four Kick Off attempts, each run started the engine completely (Vulkan
+instance, Adreno 830 renderer, swapchain 2510x1156, 384 MB arena, pipeline prewarm 41→48 of
+174), **no frame was ever presented** (`pacing: 0 swaps`), and each run was paused 1.2–2.3 s
+after the surface came up. There is no `VK_ERROR`, no device-lost line, no crash, no `fail`
+event and status never left `Loading`; the engine's log ends with `android: paused`, which is
+written only when the activity's own `onPause` calls `nativeSetPaused(true)`. So the run was
+taken away from the outside, and the report could not say by whom.
+
+The gaps that stopped the cause:
+
+- `logcat` was captured with `--pid` of the exporting process, so the `:game` process's own
+  lines — the ones that would hold the system's reason — were never in the report;
+- the pause line was the generic lifecycle one: no `isFinishing`, no `onUserLeaveHint`, no
+  `onStop`/`onDestroy`, so "asked to leave" and "taken away" looked the same;
+- nothing said how far the run got second by second, and the heartbeat that would show the
+  last state before the pause did not exist.
+
+v74 keeps every v73 behaviour and only adds evidence:
+
+| # | Change | File |
+|---|--------|------|
+| 1 | `Diagnostics.snapshotLogcat()`: this process's logcat from the main, **crash** and **events** buffers, written beside the event log. Taken at `onPause`, at `quit()`, and once at 3 s of a run, on its own thread. Snapshots are kept apart from event logs when pruning (4 of each). | `Diagnostics.kt` |
+| 2 | The report gains `== process logcat ==` with the newest two snapshots. | `Diagnostics.kt` |
+| 3 | `onPause` records `finishing`, `config`, `started` and `quitting`; `onStop`, `onUserLeaveHint`, `onDestroy` and window focus changes are recorded; `quit()` says it ended the run on purpose. | `GameActivity.kt` |
+| 4 | One `alive` line a second while the run is up, with the engine's phase and match state, so the last line of the file is the state at the moment the screen went away. | `GameActivity.kt` |
+| 5 | The launcher records `game process alive=…` on every resume: alive after the screen went away means the app left on purpose, gone means the process died. | `MainActivity.kt` |
+
+Build:
+
+```
+cd android && JAVA_HOME=../.toolchain/jdk-17.0.21.1+2 ANDROID_HOME=../.toolchain/sdk \
+  PES17_VERSION_CODE=74 PES17_VERSION_NAME=V0.3.2-diag2 \
+  ./gradlew --no-daemon :app:assembleDebug \
+  -PprebuiltNative=/workspace/chats/8f15a7b62119ddcf67c87eaf/.toolchain/prebuilt-v71
+```
+
+Checks (automated, no phone): `:app:testDebugUnitTest` 874 tests, 0 failed. Package check:
+versionCode 74, `V0.3.2-diag2`, all seven v71 libraries unchanged, `libpes17.so` 139,601,520 B
+`df1797e2…`.
+
+APK: `release/pes17-tfix22-v74-diag2.apk`, 59,165,595 B,
+SHA-256 `ec5c70c17ec4df30900c105ef919f99c3ea72aff4bc4136af00201959dff2152`.
+GoFile: https://gofile.io/d/nM8oNpNL (the server's MD5 `ea47db38…` equals the local file's).
+
+**Not verified:** not run on a phone. The cause is still not established and nothing is
+claimed as fixed.
