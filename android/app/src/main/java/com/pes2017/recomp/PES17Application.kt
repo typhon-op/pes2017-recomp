@@ -40,19 +40,34 @@ class PES17Application : Application() {
         // cut a right-to-left run, so every screen built drops them as soon as
         // it is up (Localization.relaxRtlText). Registered before any activity
         // exists, so the first screen gets it too.
+        // The Kick Off diagnostics start here, before any screen, so a run
+        // that ends in the launcher still has the launcher's own half of the
+        // story: which screen was up, when it paused, when it came back.
+        Diagnostics.start(this, Diagnostics.processName())
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
                 val decor = activity.window?.decorView ?: return
                 // After the first layout pass, when the labels exist.
                 decor.post { activity.relaxRtlText() }
+                Diagnostics.event("activity", "created ${activity.javaClass.simpleName}")
             }
 
-            override fun onActivityStarted(activity: Activity) = Unit
-            override fun onActivityResumed(activity: Activity) = Unit
-            override fun onActivityPaused(activity: Activity) = Unit
-            override fun onActivityStopped(activity: Activity) = Unit
+            override fun onActivityStarted(activity: Activity) =
+                Diagnostics.event("activity", "started ${activity.javaClass.simpleName}")
+
+            override fun onActivityResumed(activity: Activity) =
+                Diagnostics.event("activity", "resumed ${activity.javaClass.simpleName}")
+
+            override fun onActivityPaused(activity: Activity) =
+                Diagnostics.event("activity", "paused ${activity.javaClass.simpleName}")
+
+            override fun onActivityStopped(activity: Activity) =
+                Diagnostics.event("activity", "stopped ${activity.javaClass.simpleName}")
+
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
-            override fun onActivityDestroyed(activity: Activity) = Unit
+
+            override fun onActivityDestroyed(activity: Activity) =
+                Diagnostics.event("activity", "destroyed ${activity.javaClass.simpleName}")
         })
         Trail.install(this)
         Trail.note(this, "app: process started")
@@ -111,6 +126,7 @@ object Trail {
             } catch (_: Throwable) {
                 // Nothing useful is possible here; do not make it worse.
             }
+            Diagnostics.event("crash", "${thread.name}: ${error.javaClass.name}: ${error.message}")
             previous?.uncaughtException(thread, error)
         }
     }

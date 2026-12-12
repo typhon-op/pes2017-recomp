@@ -25,7 +25,7 @@ qg_note	As definições de imagem são lidas ao começar um jogo, por isso aplic
 done	Concluído
 share	Partilhar
 status_library_missing	Não foi possível carregar o motor:¶%1$s
-footer	%1$s     ●     Controlador: %2$s     ●     Versão %3$s, %4$s     ●     PORT NÃO OFICIAL FEITO POR FÃS. SEM LIGAÇÃO À KONAMI. USA A TUA PRÓPRIA CÓPIA.     ●     tyohon Lhoucine
+footer	%1$s     ●     Controlador: %2$s     ●     Versão %3$s, %4$s     ●     PORT NÃO OFICIAL FEITO POR FÃS. SEM LIGAÇÃO À KONAMI. USA A TUA PRÓPRIA CÓPIA.     ●     TYPHON LHOUCINE
 choose_source	Explorar o armazenamento do telemóvel
 begin_install	Instalar
 no_source	Ainda não escolheste nada.

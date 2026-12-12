@@ -230,6 +230,42 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/left_stick_sprint_hint" />
+
+                <!-- Sprint glow colour, immediately below the sprint ring: the
+                     same ten choices the Controls page offers (SprintGlow), and
+                     one stored word. The dot is the preview, ringed in black in
+                     Light Mode and white in Dark Mode. -->
+                <TextView
+                    style="@style/SettingLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/left_stick_glow" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:id="@+id/left_stick_glow_dot"
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_marginEnd="10dp"
+                        android:importantForAccessibility="no" />
+
+                    <Spinner
+                        android:id="@+id/left_stick_glow"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/SettingHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/left_stick_glow_hint" />
             </LinearLayout>
 
             <Button

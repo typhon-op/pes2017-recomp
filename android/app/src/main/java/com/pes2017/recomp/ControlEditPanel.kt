@@ -1374,9 +1374,10 @@ class ControlEditPanel(
         // pad's modifiers and the menu buttons are the title's, so offering four
         // directions for them only invited bindings that could not work.
         swipes.visibility = if (offersSwipes(element)) View.VISIBLE else View.GONE
-        wheel.visibility = if (element.kind == ControlKind.TRICK ||
-            element.kind == ControlKind.SET_PIECE
-        ) View.VISIBLE else View.GONE
+        // Only a skill button has a wheel to re-bind. CORNER and FREE KICK are
+        // set-piece wedges whose commands are the game's own, so the button is
+        // hidden for them (showSetPieceWheel stays as their read-only page).
+        wheel.visibility = if (element.kind == ControlKind.TRICK) View.VISIBLE else View.GONE
         mapping.visibility = if (element.kind == ControlKind.LATCH) View.VISIBLE else View.GONE
         size.isEnabled = true
         opacity.isEnabled = true

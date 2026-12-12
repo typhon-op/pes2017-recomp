@@ -35,7 +35,7 @@
     <string name="done">Готово</string>
     <string name="share">Поделиться</string>
     <string name="status_library_missing">Не удалось загрузить движок:\n%1$s</string>
-    <string name="footer">%1$s     ●     Драйвер: %2$s     ●     Сборка %3$s, %4$s     ●     НЕОФИЦИАЛЬНЫЙ ФАН-ПОРТ. НЕ СВЯЗАН С KONAMI. ИСПОЛЬЗУЙТЕ СВОЮ КОПИЮ.     ●     tyohon Lhoucine</string>
+    <string name="footer">%1$s     ●     Драйвер: %2$s     ●     Сборка %3$s, %4$s     ●     НЕОФИЦИАЛЬНЫЙ ФАН-ПОРТ. НЕ СВЯЗАН С KONAMI. ИСПОЛЬЗУЙТЕ СВОЮ КОПИЮ.     ●     TYPHON LHOUCINE</string>
     <string name="choose_source">Открыть хранилище телефона</string>
     <string name="allow_all_files">Разрешить доступ ко всем файлам</string>
     <string name="runtime_preparing">Подготовка среды выполнения…</string>
@@ -1014,4 +1014,16 @@
     <string name="image_temp_heading">Предел температуры</string>
     <string name="sprint_glow">Свечение рывка</string>
     <string name="sprint_glow_hint">Цвет света на стике движения во время рывка. Он не меняет ввод: RB и кольцо рывка работают как раньше. Страница левого стика показывает цвет.</string>
+
+    <string name="left_stick_glow">Sprint glow colour</string>
+    <string name="left_stick_glow_hint">The same ten colours as Settings, Controls and Sound, Sprint glow. The ring around the dot is black in normal mode and white in Dark Mode. The colour shows on the left stick only while RB is held and the player is sprinting.</string>
+    <string name="diagnostics_menu">EXPORT DIAGNOSTICS</string>
+    <string name="diagnostics_title">Kick Off diagnostics</string>
+    <string name="diagnostics_hint">Press KICK OFF, wait until the game returns to this menu, then press EXPORT DIAGNOSTICS. The report records the Kick Off transition and the last moments of the run. It is saved in the app folder and can be shared from the dialog.</string>
+    <string name="diagnostics_empty">No diagnostic session is recorded yet. Start the app again, press KICK OFF, and come back here.</string>
+    <string name="diagnostics_exported">Report saved. Path: %1$s</string>
+    <string name="diagnostics_export_failed">Could not write the report: %1$s</string>
+    <string name="diagnostics_share">SHARE</string>
+    <string name="active_frame_generation">120 (frame generation)</string>
+    <string name="active_no_120">120 needs a 120 Hz panel; this phone keeps 60</string>
 </resources>

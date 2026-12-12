@@ -3,13 +3,27 @@ package com.pes2017.recomp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The latches and the two tactical five-way buttons, without a phone. */
 class TogglePadTest {
 
-    private fun pad() = ControlLayout.defaults(800f, 360f)
+    private fun pad(): ControlLayout = ControlLayout.defaults(800f, 360f).also { layout ->
+        // The JCK element no longer ships on the pad, but the latch it uses is
+        // still part of the pad's behaviour (HoldMixer, TouchClaims), so these
+        // tests put one on.
+        if (layout.find("jockey") == null) {
+            layout.add(
+                ControlElement(
+                    id = "jockey", kind = ControlKind.TRIGGER, value = 0, label = "JCK",
+                    xFrac = 0.22f, yFrac = 0.21f, sizeDp = 56f, alpha = 0.45f,
+                    visible = false, toggle = true, role = ControlRole.JOCKEY,
+                ),
+            )
+        }
+    }
 
     @Test
     fun `the jockey button is a hidden left trigger that latches`() {
@@ -277,8 +291,6 @@ class TogglePadTest {
     @Test
     fun `the mounted latch survives a save and a reload`() {
         val pad = pad()
-        pad.find("jockey")!!.visible = true
-        pad.find("jockey")!!.toggle = true
         pad.find("tg1")!!.toggleAction = ToggleAction.MANUAL_GK
         pad.find("tg2")!!.visible = true
         pad.find("sw1")!!.visible = true
@@ -287,10 +299,7 @@ class TogglePadTest {
         val restored = ControlLayout.parse(pad.toJson())
         assertNotNull("the pad reads back", restored)
         restored!!
-        assertEquals(ControlKind.TRIGGER, restored.find("jockey")!!.kind)
-        assertTrue(restored.find("jockey")!!.toggle)
-        assertTrue(restored.find("jockey")!!.visible)
-        assertEquals(ControlRole.JOCKEY, restored.find("jockey")!!.role)
+        assertNull("the removed JCK is not written back", restored.find("jockey"))
         assertEquals(ToggleAction.MANUAL_GK, restored.find("tg1")!!.toggleAction)
         assertTrue(restored.find("tg2")!!.visible)
         assertEquals(ControlKind.TACTICAL, restored.find("sw1")!!.kind)
@@ -341,7 +350,7 @@ class TogglePadTest {
         assertNotNull(restored)
         assertEquals(ControlKind.TACTICAL, restored!!.find("sw1")!!.kind)
         assertEquals(ControlKind.LATCH, restored.find("tg1")!!.kind)
-        assertEquals(ControlRole.JOCKEY, restored.find("jockey")!!.role)
+        assertNull("the removed JCK is not added back", restored.find("jockey"))
         assertEquals(
             SwipeAction.held(SwipeModifier.LT, NativeBridge.UP),
             restored.find("sw2")!!.swipeAction(Swipe.UP),

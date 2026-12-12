@@ -186,6 +186,7 @@ class MainActivity : LocalizedActivity() {
             // confirmed Exit in the match's menu. KICK OFF is deliberately
             // inert for that instant; the next tap is the player's.
             if (android.os.SystemClock.uptimeMillis() - quitReturnedAt < QUIT_INPUT_GUARD_MS) return@setOnClickListener
+            Diagnostics.event("kickoff", "KICK OFF pressed from the launcher")
             select(play)
             showDetail(getString(R.string.play), status.text.toString())
             val gameDirectory = prefs.gameDirectory
@@ -228,32 +229,15 @@ class MainActivity : LocalizedActivity() {
             showDetail(getString(R.string.entry_settings), getString(R.string.settings_hint))
             startActivity(Intent(this, SettingsActivity::class.java))
         }
-        // A3: the four pages the shell used to host. Each row opens the screen
-        // that already exists, so there is one implementation of every page.
-        findViewById<Button>(R.id.image_settings).setOnClickListener {
-            select(it as Button)
-            showDetail(getString(R.string.home_tab_image), getString(R.string.image_summary))
-            startActivity(Intent(this, ImageSettingsActivity::class.java))
-        }
-        findViewById<Button>(R.id.gpu_settings).setOnClickListener {
-            select(it as Button)
-            showDetail(getString(R.string.home_tab_gpu), getString(R.string.gpu_overrides_hint))
-            startActivity(Intent(this, GpuSettingsActivity::class.java))
-        }
-        findViewById<Button>(R.id.controls_hub).setOnClickListener {
-            select(it as Button)
-            showDetail(getString(R.string.home_tab_controls), getString(R.string.controls_hub_hint))
-            startActivity(Intent(this, ControlsHubActivity::class.java))
-        }
-        findViewById<Button>(R.id.hud_settings).setOnClickListener {
-            select(it as Button)
-            showDetail(getString(R.string.home_tab_hud), getString(R.string.hud_settings_detail))
-            startActivity(Intent(this, HudSettingsActivity::class.java))
-        }
         findViewById<Button>(R.id.log).setOnClickListener {
             select(it as Button)
             showDetail(getString(R.string.view_log), "")
             showLog()
+        }
+        findViewById<Button>(R.id.diagnostics).setOnClickListener {
+            select(it as Button)
+            showDetail(getString(R.string.diagnostics_title), getString(R.string.diagnostics_hint))
+            exportDiagnostics()
         }
         updatesButton.setOnClickListener {
             select(updatesButton)
@@ -543,23 +527,36 @@ class MainActivity : LocalizedActivity() {
      * start and the IMAGE page's panel reports that answer during a run.
      */
     private fun showActiveRun() {
+        // GPU profiles no longer route a run, so the panel is the player's own
+        // settings plus the two rules that remain: 30 under frame generation,
+        // and the phone's RAM rule.
+        val panel120 = panelSupports120()
         val active = ActiveSettings.active(
-            profile = activeProfile(),
+            profile = null,
             stored = storedValues(),
             internalScalePercent = prefs.renderScale,
             stretchToScreen = prefs.stretchToScreen,
             sceneScaleExplicit = prefs.sceneScaleExplicit,
-            frameGeneration = prefs.frameGeneration,
-            overrides = GpuProfiles.Overrides.parse(prefs.shellProfileOverrides),
+            frameGeneration = prefs.frameGeneration || (prefs.fpsLimit >= 120 && panel120),
+            overrides = GpuProfiles.Overrides(),
             economy = economy(),
         )
+        // 120 is a configured 2x target, not a rate the panel is guaranteed to
+        // show: say which one this phone can do, and never report 120 on a
+        // panel that has no 118-121 Hz mode.
+        val rate = if (prefs.fpsLimit >= 120 && !panel120) 60 else active.frameLimit
+        val suffix = when {
+            prefs.fpsLimit >= 120 && panel120 -> " · " + getString(R.string.active_frame_generation)
+            prefs.fpsLimit >= 120 -> " · " + getString(R.string.active_no_120)
+            else -> ""
+        }
         activeRun.text = getString(
             R.string.active_summary,
-            active.frameLimit,
+            rate,
             active.internalScalePercent,
             getString(ActiveSettings.crowdLabel(active.crowdLevel)),
             active.scenePercent,
-        )
+        ) + suffix
     }
 
     /** The options a run starts from, exactly as `GameActivity.applyOptions()` reads them. */
@@ -589,6 +586,18 @@ class MainActivity : LocalizedActivity() {
     }
 
     private fun economy(): Boolean = GpuRouter.economy(totalMemoryMB())
+
+    /** Whether a display mode sits in the 118-121 Hz window the native guard accepts. */
+    private fun panelSupports120(): Boolean = try {
+        val shown = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) display
+        else {
+            @Suppress("DEPRECATION")
+            windowManager.defaultDisplay
+        }
+        shown?.supportedModes?.any { it.refreshRate >= 118f && it.refreshRate <= 121f } == true
+    } catch (_: Throwable) {
+        false
+    }
 
     /** The phone's RAM in MB, for economy mode; 0 when it cannot be read. */
     private fun totalMemoryMB(): Long = try {
@@ -915,6 +924,58 @@ class MainActivity : LocalizedActivity() {
         // The log screens moved into LogUi (P1-T04) so the shell shows the same
         // summary, the same whole log and the same EXPORT REPORT.
         LogUi.show(this, nativeReady)
+    }
+
+    /**
+     * EXPORT DIAGNOSTICS: gathers this launch's events, the runtime's log and
+     * the crash trail into one text file, and offers it to share. The export
+     * runs off the main thread (it hashes the engine and reads up to 2 MB of
+     * logs), so a slow disk does not freeze the menu.
+     */
+    private fun exportDiagnostics() {
+        if (Diagnostics.sessions(this).isEmpty()) {
+            message(getString(R.string.diagnostics_empty))
+            return
+        }
+        val progress = android.app.ProgressDialog.show(
+            this, "", getString(R.string.diagnostics_title), true, false,
+        )
+        thread(name = "diagnostics-export", isDaemon = true) {
+            val result = runCatching { Diagnostics.export(this, prefs) }
+            runOnUiThread {
+                progress.dismiss()
+                result.onSuccess { file ->
+                    AlertDialog.Builder(this)
+                        .setTitle(R.string.diagnostics_title)
+                        .setMessage(getString(R.string.diagnostics_exported, file.absolutePath))
+                        .setPositiveButton(R.string.close, null)
+                        .setNeutralButton(R.string.diagnostics_share) { _, _ ->
+                            shareDiagnostics(Diagnostics.shareable(this, file))
+                        }
+                        .show()
+                }.onFailure {
+                    message(getString(R.string.diagnostics_export_failed, it.message ?: "?"))
+                }
+            }
+        }
+    }
+
+    /** One file, through the same FileProvider the captures use. */
+    private fun shareDiagnostics(file: File) {
+        try {
+            val uri = androidx.core.content.FileProvider.getUriForFile(
+                this, "$packageName.captures", file,
+            )
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_SUBJECT, "PES 2017 Kick Off diagnostics")
+                putExtra(Intent.EXTRA_STREAM, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(intent, getString(R.string.diagnostics_share)))
+        } catch (error: Throwable) {
+            message(getString(R.string.diagnostics_export_failed, error.message ?: "?"))
+        }
     }
 
     /** Everything, as it was, for when the summary is not enough. */

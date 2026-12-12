@@ -97,6 +97,48 @@ class LeftStickActivity : LocalizedActivity() {
         }
 
         show(prefs.leftStickFeel())
+        setUpGlow()
+    }
+
+    /**
+     * Sprint glow colour (A13), the same ten choices the Controls page draws:
+     * one stored word, [Prefs.sprintGlow], and the very same [SprintGlow]
+     * values, so the two pages cannot disagree. The dot beside the list is the
+     * preview -- the colour the run's halo is drawn in -- and its ring is black
+     * in Light Mode and white in Dark Mode, so every one of the ten stays
+     * visible against the page.
+     */
+    private fun setUpGlow() {
+        val spinner = findViewById<android.widget.Spinner>(R.id.left_stick_glow)
+        val dot = findViewById<android.view.View>(R.id.left_stick_glow_dot)
+        val names = SprintGlow.OPTIONS.map { getString(it.labelRes) }
+        spinner.adapter = android.widget.ArrayAdapter(
+            this, android.R.layout.simple_spinner_item, names,
+        ).apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        spinner.setSelection(SprintGlow.OPTIONS.indexOfFirst { it.id == prefs.sprintGlow }.coerceAtLeast(0))
+        val paint = {
+            val option = SprintGlow.option(prefs.sprintGlow)
+            val density = resources.displayMetrics.density
+            dot.background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(option.color)
+                setStroke(
+                    (2 * density).toInt().coerceAtLeast(1),
+                    if (prefs.darkMode) android.graphics.Color.WHITE else android.graphics.Color.BLACK,
+                )
+            }
+        }
+        paint()
+        spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                parent: android.widget.AdapterView<*>?, view: android.view.View?, position: Int, id: Long,
+            ) {
+                prefs.sprintGlow = SprintGlow.OPTIONS[position].id
+                paint()
+            }
+
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+        }
     }
 
     /** Writes a profile and shows it, without a listener treating it as a hand edit. */

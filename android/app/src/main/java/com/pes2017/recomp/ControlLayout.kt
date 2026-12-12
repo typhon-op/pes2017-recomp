@@ -1414,8 +1414,11 @@ class ControlLayout private constructor(
                     // appears on a pad nobody edited is a control in the way.
                     // The editor's ball list has them, dimmed, and one tap puts
                     // them on the pad.
+                    // The switch sits immediately left of START and is the
+                    // same size as SELECT, so the menu row reads SELECT, SET
+                    // PIECE, START from left to right.
                     place(SetPieceWheel.TOGGLE, ControlKind.SET_PIECE_SHOW, 0, "SET PIECE",
-                        -352f, -268f, 64f, 0.55f, visible = false),
+                        centre - 4f, 37f, 54f, 0.55f, visible = false),
                     place(SetPieceWheel.FREE_KICK, ControlKind.SET_PIECE, 0, "FREE KICK",
                         -240f, -342f, 64f, 0.45f, visible = false, shownWhen = PhaseMask.MATCH),
                     place(SetPieceWheel.CORNER, ControlKind.SET_PIECE, 0, "CORNER",
@@ -1457,7 +1460,7 @@ class ControlLayout private constructor(
 
                     // Menus have to be found at a glance in a football game.
                     place("start", ControlKind.BUTTON, NativeBridge.START, "START", centre + 60f, 37f, 54f, 0.75f),
-                    place("back", ControlKind.BUTTON, NativeBridge.BACK, "SELECT", centre - 40f, 37f, 54f, 0.75f),
+                    place("back", ControlKind.BUTTON, NativeBridge.BACK, "SELECT", centre - 68f, 37f, 54f, 0.75f),
 
                     // Ten spare buttons, hidden until the player binds one. Each
                     // takes a centre tap plus four swipes (its `swipeTap` and
@@ -1475,14 +1478,6 @@ class ControlLayout private constructor(
                     place("c8", ControlKind.CUSTOM, 0, "C8", 452f, 60f, 48f, 0.40f, visible = false),
                     place("c9", ControlKind.CUSTOM, 0, "C9", 508f, 60f, 48f, 0.40f, visible = false),
                     place("c10", ControlKind.CUSTOM, 0, "C10", 564f, 60f, 48f, 0.40f, visible = false),
-
-                    // The jockey button: the left trigger, latched. Holding LT
-                    // with a thumb is how a defender contains a runner, and a
-                    // thumb that is holding it cannot tackle; tapping it on
-                    // leaves both thumbs for the tackle and the player switch.
-                    // A trigger, so it draws and reads exactly like LT does.
-                    place("jockey", ControlKind.TRIGGER, 0, "JCK", 176f, 76f, 56f, 0.45f,
-                        visible = false, toggle = true, role = ControlRole.JOCKEY),
 
                     // The close-control toggle: the right trigger, latched. R2 is
                     // held for as long as the toggle is on, so the thumb that

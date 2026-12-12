@@ -14,7 +14,20 @@ import org.junit.Test
  */
 class InputBusTest {
 
-    private fun pad() = ControlLayout.defaults(800f, 360f)
+    private fun pad(): ControlLayout = ControlLayout.defaults(800f, 360f).also { layout ->
+        // The JCK element no longer ships on the pad, but the latch it uses is
+        // still part of the pad's behaviour (HoldMixer, TouchClaims), so these
+        // tests put one on.
+        if (layout.find("jockey") == null) {
+            layout.add(
+                ControlElement(
+                    id = "jockey", kind = ControlKind.TRIGGER, value = 0, label = "JCK",
+                    xFrac = 0.22f, yFrac = 0.21f, sizeDp = 56f, alpha = 0.45f,
+                    visible = false, toggle = true, role = ControlRole.JOCKEY,
+                ),
+            )
+        }
+    }
 
     // ---- source-counted holds ----------------------------------------------
 
@@ -292,14 +305,14 @@ class InputBusTest {
         try {
             val store = LayoutStore(dir)
             val pad = pad()
-            pad.find("jockey")!!.visible = true
+            pad.find("sw1")!!.visible = true
             assertTrue(store.write("2", pad.toJson()))
             val text = store.read("2")
             assertNotNull(text)
             val restored = ControlLayout.parse(text!!)
             assertNotNull(restored)
-            assertTrue(restored!!.find("jockey")!!.visible)
-            assertTrue(restored.find("jockey")!!.toggle)
+            assertTrue(restored!!.find("sw1")!!.visible)
+            assertEquals(ControlKind.TACTICAL, restored.find("sw1")!!.kind)
         } finally {
             dir.deleteRecursively()
         }

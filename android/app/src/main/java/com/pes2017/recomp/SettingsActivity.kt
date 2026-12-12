@@ -196,30 +196,29 @@ class SettingsActivity : LocalizedActivity() {
         switch(R.id.perf_hint, prefs.perfHint) { prefs.perfHint = it }
         // Crowd quality (A4): the three levels, the same key and the same three
         // buttons the IMAGE page has, so the two pages cannot disagree.
-        val crowdIds = listOf(R.id.crowd_full, R.id.crowd_half, R.id.crowd_none)
+        // Crowd quality is a radio group, like Performance HUD: one choice in
+        // force, and the choice is the saved key.
+        val crowdIds = intArrayOf(R.id.crowd_full, R.id.crowd_half, R.id.crowd_none)
         val crowdLevels = intArrayOf(Prefs.ALL_CROWD, Prefs.HALF_CROWD, Prefs.NO_CROWD)
-        val crowdButtons = crowdIds.map { findViewById<Button>(it) }
-        crowdButtons.forEachIndexed { index, button ->
-            button.setOnClickListener {
+        val crowdGroup: android.widget.RadioGroup = findViewById(R.id.crowd_level)
+        crowdGroup.check(crowdIds[crowdLevels.indexOf(prefs.crowdLevel).coerceAtLeast(0)])
+        crowdGroup.setOnCheckedChangeListener { _, id ->
+            val index = crowdIds.indexOf(id)
+            if (index >= 0) {
                 prefs.crowdLevel = crowdLevels[index]
                 presetTouched()
-                crowdButtons.forEach { it.isSelected = false }
-                button.isSelected = true
             }
         }
-        crowdButtons.forEachIndexed { index, button ->
-            button.isSelected = prefs.crowdLevel == crowdLevels[index]
-        }
-        // Temperature limit (A4): PES17_TEMP_LIMIT, in the four steps Prefs declares.
-        val tempIds = listOf(R.id.temp_off, R.id.temp_42, R.id.temp_40, R.id.temp_38)
-        val tempButtons = tempIds.map { findViewById<Button>(it) }
-        tempButtons.forEachIndexed { index, button ->
-            button.setOnClickListener {
-                prefs.temperatureLimit = Prefs.TEMPERATURE_LIMITS[index]
-                tempButtons.forEach { it.isSelected = false }
-                button.isSelected = true
-            }
-            button.isSelected = prefs.temperatureLimit == Prefs.TEMPERATURE_LIMITS[index]
+        // Temperature limit (A4): PES17_TEMP_LIMIT, in the four steps Prefs
+        // declares, as radio buttons like Performance HUD.
+        val tempIds = intArrayOf(R.id.temp_off, R.id.temp_42, R.id.temp_40, R.id.temp_38)
+        val tempGroup: android.widget.RadioGroup = findViewById(R.id.temperature_limit)
+        tempGroup.check(
+            tempIds[Prefs.TEMPERATURE_LIMITS.indexOf(prefs.temperatureLimit).coerceAtLeast(0)],
+        )
+        tempGroup.setOnCheckedChangeListener { _, id ->
+            val index = tempIds.indexOf(id)
+            if (index >= 0) prefs.temperatureLimit = Prefs.TEMPERATURE_LIMITS[index]
         }
 
         // ---- controls and sound ----

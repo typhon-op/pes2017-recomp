@@ -25,7 +25,7 @@ qg_note	Los ajustes de imagen se leen al empezar un partido, así que aplicarlos
 done	Listo
 share	Compartir
 status_library_missing	No se pudo cargar el motor:¶%1$s
-footer	%1$s     ●     Controlador: %2$s     ●     Versión %3$s, %4$s     ●     PORT NO OFICIAL HECHO POR AFICIONADOS. SIN RELACIÓN CON KONAMI. USA TU PROPIA COPIA.     ●     tyohon Lhoucine
+footer	%1$s     ●     Controlador: %2$s     ●     Versión %3$s, %4$s     ●     PORT NO OFICIAL HECHO POR AFICIONADOS. SIN RELACIÓN CON KONAMI. USA TU PROPIA COPIA.     ●     TYPHON LHOUCINE
 choose_source	Explorar el almacenamiento del móvil
 begin_install	Instalar
 no_source	Aún no has elegido nada.

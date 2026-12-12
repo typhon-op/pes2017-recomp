@@ -37,7 +37,7 @@
     <string name="done">Fertig</string>
     <string name="share">Teilen</string>
     <string name="status_library_missing">Die Laufzeitumgebung konnte nicht geladen werden:\n%1$s</string>
-    <string name="footer">%1$s     ●     Treiber: %2$s     ●     Build %3$s, %4$s     ●     INOFFIZIELLER FAN-PORT. NICHT MIT KONAMI VERBUNDEN. NUTZE DEINE EIGENE KOPIE.     ●     tyohon Lhoucine</string>
+    <string name="footer">%1$s     ●     Treiber: %2$s     ●     Build %3$s, %4$s     ●     INOFFIZIELLER FAN-PORT. NICHT MIT KONAMI VERBUNDEN. NUTZE DEINE EIGENE KOPIE.     ●     TYPHON LHOUCINE</string>
 
     <!-- installing -->
     <string name="choose_source">Speicher des Telefons durchsuchen</string>
@@ -1178,4 +1178,16 @@
     <string name="source_unavailable">Die gewählte Spielquelle ist weg oder nicht mehr lesbar: %1$s. Wähle sie erneut.</string>
     <string name="set_piece_wheel">Standardsituationen-Rad</string>
     <string name="set_piece_details">Wird im Spiel vom Schalter STANDARD angezeigt. Die fünfte Eckballrichtung ist nicht belegt.</string>
+
+    <string name="left_stick_glow">Sprint glow colour</string>
+    <string name="left_stick_glow_hint">The same ten colours as Settings, Controls and Sound, Sprint glow. The ring around the dot is black in normal mode and white in Dark Mode. The colour shows on the left stick only while RB is held and the player is sprinting.</string>
+    <string name="diagnostics_menu">EXPORT DIAGNOSTICS</string>
+    <string name="diagnostics_title">Kick Off diagnostics</string>
+    <string name="diagnostics_hint">Press KICK OFF, wait until the game returns to this menu, then press EXPORT DIAGNOSTICS. The report records the Kick Off transition and the last moments of the run. It is saved in the app folder and can be shared from the dialog.</string>
+    <string name="diagnostics_empty">No diagnostic session is recorded yet. Start the app again, press KICK OFF, and come back here.</string>
+    <string name="diagnostics_exported">Report saved. Path: %1$s</string>
+    <string name="diagnostics_export_failed">Could not write the report: %1$s</string>
+    <string name="diagnostics_share">SHARE</string>
+    <string name="active_frame_generation">120 (frame generation)</string>
+    <string name="active_no_120">120 needs a 120 Hz panel; this phone keeps 60</string>
 </resources>

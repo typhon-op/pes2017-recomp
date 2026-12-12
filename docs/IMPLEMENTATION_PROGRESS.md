@@ -1896,3 +1896,44 @@ Implemented T-DRV0/T-M1/T-M2/T-PV1/T-X1/T-DRV3/T-DRV4/T-DRV6/T-DRV7:
 - Tests: DriverManagementTest.kt, native policy/status tests updated.
 
 Build: Android unit tests 869? passed; native ctest 36/36 passed; APK v71 59,144,171 B SHA-256 9d0be6c4fce3901720f6b10b95c6025b248bff551dd4efc76b0c93ee9ab58700.
+
+## v73 — the 2026-12-12 request: UI fixes, JCK removal, 120 FPS, Kick Off diagnostics
+
+Built on v71 (commit `61467f3e` source, engine `df1797e2`). No native source changed, so
+the v71 engine is packaged unchanged.
+
+| Item | Change | Files |
+| --- | --- | --- |
+| 1 | Main menu is portrait (`portrait`); the run stays `sensorLandscape`; every settings page stays `fullUser`. The `layout-port/activity_main.xml` copy is now the one inflated and carries the same ids. | `AndroidManifest.xml`, `MainMenuReachabilityTest` |
+| 2 | HUD, IMAGE, CONTROLS and GPU/DRIVER rows removed from both main-menu layouts and from `MainActivity`. GPU profiles no longer route a run: `applyOptions()` passes `profile = null` and empty overrides, and the active-run panel reads the same. The Graphics Drivers page is kept. | `layout/activity_main.xml`, `layout-port/activity_main.xml`, `MainActivity.kt`, `GameActivity.kt` |
+| 3 | Download and Import share `bg_crystal_download`; the catalogue button moved 6 dp lower (12 dp margin). | `layout/activity_driver.xml` |
+| 4 | Left stick page: a Spinner under the sprint ring with the same ten `SprintGlow` options, one stored word (`prefs.sprintGlow`), and a dot ringed black in Light Mode and white in Dark Mode. | `layout/activity_left_stick.xml`, `LeftStickActivity.kt`, `strings.xml` |
+| 5 | Crowd and Temperature Limits are `RadioGroup`s (like Performance HUD) on the same keys; the listeners write `prefs.crowdLevel` and `prefs.temperatureLimit`. | `layout/activity_settings.xml`, `SettingsActivity.kt` |
+| 6 | JCK no longer ships on the pad. The Skill Wheel button is hidden for CORNER and FREE KICK (only a SKILL button has one to rebind). SET PIECE is SELECT's size (54 dp) and sits immediately left of START; SELECT moved left to make room. | `ControlLayout.kt`, `ControlEditPanel.kt`, `TogglePadTest`, `InputBusTest` |
+| 7 | 120 FPS: `PES17_FRAMEGEN=1` is sent only when the panel has a 118–121 Hz mode, so a phone without one keeps 60; the compositor hint follows the same rule; the active panel says "120 (frame generation)" or "this phone keeps 60". | `GameActivity.kt`, `MainActivity.kt`, `strings.xml` |
+| 8 | New `Diagnostics.kt`: per-process event log (sequence + elapsed ms, 1 MiB cap, one background writer, 6 sessions kept), export to `Android/data/com.pes2017.recomp/files/diagnostics/` plus a cache copy for sharing, device/GPU/Vulkan/build/engine-SHA header, native `game.log` tail, crash trail and own logcat. `EXPORT DIAGNOSTICS` is a main-menu row; activity lifecycle, Kick Off press, native init/start, surface, phase, match state, status and failures are recorded. | `Diagnostics.kt`, `PES17Application.kt`, `MainActivity.kt`, `GameActivity.kt`, `capture_paths.xml` |
+| 9 | Marquee reads `TYPHON LHOUCINE` in all ten string files. | `values*/strings.xml`, `tools/i18n/*.tsv` |
+
+Build:
+
+```
+cd android && JAVA_HOME=../.toolchain/jdk-17.0.21.1+2 ANDROID_HOME=../.toolchain/sdk \
+  PES17_VERSION_CODE=73 PES17_VERSION_NAME=V0.3.2-diag \
+  ./gradlew --no-daemon :app:assembleDebug \
+  -PprebuiltNative=/workspace/chats/8f15a7b62119ddcf67c87eaf/.toolchain/prebuilt-v71
+```
+
+`prebuilt-v71/arm64-v8a` holds the seven libraries taken from the v71 APK.
+
+Checks (automated, no phone): `:app:testDebugUnitTest` 874 tests, 0 failed (867 before, 
+plus `RequestedChangesTest`); native host binaries 33/34 run and pass — `skill-mirror-test`
+could not run because its binary embeds an absolute path from another workspace; package
+check: versionCode 73, `V0.3.2-diag`, `libpes17.so` `df1797e2…` (the v71 engine),
+`libc++_shared.so` `b17919df…`, `libarchive-jni.so` `92332de4…`.
+
+APK: `release/pes17-tfix22-v73-diag.apk`, 59,161,607 B,
+SHA-256 `7718d71f2aabbff0dd3c2eeac2b8861fac78f3c0608780bb147d20bac763f093`.
+GoFile: https://gofile.io/d/DylaZFIA (the server's MD5 `344dec2b…` equals the local file's).
+
+**Not verified:** nothing here was run on a phone. The Adreno 830 Kick Off failure is not
+diagnosed and not fixed; the report the owner exports is what will identify it.

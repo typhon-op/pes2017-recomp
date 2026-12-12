@@ -500,6 +500,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
         }
 
         NativeBridge.listener = this
+        Diagnostics.event("game", "nativeInit start")
         NativeBridge.nativeInit(
             filesDir.absolutePath,
             (getExternalFilesDir(null) ?: filesDir).absolutePath,
@@ -525,11 +526,14 @@ class GameActivity : LocalizedActivity(), NativeListener {
             return
         }
         Trail.note(this, "game: handing over to the runtime")
+        Diagnostics.event("game", "nativeStart $gameDirectory")
         if (!NativeBridge.nativeStart(gameDirectory)) {
+            Diagnostics.event("game", "nativeStart refused: " + NativeBridge.nativeStatus())
             fail(NativeBridge.nativeStatus().ifEmpty { getString(R.string.error_start) })
             return
         }
         started = true
+        Diagnostics.event("game", "nativeStart accepted")
         // The run is up, so ask the system to treat its process as one still
         // wanted: stepping out to a message then costs a pause, not the whole
         // load again (GameService.kt).
@@ -553,6 +557,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
         surfaceView = SurfaceView(this)
         surfaceView.holder.addCallback(object : SurfaceHolder.Callback {
             override fun surfaceCreated(holder: SurfaceHolder) {
+                Diagnostics.event("surface", "created ${holder.surface?.isValid == true}")
                 // API 30+: declare the match's fixed rate to the compositor.
                 applySurfaceFrameRate(matchFrameRateHint())
             }
@@ -579,6 +584,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
                     holder.setFixedSize(wanted[0], wanted[1])
                     return
                 }
+                Diagnostics.event("surface", "changed ${width}x${height} ${refreshHz()}Hz")
                 NativeBridge.nativeSurfaceChanged(holder.surface, width, height, refreshHz())
                 // The hint belongs to this surface; set it again after the
                 // renderer has taken the new size.
@@ -586,6 +592,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
             }
 
             override fun surfaceDestroyed(holder: SurfaceHolder) {
+                Diagnostics.event("surface", "destroyed")
                 // Blocking on purpose: the presenter has to let go of this
                 // window before Android takes it away, and the runtime waits
                 // for the acknowledgement (runtime/android/window.cpp).
@@ -1017,7 +1024,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
      * is the fixed 30 the hint exists for.
      */
     private fun matchFrameRateHint(): Float = when {
-        prefs.fpsLimit >= 120 -> 120f
+        prefs.fpsLimit >= 120 && panelSupports120() -> 120f
         prefs.frameGeneration -> 60f
         prefs.fpsLimit == 30 -> 30f
         else -> 0f
@@ -1034,9 +1041,11 @@ class GameActivity : LocalizedActivity(), NativeListener {
         // for this run only -- nothing is written back, so an override is never
         // mistaken for the player's own choice and removing it restores the stored
         // one. No profile, no database or no probe leaves every value as it was.
-        val profile = gpuProfile()
-        // Economy mode (P3-T05) is automatic on a 4 GB phone, and the player's own
-        // per-field overrides sit on top of the profile.
+        // GPU profiles no longer decide anything: the player's own settings are
+        // the run's settings. The profile layer and its per-field overrides are
+        // left out on purpose (the phone's RAM rule below still applies).
+        val profile: GpuProfiles.Profile? = null
+        // Economy mode (P3-T05) is automatic on a 4 GB phone.
         val economy = GpuRouter.economy(totalMemoryMB())
         val routed = GpuRouter.resolve(
             profile,
@@ -1052,7 +1061,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
                 crowdLevel = prefs.crowdLevel,
                 shadows = prefs.shadows,
             ),
-            overrides = GpuProfiles.Overrides.parse(prefs.shellProfileOverrides),
+            overrides = GpuProfiles.Overrides(),
             economy = economy,
         )
         Log.i("PES17", GpuRouter.log(profile, routed, economy))
@@ -1121,7 +1130,14 @@ class GameActivity : LocalizedActivity(), NativeListener {
         // A11: the 120 row is frame generation at 2x. It turns FRAMEGEN on and
         // leaves PES17_FPS_LIMIT unset, so the title keeps its own 60 and the
         // presenter makes the frame between each two (E7's guard checks both).
-        val highRate = routed.fpsLimit >= 120
+        // 120 is a 2x output that needs the panel's own 120 Hz mode; a phone
+        // without one falls back to the 60 the title already paces.
+        val highRate = routed.fpsLimit >= 120 && panelSupports120()
+        Diagnostics.event(
+            "frames",
+            "limit=${routed.fpsLimit} highRate=$highRate framegen=${prefs.frameGeneration} " +
+                "panel120=${panelSupports120()} refresh=${requestedRefresh()}",
+        )
         NativeBridge.nativeSetOption(
             "PES17_FRAMEGEN", if (prefs.frameGeneration || highRate) "1" else "",
         )
@@ -2045,6 +2061,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
     }
 
     private fun fail(message: String) {
+        Diagnostics.event("fail", message)
         AlertDialog.Builder(this)
             .setTitle(R.string.cannot_start)
             .setMessage(message)
@@ -2729,6 +2746,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
     override fun onGamePhase(phase: Int) {
         // The runtime calls this from its input thread, at most twice a second
         // and only when the answer changes, so this is not a per-frame hop.
+        Diagnostics.event("phase", "${GamePhase.entries.getOrNull(phase) ?: GamePhase.UNKNOWN}")
         handler.post {
             if (isFinishing) return@post
             overlay.gamePhase = GamePhase.entries.getOrNull(phase) ?: GamePhase.UNKNOWN
@@ -2742,6 +2760,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
         // drawn -- so this records it for the next thing that needs it.
         val next = MatchState.entries.getOrNull(state) ?: MatchState.UNKNOWN
         val why = MatchEvent.entries.getOrNull(event) ?: MatchEvent.NONE
+        Diagnostics.event("match", "$next ($why)")
         handler.post {
             if (isFinishing) return@post
             if (next != matchState) Log.i("PES17Stick", "stick: match $next ($why)")
@@ -2753,6 +2772,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
     }
 
     override fun onStatus(text: String) {
+        if (text.isNotEmpty()) Diagnostics.event("status", text)
         handler.post {
             if (isFinishing) return@post
             if (text.startsWith("GPU lacks") || text.startsWith("Failed to") || text.startsWith("No Vulkan")) {

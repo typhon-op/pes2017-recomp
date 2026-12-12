@@ -3841,3 +3841,38 @@ it is used. Full text: plan §10.
 No device result exists in the APK for any family. Whether its Mali or Xclipse paths
 render, and whether its PowerVR path loads at all, is unknown; no test evidence was
 supplied.
+
+## v73 — Kick Off diagnostics and the 2026-12-12 UI request (2026-12-12)
+
+Source is v71 (`61467f3e`) plus the changes below. The native tree did not change, so the
+v71 engine (`df1797e2…`) is packaged unchanged from the v71 APK's own libraries.
+
+**Diagnostics (the deliverable for the Adreno 830 failure).** `Diagnostics.kt` records, per
+process, a sequence-numbered line with the elapsed time: activity create/start/resume/
+pause/stop/destroy, the KICK OFF press, `nativeInit`/`nativeStart` and their answers,
+surface created/changed/destroyed, game phase, match state, runtime status lines and
+failures. Events go through a bounded queue to one background writer, 1 MiB per session,
+six sessions kept. `EXPORT DIAGNOSTICS` (main menu) writes one text report to
+`Android/data/com.pes2017.recomp/files/diagnostics/` and a cache copy for the share sheet.
+The report holds the build, the device, the display modes, Vulkan level, the probed GPU, the
+selected driver, the renderer line, the SHA-256 of the installed `libpes17.so`, every recent
+session, the tail of `game.log` and `launcher.log`, the crash trail and the app's own
+logcat. It is the native log that carries the Vulkan/fence/render-target detail; the app
+adds the Kick Off transition around it. No new rendering code and no new native hook was
+added, because the request forbids speculative rendering changes and the engine must stay
+V71.
+
+**UI changes.** Portrait main menu; HUD/IMAGE/CONTROLS/GPU rows gone; GPU profiles no
+longer route a run; driver page buttons share one colour with the catalogue below; sprint
+glow list on the left stick page; crowd and temperature as radio groups; JCK removed and
+SET PIECE resized/placed beside START; 120 FPS only on a 120 Hz panel, reported as frame
+generation; marquee corrected to TYPHON LHOUCINE.
+
+**Checks.** `:app:testDebugUnitTest` passes (874 tests). Native host binaries: 33 of 34 run
+and pass; `skill-mirror-test` cannot run here (its binary embeds another workspace's path).
+APK `release/pes17-tfix22-v73-diag.apk`, 59,161,607 B, SHA-256 `7718d71f…`, versionCode 73,
+`V0.3.2-diag`, GoFile https://gofile.io/d/DylaZFIA.
+
+**Device verification still required.** Install v73, press KICK OFF once, wait for the
+return to the menu, press EXPORT DIAGNOSTICS and send the file. The cause of the Adreno 830
+failure is not known yet; the report is what will show it.

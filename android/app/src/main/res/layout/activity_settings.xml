@@ -709,35 +709,37 @@
                         android:layout_height="wrap_content"
                         android:text="@string/image_crowd_heading" />
 
-                    <LinearLayout
+                    <RadioGroup
+                        android:id="@+id/crowd_level"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:paddingStart="6dp">
 
-                        <Button
+                        <RadioButton
                             android:id="@+id/crowd_full"
-                            style="@style/TabEntry"
                             android:layout_width="0dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/image_crowd_full"
                             android:textColor="?attr/pesText" />
 
-                        <Button
+                        <RadioButton
                             android:id="@+id/crowd_half"
-                            style="@style/TabEntry"
                             android:layout_width="0dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/image_crowd_half"
                             android:textColor="?attr/pesText" />
 
-                        <Button
+                        <RadioButton
                             android:id="@+id/crowd_none"
-                            style="@style/TabEntry"
                             android:layout_width="0dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/image_crowd_none"
                             android:textColor="?attr/pesText" />
-                    </LinearLayout>
+                    </RadioGroup>
 
                     <TextView
                         style="@style/SettingHint"
@@ -753,43 +755,45 @@
                         android:layout_height="wrap_content"
                         android:text="@string/image_temp_heading" />
 
-                    <LinearLayout
+                    <RadioGroup
+                        android:id="@+id/temperature_limit"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal">
+                        android:orientation="horizontal"
+                        android:paddingStart="6dp">
 
-                        <Button
+                        <RadioButton
                             android:id="@+id/temp_off"
-                            style="@style/TabEntry"
                             android:layout_width="0dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/image_temp_off"
                             android:textColor="?attr/pesText" />
 
-                        <Button
+                        <RadioButton
                             android:id="@+id/temp_42"
-                            style="@style/TabEntry"
                             android:layout_width="0dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/image_temp_42"
                             android:textColor="?attr/pesText" />
 
-                        <Button
+                        <RadioButton
                             android:id="@+id/temp_40"
-                            style="@style/TabEntry"
                             android:layout_width="0dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/image_temp_40"
                             android:textColor="?attr/pesText" />
 
-                        <Button
+                        <RadioButton
                             android:id="@+id/temp_38"
-                            style="@style/TabEntry"
                             android:layout_width="0dp"
+                            android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:text="@string/image_temp_38"
                             android:textColor="?attr/pesText" />
-                    </LinearLayout>
+                    </RadioGroup>
 
                     <TextView
                         style="@style/SettingHint"

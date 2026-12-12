@@ -12,7 +12,7 @@ import java.io.File
  * This test reads both, so a row can neither be added to the layout and
  * forgotten in code, nor opened by code while the layout lost it. It also pins
  * A14: no row opens the BACKGROUND page, and A2: the menu is the LAUNCHER and
- * is landscape only, as the previous release was.
+ * is portrait, while the run stays landscape.
  */
 class MainMenuReachabilityTest {
 
@@ -33,19 +33,17 @@ class MainMenuReachabilityTest {
     private val settings: String = File(sources, "SettingsActivity.kt").readText()
     private val quick: String = File(sources, "QuickGraphics.kt").readText()
 
-    /** The rows A3 puts between SETTINGS and GRAPHICS DRIVER. */
-    private val newRows = mapOf(
-        "image_settings" to "ImageSettingsActivity",
-        "gpu_settings" to "GpuSettingsActivity",
-        "controls_hub" to "ControlsHubActivity",
-        "hud_settings" to "HudSettingsActivity",
-    )
+    /** The four submenu rows the 2026-12-12 report removes from the main menu. */
+    private val removedRows = listOf("image_settings", "gpu_settings", "controls_hub", "hud_settings")
 
     @Test
-    fun bothMenuLayoutsCarryEveryRow() {
+    fun bothMenuLayoutsDropTheRemovedRows() {
         for (file in listOf("layout/activity_main.xml", "layout-port/activity_main.xml")) {
             val text = File(res, file).readText()
-            for (row in newRows.keys) {
+            for (row in removedRows) {
+                assertFalse("$file still has @+id/$row", text.contains("@+id/$row"))
+            }
+            for (row in listOf("play", "settings", "driver", "log", "diagnostics")) {
                 assertTrue("$file has no @+id/$row", text.contains("@+id/$row"))
             }
             assertFalse("$file still offers the Background entry", text.contains("tab_background"))
@@ -53,14 +51,16 @@ class MainMenuReachabilityTest {
     }
 
     @Test
-    fun everyNewRowIsWiredInCodeAndOpensItsPage() {
-        for ((row, activity) in newRows) {
+    fun theKeptRowsAreWiredInCodeAndOpenTheirPages() {
+        for ((row, activity) in mapOf("driver" to "DriverActivity", "settings" to "SettingsActivity")) {
             assertTrue("MainActivity does not find $row", mainActivity.contains("R.id.$row"))
             assertTrue(
                 "MainActivity does not open $activity",
                 mainActivity.contains("startActivity(Intent(this, $activity::class.java))"),
             )
         }
+        assertTrue("MainActivity does not find the diagnostics row", mainActivity.contains("R.id.diagnostics"))
+        assertTrue("MainActivity does not export the report", mainActivity.contains("Diagnostics.export("))
     }
 
     @Test
@@ -122,12 +122,17 @@ class MainMenuReachabilityTest {
     }
 
     @Test
-    fun theMainMenuIsTheLauncherAndIsLandscapeOnly() {
+    fun theMainMenuIsTheLauncherAndIsPortrait() {
         val main = Regex("""<activity\s+android:name="\.MainActivity"[\s\S]*?</activity>""").find(manifest)?.value ?: ""
         assertTrue("MainActivity has no LAUNCHER filter", main.contains("android.intent.category.LAUNCHER"))
         assertTrue(
-            "MainActivity must be sensorLandscape, as V0.2.5-native was",
-            main.contains("""android:screenOrientation="sensorLandscape""""),
+            "MainActivity must be portrait",
+            main.contains("""android:screenOrientation="portrait""""),
+        )
+        val game = Regex("""<activity\s+android:name="\.GameActivity"[\s\S]*?/>""").find(manifest)?.value ?: ""
+        assertTrue(
+            "the run must stay landscape",
+            game.contains("""android:screenOrientation="sensorLandscape""""),
         )
         val home = Regex("""<activity\s+android:name="\.HomeActivity"[\s\S]*?(?:/>|</activity>)""").find(manifest)?.value ?: ""
         assertFalse("HomeActivity still owns the LAUNCHER filter", home.contains("android.intent.category.LAUNCHER"))

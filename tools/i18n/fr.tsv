@@ -25,7 +25,7 @@ qg_note	Les réglages d’image sont lus au début d’un match : les appliquer 
 done	Terminé
 share	Partager
 status_library_missing	Le moteur n’a pas pu être chargé :¶%1$s
-footer	%1$s     ●     Pilote : %2$s     ●     Version %3$s, %4$s     ●     PORT FAN NON OFFICIEL. SANS LIEN AVEC KONAMI. FOURNISSEZ VOTRE PROPRE COPIE.     ●     tyohon Lhoucine
+footer	%1$s     ●     Pilote : %2$s     ●     Version %3$s, %4$s     ●     PORT FAN NON OFFICIEL. SANS LIEN AVEC KONAMI. FOURNISSEZ VOTRE PROPRE COPIE.     ●     TYPHON LHOUCINE
 choose_source	Parcourir le stockage du téléphone
 begin_install	Installer
 no_source	Rien de sélectionné pour l’instant.
