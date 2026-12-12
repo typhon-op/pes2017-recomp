@@ -1068,6 +1068,7 @@
     <string name="image_temp_38">38 °C</string>
     <string name="image_cooler_hint">Mit der Hitzeregel wird das Bild einen Android-Thermozustand früher gesenkt: Ein Telefon, das nur warm ist, gibt schon ein Viertel der Fläche auf, ein heißes die ganze. Für einen warmen Raum, eine dicke Hülle oder ein Telefon direkt an der Grenze zum Drosseln (PES17_COOLER_BIAS).</string>
     <string name="image_fps_heading">Bildrate</string>
+    <string name="image_fps_hint">Begrenzt das Spiel auf 30, 60 oder 120 Bilder je Sekunde (PES17_FPS_LIMIT). 30 begrenzt den Titel unter sein eigenes Tempo. 120 ist ein anderer Weg: Die Partie verlässt den Bildtakt des Displays und der Titel taktet selbst, in ganzen Millisekunden, deshalb hält 120 gleich 125; ein Telefon, das das nicht schafft, zeichnet einfach weniger. 60 ist der Takt der Konsole.</string>
     <string name="image_shadows_heading">Schattenpuffer</string>
     <string name="image_shadows">Den Schattenpuffer des Titels zeichnen</string>
     <string name="image_shadows_hint">Der Vertex-Schattenpuffer und der Durchlauf, der ihn füllt (PES17_NO_SHADOW). Der Speicherarm-Modus schaltet das auch aus, aber es sind zwei getrennte Wahlmöglichkeiten: Schaltest du Speicherarm aus, bleibt dieser Wert, wo du ihn hingelegt hast.</string>
@@ -1177,5 +1178,4 @@
     <string name="source_unavailable">Die gewählte Spielquelle ist weg oder nicht mehr lesbar: %1$s. Wähle sie erneut.</string>
     <string name="set_piece_wheel">Standardsituationen-Rad</string>
     <string name="set_piece_details">Wird im Spiel vom Schalter STANDARD angezeigt. Die fünfte Eckballrichtung ist nicht belegt.</string>
-    <string name="image_fps_hint">Limits the match to 30 or 60 frames a second (PES17_FPS_LIMIT). 30 caps the title below its own pacing. 60 is the console&#8217;s own pacing.</string>
 </resources>

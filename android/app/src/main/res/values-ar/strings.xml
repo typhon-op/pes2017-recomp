@@ -951,6 +951,7 @@
     <string name="image_temp_38">38 °C</string>
     <string name="image_cooler_hint">مع تفعيل قاعدة الحرارة، تنخفض الصورة بحالة حرارية واحدة في Android أبكر: الهاتف الدافئ فقط يتنازل عن ربع الهامش والساخن عن كله. لغرفة حارة أو غلاف سميك أو هاتف على حدّ الخنق (PES17_COOLER_BIAS).</string>
     <string name="image_fps_heading">معدل الإطارات</string>
+    <string name="image_fps_hint">يحدّ المباراة بـ 30 أو 60 أو 120 إطارًا في الثانية (PES17_FPS_LIMIT). 30 يحدّ اللعبة تحت إيقاعها. 120 مسار مختلف: يترك التشغيل وميض الشاشة وتضبط اللعبة إيقاعها بنفسها بعدّ ميلي ثانية كاملة، لذا 120 يعطي 125 — والهاتف الذي لا يستطيع ذلك يرسم أقل فقط. 60 هو إيقاع الكونسول.</string>
     <string name="image_shadows_heading">مخزن الظلال</string>
     <string name="image_shadows">رسم مخزن ظلال اللعبة</string>
     <string name="image_shadows_hint">مخزن ظلال الرؤوس والمرور الذي يملؤه (PES17_NO_SHADOW). وضع الذاكرة القليلة يوقفه أيضًا، لكنهما خياران منفصلان: إيقاف وضع الذاكرة القليلة يترك هذا كما وضعته.</string>
@@ -1013,5 +1014,4 @@
     <string name="image_temp_heading">حد درجة الحرارة</string>
     <string name="sprint_glow">وهج الاندفاع</string>
     <string name="sprint_glow_hint">لون الضوء على عصا الحركة أثناء الاندفاع. لا يغيّر أي إدخال: يعمل RB وحلقة الاندفاع كما كانا. تعرض صفحة العصا اليسرى اللون.</string>
-    <string name="image_fps_hint">Limits the match to 30 or 60 frames a second (PES17_FPS_LIMIT). 30 caps the title below its own pacing. 60 is the console&#8217;s own pacing.</string>
 </resources>

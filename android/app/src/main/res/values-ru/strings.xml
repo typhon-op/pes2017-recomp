@@ -951,6 +951,7 @@
     <string name="image_temp_38">38 °C</string>
     <string name="image_cooler_hint">При включённом тепловом правиле картинка снижается на один тепловой статус Android раньше: даже тёплый телефон уже отдаёт четверть запаса, а горячий — весь. Для жаркой комнаты, толстого чехла или телефона на грани троттлинга (PES17_COOLER_BIAS).</string>
     <string name="image_fps_heading">Частота кадров</string>
+    <string name="image_fps_hint">Ограничивает матч до 30, 60 или 120 кадров в секунду (PES17_FPS_LIMIT). 30 ограничивает игру ниже её собственного ритма. 120 — другой путь: матч уходит от обновления экрана, и игра задаёт ритм сама, считая целые миллисекунды, поэтому 120 даёт 125; телефон, который это не тянет, просто рисует меньше. 60 — ритм консоли.</string>
     <string name="image_shadows_heading">Буфер теней</string>
     <string name="image_shadows">Рисовать буфер теней игры</string>
     <string name="image_shadows_hint">Буфер теней вершин и проход, который его заполняет (PES17_NO_SHADOW). Режим малой памяти тоже его выключает, но это два разных выбора: выключение режима малой памяти оставляет этот переключатель как вы его поставили.</string>
@@ -1013,5 +1014,4 @@
     <string name="image_temp_heading">Предел температуры</string>
     <string name="sprint_glow">Свечение рывка</string>
     <string name="sprint_glow_hint">Цвет света на стике движения во время рывка. Он не меняет ввод: RB и кольцо рывка работают как раньше. Страница левого стика показывает цвет.</string>
-    <string name="image_fps_hint">Limits the match to 30 or 60 frames a second (PES17_FPS_LIMIT). 30 caps the title below its own pacing. 60 is the console&#8217;s own pacing.</string>
 </resources>

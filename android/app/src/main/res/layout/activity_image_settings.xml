@@ -280,7 +280,8 @@
                 android:textColor="?attr/pesText" />
         </LinearLayout>
 
-        <!-- Frame rate: 30 caps the title, 60 is its own pacing. -->
+        <!-- Frame rate: 30 caps the title, 60 is its own pacing, 120 takes the run
+             off the display's blank and lets the title's limiter pace it (A11). -->
         <TextView
             style="@style/SectionHeading"
             android:layout_width="match_parent"
@@ -302,6 +303,12 @@
                 android:id="@+id/image_fps_60"
                 style="@style/TabEntry"
                 android:text="60"
+                android:textColor="?attr/pesText" />
+
+            <Button
+                android:id="@+id/image_fps_120"
+                style="@style/TabEntry"
+                android:text="120"
                 android:textColor="?attr/pesText" />
 
             <TextView

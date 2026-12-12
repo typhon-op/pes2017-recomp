@@ -1071,6 +1071,7 @@
     <string name="image_temp_38">38 °C</string>
     <string name="image_cooler_hint">Con la regola del calore attiva, l’immagine viene abbassata uno stato termico di Android prima: un telefono solo tiepido cede già un quarto del margine e uno caldo tutto. Per una stanza calda, una custodia spessa o un telefono sul bordo del throttling (PES17_COOLER_BIAS).</string>
     <string name="image_fps_heading">Fotogrammi al secondo</string>
+    <string name="image_fps_hint">Limita la partita a 30, 60 o 120 immagini al secondo (PES17_FPS_LIMIT). 30 limita il gioco sotto il suo ritmo. 120 è un&#8217;altra via: la partita lascia il refresh dello schermo e il gioco dà il ritmo contando millisecondi interi, quindi 120 tiene 125; un telefono che non regge disegna semplicemente meno. 60 è il ritmo della console.</string>
     <string name="image_shadows_heading">Buffer d’ombra</string>
     <string name="image_shadows">Disegna il buffer d’ombra del titolo</string>
     <string name="image_shadows_hint">Il buffer d’ombra dei vertici e la passata che lo riempie (PES17_NO_SHADOW). Anche la modalità memoria ridotta lo spegne, ma le due scelte sono separate: spegnere la memoria ridotta lascia questa dove l’hai messa.</string>
@@ -1191,5 +1192,4 @@
     <string name="source_unavailable">La sorgente di gioco scelta non c\'è più o non è più leggibile: %1$s. Scegliela di nuovo.</string>
     <string name="set_piece_wheel">Ruota dei calci piazzati</string>
     <string name="set_piece_details">Mostrata in partita dall\'interruttore CALCIO PIAZZATO. La quinta direzione d\'angolo non è assegnata.</string>
-    <string name="image_fps_hint">Limits the match to 30 or 60 frames a second (PES17_FPS_LIMIT). 30 caps the title below its own pacing. 60 is the console&#8217;s own pacing.</string>
 </resources>

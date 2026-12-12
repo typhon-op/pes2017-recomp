@@ -57,7 +57,7 @@ class ImageSettingsActivity : LocalizedActivity() {
     }
 
     private val fpsButtons: List<Button> by lazy {
-        listOf(R.id.image_fps_30, R.id.image_fps_60).map { findViewById(it) }
+        listOf(R.id.image_fps_30, R.id.image_fps_60, R.id.image_fps_120).map { findViewById(it) }
     }
 
     /** The three crowd levels in the order the buttons are drawn (P3-T04). */

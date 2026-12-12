@@ -951,6 +951,7 @@
     <string name="image_temp_38">38 °C</string>
     <string name="image_cooler_hint">ताप नियम चालू होने पर चित्र एक Android थर्मल स्थिति पहले घटता है: हल्का गर्म फ़ोन भी एक चौथाई गुंजाइश छोड़ देता है और गर्म फ़ोन पूरी। गर्म कमरे, मोटे केस या थ्रॉटलिंग की सीमा पर बैठे फ़ोन के लिए (PES17_COOLER_BIAS)।</string>
     <string name="image_fps_heading">फ़्रेम दर</string>
+    <string name="image_fps_hint">मैच को 30, 60 या 120 फ़्रेम प्रति सेकंड तक सीमित करता है (PES17_FPS_LIMIT). 30 खेल को उसकी अपनी गति से नीचे सीमित करता है. 120 दूसरा रास्ता है: मैच स्क्रीन के रिफ़्रेश से हट जाता है और खेल पूरे मिलीसेकंड गिनकर अपनी गति खुद तय करता है, इसलिए 120 पर 125 मिलता है; जो फ़ोन संभाल नहीं सकता वह बस कम चित्र बनाता है. 60 कंसोल की अपनी गति है.</string>
     <string name="image_shadows_heading">शैडो बफ़र</string>
     <string name="image_shadows">गेम का शैडो बफ़र बनाएँ</string>
     <string name="image_shadows_hint">वर्टेक्स शैडो बफ़र और उसे भरने वाला पास (PES17_NO_SHADOW)। कम मेमोरी मोड भी इसे बंद करता है, पर ये दो अलग चुनाव हैं: कम मेमोरी बंद करने पर यह वैसा ही रहता है जैसा आपने रखा था।</string>
@@ -1013,5 +1014,4 @@
     <string name="image_temp_heading">तापमान सीमा</string>
     <string name="sprint_glow">स्प्रिंट ग्लो</string>
     <string name="sprint_glow_hint">स्प्रिंट करते समय मूवमेंट स्टिक पर पड़ने वाली रोशनी का रंग। यह कोई इनपुट नहीं बदलता: RB और स्प्रिंट रिंग पहले जैसे ही काम करते हैं। लेफ़्ट स्टिक पेज रंग दिखाता है।</string>
-    <string name="image_fps_hint">Limits the match to 30 or 60 frames a second (PES17_FPS_LIMIT). 30 caps the title below its own pacing. 60 is the console&#8217;s own pacing.</string>
 </resources>

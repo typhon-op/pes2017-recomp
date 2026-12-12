@@ -76,10 +76,11 @@ class GraphicsOptionsTest {
 
     @Test
     fun frameRateLimitKeepsEveryFiveFpsStep() {
-        // The ladder ends at the console's own 60: the 120 option was removed, so
-        // nothing above 60 is offered anywhere.
+        // A11 put 120 on the end of the ladder. It is a different path above the
+        // console's 60 (the title's own limiter), not a bigger step of the same one,
+        // which is why it is the only value above 60.
         assertArrayEquals(
-            intArrayOf(30, 35, 40, 45, 50, 55, 60),
+            intArrayOf(30, 35, 40, 45, 50, 55, 60, 120),
             GraphicsOptions.FPS_LIMIT,
         )
     }
@@ -92,20 +93,20 @@ class GraphicsOptionsTest {
             seen += fps
             fps = GraphicsOptions.step(GraphicsOptions.FPS_LIMIT, fps, 1)
         }
-        // 30 -> every intermediate value, in order, -> 60.
-        assertEquals(listOf(30, 35, 40, 45, 50, 55, 60), seen)
-        // The very next press, with 60 on screen, is 30 -- not 60 again.
+        // 30 -> every intermediate value, in order, -> 60 -> 120.
+        assertEquals(listOf(30, 35, 40, 45, 50, 55, 60, 120), seen)
+        // The very next press, with 120 on screen, is 30 -- not 120 again.
         assertEquals(30, fps)
         // And one press is exactly one option.
-        assertEquals(30, GraphicsOptions.step(GraphicsOptions.FPS_LIMIT, 60, 1))
-        assertEquals(35, GraphicsOptions.step(GraphicsOptions.FPS_LIMIT, 30, 1))
+        assertEquals(120, GraphicsOptions.step(GraphicsOptions.FPS_LIMIT, 60, 1))
+        assertEquals(30, GraphicsOptions.step(GraphicsOptions.FPS_LIMIT, 120, 1))
     }
 
     @Test
     fun frameRateLimitWrapsBackwardsToo() {
-        assertEquals(60, GraphicsOptions.step(GraphicsOptions.FPS_LIMIT, 30, -1))
+        assertEquals(120, GraphicsOptions.step(GraphicsOptions.FPS_LIMIT, 30, -1))
         assertEquals(55, GraphicsOptions.step(GraphicsOptions.FPS_LIMIT, 60, -1))
-        assertEquals(50, GraphicsOptions.step(GraphicsOptions.FPS_LIMIT, 55, -1))
+        assertEquals(60, GraphicsOptions.step(GraphicsOptions.FPS_LIMIT, 120, -1))
     }
 
     @Test

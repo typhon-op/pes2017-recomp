@@ -72,8 +72,19 @@ object QuickGraphics {
          */
         private val crowdLevels = intArrayOf(Prefs.ALL_CROWD, Prefs.HALF_CROWD, Prefs.NO_CROWD)
 
-        /** The limits this row walks: 30 to 60, the console's own at the top. */
-        private val fpsLimits = GraphicsOptions.FPS_LIMIT
+        /** A11: 120 is offered only on a panel with a 118-121 Hz mode. */
+        private val fpsLimits = ActiveSettings.offeredLimits(panelSupports120())
+
+        /** A11: the same window the native guard accepts (E7). */
+        private fun panelSupports120(): Boolean = try {
+            val displays = (activity.getSystemService(android.content.Context.DISPLAY_SERVICE)
+                as? android.hardware.display.DisplayManager)?.displays ?: return false
+            displays.any { d ->
+                d.supportedModes.any { it.refreshRate >= 118f && it.refreshRate <= 121f }
+            }
+        } catch (_: Throwable) {
+            false
+        }
 
         /** Chosen tier when the values still match it, for the checked dot. */
         private fun tierName(tier: DeviceProfile.Tier): String = activity.getString(
@@ -178,6 +189,12 @@ object QuickGraphics {
                     m.refresh()
                 },
             )
+            // A11: 120 is the 2x output and is offered only where the panel can
+            // show it; a stored 120 on a 60 Hz phone reads as the console's 60
+            // here instead of promising a rate the run will refuse.
+            if (v.fps >= ActiveSettings.HIGH_RATE && fpsLimits.last() < ActiveSettings.HIGH_RATE) {
+                v.fps = ImageOptions.TITLE_RATE
+            }
             rows += PesMenu.Row(
                 activity.getString(R.string.qg_fps),
                 detail = activity.getString(R.string.qg_fps_value, v.fps),

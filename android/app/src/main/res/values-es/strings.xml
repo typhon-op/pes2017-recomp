@@ -951,6 +951,7 @@
     <string name="image_temp_38">38 °C</string>
     <string name="image_cooler_hint">Con la regla de calor activa, la imagen baja un estado térmico de Android antes: un teléfono que solo está templado ya cede un cuarto del margen y uno caliente todo. Para una sala cálida, una funda gruesa o un teléfono al borde del limitador (PES17_COOLER_BIAS).</string>
     <string name="image_fps_heading">Frecuencia de imágenes</string>
+    <string name="image_fps_hint">Limita la partida a 30, 60 o 120 imágenes por segundo (PES17_FPS_LIMIT). 30 limita el juego por debajo de su propio ritmo. 120 es otra vía: la partida deja el refresco de la pantalla y el juego marca su ritmo contando milisegundos enteros, así que 120 mantiene 125; un teléfono que no lo aguanta simplemente dibuja menos. 60 es el ritmo de la consola.</string>
     <string name="image_shadows_heading">Búfer de sombras</string>
     <string name="image_shadows">Dibujar el búfer de sombras del juego</string>
     <string name="image_shadows_hint">El búfer de sombras de vértices y la pasada que lo llena (PES17_NO_SHADOW). El modo de poca memoria también lo apaga, pero son dos elecciones distintas: apagar el modo de poca memoria deja esta como la pusiste.</string>
@@ -1013,5 +1014,4 @@
     <string name="image_temp_heading">Límite de temperatura</string>
     <string name="sprint_glow">Brillo de sprint</string>
     <string name="sprint_glow_hint">El color de la luz del stick de movimiento mientras esprintas. No cambia ninguna entrada: RB y el anillo de sprint funcionan igual que antes. La página del stick izquierdo muestra el color.</string>
-    <string name="image_fps_hint">Limits the match to 30 or 60 frames a second (PES17_FPS_LIMIT). 30 caps the title below its own pacing. 60 is the console&#8217;s own pacing.</string>
 </resources>

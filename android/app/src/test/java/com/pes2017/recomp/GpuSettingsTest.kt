@@ -27,8 +27,9 @@ class GpuSettingsTest {
     @Test
     fun aCycleStartsAfterTheValueInForce() {
         assertEquals(60, GpuSettings.next(GpuSettings.Field.FPS, effective = 30))
-        // 60 is the last value again, after the 120 option was removed.
-        assertNull(GpuSettings.next(GpuSettings.Field.FPS, effective = 60))
+        // A11 added 120 above the console's 60, so 60 is no longer the last value.
+        assertEquals(120, GpuSettings.next(GpuSettings.Field.FPS, effective = 60))
+        assertNull(GpuSettings.next(GpuSettings.Field.FPS, effective = 120))
         // A value the cycle does not contain starts at its first entry.
         assertEquals(2, GpuSettings.next(GpuSettings.Field.CROWD, effective = 7))
     }

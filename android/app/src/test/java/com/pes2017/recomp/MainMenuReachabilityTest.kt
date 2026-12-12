@@ -98,7 +98,7 @@ class MainMenuReachabilityTest {
         }
         assertTrue("the pause menu has no crowd level", quick.contains("v.crowdLevel"))
         assertTrue("the pause menu has no temperature limit", quick.contains("v.tempLimit"))
-        assertTrue("the pause menu does not share the fps limit", quick.contains("GraphicsOptions.FPS_LIMIT"))
+        assertTrue("the pause menu does not share the fps limit", quick.contains("ActiveSettings.offeredLimits"))
         assertTrue("the pause menu has no Stretch to Screen row", quick.contains("prefs.stretchToScreen"))
         assertTrue("the pause menu has no sprint glow row", quick.contains("prefs.sprintGlow"))
         assertFalse("the pause menu offers Background", quick.contains("Background"))
