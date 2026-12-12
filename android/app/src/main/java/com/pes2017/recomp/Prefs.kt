@@ -303,10 +303,10 @@ class Prefs(context: Context) {
      */
     var fpsLimit: Int
         get() {
-            // 120 is on the ladder now (A11): above the title's 60 the run leaves the
-            // display's blank and is paced by the title's own limiter, which counts whole
-            // milliseconds -- 120 asks for a 8 ms frame, so it keeps 125 (runtime/frame_rate.h).
-            val stored = if (store.contains(KEY_FPS_LIMIT)) store.getInt(KEY_FPS_LIMIT, 60).coerceIn(30, 120)
+            // A value above 60 is one an older build wrote for the removed 120 option.
+            // It is read back as the highest offered limit, 60, and the next write
+            // stores that; nothing else reacts to the old number.
+            val stored = if (store.contains(KEY_FPS_LIMIT)) store.getInt(KEY_FPS_LIMIT, 60).coerceIn(30, 60)
                          else if (store.getBoolean(KEY_CAP30, false)) 30 else 60
             return GraphicsOptions.normalize(GraphicsOptions.FPS_LIMIT, stored)
         }

@@ -87,7 +87,6 @@ class GameActivity : LocalizedActivity(), NativeListener {
     private val handler = Handler(Looper.getMainLooper())
 
     /** A11: set once the run is up; removed with the screen. */
-    private var displayListener: DisplayManager.DisplayListener? = null
 
     /**
      * A gamepad button held for [PAD_MENU_HOLD_MS] opens the pause menu, the
@@ -510,8 +509,6 @@ class GameActivity : LocalizedActivity(), NativeListener {
 
         applyOptions()
         applyDriver()
-        // A11: a 120 Hz run has to know when the panel settles on its rate.
-        watchDisplayRate()
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -857,47 +854,6 @@ class GameActivity : LocalizedActivity(), NativeListener {
 
     private fun pad(dp: Int): Int = (dp * resources.displayMetrics.density).roundToInt()
 
-    /**
-     * A11: does the panel have a mode in the 118-121 Hz window the native guard
-     * accepts? The 120 row is offered only when it does (and frame generation
-     * can run, which this build's engine always can).
-     */
-    private fun panelSupports120(): Boolean = try {
-        val shown = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) display
-        else {
-            @Suppress("DEPRECATION")
-            windowManager.defaultDisplay
-        }
-        shown?.supportedModes?.any { it.refreshRate >= 118f && it.refreshRate <= 121f } == true
-    } catch (_: Throwable) {
-        false
-    }
-
-    /**
-     * A11/E7: the engine re-reads the rate only when the surface changes, so a
-     * panel that moves after the run starts (a user mode switch, a vendor
-     * boost) must be pushed. Only the 118-121 Hz window is sent: any other rate
-     * is not the intended 2x case and the native side refuses it anyway.
-     */
-    private fun watchDisplayRate() {
-        if (displayListener != null) return
-        val manager = getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager ?: return
-        val listener = object : DisplayManager.DisplayListener {
-            override fun onDisplayAdded(displayId: Int) = Unit
-            override fun onDisplayRemoved(displayId: Int) = Unit
-            override fun onDisplayChanged(displayId: Int) {
-                if (displayId != (display?.displayId ?: 0)) return
-                val hz = refreshHz()
-                if (hz >= 118f && hz <= 121f) {
-                    NativeBridge.nativeSetRefreshRate(hz)
-                    applySurfaceFrameRate(matchFrameRateHint())
-                }
-            }
-        }
-        manager.registerDisplayListener(listener, handler)
-        displayListener = listener
-    }
-
     private fun refreshHz(): Float {
         val shown = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) display
         else {
@@ -954,10 +910,6 @@ class GameActivity : LocalizedActivity(), NativeListener {
      * always asks for 60.
      */
     private fun requestedRefresh(): Float {
-        // A11: 120 is a 2x output, so the panel must really be its 120 Hz mode
-        // and frame generation supplies the made frames between the 60 real
-        // ones. 118-121 is the window the native guard accepts (E7).
-        if (prefs.fpsLimit >= 120 && panelSupports120()) return 120f
         if (prefs.frameGeneration) return 60f
         if (prefs.fpsLimit == 30) {
             // The frame-pacing option's refresh preference. Prefer 60 Hz keeps
@@ -1017,7 +969,6 @@ class GameActivity : LocalizedActivity(), NativeListener {
      * is the fixed 30 the hint exists for.
      */
     private fun matchFrameRateHint(): Float = when {
-        prefs.fpsLimit >= 120 -> 120f
         prefs.frameGeneration -> 60f
         prefs.fpsLimit == 30 -> 30f
         else -> 0f
@@ -1118,16 +1069,12 @@ class GameActivity : LocalizedActivity(), NativeListener {
         val fpsOverride = try {
             getExternalFilesDir(null)?.let { File(it, "fps_limit") }?.takeIf { it.isFile }?.readText()?.trim()
         } catch (_: Exception) { null }
-        // A11: the 120 row is frame generation at 2x. It turns FRAMEGEN on and
-        // leaves PES17_FPS_LIMIT unset, so the title keeps its own 60 and the
-        // presenter makes the frame between each two (E7's guard checks both).
-        val highRate = routed.fpsLimit >= 120
+        // Frame generation is its own switch: it draws 30 and fills the blanks.
         NativeBridge.nativeSetOption(
-            "PES17_FRAMEGEN", if (prefs.frameGeneration || highRate) "1" else "",
+            "PES17_FRAMEGEN", if (prefs.frameGeneration) "1" else "",
         )
-        // Below 60 the switch caps the title; 60 is the console's own pacing; above it
-        // the same switch takes the run off the display's blank (runtime/frame_rate.h).
-        val fpsLimit = ActiveSettings.fpsSwitch(prefs.frameGeneration || highRate, routed.fpsLimit)
+        // Below 60 the switch caps the title; 60 is the console's own pacing.
+        val fpsLimit = ActiveSettings.fpsSwitch(prefs.frameGeneration, routed.fpsLimit)
         NativeBridge.nativeSetOption("PES17_FPS_LIMIT", fpsOverride?.takeIf { it.isNotEmpty() } ?: fpsLimit)
         NativeBridge.nativeSetOption(
             "PES17_ASPECT",
@@ -2626,11 +2573,6 @@ class GameActivity : LocalizedActivity(), NativeListener {
     }
 
     override fun onDestroy() {
-        displayListener?.let { listener ->
-            (getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager)
-                ?.unregisterDisplayListener(listener)
-        }
-        displayListener = null
         applySurfaceFrameRate(0f)
         stopTempSampler()
         stopWatchingThermalStatus()

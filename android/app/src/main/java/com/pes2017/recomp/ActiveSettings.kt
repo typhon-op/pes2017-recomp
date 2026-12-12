@@ -81,35 +81,17 @@ object ActiveSettings {
 
     /**
      * The `PES17_FPS_LIMIT` value the run is given. `""` is the console's own
-     * pacing and is what a 60 asks for: the switch can cap below it, and above
-     * it takes the run off the display's blank (runtime/frame_rate.h).
+     * pacing and is what a 60 asks for: the switch can cap below it and nothing
+     * asks it to go above it (runtime/frame_rate.h).
      *
-     * A11: 120 is the 2x output, not a 120 Hz cap. It asks for no limit (the
-     * title keeps its 60) and turns frame generation on instead, so one made
-     * frame lands between each two real ones. The engine guard refuses 120
-     * unless the limit is 60 and frame generation is on (E7).
+     * Frame generation is the one other writer: it draws 30 and fills the blanks,
+     * so it pins the limit at 30 whatever is stored.
      */
     fun fpsSwitch(frameGeneration: Boolean, fpsLimit: Int): String = when {
-        fpsLimit >= HIGH_RATE -> ""
         frameGeneration -> "30"
         fpsLimit == ImageOptions.TITLE_RATE -> ""
         else -> fpsLimit.toString()
     }
-
-    /** The highest offered limit; it is the 2x output (A11). */
-    const val HIGH_RATE = 120
-
-    /**
-     * A11/A12: the limits a page offers. 120 appears only on a panel that
-     * reports a mode in the 118-121 Hz window the native guard accepts.
-     */
-    fun offeredLimits(panelSupports120: Boolean): IntArray =
-        if (panelSupports120) GraphicsOptions.FPS_LIMIT
-        else GraphicsOptions.FPS_LIMIT.filter { it < HIGH_RATE }.toIntArray()
-
-    /** A11: whether any of [rates] is in the 118-121 Hz window. */
-    fun panelSupports120(rates: FloatArray): Boolean =
-        rates.any { it >= 118f && it <= 121f }
 
     /** The limit in force: 30 under frame generation, else the stored one. */
     fun fpsInForce(frameGeneration: Boolean, fpsLimit: Int): Int =

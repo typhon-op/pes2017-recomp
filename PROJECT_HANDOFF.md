@@ -3841,3 +3841,59 @@ it is used. Full text: plan §10.
 No device result exists in the APK for any family. Whether its Mali or Xclipse paths
 render, and whether its PowerVR path loads at all, is unknown; no test evidence was
 supplied.
+
+## v72 — the three-APK comparison and the known-good engine build (2026-12-12)
+
+Full evidence and reasoning: `docs/PLAN_2026-12-11_BASELINE_GRAPHICS_WHEELS.md`
+§12. This section is the summary an operator needs.
+
+**What was compared.** Three APKs, all downloaded, hashed and unpacked without
+changing the originals:
+
+| | Package | version | Engine |
+|---|---|---|---|
+| A, crashing | `com.pes2017.recomp` | `V0.3.0-drivers` / 71 | `df1797e2…`, 139,601,520 B |
+| B, competitor | `com.pes2018.port` | `1.0-06.12.1803` / 489243 | `libmain100`/`libmain105`, ~120 MB each |
+| C, **working on Adreno 830** | `com.pes2017.recomp` | `V0.2.6-native` / 64 | `c9e9f427…`, 139,504,560 B |
+
+C is our own pinned engine (`tools/engine_pin.sh`: `ENGINE_COMMIT=6a334a9`), and
+`6a334a9` is an ancestor of HEAD. So the working reference is seven native
+commits behind HEAD, all of them known: `418f0dd`, `1b4c873`, `559c600`,
+`78dd925`, `096f0ee`, `d93c9c2`, `61467f3`.
+
+**What the binaries say.** The JNI surface is identical (52 of 52
+`Java_com_pes2017_recomp_*` exports in both A and C), so an engine can be
+exchanged without touching the app. The changed renderer functions are exactly
+the E-series work: deferred target destruction (`FlushRetired`,
+`EndFrameForRetire`), crowd atlas and sun shadow (`ClearSunShadow`,
+`SunShadowOff`, `CrowdFrames`), descriptor slots (`TextureSlots`,
+`NoteTextureSlots`), BC decode and target naming (`TextureSetFor` +3,904 B,
+`Sample` +1,240, `bc::Decompress` +1,012), plus the adrenotools hooks that now
+live inside `libpes17.so`. NEEDED libraries and compile flags are unchanged.
+
+**Root cause: still not confirmed.** The fence line (`issued 7 > retired 1`), the
+repeating `pacing: 0 swaps in the last 600 blanks` and the software-BC HUD
+narrow it to a renderer that stops producing presents in the first frames of Kick
+Off. The ranked candidates are in plan §12.5; separating them needs a device run
+of the two engine builds that bracket the change.
+
+**What was built.** `release/pes17-tfix22-v72-known-good.apk`, 59,090,329 B,
+SHA-256 `6ef49194543e6ea455fcf5aad3f08803f0fe2d2f70b131bcb5faccb41fdbf331`,
+versionCode 72, versionName `V0.3.1-known-good`. It is the current app packaged
+with **C's engine** (`lib/arm64-v8a/libpes17.so` =
+`c9e9f427f01adc705de7e77cd0e9bbb5997f9bfdfedeaf58515b0ff4cd86c53f`) through
+`-PprebuiltNative`. No native source was rebuilt for it.
+
+What it gives up: the v71 driver-management page is present but inert (the v64
+engine has no adrenotools hooks), and the engine is the v64 renderer.
+
+**What was removed.** The 120 FPS option and everything that existed only for it:
+the ladder entry, the IMAGE page button and hint, the 118–121 Hz display
+listener and 120 refresh/hint requests, the `ActiveSettings` 120 helpers, and the
+second output path in `applyOptions`. Frame generation (its own 30 → 60 switch),
+the other limits, the native limiter and pacing stay. A stored 120 is read as 60.
+867 unit tests pass.
+
+**Unverified.** No phone was used here. Whether v72 removes the Kick Off stall on
+the Adreno 830, and whether the v64 engine behaves with the newer app on that
+device, are device tests that remain to be run.

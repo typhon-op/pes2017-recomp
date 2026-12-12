@@ -1896,3 +1896,22 @@ Implemented T-DRV0/T-M1/T-M2/T-PV1/T-X1/T-DRV3/T-DRV4/T-DRV6/T-DRV7:
 - Tests: DriverManagementTest.kt, native policy/status tests updated.
 
 Build: Android unit tests 869? passed; native ctest 36/36 passed; APK v71 59,144,171 B SHA-256 9d0be6c4fce3901720f6b10b95c6025b248bff551dd4efc76b0c93ee9ab58700.
+
+### 0e. Three-APK comparison, known-good engine build and 120 FPS removal (2026-12-12)
+
+Task V71-F1 and the crash-comparison round. Evidence: plan §12.
+
+| Item | Status | Evidence |
+|---|---|---|
+| All three APKs downloaded, hashed, unpacked, originals preserved | done | plan §12.1 — SHA-256 for A, B, C |
+| Intact vc68 checkpoint recovered and verified | done | 910,975,399 B, `6a4a3d12…`, `zstd -t` clean, 16,152 entries |
+| v71 vs working v64 engine symbol comparison | done | plan §12.3 — 52/52 JNI exports equal; E-series functions changed |
+| Competitor engine inspected as a secondary reference | done | plan §12.4 — dynamic rendering required, timeline/sync2, two engines |
+| Adreno 830 root cause | **not confirmed** | plan §12.5 — six hypotheses, device A/B needed |
+| Engine swap fix (proven v64 engine + v71 app) | **built** | `release/pes17-tfix22-v72-known-good.apk`, `6ef49194…`, versionCode 72 |
+| 120 FPS option removed from the app | **done** | ladder, IMAGE page, pause menu, hints, Prefs migration |
+| Frame generation kept (independent 30 → 60 use) | done | `frame_gen` switch untouched |
+| Unit tests | **pass** | `:app:testDebugUnitTest` — 867 tests, 0 failures |
+| APK inspection: no 120 entry | done | `aapt2 dump resources` finds no `image_fps_120` |
+| Native source fix and rebuild | **open** | toolchain and checkpoint ready; needs ~50 min build and a device run |
+| Device verification on Adreno 830 | **not done** | no device in this environment |

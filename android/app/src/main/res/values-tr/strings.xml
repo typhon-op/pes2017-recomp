@@ -1091,7 +1091,6 @@
     <string name="image_temp_38">38 °C</string>
     <string name="image_cooler_hint">Isı kuralı açıkken, resim bir Android termal durumuna daha erken düşer: Yalnızca sıcak olan bir telefon zaten odanın dörtte birini ve sıcak olanın tamamını kaplar. Sıcak bir oda, kalın bir kılıf veya kısılmanın eşiğinde duran bir telefon için (PES17_COOLER_BIAS).</string>
     <string name="image_fps_heading">Kare hızı</string>
-    <string name="image_fps_hint">Maçı saniyede 30, 60 veya 120 kareyle sınırlar (PES17_FPS_LIMIT). 30 oyunu kendi temposunun altında sınırlar. 120 başka bir yol: maç ekranın yenilemesinden çıkar ve oyun temposunu tam milisaniye sayarak kendisi belirler, bu yüzden 120, 125 tutar; kaldıramayan bir telefon sadece daha az çizer. 60 konsolun kendi temposudur.</string>
     <string name="image_shadows_heading">Gölge arabelleği</string>
     <string name="image_shadows">Başlığın gölge arabelleğini çizin</string>
     <string name="image_shadows_hint">Köşe gölge arabelleği ve onu dolduran geçiş (PES17_NO_SHADOW). Düşük bellek modu bunu da kapatır, ancak ikisi ayrı seçimlerdir, bu nedenle düşük belleği kapatmak, onu koyduğunuz yerde bırakır.</string>
@@ -1212,4 +1211,5 @@
     <string name="source_unavailable">Seçtiğiniz oyun kaynağı yok veya artık okunamıyor: %1$s. Yeniden seçin.</string>
     <string name="set_piece_wheel">Duran top çarkı</string>
     <string name="set_piece_details">Maçta DURAN TOP düğmesiyle görünür. Kornerin beşinci yönü atanmamış.</string>
+    <string name="image_fps_hint">Limits the match to 30 or 60 frames a second (PES17_FPS_LIMIT). 30 caps the title below its own pacing. 60 is the console&#8217;s own pacing.</string>
 </resources>

@@ -1128,7 +1128,7 @@
     <string name="image_temp_38">38 °C</string>
     <string name="image_cooler_hint">With the heat rule on, the picture is lowered one Android thermal status sooner: a phone that is merely warm already gives up a quarter of the room and a hot one all of it. For a warm room, a thick case, or a phone that sits at the edge of throttling (PES17_COOLER_BIAS).</string>
     <string name="image_fps_heading">Frame rate</string>
-    <string name="image_fps_hint">Limits the match to 30, 60 or 120 frames a second (PES17_FPS_LIMIT). 30 caps the title below its own pacing. 120 is a different path: the run leaves the display&#8217;s blank and the title paces itself, counting whole milliseconds, so 120 keeps 125 &#8212; and a phone that cannot hold it simply draws fewer. 60 is the console&#8217;s own pacing.</string>
+    <string name="image_fps_hint">Limits the match to 30 or 60 frames a second (PES17_FPS_LIMIT). 30 caps the title below its own pacing. 60 is the console&#8217;s own pacing.</string>
     <string name="image_shadows_heading">Shadow buffer</string>
     <string name="image_shadows">Draw the title&#8217;s shadow buffer</string>
     <string name="image_shadows_hint">The vertex shadow buffer and the pass that fills it (PES17_NO_SHADOW). Low-memory mode turns this off as well, but the two are separate choices, so turning low-memory off leaves this one where you put it.</string>

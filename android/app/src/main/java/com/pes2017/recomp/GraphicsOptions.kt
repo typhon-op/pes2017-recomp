@@ -25,16 +25,14 @@ object GraphicsOptions {
     val SCENE_PERCENT = intArrayOf(50, 60, 75, 100)
 
     /**
-     * Frame rate limit, PES17_FPS_LIMIT: 30 to 60 in Build 24's own steps of 5,
-     * then 120 (A11). Every intermediate value stays: 30, 35, 40, 45, 50, 55, 60.
+     * Frame rate limit, PES17_FPS_LIMIT: 30 to 60 in Build 24's own steps of 5.
+     * Every intermediate value stays: 30, 35, 40, 45, 50, 55, 60.
      *
-     * 60 is the console's pacing and the top of the title's own limiter. 120 is a
-     * different mechanism, not a bigger number of the same one: above 60 the run
-     * leaves the display's blank and the title's limiter paces it, in whole
-     * milliseconds, so 120 keeps 125 (runtime/frame_rate.h). A phone whose GPU
-     * cannot hold it simply draws fewer, which is what the limit is for.
+     * 60 is the console's pacing and the top of the title's own limiter. There is
+     * no option above it. The doubled-rate 120 path was removed from the app, the
+     * engine switches and the pages; [Prefs.fpsLimit] reads a stored 120 as 60.
      */
-    val FPS_LIMIT = intArrayOf(30, 35, 40, 45, 50, 55, 60, 120)
+    val FPS_LIMIT = intArrayOf(30, 35, 40, 45, 50, 55, 60)
 
     /**
      * Anisotropic filtering cap, PES17_MAX_ANISO: how many texture samples the

@@ -1175,3 +1175,871 @@ Mali, Xclipse and PowerVR") is a credit line, not a compatibility claim.
   never sets it; the release says the tested GPU renders. Not established.
 * Does the competitor actually render on any Mali or Xclipse phone? No evidence exists in
   the APK, and no device test was reported to us.
+---
+
+## 11. Field report on v71 (2026-12-11, investigation only)
+
+**State: investigation and planning. No source file, build input, APK or
+document other than this one was changed. Nothing below is implemented.**
+
+This section answers the owner's report on the tested `v71` build: nine UI,
+touch, graphics and gameplay defects plus one high-priority crash on an
+Adreno 830 phone at Kick Off. Everything here is a static finding from the
+repository, the shipped APK, the recovered checkpoint and the log excerpt the
+owner supplied. No device was available in this session.
+
+### 11.1 The artefacts, hashed
+
+| Artefact | Size (B) | SHA-256 | Note |
+|---|---|---|---|
+| GoFile `OwmO2NAj` → `pes17-tfix22-v71-driver-management.apk` | 59,144,171 | `9d0be6c4fce3901720f6b10b95c6025b248bff551dd4efc76b0c93ee9ab58700` | md5 `4cab6c2002feea501895e91b4cae8e4c` |
+| GoFile `AxbfZsaT` → same filename | 59,144,171 | `9d0be6c4…9ab58700` | byte-identical |
+| Filebin `pes17v71.zip` | 59,144,171 | `9d0be6c4…9ab58700` | despite the name, the payload is the APK itself, not a zip of several files |
+| GoFile `raPmmbBe` → `pes2017-recomp-v71-build-checkpoint.tar.gz` | 1,111,490,560 | `fa7fecbc396f1daa651bd9f68d92898023786d9b883a4ea3c0f5c8a8579aba78` | **truncated**, see 11.4 |
+| Dropbox `default.xex` | 32,493,568 | `b914ec9a1abb3a9b42a64255b6aa8ff27312da126f7c18f8c880106b832779e6` | matches `BuildConfig.PES_XEX_SHA256` |
+
+Conclusion: **one** v71 application exists, and all three links serve the same
+bytes. `pes17v71.zip` is not a second artefact.
+
+The APK: package `com.pes2017.recomp`, versionCode **71**, versionName
+`V0.3.0-drivers`, minSdk 26, targetSdk 35, `arm64-v8a` only, 482 entries,
+`extractNativeLibs=true`, `isGame=true`. Natives: `libpes17.so`
+(139,601,520 B, SHA-256 `df1797e2d8c179ff9d34cf5de1aa642db23b3daf71e6321b256dd3f41bbc4c03`),
+`libc++_shared.so`, `libarchive-jni.so`, `libadrenotools` helpers
+(`libmain_hook.so`, `libhook_impl.so`, `libgsl_alloc_hook.so`,
+`libfile_redirect_hook.so`).
+
+### 11.2 The engine inside v71
+
+`libpes17.so` is the recompiled guest plus the runtime. Its `.dynsym` carries
+725,872 functions/objects. Compared with the v70 engine
+(139,601,248 B, `dc9411b6…ceccec1`), **only the driver module differs**:
+
+| Symbol | v70 | v71 |
+|---|---|---|
+| `android::driver::ConfirmGoodFrame()` | absent | 140 B, new |
+| `android::driver::Open(std::string&)` | 5,916 B | 5,264 B |
+| `android::driver::status::ReasonOf(char const*)` | 280 B | 308 B |
+| `std::string::operator=` thunk | absent | 0 B |
+
+No renderer, presenter, d3d, pipeline or framebuffer function changed size.
+The whole-file byte diff is large only because every relative branch moved
+after the relink.
+
+The v71 engine **does** contain the current BC policy (`PES17_ADRENO_BC`,
+`vulkan: Adreno BC sampling on, as the reference does…`), `PES17_TEMP_LIMIT`
+and `PES17_FRAMEGEN`. So it is a build of a tree close to the present one, and
+it is **not** the engine in the v68 checkpoint (see 11.4).
+
+### 11.3 The repository, as found
+
+- Remote `origin` = `https://github.com/typhon-op/pes2017-recomp.git`.
+- Checked-out branch: `freebuff/8f15a7b62119ddcf67c87eaf`. **There is no local
+  branch named `tfix22`**, and no remote-tracking copy of it in this clone. The
+  content is tfix22's: HEAD is
+  `61467f3e8b183d2ce5a7e776075a5acd3958419a` ("Implement universal GPU driver
+  management milestone"), a descendant of `78dd925`, the tfix22 commit that
+  `CHECKPOINT-RESUME.md` names.
+- Tracked working tree: clean (no modified or deleted tracked file). Untracked:
+  the previous session's comparison scratch (`x70/`, `x71/`, `dex70/`,
+  `dex71/`, `s*.txt`, `*.py`, `.ck`) and this session's `invest/` (downloads,
+  recovered engine, scripts). Nothing was reset, stashed or discarded.
+- `PROJECT_HANDOFF.md` (3,843 lines), `docs/IMPLEMENTATION_PROGRESS.md` (1,898),
+  `CHECKPOINT-RESUME.md` (237) and this plan were read and agree with the code
+  on every point checked below.
+
+### 11.4 The checkpoint that was supplied
+
+`pes2017-recomp-v71-build-checkpoint.tar.gz` is a gzip of a `downloads/` tree.
+`gzip -t` fails: **unexpected end of file**, and the server's own
+`Content-Length` is 1,111,490,560, so the upload itself is cut. Streaming it
+recovers 626 entries (the v71 and v69 APKs, the PES 2018 competitor APK, an
+unzipped v68 APK under `apk/`, and the real checkpoint
+`downloads/pes17-tfix22-checkpoint-2026-12-11-vc68.tar.zst`, itself cut at
+684,301,312 B and failing `zstd -t` with "premature end").
+
+The nested vc68 archive still streams 13,695 entries before the cut, including
+its tail: `engine/libpes17.so` (139,541,264 B), `engine/libpes17-unstripped.so`,
+`engine/libppc_recomp.a`, `build-android/` (1,712 objects, `.ninja_log`,
+`.ninja_deps`, `build.ninja`, unstripped `libpes17.so`) and `build-tests/`.
+
+Recovered and verified: `engine/libpes17.so`, SHA-256
+`b9b8c1c0ce2a0c5aa4442d963d57dd4949b794e815b31d0b1c7b5f007c7bb018` —
+**byte-identical to the engine in the v68 APK** (`apk/AndroidManifest.xml`
+says versionCode 68). It is **not** v71's engine (`df1797e2…`).
+
+So: the checkpoint proves a **complete** native build (compiled guest, linked
+`libppc_recomp.a`, stripped engine, test binaries) of **versionCode 68**. It
+cannot reproduce v71's engine as it stands, because the source that produced
+v71's driver module is not in it. `CHECKPOINT-RESUME.md` names a second copy of
+the same checkpoint (910,975,399 B, SHA-256 `6a4a3d12…7c9`, storage.to
+`lOqczFxS6`, GoFile `i6lX1EG3`) that is **not** truncated; that copy is the one
+to re-download.
+
+### 11.5 Findings, issue by issue
+
+#### 11.5.1 Portrait main menu (U1)
+
+`AndroidManifest.xml` declares `MainActivity` with
+`android:screenOrientation="sensorLandscape"`; the v71 APK confirms it
+(`screenOrientation="6"`). `GameActivity` is `sensorLandscape` too, which is
+correct for a match. A complete portrait layout exists and is packaged
+(`res/layout-port/activity_main.xml`, same view ids, entries on top, details
+below), but it can never be inflated because the activity cannot be portrait.
+`MainActivity` sets no orientation at runtime.
+
+**Cause (verified): the manifest lock, nothing else.** The portrait layout
+already exists and shares the ids `MainActivity` binds.
+
+#### 11.5.2 HUD, IMAGE, CONTROLS rows (U2)
+
+`layout/activity_main.xml` (and its `layout-port` twin) contains rows
+`image_settings`, `gpu_settings`, `controls_hub`, `hud_settings`, wired in
+`MainActivity.onCreate` to `ImageSettingsActivity`, `GpuSettingsActivity`,
+`ControlsHubActivity`, `HudSettingsActivity`. Those four pages stay reachable
+from `SettingsActivity`/`ControlsHubActivity`/pause menu, so removing the rows
+removes duplicates, not features. `MainMenuReachabilityTest` asserts every row
+in both layouts is wired, so it must be updated with the removal.
+
+#### 11.5.3 Graphics Drivers button row (U3)
+
+`res/layout/activity_driver.xml` already puts Download and Import on one
+horizontal row (two `layout_weight=1`, 44 dp buttons, 8 dp gap) and Catalogue
+on its own row 6 dp below. The visual mismatch is the **background**: Download
+uses `bg_crystal_download` (filled blue gradient, lit rim), Import and
+Catalogue use `bg_crystal_import` (dark translucent chip with an outline).
+The v71 APK packages eight drawable references in this layout, matching the
+source. **Smallest fix: give Import (and Catalogue) the Download drawable**,
+or add one shared `bg_crystal_primary` used by all three; no layout surgery.
+
+#### 11.5.4 GPU/DRIVER row and automatic profiles (U4)
+
+- The main menu row `gpu_settings` opens `GpuSettingsActivity`: profile picker
+  (`assets/gpu_profiles.json`), per-field overrides, reset. The separate
+  `driver` row opens `DriverActivity` (the Graphics Drivers page). Removing
+  `gpu_settings` therefore removes the profile UI and leaves driver management
+  intact.
+- Automatic application happens twice, without a profile picker:
+  `GameActivity.applyOptions()` calls `gpuProfile()` (match on the cached probe
+  identity) → `GpuRouter.resolve(profile, stored, overrides, economy)`, and
+  `MainActivity.showActiveRun()`/`activeProfile()` does the same for the panel.
+  `GpuRouter.log()` writes `gpu: profile=…` to `game.log`.
+- `DeviceProfile.ensurePreset()` also writes a one-time preset from the GPU/CPU/
+  RAM tier at launcher start; `DeviceProfile.ensureAniso()` writes one value.
+  This is a second automatic override, GPU-tier driven.
+- Digital logic worth keeping: `GpuProbe`/`GpuInfo` (diagnostics),
+  `DriverVendor`, `DriverActivation`, `DriverStore`, `DriverCatalogue`,
+  `DriverApplier`, `MaliCompat`, the native `PES17_ADRENO_BC`/`PES17_MALI_COMPAT`
+  branches and the engine's own fallbacks.
+
+**Planned split:** remove the automatic *settings* layer (profile match,
+overrides, tier preset writes), keep the *identification and capability* layer
+(probe, vendor, driver policy, native compat branches, and the `gpu:` line as a
+diagnostics record with `profile=none`).
+
+#### 11.5.5 Sprint glow (T1)
+
+Already implemented and wired: `SprintGlow.OPTIONS` holds ten ARGB colours
+(blue default, then cyan, green, lime, amber, orange, red, pink, violet,
+white); `Prefs.sprintGlow` stores one word and normalises an unknown word to
+blue; `TouchOverlayView` passes `SprintGlow.color(prefs.sprintGlow)` to
+`StickArt` with `sprintHalo = isMatchStick && sprintRunning()`; the preview page
+and `QuickGraphics` read the same value.
+
+The defect is **placement**: the only editors are the ten-swatch row in
+`SettingsActivity` (Controls) and the pause-menu cycle. `LeftStickActivity` and
+`activity_left_stick.xml` end at the Sprint Ring (`left_stick_sprint`) and offer
+no colour control.
+
+**Fix: add one row directly under the Sprint Ring** (label + `Spinner` of the
+ten colours, writing `prefs.sprintGlow`), with no change to `StickArt`, the
+latch, RB, or the drawing of the normal stick.
+
+#### 11.5.6 Crowd and Temperature controls (T2)
+
+`activity_settings.xml` draws both as `Button`s in a horizontal `LinearLayout`
+(`crowd_full`/`crowd_half`/`crowd_none`, `temp_off`/`temp_42`/`temp_40`/`temp_38`,
+style `TabEntry`); `SettingsActivity` sets `isSelected` and writes
+`Prefs.crowdLevel` / `Prefs.temperatureLimit` on click. The "Performance HUD"
+section on the same page is a `RadioGroup` (`hud_level`), which is the style the
+owner wants. The IMAGE page has its own button rows for the same keys.
+
+Values, keys and migration are already sound: `crowdLevel` 0/1/2 with the
+legacy `crowd` boolean mirrored, `temperatureLimit` 0/42/40/38. Native side:
+`PES17_CROWD_LEVEL` is read once by the renderer;
+`PES17_TEMP_LIMIT` feeds `dynamic_scale`'s ceiling and needs the Android
+temperature sampler (`TempSampler`).
+
+**Underlying behaviour is not yet proven.** No device log in this session shows
+`PES17_CROWD_LEVEL` or `PES17_TEMP_LIMIT` taking effect, and the engine work on
+the same area (T-G1, T-F1) is not all in the shipped `.so`. The plan treats this
+task as a UI correction plus a separate verification item.
+
+#### 11.5.7 JCK (T3)
+
+`jockey` is a `TRIGGER` control with `toggle = true`, `role = JOCKEY`, label
+`JCK`, shipped `visible: false`: declared in `ControlLayout`'s default pad
+(`place("jockey", …)`), in `BuiltinLayout`'s JSON, labelled in two `when`
+branches, and available from the editor palette. It has no other dependency.
+Saved pads are read by `ControlLayout`'s reader, which already drops a removed
+control (`rs_dpad` is the precedent) and ignores an id the default pad no longer
+declares — so removing it cannot corrupt a saved layout.
+
+#### 11.5.8 Skill Wheel on CORNER / FREE KICK (T4)
+
+In `ControlEditPanel.show()`:
+`wheel.visibility = if (element.kind == TRICK || element.kind == SET_PIECE) VISIBLE else GONE`.
+A CORNER or FREE KICK element therefore shows a row labelled **Skill Wheel**,
+which opens `showSetPieceWheel()` — a read-only list of that wheel's five
+directions. The label is wrong for those two controls and the row duplicates
+information that belongs with the control. Corner and free-kick input,
+`SetPieceWheel.actionAt`, the arm window and the real skill wheel are separate
+code and are not affected by hiding that row.
+
+#### 11.5.9 SET PIECE size and place (T5)
+
+`ControlLayout`'s default pad: SELECT (`back`) at `centre-40, 37`, 54 dp; START
+(`start`) at `centre+60, 37`, 54 dp; SET PIECE toggle at `-352, -268`, 64 dp,
+`visible=false`. So it is the wrong size (64 vs 54), in the wrong place (the
+upper-left band, not beside START), and nothing about SELECT/START placement
+accounts for it. Positions are stored as fractions of the window, so a change to
+the default pad affects **new and reset layouts only**; an existing saved layout
+keeps its own coordinates unless a migration rewrites them.
+### 11.6 The Adreno 830 Kick Off crash — analysis
+
+What the supplied text establishes (and nothing more):
+
+- `[i] pacing: 0 swaps in the last 600 blanks` repeats: the guest's own vblank
+  keeps running (60 Hz) while **no frame is swapped for at least 30 s**.
+- Both named guest threads sleep 15-18 ms per iteration, from the same routine
+  (`832D227C`): the guest is waiting, not spinning.
+- One `d3d: waiting for fence 00000005; retired 00000001 …, issued 00000007` at
+  the start.
+- `perf: no graphics pipeline session (error 16)`, the missing
+  `VK_KHR_present_wait`, `gpu: no graphics interrupt callback to call yet
+  (00000000)` and `unimplemented: NetDll_XHttpStartup` are warnings from
+  start-up paths.
+- The text ends at `[i] android: paused`.
+- The HUD line names the run: `none · Dynamic Rendering (VK 1.3) · CPU
+  Decompress (Mali Fallback)` — profile `none`, dynamic rendering, and
+  **software BC decode**.
+
+What the code adds:
+
+- `vk::Presenter` does **not** deadlock silently: after 250 ms without the
+  window taking a frame it logs `vulkan: the window took no frame in 250 ms`
+  (up to four times). No such line is in the excerpt, so the presenter thread
+  was not the one stuck waiting for the renderer, and the renderer was not
+  blocked in `WaitUntilTaken`.
+- `vkAcquireNextImageKHR(..., UINT64_MAX, ...)` and the presenter's own fence
+  waits are unbounded; if acquire returned nothing, that same warning would not
+  appear — so a presenter-side stall cannot be excluded by that argument alone,
+  but it is the renderer that does not swap.
+- `vk::pipeline::TextureCompressionBC()` is false on this run. With the T-G1
+  policy in this tree that means either the driver does not report BC sampling,
+  or `PES17_ADRENO_BC=all` is set. Every BC texture then decodes on the CPU,
+  which is exactly the load that begins at Kick Off (crowd, stadium, kits).
+- The v71 engine differs from v70's **only** in the driver module (11.2), so no
+  rendering change in v71 introduced this. The crash therefore belongs to the
+  engine both builds share, the Android settings, or the device driver.
+
+Ranked hypotheses, with the evidence for and against:
+
+| # | Hypothesis | For | Against |
+|---|---|---|---|
+| H1 | Guest render thread blocked on a GPU fence that never retires (fence 5), so no present is queued | the fence line shows `issued 7 > retired 1`; 0 swaps; no Vulkan error logged | one line only; a permanent block usually repeats its own sleep lines |
+| H2 | Long stall in the BC software decode / texture upload at Kick Off, on the render thread | HUD says software BC decode; that workload starts at Kick Off; 0 swaps for 30 s fits | should recover; owner reports an exit, not a slow load; needs the full log to see the decode path |
+| H3 | Native crash (SIGSEGV/SIGABRT) inside Kick Off, after the last line | owner calls it a crash; the log excerpt may end before the fatal line | `android: paused` is a lifecycle callback, not something a dying process usually logs; zero `[e]` lines |
+| H4 | Android lifecycle: the activity paused (Home, dialog, ANR sheet) and the runtime stopped presenting by design | last line is `android: paused`; `WaitUntilTaken` skips when not resumed | 0 swaps began well before the pause |
+| H5 | ANR / system kill while the render thread was stalled | a 30 s stall with no swap is a classic ANR shape | no `ANR in …` and no `Force finishing` line in the excerpt |
+| H6 | Deadlock on the guest call turn or a never-registered graphics interrupt | `gpu: no graphics interrupt callback to call yet (00000000)` at start | one warning only; the callback is normally registered during start-up |
+
+None of these is confirmed. H1, H2 and H3 are the ones the next evidence can
+separate.
+
+**Evidence required (owner's phone, no fixes first):**
+
+1. Full `game.log` (the whole file, not the summary screen): it holds the
+   `vulkan: Adreno BC …` line, the driver line, the `gpu:` profile line, and
+   every `[e]`/fatal line before the pause.
+2. `adb logcat -b all -v threadtime -d > logcat.txt` taken right after the
+   freeze, plus `adb shell dumpsys activity processes | grep -i pes2017`.
+3. While it is frozen: `adb shell debuggerd -b <pid>` (a thread backtrace), and
+   afterwards `/data/tombstones/*`, `adb bugreport`, `/data/anr/*`.
+4. Kernel GPU faults: `adb shell dumpsys SurfaceFlinger`, and, if rooted,
+   `adb shell dmesg | grep -iE "kgsl|gpu|fault|hang|iommu"`.
+5. Device facts: exact model, Android version, driver version/`driverVersion`
+   from the Vulkan probe, refresh rate selected, graphics settings (FPS limit,
+   frame generation, BC mode), system driver or a custom package.
+6. **The same Kick Off on v70** (`apks/v70.apk`, same settings, same driver).
+   If v70 also stops, v71 is not the cause.
+
+### 11.7 Tasks
+
+Every task lists: objective, files, current behaviour and evidence, cause,
+proposed fix, dependencies, tests, device tests, acceptance, risks/rollback,
+commit milestone.
+
+#### V71-C1 — Capture the crash evidence (highest priority)
+
+1. **Objective:** replace the six hypotheses with one answered question: crash,
+   stall, or lifecycle.
+2. **Files:** none changed. `LogUi.kt`, `LogSummary.kt`, `MainActivity.showLog()`
+   for how a full log is exported.
+3. **Current behaviour:** the owner supplied the in-app summary (51 warnings,
+   0 errors, last lines only). It cannot show the BC path, the driver line or a
+   fatal signal.
+4. **Cause:** unknown; evidence missing.
+5. **Proposed action:** the owner exports the whole log ("View log → Whole log →
+   Share"), takes the logcat/tombstone/bugreport of 11.6, and records the v70
+   result.
+6. **Dependencies:** none. Blocks C4.
+7. **Host tests:** none.
+8. **Device tests:** the six items in 11.6.
+9. **Acceptance:** one of H1–H6 is either excluded or supported by at least two
+   independent sources (log + backtrace/tombstone, or log + v70 comparison).
+10. **Risks / rollback:** none; read-only.
+11. **Milestone:** no commit; the evidence goes into the next planning round.
+
+#### V71-C2 — Diagnostic instrumentation for a stalled renderer
+
+1. **Objective:** make a stall self-describing, so the next report needs no
+   guesswork.
+2. **Files:** `runtime/gpu/d3d_hooks.cpp` (fence wait), `runtime/gpu/gpu.cpp`
+   (`pacing:` line), `runtime/gpu/vulkan/presenter.cpp` (`PresentedFrames`,
+   `PresenterReport`), `runtime/android/jni.cpp` (`nativeEngineReport`),
+   `android/.../GameActivity.kt` (report trigger).
+3. **Current behaviour:** a fence wait is logged only in the first eight
+   occurrences and only when it looks late; the `pacing:` line counts swaps but
+   does not say which guest thread queued the last one, nor whether a fence wait
+   is outstanding.
+4. **Cause:** instrumentation gap, not a defect.
+5. **Proposed fix:** behind an off-by-default flag (`PES17_HANG_TRACE=1`), a 5 s
+   watchdog on the render path that logs: the serial of the last queued and last
+   presented frame, the outstanding d3d fence (issued/retired), the count of
+   textures decoded on the CPU in the last second, the pipeline builds in
+   flight, and the guest routine of each stalled thread. Also log every fence
+   wait over 500 ms, once per second (rate-limited).
+6. **Dependencies:** C1 (to know which signals matter).
+7. **Host tests:** a `tests/hang_trace_test.cpp` over the pure rate-limit and
+   "is this a stall" arithmetic; no Vulkan.
+8. **Device tests:** one match on the Adreno 830 with the flag on; the watchdog
+   line appears only when frames stop.
+9. **Acceptance:** after a forced stall, exactly one watchdog block per 5 s with
+   non-zero fence/wait data; a normal match emits none.
+10. **Risks / rollback:** log volume; the flag defaults off and the code path is
+    one branch.
+11. **Milestone:** `diag: describe a stalled renderer instead of guessing`
+    (native, after the engine rebuild in R1).
+
+#### V71-C3 — v70 / v71 A/B on the same device
+
+1. **Objective:** decide whether v71 introduced anything at all.
+2. **Files:** none. `apks/v70.apk` and `apks/v71.apk` are the inputs.
+3. **Current behaviour:** static evidence (11.2) says the engines differ only in
+   the driver module, so the A/B should agree.
+4. **Cause:** unknown.
+5. **Proposed action:** install v70, run Kick Off with the same settings and
+   driver, record the result; then v71 again.
+6. **Dependencies:** C1.
+7. **Host tests:** none.
+8. **Device tests:** two runs, same match, same settings.
+9. **Acceptance:** a written result — "v70 stalls / does not stall" — with the
+   same evidence set as C1.
+10. **Risks:** downgrading needs an uninstall (versionCode 70 < 71); the app's
+    own `SaveBackup` holds the saves. Rollback: reinstall v71.
+11. **Milestone:** none.
+
+#### V71-C4 — Fix the cause the evidence names
+
+1. **Objective:** one targeted fix, chosen by C1/C2, not before.
+2. **Candidates, ready when their hypothesis is confirmed:**
+   - If **H2**: verify the BC route on this device (why
+     `TextureCompressionBC()` is false on an Adreno 830) and give the CPU decode
+     a budget plus a first-frame log line naming decoded texture bytes.
+     Files: `runtime/gpu/vulkan/pipeline.cpp`, `runtime/gpu/vulkan/texture*.cpp`.
+   - If **H1/H6**: give each unbounded GPU wait a bounded form with a logged
+     timeout and a clean fallback frame, and register the interrupt callback
+     before the first draw. Files: `runtime/gpu/d3d_hooks.cpp`,
+     `runtime/gpu/gpu.cpp`, `runtime/gpu/vulkan/presenter.cpp`.
+   - If **H5**: move the Kick Off texture work off the guest's present path.
+   - If **H4**: no engine change; document the lifecycle and close C1.
+3. **Dependencies:** C1, C2, C3.
+4. **Host tests:** the existing `texture_*`, `dynamic_scale_test`,
+   `bc_decoder_test` (needs Vulkan headers) plus one new test per change.
+5. **Device tests:** the Adreno 830 run that failed, repeated three times.
+6. **Acceptance:** Kick Off reaches a rendered frame three times in a row, with
+   the C2 watchdog silent and no fence over 500 ms.
+7. **Risks / rollback:** a BC policy change touches every texture path; keep it
+   behind `PES17_ADRENO_BC` so `all` restores today's behaviour.
+8. **Milestone:** one commit per confirmed cause.
+
+#### V71-U1 — Portrait main menu
+
+1. **Objective:** the launcher opens in portrait and rotates; a match stays
+   landscape.
+2. **Files:** `AndroidManifest.xml` (`MainActivity`),
+   `layout-port/activity_main.xml`, `MainActivity.kt`,
+   `tests/.../MainMenuReachabilityTest.kt`.
+3. **Current behaviour / evidence:** `sensorLandscape` in the manifest and the
+   APK; the portrait layout is packaged but unreachable.
+4. **Cause:** manifest lock only.
+5. **Fix:** set `MainActivity` to `fullUser` and keep `GameActivity` at
+   `sensorLandscape`; check `layout-port` for the scroll and the footer strip;
+   keep `configChanges`.
+6. **Dependencies:** none. Parallel with U2–U4.
+7. **Tests:** update `MainMenuReachabilityTest` (it asserts landscape today);
+   add a check that only `GameActivity` is locked.
+8. **Device:** open the launcher in portrait, rotate, open Settings, return,
+   start a match, quit.
+9. **Acceptance:** the launcher is usable in both orientations, no clipped row
+   at 360×640 dp, the match still sensor-landscape.
+10. **Risks:** a portrait list of 15 rows needs its scroll view; `MenuColumn`
+    already scrolls. Rollback: one attribute.
+11. **Milestone:** `menu: the launcher opens in portrait again`.
+
+#### V71-U2 — Remove the HUD, IMAGE and CONTROLS rows
+
+1. **Objective:** three fewer duplicate rows on the main menu.
+2. **Files:** `layout/activity_main.xml`, `layout-port/activity_main.xml`,
+   `MainActivity.kt`, `MainMenuReachabilityTest.kt`.
+3. **Current behaviour:** rows `image_settings`, `controls_hub`,
+   `hud_settings` open the same pages Settings already opens.
+4. **Cause:** leftover from A3, when the shell's tabs became rows.
+5. **Fix:** delete the three `Button`s and their wiring; keep the activities and
+   their reachability from `SettingsActivity`.
+6. **Dependencies:** none.
+7. **Tests:** `MainMenuReachabilityTest` — no row, the page is still declared and
+   still reachable from Settings.
+8. **Device:** open Settings and confirm HUD/IMAGE/CONTROLS are there.
+9. **Acceptance:** no row on either layout; the three pages still open.
+10. **Risks:** one tap more for a player who used the row; rollback is the diff.
+11. **Milestone:** `menu: one way into IMAGE, CONTROLS and HUD`.
+
+#### V71-U3 — One visual style for the driver actions
+
+1. **Objective:** Download, Import and Catalogue read as one family.
+2. **Files:** `layout/activity_driver.xml`, `drawable/bg_crystal_*.xml`.
+3. **Current behaviour:** Download is filled, Import/Catalogue are outlined; the
+   row and the line break are already correct.
+4. **Cause:** two drawables by design.
+5. **Fix:** point Import and Catalogue at `bg_crystal_download`, or add one
+   `bg_crystal_primary` with that gradient and use it three times; keep the
+   disabled state the drawable already defines.
+6. **Dependencies:** none.
+7. **Tests:** XML parse plus a device screenshot (this is a visual task).
+8. **Device:** the page at 360 dp and 411 dp wide, light and dark mode.
+9. **Acceptance:** the three buttons share colour, corner radius and rim;
+   Catalogue is on its own line, 6 dp lower.
+10. **Risks:** two primaries compete for attention, which is what was asked for.
+    Rollback: the attribute values.
+11. **Milestone:** `driver: one button style for download, import and catalogue`.
+
+#### V71-U4 — Remove the GPU row and the automatic profiles
+
+1. **Objective:** the app never changes the player's graphics settings by
+   itself; GPU identification and driver management stay.
+2. **Files:** `MainActivity.kt` (`gpu_settings` row, `activeProfile()`,
+   `showActiveRun()`), `GameActivity.kt` (`gpuProfile()`, `applyOptions()`),
+   `GpuRouter.kt`, `GpuProfiles.kt`, `GpuSettingsActivity.kt`,
+   `layout/activity_gpu_settings.xml`, `DeviceProfile.kt`
+   (`ensurePreset`/`ensureAniso`), `ActiveSettings.kt`,
+   `assets/gpu_profiles.json`, and the tests `GpuRouterTest`,
+   `CapabilityDefaultsTest`, `GpuProfileMatchTest`, `GpuSettingsTest`,
+   `MainMenuReachabilityTest`.
+3. **Current behaviour:** a matched profile overrides stored values for the run;
+   `DeviceProfile` writes a one-time preset; the GPU row exposes the picker and
+   per-field overrides.
+4. **Cause:** P3-T03/P4-T02, kept on purpose at the time.
+5. **Fix, in three steps:** (a) remove the row and park `GpuSettingsActivity` as
+   unreachable (the A14 precedent) instead of deleting it; (b) resolve with
+   `profile = null` and no overrides in `applyOptions()`, so the stored values
+   are what the engine gets, and keep `GpuRouter.log()` with `profile=none` as a
+   diagnostics line; (c) stop `DeviceProfile` writing settings (keep `detect()`
+   for the specs line and `MaliCompat`'s use), and leave `economy()` as a report
+   only or remove it — owner decision. Keep `PES17_ADRENO_BC`,
+   `PES17_MALI_COMPAT`, the vendor branches and `GpuProbe` untouched.
+6. **Dependencies:** U2 (same layouts). Run before R1.
+7. **Tests:** `GpuRouterTest` gains "no profile ⇒ stored values";
+   `ActiveSettings` reports stored values; `MainMenuReachabilityTest` has no GPU
+   row and no route to it.
+8. **Device:** a match on a device that used to match a profile: the `gpu:` line
+   says `profile=none`, values are the stored ones, driver page unchanged.
+9. **Acceptance:** no setting changes unless the player changes it; the probe and
+   driver pages still report the GPU and the driver.
+10. **Risks:** a low-end phone loses its tier preset and may default too high —
+    keep the first-run defaults in `Prefs` and say so. A15's panel moves with the
+    router. Rollback: restore `applyOptions()`'s profile argument.
+11. **Milestone:** `graphics: the player's settings are the settings`.
+
+#### V71-T1 — Sprint glow colour under Sprint Ring
+
+1. **Objective:** choose the sprint halo colour from the left-stick page.
+2. **Files:** `layout/activity_left_stick.xml`, `LeftStickActivity.kt`,
+   `SprintGlow.kt` (read-only), `Prefs.sprintGlow` (existing).
+3. **Current behaviour:** the colour exists and is drawn
+   (`TouchOverlayView` → `StickArt`), edited only on Settings › Controls and in
+   the pause menu.
+4. **Cause:** the control was put on the Settings page, not this one.
+5. **Fix:** label + `Spinner` (or ten dots, matching Settings) directly under
+   `left_stick_sprint`, writing `prefs.sprintGlow`; no change to the pad.
+6. **Dependencies:** none.
+7. **Tests:** `SprintGlowTest` already covers normalise/colour; add a check that
+   every `OPTIONS` id round-trips through `Prefs`.
+8. **Device:** pick red, start a match, hold RB and sprint, see red; the stick's
+   normal look and input unchanged.
+9. **Acceptance:** ten choices, the shipped blue first; the halo is the only
+   difference.
+10. **Risks:** a tenth colour must stay readable over grass (white and lime are
+    the risky ones).
+11. **Milestone:** `controls: the sprint colour is chosen where the sprint is`.
+
+#### V71-T2 — Radio buttons for crowd and temperature
+
+1. **Objective:** both choices look and behave like Performance HUD.
+2. **Files:** `layout/activity_settings.xml` (the two rows near lines 700-790),
+   `SettingsActivity.kt` (lines ~197-223), `activity_image_settings.xml`
+   (decide whether to match).
+3. **Current behaviour:** `Button`s with `isSelected`; HUD is a `RadioGroup`.
+4. **Cause:** A4 reused the IMAGE page's button row.
+5. **Fix:** replace each `LinearLayout`+`Button`s with `RadioGroup`+`RadioButton`
+   (`crowd_full/half/none`, `temp_off/42/40/38`, same ids, `SettingSwitch`
+   style), one `setOnCheckedChangeListener` per group; the keys and values do not
+   change, so no migration.
+6. **Dependencies:** none.
+7. **Tests:** a JVM test that the id→value mapping is unchanged; XML parse.
+8. **Device:** the page at a large font size; both pages agree.
+9. **Acceptance:** one selection visible at a time, radio semantics for
+   TalkBack, values unchanged in `Prefs`.
+10. **Risks:** the `isSelected` styling disappears; do not reuse `TabEntry` on a
+    `RadioButton`. Rollback: the old block.
+11. **Milestone:** `settings: radio buttons for crowd and temperature`.
+
+#### V71-T3 — Remove JCK
+
+1. **Objective:** no JCK control anywhere.
+2. **Files:** `ControlLayout.kt` (`place("jockey"…)` and the two label branches),
+   `BuiltinLayout.kt` (its JSON row), `ControlEditPanel.kt` (palette entry, if
+   listed), `docs/touch-controls.md`, tests that count controls.
+3. **Current behaviour:** hidden by default but addable, label `JCK`.
+4. **Cause:** a convenience toggle the owner no longer wants.
+5. **Fix:** delete the three declarations and the doc row; the reader already
+   drops an id the default pad no longer has (the `rs_dpad` precedent), so a
+   saved layout containing `jockey` loads without it and without a reset. Normal
+   LT works; the latch is reachable only by that id.
+6. **Dependencies:** none.
+7. **Tests:** a layout-load test with a saved `jockey` element: the pad loads,
+   `find("jockey")` is null, every other element survives.
+8. **Device:** load an old layout, then Edit Controls — no JCK.
+9. **Acceptance:** no JCK in play, editor or palette; old layouts intact.
+10. **Risks:** a player who used it loses the latch; rollback is the diff.
+11. **Milestone:** `controls: JCK is gone`.
+
+#### V71-T4 — No Skill Wheel row on CORNER and FREE KICK
+
+1. **Objective:** the two set-piece controls do not offer Skill Wheel.
+2. **Files:** `ControlEditPanel.kt` (`show()`'s `wheel.visibility`,
+   `showSkillWheel()`, `showSetPieceWheel()`), the editor layout if the row is a
+   member there.
+3. **Current behaviour:** `SET_PIECE` shows the row, labelled Skill Wheel, and it
+   opens the read-only set-piece list.
+4. **Cause:** the condition treats both kinds the same.
+5. **Fix:** `wheel.visibility = if (kind == TRICK) VISIBLE else GONE`; move the
+   five sector names into the control's detail text (`set_piece_details` already
+   exists), and keep `showSetPieceWheel()` for the details screen only.
+6. **Dependencies:** none.
+7. **Tests:** a pure predicate `offersSkillWheel(kind)` with CORNER/FREE KICK
+   false and TRICK true, or a panel test.
+8. **Device:** Edit Controls → CORNER has no Skill Wheel; TRICK unchanged;
+   corner and free kick still send their commands in a match.
+9. **Acceptance:** the row is absent for both set-piece controls; their input and
+   the normal wheel are untouched.
+10. **Risks:** the sector names become less discoverable; the detail text covers
+    it.
+11. **Milestone:** `controls: the set-piece wheels stop calling themselves skill wheels`.
+
+#### V71-T5 — SET PIECE beside START, SELECT's size
+
+1. **Objective:** the switch matches SELECT's 54 dp, sits immediately left of
+   START, and overlaps nothing.
+2. **Files:** `ControlLayout.kt` (the three `place(…)` calls), `LayoutSlots.kt`/
+   `GestureCorridor` if a default is validated, `BuiltinLayout.kt`.
+3. **Current behaviour:** 64 dp at `-352,-268`, far from START.
+4. **Cause:** placed for the old list, never retuned with START/SELECT.
+5. **Fix:** 54 dp, centred left of START with an 8 dp gap — keep SELECT at
+   `centre-40`, move START to `centre+68`, put SET PIECE at `centre+6`; check the
+   clearance against SELECT's right edge (`centre-13`) and the corridor checker.
+6. **Dependencies:** U1 (both orientations) and T3 (no JCK nearby).
+7. **Tests:** a geometry test on 16:9 and 20:9 windows: no two of
+   SELECT/START/SET PIECE overlap, all inside the safe area, sizes equal.
+8. **Device:** both orientations and three aspect ratios, plus an old saved
+   layout (which keeps its own place and must still be editable).
+9. **Acceptance:** same size as SELECT, immediately left of START, no overlap,
+   the arm window unchanged.
+10. **Risks:** a saved layout is **not** migrated — offer "Reset layout" rather
+    than silently move a player's control. Rollback: the three coordinates.
+11. **Milestone:** `controls: SET PIECE sits beside START at SELECT's size`.
+
+#### V71-F1 — 120 FPS: configured cap, effective cap and measured rate
+
+1. **Objective:** the panel tells three different facts apart, and 120 becomes a
+   limit the engine can actually keep.
+2. **Files:** `ActiveSettings.kt` (`fpsSwitch`, `fpsInForce`, `offeredLimits`),
+   `GameActivity.kt` (`applyOptions()`, `requestedRefresh()`, the display
+   listener), `ImageSettingsActivity.kt`, `QuickGraphics.kt`, `Prefs.fpsLimit`,
+   `res/values*/strings.xml` (`active_summary`), `runtime/frame_rate.h`,
+   `runtime/pacing.h`, `runtime/gpu/vulkan/presenter.cpp`, and the tests
+   `ActiveSettingsTest`, `frame_pacing_test`.
+3. **Current behaviour (verified):** selecting 120 stores `fpsLimit=120`; then
+   `GameActivity` sends `PES17_FRAMEGEN=1` and `PES17_FPS_LIMIT=""`, so the
+   native limiter never sees 120. The panel prints
+   `fpsInForce(prefs.frameGeneration, routed.fpsLimit)`, which is 30 whenever
+   frame generation is on — a player with frame generation on sees 30 while 120
+   is selected, and a player with it off sees 120 while the run has no cap at
+   all. `offeredLimits(panelSupports120)` hides the 120 row unless the panel
+   reports 118-121 Hz.
+4. **Cause:** 120 was implemented as a frame-generation output mode (A11/E7),
+   and the panel reports the effective limit, not the selected one. The native
+   "above 60" pacing path in `frame_rate.h`/`pacing.h` exists but is not fed.
+5. **Proposed fix, two parts:** (a) the panel prints "selected 120 · cap none
+   (frame generation) · measured 61" from `Prefs.fpsLimit`,
+   `ActiveSettings.fpsSwitch` and `NativeBridge.nativeStats`; (b) owner decision
+   on 120 — keep it as 2× output and rename it, or send
+   `PES17_FPS_LIMIT=120` with frame generation off and let `frame_rate.h` pace
+   it, with the measured rate beside it. Both are one line at the send site plus
+   the panel string.
+6. **Dependencies:** (a) none. (b) needs an engine whose above-60 pacing path is
+   current; verify against v71's `.so` before claiming it.
+7. **Tests:** `ActiveSettingsTest`: selected vs effective for 30/60/120 ×
+   frame generation on/off; a payload test asserting the exact
+   `PES17_FPS_LIMIT` string. `frame_pacing_test` covers 120 on 60/120 Hz panels.
+8. **Device:** a 120 Hz phone: select 120, record the three numbers, the `gpu:`
+   line and the real FPS; confirm the display mode chosen.
+9. **Acceptance:** the panel never shows a number the engine did not get; the
+   selected limit, the effective cap and the measured rate are all visible and
+   distinct.
+10. **Risks:** claiming 120 FPS on a device that cannot hold it. The panel shows
+    the measured rate, never a promise. Rollback: the send site.
+11. **Milestone:** `graphics: say what 120 means, and show what actually runs`.
+
+#### V71-R1 — Regression, build and device pass
+
+1. **Objective:** one build that carries U1–U4, T1–T5 and F1, tested.
+2. **Files:** all of the above, plus `docs/IMPLEMENTATION_PROGRESS.md`,
+   `PROJECT_HANDOFF.md`, `CHECKPOINT-RESUME.md`.
+3. **Current behaviour:** n/a.
+4. **Cause:** n/a.
+5. **Plan:** JVM suite (`:app:testDebugUnitTest`), XML parse of every changed
+   layout, `:app:assembleDebug -PprebuiltNative=…` with the v71 engine until a
+   native rebuild is approved, APK hash recorded. A native rebuild only if C4
+   changes C++, and then last, from the v68 checkpoint plus these changes.
+6. **Dependencies:** all previous.
+7. **Tests:** the existing JVM suite plus the new tests.
+8. **Device:** the acceptance list of every task, plus the crash run.
+9. **Acceptance:** suite green; the APK installs over v71 (same key, versionCode
+   72); every acceptance item observed on a phone.
+10. **Risks:** the engine rebuild is a multi-hour job on this machine; keep it
+    separate and last. Rollback: the previous APK.
+11. **Milestone:** `v72: the field report fixes`.
+
+### 11.8 Order of work
+
+- **Now, no code:** C1 (evidence) and C3 (v70 A/B) — owner, in parallel.
+- **Then, in parallel:** U1, U2, U3, T1, T2, T3, T4 (independent, app-side
+  only); U4 after U2 (same layouts); T5 after U1 and T3 (geometry and
+  neighbours); F1(a) any time, F1(b) after the owner decides what 120 means.
+- **Sequential:** C2 after C1; C4 after C1, C2 and C3; R1 last.
+- **Native rebuild:** only for C2/C4, and only after approval.
+
+### 11.9 Approval gate
+
+Nothing in this section is implemented. The first task after approval is
+**V71-U1 (portrait main menu)** — smallest change, no native code, and it
+unblocks V71-T5's geometry check. The crash work starts with **V71-C1**, which
+needs the owner's phone, not this repository.
+
+### 12. Three-APK comparison, the working v64 reference, and v72 (2026-12-12)
+
+This section replaces the guesses in 11.6 with a measured comparison. It also
+records the build that was made and what is still unproven.
+
+#### 12.1 The three artefacts, as retrieved and hashed
+
+| | A — ours, v71 | B — competitor | C — ours, working |
+|---|---|---|---|
+| File | `pes17-tfix22-v71-driver-management.apk` (GoFile `OwmO2NAj`) | `PES-2018-PORT-ANDROID-VM-GAMEDROID-1.0-06.12.1803.apk` | `app-debug-7.apk` |
+| Size | 59,144,171 B | 134,399,798 B | 58,994,653 B |
+| SHA-256 | `9d0be6c4fce3901720f6b10b95c6025b248bff551dd4efc76b0c93ee9ab58700` | `2825a342abc49ec3cdc280269c559b5ba9f0a38a44894175d441f8716556a088` | `7cc76a5996d2da31ccc0f69d5cc385cb454ed8867881d9be18a8cb852db0fc98` |
+| Package | `com.pes2017.recomp` | `com.pes2018.port` | `com.pes2017.recomp` |
+| versionName / code | `V0.3.0-drivers` / 71 | `1.0-06.12.1803` / 489243 | `V0.2.6-native` / 64 |
+| minSdk / target | 26 / 35 | 28 / 35 | 26 / 35 |
+| ABIs | arm64-v8a | arm64-v8a | arm64-v8a |
+| Native libs | `libpes17.so` 139,601,520 B, `libc++_shared.so`, `libarchive-jni.so`, `libhook_impl.so`, `libfile_redirect_hook.so`, `libgsl_alloc_hook.so`, `libmain_hook.so` | `libmain100.so` 118,544,552 B, `libmain105.so` 120,577,816 B, `libarchive-jni.so`, `libhook_impl.so`, `libfile_redirect_hook.so`, `libgsl_alloc_hook.so`, `libmain_hook.so` (no `libc++_shared`: static STL) | `libpes17.so` 139,504,560 B, `libc++_shared.so`, `libarchive-jni.so` |
+| Engine hash | `df1797e2d8c179ff9d34cf5de1aa642db23b3daf71e6321b256dd3f41bbc4c03` | n/a (two engines, runtime choice) | `c9e9f427f01adc705de7e77cd0e9bbb5997f9bfdfedeaf58515b0ff4cd86c53f` |
+| Build ID | `096cf3e3…` | — | `0c276fa1…` |
+| Orientation | 5 activities `sensorLandscape` | 5 activities `sensorLandscape` | `sensorLandscape` |
+
+C is not an unknown build. It is the engine `tools/engine_pin.sh` names:
+`ENGINE_COMMIT=6a334a9`, `ENGINE_APK_SHA256=7cc76a59…`, `ENGINE_SO_SHA256=c9e9f427…`.
+Commit `6a334a9` ("Add the SoC temperature limit and record the tfix22 execution
+state") is an **ancestor of HEAD** in this repository, so the source of the
+working engine is available locally. That is the strongest fact in this
+investigation: the working and crashing builds differ by **7 commits that
+touched native files**, not by an unknown branch.
+
+#### 12.2 The native commits between the working engine and v71
+
+`git log 6a334a9..HEAD -- runtime CMakeLists.txt`:
+
+| Commit | Subject | Rendering weight |
+|---|---|---|
+| `418f0dd` | Restore the driver loader, finish E1, E2, E6, E7, E9, E10 | driver import, device features |
+| `1b4c873` | E4: free render targets after their frames, not under them | **deferred destruction of images, views, framebuffers** |
+| `559c600` | E3 and E5: protect the crowd atlas, skip the sun shadow pass | **crowd atlas, depth resources** |
+| `78dd925` | Texture descriptors follow the device's limits | **descriptor sets and pools** |
+| `096f0ee` | Sample BC natively everywhere, name a render target the device cannot hold | **BC decode, target limits** |
+| `d93c9c2` | Ship the v69 engine: build the apk with the relinked runtime | relink only |
+| `61467f3` | Implement universal GPU driver management | driver import, hooks inside `libpes17.so` |
+
+#### 12.3 The engine delta, measured on the shipped binaries (C → A)
+
+Read from the dynamic symbol tables (725,452 `FUNC` symbols in C, 725,457 in A;
+535 symbols changed size, 40 only in C, 41 only in A).
+
+* **Every** `Java_com_pes2017_recomp_*` export exists in **both** (52 of 52, same
+  names). The JNI surface did not change, so an engine can be exchanged between
+  the two apps.
+* New in A: `renderer::detail::FlushRetired`, `FlushAllRetired`,
+  `EndFrameForRetire`, `RetireReport`, `ClearSunShadow`, `SunShadowOff`,
+  `CrowdFrames`, `pipeline::TextureSlots`, `NoteTextureSlots`,
+  `HighestTextureSlots`, `match::NoteFlow`, and the adrenotools hooks
+  (`HookImplParams`, `adrenotools_mem_gpu_allocate`,
+  `adrenotools_validate_gpu_mapping`).
+* Gone from A: `CrowdSkipped`, `IsCrowdShader`, and the bundled `unw_*`
+  unwinder (A links the platform one).
+* Largest changed functions: `TextureSetFor` 6,456 → 10,360 B; `renderer::Draw`
+  13,256 → 14,544; `detail::Sample` 312 → 1,552; `bc::Decompress` 5,784 → 6,796;
+  `DecodeToRgba` 1,520 → 2,260; `textures::DescriptorSet` 2,904 → 2,260 (it got
+  smaller because the slot count is now passed in); `pipeline::CreateDevice`
+  7,244 → 8,068; `renderer::Initialise` 7,220 → 7,912; `EnsurePipeline` 484 → 1,308.
+* NEEDED libraries are identical in both. Compiler flags, toolchain and the
+  `-O2 -DNDEBUG` set are the same in the two build trees.
+
+So the crash sits in one of: deferred destruction (E4), crowd atlas/sun shadow
+(E3/E5), descriptor limits, BC decode and target naming, or the new in-engine
+driver hooks. Nothing else in the renderer changed.
+
+#### 12.4 The competitor, as a secondary reference
+
+`com.pes2018.port` ships **two** engines (`libmain100`, `libmain105`) and picks
+one at run time; both are ~120 MB, statically linked, and loaded through the same
+adrenotools hook set our v71 now carries. Its own log line names what it uses:
+`BC %d ASTC %d (HDR %d) ETC2 %d aniso %d; timeline %d sync2 %d dynRendering %d`.
+It **requires dynamic rendering** and refuses a device without Vulkan 1.3 or
+`VK_KHR_dynamic_rendering` ("experimente um driver customizado (Turnip) se a GPU
+for Adreno"). It uses timeline semaphores and synchronization2, a classic render
+pass otherwise (`create_renderpass2`, `depth_stencil_resolve`), YCbCr conversion,
+`VK_GOOGLE_display_timing`, and no `present_wait`/`present_id`.
+
+Transferable: nothing that fixes a fence that never retires. Its Adreno advice
+(a custom driver) is a workaround, not an engine fix, and its guest is PES 2018,
+so its resource sizes, its descriptor counts and its frame pacing do not describe
+our guest. Classification: **4 (unverified, needs device testing)** for its
+feature checks; **3 (PES 2018 dependent)** for its renderer settings.
+
+#### 12.5 What the evidence supports about the Kick Off stall
+
+The log excerpt shows the guest's own pacing running (`pacing: 0 swaps in the
+last 600 blanks` repeats) while no frame is presented, one D3D fence line
+(`issued 7 > retired 1`), and `android: paused` at the end. The renderer stopped
+producing presents within the first frames of Kick Off; the guest then waited.
+
+Ranked, with what the three-way comparison now adds:
+
+| # | Hypothesis | Support now | Against |
+|---|---|---|---|
+| H1 | Renderer thread blocked forever in a wait, so nothing is queued | E4 added deferred destruction and two new waits around retire/upload; a wait on a fence that is never signalled is silent | the two frame-slot waits are bounded (2 s, then 5 s, then an error line) and no such line is in the excerpt |
+| H2 | BC software decode at Kick Off on this Adreno | HUD says `CPU Decompress (Mali Fallback)`; `bc::Decompress`/`DecodeToRgba`/`Sample` all grew; Kick Off is where the stadium load starts | a decode marathon is slow, not permanent; 0 swaps for 30 s is long for a load |
+| H3 | Use of a retired render target hangs the GPU | E4 is the biggest structural change and frees images the GPU may still read on a driver with weak tracking; a hung context retires no fence | no `[e]`, no kgsl line in the excerpt; a hang usually produces validation or driver noise |
+| H4 | Native crash after the last line | — | `android: paused` is a lifecycle callback, which a dying process rarely logs |
+| H5 | ANR while the render thread was stalled | 30 s with no swap is an ANR shape | no ANR line in the excerpt |
+| H6 | Driver hooks hijack allocations on this phone | A is the first build with `adrenotools_*` inside the engine; the phone may hold a v69/v70 driver selection | the run reports profile `none`; the hooks are inert unless a package is selected |
+
+**No root cause is confirmed.** The two decisive experiments are on the phone:
+1. install `v72` below and run Kick Off (it carries the proven working engine);
+2. if it works, install `apks/v68` and `apks/v69` in turn, which brackets E3/E4/
+   E5 (v68) against the BC/descriptor work and the relink (v69).
+
+#### 12.6 What was shipped, and why it is evidence-based
+
+The engine in **C** is the last one measured to run Kick Off on this Adreno 830,
+its JNI surface is identical to v71's, and its source is commit `6a334a9` in this
+repository. The app in v71 is newer but changes no native interface. So the
+smallest correct change that the evidence supports today is to **package the
+proven engine with the current app**:
+
+* `release/pes17-tfix22-v72-known-good.apk`, 59,090,329 B,
+  SHA-256 `6ef49194543e6ea455fcf5aad3f08803f0fe2d2f70b131bcb5faccb41fdbf331`,
+  versionCode 72, versionName `V0.3.1-known-good`.
+* Inside: `lib/arm64-v8a/libpes17.so` =
+  `c9e9f427f01adc705de7e77cd0e9bbb5997f9bfdfedeaf58515b0ff4cd86c53f` (C's
+  engine, byte for byte), `libc++_shared.so` from C, no hook libraries.
+* Built with `-PprebuiltNative`, so no native source was rebuilt for it.
+
+What it costs, stated plainly: the v71 driver-management page is present but
+**inert** — the v64 engine has no adrenotools hooks, so an imported package
+cannot load. Rendering is the v64 renderer, so the E1–E10 work and the BC
+changes are not in it. This is a working-game build, not a merge.
+
+Rollback: install v71 again (versionCode 71 < 72, so uninstall first, or keep the
+app's own save backup).
+
+#### 12.7 The 120 FPS option is removed
+
+Task V71-F1 (was "separate task"), done app-side, independent of the crash fix:
+
+* `GraphicsOptions.FPS_LIMIT` = `30, 35, 40, 45, 50, 55, 60` (120 gone).
+* `ImageOptions.FRAME_RATES` = `30, 60`; `aboveConsoleRate` deleted.
+* `ActiveSettings.HIGH_RATE`, `offeredLimits`, `panelSupports120` deleted;
+  `fpsSwitch` no longer has the 120 branch.
+* `GameActivity`: the 118–121 Hz display listener, `panelSupports120`, the 120
+  refresh request and the 120 compositor hint are deleted; the `FRAMEGEN` and
+  `PES17_FPS_LIMIT` writes no longer treat 120 as a second output path.
+* `QuickGraphics`: the row walks `GraphicsOptions.FPS_LIMIT`; no panel test.
+* IMAGE page: the `image_fps_120` button and its layout block are gone; the hint
+  names 30 and 60 only.
+* `Prefs.fpsLimit` reads a stored value above 60 as **60** and stores 60 on the
+  next write, so an old saved 120 cannot come back.
+* Kept: frame generation (its own switch, 30 → 60, an independent use), every
+  other limit, the native limiter and pacing.
+* Tests: `GraphicsOptionsTest`, `ImageOptionsTest`, `ActiveSettingsTest`,
+  `GpuSettingsTest`, `MainMenuReachabilityTest` updated; the whole suite passes
+  (867 tests, 0 failures).
+
+#### 12.8 What is still open
+
+1. **Device run of v72.** Only a phone can show Kick Off reaching a rendered
+   frame. Until then this is a static, hash-verified package, not a confirmed fix
+   on Adreno 830.
+2. **A native fix, not an engine swap.** The toolchain and the intact vc68
+   checkpoint were recovered and verified here (12.9), so a narrow source fix can
+   be built; it needs ~50 minutes of compile on 4 cores and a device run after.
+3. **Driver import in a v64-engine build** is inert. Re-enable it with the native
+   fix, not by copying hook libraries into this package.
+
+#### 12.9 Checkpoint and toolchain, as verified in this session
+
+* `https://gofile.io/d/i6lX1EG3` → `pes17-tfix22-checkpoint-2026-12-11-vc68.tar.zst`,
+  910,975,399 B, SHA-256
+  `6a4a3d12bfc382380a50633362e7e8a4e027a46f3bdbfaca8996da88980ef7c9`,
+  `zstd -t` clean, 4,060,334,080 B of content, 16,152 entries. `storage.to`
+  `lOqczFxS6` answers **403** and was not used.
+* Inside, verified: `engine/libpes17.so` `b9b8c1c0…` (v68),
+  `engine/libppc_recomp.a` `5897de52…`, `apk/app-debug.apk` `25e3d805…`.
+* Locally installed for the build: Temurin JDK 17.0.21, Android SDK
+  platform-35 / build-tools 35.0.0, NDK r28c, CMake 4.5.1, Ninja 1.13.2, under
+  `.toolchain/`. `pes/default.xex` (`b914ec9a…`) was restored for CMake.
+* The archived `build-android/` tree was moved to this workspace by rewriting its
+  recorded paths; `ninja` still wants a full rebuild (1,669 edges) because its
+  dependency log was cut when the tree was archived, so an incremental relink
+  from it was not used for v72.

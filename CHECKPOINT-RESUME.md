@@ -235,3 +235,46 @@ ctest --test-dir /tmp/build-tests -E '^bc$'
   hint's on-screen look). No device or emulator in this environment.
 - Toolchain comes from the kit: JDK 17, `build-tools/35.0.0`, NDK, `platforms`,
   all under `$HOME/toolchain` (`$ANDROID_HOME`, `$ANDROID_NDK`).
+
+## v72 — intact checkpoint recovered, and the known-good package (2026-12-12)
+
+**The intact checkpoint is good.** `https://gofile.io/d/i6lX1EG3` serves
+`pes17-tfix22-checkpoint-2026-12-11-vc68.tar.zst`, 910,975,399 B, SHA-256
+`6a4a3d12bfc382380a50633362e7e8a4e027a46f3bdbfaca8996da88980ef7c9` — the hash at
+the top of this file. `zstd -t` passes; it holds 4,060,334,080 B in 16,152
+entries, including `ppc/`, `build-android/` (1,712 objects), `build-tests/`,
+`engine/libppc_recomp.a` `5897de52…` and `engine/libpes17.so` `b9b8c1c0…` (the
+v68 engine). The `storage.to` mirror (`lOqczFxS6`) now answers **403**, so use
+the GoFile link. The truncated upload described below (`raPmmbBe`) stays
+unusable.
+
+**Toolchain, as installed here (no root):** Temurin JDK 17.0.21, Android SDK
+platform-35 and build-tools 35.0.0 (cmdline-tools), NDK r28c, CMake 4.5.1 and
+Ninja 1.13.2 under `.toolchain/`, plus `~/.local/bin/{cmake,ninja}` from pip.
+CMake needs `pes/default.xex` (`b914ec9a…`); copy it from `invest/default.xex`.
+
+**Packaging without a native build:**
+
+```bash
+mkdir -p .toolchain/prebuilt-v64/arm64-v8a
+cp <APK C>/lib/arm64-v8a/libpes17.so <APK C>/lib/arm64-v8a/libc++_shared.so \
+   .toolchain/prebuilt-v64/arm64-v8a/
+cd android && JAVA_HOME=../.toolchain/jdk-17.0.21.1+2 \
+  ANDROID_HOME=../.toolchain/sdk PES17_VERSION_CODE=72 \
+  PES17_VERSION_NAME=V0.3.1-known-good \
+  ./gradlew --no-daemon :app:assembleDebug \
+  -PprebuiltNative=../.toolchain/prebuilt-v64
+```
+
+Result: **`release/pes17-tfix22-v72-known-good.apk`**, 59,090,329 B, SHA-256
+`6ef49194543e6ea455fcf5aad3f08803f0fe2d2f70b131bcb5faccb41fdbf331`, versionCode 72,
+versionName `V0.3.1-known-good`, its `lib/arm64-v8a/libpes17.so` byte-identical to
+APK C's engine (`c9e9f427…`). Tests: `:app:testDebugUnitTest`, 867 tests, 0
+failures.
+
+**Incremental native build: not usable from this archive.** The archived
+`build-android/` tree can be moved here by rewriting its recorded paths, but its
+`.ninja_deps` was cut when the tree was archived, so `ninja` plans a full rebuild
+(1,669 edges, roughly 30 s an object on 4 cores). Reconfigure from scratch
+(`cmake -S . -B build-android` with the NDK r28c toolchain, `ninja -j3 pes17`) is
+the reliable way, and it costs about 50 minutes.
