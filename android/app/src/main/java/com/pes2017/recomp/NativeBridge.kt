@@ -44,6 +44,10 @@ object NativeBridge {
         return try {
             System.loadLibrary("pes17")
             loaded = true
+            // The tested baseline leaves the runtime's left-stick-for-d-pad
+            // synthesis off from the moment the library loads. Physical d-pad
+            // input and the manual MATCH/MENU stick switch are unchanged.
+            nativeDpadSynthesis(false)
             true
         } catch (error: Throwable) {
             loadError = error.message ?: error.toString()
@@ -191,9 +195,9 @@ object NativeBridge {
     external fun nativeTouchPulse(buttons: Int)
 
     /**
-     * Whether the runtime may let the left stick stand in for the d-pad. The app
-     * turns it off while its own d-pad is on screen, so the guest is not given the
-     * same four bits from two places at once.
+     * The runtime's left-stick-for-d-pad synthesis. In the tested baseline it is
+     * always disabled: the app never sends d-pad bits from the left stick, while
+     * the physical d-pad and the manual MATCH/MENU stick switch still work.
      */
     external fun nativeDpadSynthesis(enabled: Boolean)
 
@@ -308,11 +312,13 @@ object NativeBridge {
      * itself is a call because JNI has no cheaper way to ask: a missing symbol
      * throws [UnsatisfiedLinkError], which [answered] catches and remembers as
      * "no". That is the supported state for an engine built before the d-pad.
+     * The probe passes false so a runtime that has the entry point is left with
+     * synthesis off, as the tested baseline requires.
      */
     @Synchronized
     private fun probeDpadSynthesis(): Boolean {
         dpadSynthesisState?.let { return it }
-        val present = answered("nativeDpadSynthesis") { nativeDpadSynthesis(true) }
+        val present = answered("nativeDpadSynthesis") { nativeDpadSynthesis(false) }
         dpadSynthesisState = present
         return present
     }
@@ -323,10 +329,10 @@ object NativeBridge {
      * Safe wrapper rather than a bare native call: an engine whose symbol table
      * answers the probe but whose loaded copy cannot link the method (a mixed or
      * repackaged library) would otherwise throw out of a touch event. On a
-     * failure the capability is turned off for the rest of the process, so the
-     * app keeps its own stick-to-d-pad synthesis and nothing else changes.
+     * failure the capability is turned off for the rest of the process. The app
+     * does not synthesize d-pad bits from the left stick.
      *
-     * @return true when the engine took the call; false when the app must do it.
+     * @return true when the engine took the call; false when it did not link.
      */
     fun setDpadSynthesis(enabled: Boolean): Boolean {
         if (!dpadSynthesis) return false

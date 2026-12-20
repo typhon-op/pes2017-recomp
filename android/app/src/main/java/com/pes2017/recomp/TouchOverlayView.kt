@@ -1339,21 +1339,12 @@ class TouchOverlayView @JvmOverloads constructor(
         leftTrigger = if (mixer.leftTrigger) 255 else 0
         rightTrigger = if (mixer.rightTrigger) 255 else 0
 
+        // The tested baseline never lets the left stick produce d-pad bits.
+        // Native synthesis is disabled in NativeBridge; clearing here also
+        // drops any latched arrow. Physical d-pad input and the manual
+        // MATCH/MENU stick switch are unchanged.
         if (!NativeBridge.dpadSynthesis) {
-            if (dpadOnScreen() || gamePhase == GamePhase.MATCH) {
-                // The player's own d-pad is on screen, or there is a match in
-                // progress and nothing left to navigate: the same four bits
-                // from two places is how a menu scrolls twice per press, and
-                // an arrow pressed by a sprinting thumb is a tactic nobody
-                // asked for.
-                stickArrows.clear()
-            } else {
-                // The raw throw, not the shaped one: the press point is 0.60 of
-                // the socket as the engine measures it, and a menu reached at
-                // three-quarters of the way out is a menu with a thumb through
-                // it.
-                buttons = buttons or stickArrows.bits(rawLx, rawLy)
-            }
+            stickArrows.clear()
         }
 
         // A tap that began and ended between two polls has no other way to be
@@ -1440,17 +1431,16 @@ class TouchOverlayView @JvmOverloads constructor(
     }
 
     /**
-     * The stick stands in for the d-pad only while no d-pad of the player's own
-     * is on screen: the same four bits from two places is how a menu ends up
-     * scrolling twice per press.
+     * The tested baseline keeps the runtime's stick-to-d-pad synthesis off in
+     * every phase, including menus.
      */
     private fun syncDpadSynthesis() {
         if (!NativeBridge.isLoaded()) return
         // Through the safe wrapper: it answers the "does this engine have it"
-        // question once, catches a missing symbol instead of letting it leave a
-        // touch event, and reports false so the stand-in in pushState keeps
-        // working. Nothing about the d-pad's bits or drawing changes here.
-        NativeBridge.setDpadSynthesis(!dpadOnScreen())
+        // question once and catches a missing symbol instead of letting it leave
+        // a touch event. Passing false leaves physical d-pad input and the
+        // manual MATCH/MENU stick switch untouched.
+        NativeBridge.setDpadSynthesis(false)
     }
 
     /** Whether a d-pad of the player's own is on screen in this phase. */
