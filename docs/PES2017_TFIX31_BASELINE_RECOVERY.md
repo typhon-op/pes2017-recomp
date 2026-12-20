@@ -1,6 +1,6 @@
 # PES 2017 tfix31 Baseline Recovery
 
-**Status:** recovery branch created; Kotlin D-pad patch restored; engine pin corrected; native engine hash verified. No commit, push, or new APK distribution was made.
+**Status:** recovery branch created; Kotlin D-pad patch restored; engine pin corrected; native engine hash verified; checkpoint committed and pushed to `tfix31`. No APK was rebuilt or device-tested.
 
 ---
 
@@ -17,7 +17,7 @@
 
 ## 2. Exact files changed
 
-Tracked source changes on `tfix31` (not committed):
+Committed source changes on `tfix31` (checkpoint commit `a4c5c52dbc26a2993de38bea74ff488fecb5cb81`):
 
 1. `android/app/src/main/java/com/pes2017/recomp/NativeBridge.kt`
 2. `android/app/src/main/java/com/pes2017/recomp/TouchOverlayView.kt`
@@ -128,5 +128,22 @@ For installation testing, a signing key is also needed; the tested baseline APK 
 
 - `tfix30` ref remains `12d5bd604f9fec2ba5bd562a3e3844b024f40702`.
 - Preserved baseline APK blob on `tfix30` remains hash `9ef3852b61b309ede3016e7249849af20e76dbb81ed53a9f3071b3ac1e259182`.
-- No commits, pushes, or APK uploads were made.
-- Working tree changes are the three files in section 2 plus this report (and the earlier untracked provenance report `docs/PES2017_BASELINE_PROVENANCE.md`).
+- Checkpoint commit `a4c5c52dbc26a2993de38bea74ff488fecb5cb81` was created on `tfix31` and pushed to `origin/tfix31`.
+- Remote branch URL: https://github.com/typhon-op/pes2017-recomp/tree/tfix31
+- No APK was rebuilt or device-tested. The baseline and engine hashes remain unchanged.
+- Working tree is clean except for the pre-existing unrelated untracked file `docs/PES2017_BASELINE_PROVENANCE.md`.
+
+---
+
+## 9. Preservation checkpoint
+
+- Checkpoint commit hash: `a4c5c52dbc26a2993de38bea74ff488fecb5cb81`
+- Remote branch URL: https://github.com/typhon-op/pes2017-recomp/tree/tfix31
+- Committed files:
+  1. `android/app/src/main/java/com/pes2017/recomp/NativeBridge.kt`
+  2. `android/app/src/main/java/com/pes2017/recomp/TouchOverlayView.kt`
+  3. `tools/engine_pin.sh`
+  4. `docs/PES2017_TFIX31_BASELINE_RECOVERY.md`
+- Successful checks: engine pin syntax, `fetch_engine.sh --check`, prebuilt extraction/hash, targeted native header test (15/0), baseline APK hash, engine lib hash.
+- Missing build dependencies: full JDK 17, Android SDK 35, Gradle cache, owner XEX/`ppc/`, NDK r28c, CMake, Ninja; signing key for install testing.
+- No APK was rebuilt or device-tested. The baseline APK hash remains `9ef3852b61b309ede3016e7249849af20e76dbb81ed53a9f3071b3ac1e259182` and the preserved engine hash remains `b67a636a1d775f007e73c9ef60b93eb474b5c361ebc48b9913dfceb69bb37204`.
