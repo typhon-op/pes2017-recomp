@@ -83,6 +83,17 @@ add_executable(mali-compat-test
 target_include_directories(mali-compat-test PRIVATE "${PES17_RUNTIME}")
 add_test(NAME mali-compat COMMAND mali-compat-test)
 
+# ---- Stage 1 descriptor limits and GPU capability profiles ------------------
+add_executable(descriptor-limits-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/descriptor_limits_test.cpp")
+target_include_directories(descriptor-limits-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME descriptor-limits COMMAND descriptor-limits-test)
+
+add_executable(gpu-caps-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/gpu_caps_test.cpp")
+target_include_directories(gpu-caps-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME gpu-caps COMMAND gpu-caps-test)
+
 # ---- when an imported driver falls back to the system one --------------------
 # The pure rule behind presenter.cpp's retry (runtime/android/driver_policy.h):
 # a custom driver is dropped for every start-up failure, the system driver is

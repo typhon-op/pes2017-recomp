@@ -332,6 +332,7 @@ namespace
         }
         g.stage0InstanceApiVersion = app.apiVersion;
         g.stage0HasGetProps2Ext = hasGetProps2Ext;
+        vk::pipeline::SetInstanceApiInfo(app.apiVersion, hasGetProps2Ext);
 
         VkDebugUtilsMessengerCreateInfoEXT messenger{
             VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT };
@@ -2116,6 +2117,9 @@ std::string vk::PresenterReport()
             (unsigned long long)presentAttempts, (unsigned long long)successfulPresents,
             (unsigned long long)presentPathCompletions, (unsigned long long)empty,
             (unsigned long long)queueSubmitAttempts, lastQueueSubmitBuf, lastPresentBuf, reason);
+        add("stage1.gpu_profile: %s\n", vk::pipeline::GpuProfileSummary());
+        add("stage1.texture_slots: active %u, clamped %d\n",
+            vk::pipeline::ActiveTextureSlots(), int(vk::pipeline::ClampedTextureSlots()));
     }
     return out;
 }

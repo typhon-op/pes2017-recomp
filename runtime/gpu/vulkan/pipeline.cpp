@@ -1,6 +1,7 @@
 #include "pipeline.h"
 #include "bindings.h"
 #include "bc_decoder.h"
+#include "gpu_caps.h"
 #include "mali_compat.h"
 #include "cache_key.h"
 #include "../../env.h"
@@ -30,6 +31,10 @@ bool     vk::pipeline::HasDynamicRendering() { return false; }
 bool     vk::pipeline::HasExtendedDynamicState() { return false; }
 bool     vk::pipeline::LegacyMode() { return false; }
 bool     vk::pipeline::StaticStates() { return true; }
+void     vk::pipeline::SetInstanceApiInfo(uint32_t, bool) {}
+uint32_t vk::pipeline::ActiveTextureSlots() { return vk::bindings::kTextureSlots; }
+bool     vk::pipeline::ClampedTextureSlots() { return false; }
+const char* vk::pipeline::GpuProfileSummary() { return "none"; }
 bool     vk::pipeline::TextureCompressionBC() { return false; }
 bool     vk::pipeline::BcFormatSampled(uint32_t) { return false; }
 bool     vk::pipeline::AstcSampled() { return false; }
@@ -102,6 +107,13 @@ namespace
         bool bcSampled[5]{};
         // ASTC 4x4 LDR, UNORM and sRGB: what a BC1 texture is transcoded to where BC is absent.
         bool astcSampled = false;
+        // Stage 1 instance metadata and descriptor-limit / capability profile state.
+        bool instanceApiInfoSet = false;
+        uint32_t instanceApiVersion = VK_API_VERSION_1_0;
+        bool instanceHasGetProps2Ext = false;
+        uint32_t activeTextureSlots = kTextureSlots;
+        bool clampedTextureSlots = false;
+        std::string gpuProfileSummary = "uninitialized";
         std::string name = "none";
 
         VkDescriptorSetLayout sets[3]{};
@@ -204,6 +216,48 @@ bool vk::pipeline::DeviceHasExtension(void* physical, const char* name)
     return false;
 }
 
+namespace
+{
+    bool CanUseCoreProps2()
+    {
+#if defined(PES17_VULKAN_DYNAMIC)
+        const bool haveFn = (vkGetPhysicalDeviceProperties2 != nullptr);
+#else
+        const bool haveFn = true;
+#endif
+        return vk::caps::CanQueryPhysicalDevice2(
+            VK_API_VERSION_MAJOR(g.instanceApiVersion),
+            VK_API_VERSION_MINOR(g.instanceApiVersion),
+            haveFn, g.instanceHasGetProps2Ext, false, g.instanceApiInfoSet);
+    }
+
+    bool CanUseCoreFeatures2()
+    {
+#if defined(PES17_VULKAN_DYNAMIC)
+        const bool haveFn = (vkGetPhysicalDeviceFeatures2 != nullptr);
+#else
+        const bool haveFn = true;
+#endif
+        return vk::caps::CanQueryPhysicalDevice2(
+            VK_API_VERSION_MAJOR(g.instanceApiVersion),
+            VK_API_VERSION_MINOR(g.instanceApiVersion),
+            haveFn, g.instanceHasGetProps2Ext, false, g.instanceApiInfoSet);
+    }
+
+    bool CanUseCoreQueueProps2()
+    {
+#if defined(PES17_VULKAN_DYNAMIC)
+        const bool haveFn = (vkGetPhysicalDeviceQueueFamilyProperties2 != nullptr);
+#else
+        const bool haveFn = true;
+#endif
+        return vk::caps::CanQueryPhysicalDevice2(
+            VK_API_VERSION_MAJOR(g.instanceApiVersion),
+            VK_API_VERSION_MINOR(g.instanceApiVersion),
+            haveFn, g.instanceHasGetProps2Ext, false, g.instanceApiInfoSet);
+    }
+}
+
 bool vk::pipeline::CreateDevice(void* physicalDevice, uint32_t family,
                                 const char* const* extraExtensions, uint32_t extraCount,
                                 void** deviceOut, void** queueOut, void* features)
@@ -240,7 +294,7 @@ bool vk::pipeline::CreateDevice(void* physicalDevice, uint32_t family,
             priorityExtension = VK_KHR_GLOBAL_PRIORITY_EXTENSION_NAME;
         else if (level && DeviceHasExtension(physical, VK_EXT_GLOBAL_PRIORITY_EXTENSION_NAME))
             priorityExtension = VK_EXT_GLOBAL_PRIORITY_EXTENSION_NAME;
-        if (priorityExtension)
+        if (priorityExtension && CanUseCoreQueueProps2())
         {
             // The levels the family lists (VK_KHR_global_priority's query); a driver without
             // the query is asked anyway and may refuse with VK_ERROR_NOT_PERMITTED.
@@ -406,7 +460,7 @@ bool vk::pipeline::CreateDevice(void* physicalDevice, uint32_t family,
     // same thing.
     VkPhysicalDeviceNonSeamlessCubeMapFeaturesEXT nonSeamless{
         VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_NON_SEAMLESS_CUBE_MAP_FEATURES_EXT };
-    if (DeviceHasExtension(physical, VK_EXT_NON_SEAMLESS_CUBE_MAP_EXTENSION_NAME))
+    if (DeviceHasExtension(physical, VK_EXT_NON_SEAMLESS_CUBE_MAP_EXTENSION_NAME) && CanUseCoreFeatures2())
     {
         VkPhysicalDeviceFeatures2 query{ VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2 };
         query.pNext = &nonSeamless;
@@ -439,6 +493,7 @@ bool vk::pipeline::CreateDevice(void* physicalDevice, uint32_t family,
     VkPhysicalDeviceGraphicsPipelineLibraryFeaturesEXT libraries{
         VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_GRAPHICS_PIPELINE_LIBRARY_FEATURES_EXT };
 
+    if (CanUseCoreFeatures2())
     {
         VkPhysicalDeviceFeatures2 query{ VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2 };
         void** tail = &query.pNext;
@@ -467,20 +522,75 @@ bool vk::pipeline::CreateDevice(void* physicalDevice, uint32_t family,
         dynamicRendering.dynamicRendering && (dynamicRenderingExtension || core13);
     const bool hasDynamicState =
         dynamicState.extendedDynamicState && (dynamicStateExtension || core13);
+    const bool hasPipelineLibrariesExt =
+        DeviceHasExtension(physical, VK_KHR_PIPELINE_LIBRARY_EXTENSION_NAME) &&
+        pipelineLibrariesExtension &&
+        libraries.graphicsPipelineLibrary;
 
     const bool forceLegacy = env::Flag("PES17_FORCE_LEGACY_RENDERING");
-    g.hasDynamicRendering = hasDynamicRendering && !forceLegacy;
-    g.hasExtendedDynamicState = hasDynamicState && !forceLegacy;
-    g.legacyMode = !hasDynamicRendering || !hasDynamicState || forceLegacy;
+    const bool forceStaticDepth = env::Flag("PES17_STATIC_DEPTH_STATE");
+    const bool allowAdrenoDynamicDepth = env::Flag("PES17_DYNAMIC_DEPTH_STATE");
+    const bool force32Slots = env::Flag("PES17_FORCE_32_SLOTS");
+
+    vk::caps::DeviceCapabilityInput capInput{};
+    capInput.vendorID = physicalProperties.vendorID;
+    capInput.deviceName = physicalProperties.deviceName;
+    capInput.deviceApiMajor = VK_API_VERSION_MAJOR(physicalProperties.apiVersion);
+    capInput.deviceApiMinor = VK_API_VERSION_MINOR(physicalProperties.apiVersion);
+    capInput.supportsBC = supported.textureCompressionBC != VK_FALSE;
+    capInput.bcAllSampled = bcAllSampled;
+    capInput.supportsASTC4x4 = g.astcSampled;
+    capInput.hasDynamicRendering = hasDynamicRendering;
+    capInput.hasExtendedDynamicState = hasDynamicState;
+    capInput.hasPipelineLibraries = hasPipelineLibrariesExt;
+    capInput.limits.maxPerStageDescriptorSamplers = physicalProperties.limits.maxPerStageDescriptorSamplers;
+    capInput.limits.maxPerStageDescriptorSampledImages = physicalProperties.limits.maxPerStageDescriptorSampledImages;
+    capInput.limits.maxDescriptorSetSamplers = physicalProperties.limits.maxDescriptorSetSamplers;
+    capInput.limits.maxDescriptorSetSampledImages = physicalProperties.limits.maxDescriptorSetSampledImages;
+    capInput.limits.maxPerStageResources = physicalProperties.limits.maxPerStageResources;
+    capInput.limits.maxBoundDescriptorSets = physicalProperties.limits.maxBoundDescriptorSets;
+    capInput.limits.maxDescriptorSetUniformBuffersDynamic =
+        physicalProperties.limits.maxDescriptorSetUniformBuffersDynamic;
+    capInput.limits.maxDescriptorSetStorageBuffersDynamic =
+        physicalProperties.limits.maxDescriptorSetStorageBuffersDynamic;
+    capInput.limits.maxPushConstantsSize = physicalProperties.limits.maxPushConstantsSize;
+    capInput.forceLegacyRendering = forceLegacy;
+    capInput.forceStaticDepthState = forceStaticDepth;
+    capInput.allowAdrenoDynamicDepthState = allowAdrenoDynamicDepth;
+    capInput.forceBcHardware = env::Flag("PES17_FORCE_BC_HW");
+    capInput.adrenoBcModeIsAll = (adrenoBc == vk::bc::AdrenoBC::kAll);
+    capInput.force32TextureSlots = force32Slots;
+    capInput.maliMode = vk::mali::Current();
+
+    const vk::caps::GpuProfile profile = vk::caps::BuildProfile(capInput);
+    g.hasDynamicRendering = profile.hasDynamicRendering;
+    g.hasExtendedDynamicState = profile.hasExtendedDynamicState;
+    g.legacyMode = profile.legacyMode;
     // The tests and culling baked into the pipelines, as the legacy path does, with dynamic
     // rendering kept: PES17_STATIC_DEPTH_STATE=1.
     // On by default for Qualcomm GPUs: an Adreno 740 (Retroid Pocket 6) drew the menus with
     // tile-shaped blocks missing and wrong while culling and the depth/stencil tests were set
     // per draw, and drew them right with the same dynamic rendering and the tests in the
     // pipelines. PES17_DYNAMIC_DEPTH_STATE=1 puts per-draw state back there.
-    const bool qualcomm = physicalProperties.vendorID == 0x5143;
-    g.staticStates = g.legacyMode || env::Flag("PES17_STATIC_DEPTH_STATE") ||
-                     (qualcomm && !env::Flag("PES17_DYNAMIC_DEPTH_STATE"));
+    g.staticStates = profile.staticStates;
+    g.activeTextureSlots = profile.textureSlots.activeSlots > 0 ? profile.textureSlots.activeSlots : 1u;
+    g.clampedTextureSlots = profile.textureSlots.clamped;
+    {
+        char summary[256];
+        if (vk::caps::FormatProfileSummary(summary, sizeof(summary), profile) > 0)
+            g.gpuProfileSummary = summary;
+        LOGI("vulkan: gpu %s", g.gpuProfileSummary.c_str());
+        if (!profile.layoutLimits.ok)
+            LOGW("vulkan: fixed layout limit check warning (sets=%d dynUBO=%d dynSSBO=%d push=%d)",
+                 int(profile.layoutLimits.hasBoundSets),
+                 int(profile.layoutLimits.hasDynamicUBOs),
+                 int(profile.layoutLimits.hasDynamicSSBOs),
+                 int(profile.layoutLimits.hasPushConstants));
+        LOGI("vulkan: texture slots: %u (clamped: %s, reason: %s)",
+             g.activeTextureSlots,
+             g.clampedTextureSlots ? "yes" : "no",
+             profile.textureSlots.reason);
+    }
 
     LOGI("vulkan: device reports Vulkan %u.%u.%u; dynamic rendering %s (extension %s),"
          " extended dynamic state %s (extension %s)",
@@ -500,11 +610,7 @@ bool vk::pipeline::CreateDevice(void* physicalDevice, uint32_t family,
 
     if (dynamicRenderingExtension) extensions.push_back(VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME);
     if (dynamicStateExtension) extensions.push_back(VK_EXT_EXTENDED_DYNAMIC_STATE_EXTENSION_NAME);
-    g.pipelineLibraries =
-        !g.staticStates &&
-        DeviceHasExtension(physical, VK_KHR_PIPELINE_LIBRARY_EXTENSION_NAME) &&
-        DeviceHasExtension(physical, VK_EXT_GRAPHICS_PIPELINE_LIBRARY_EXTENSION_NAME) &&
-        libraries.graphicsPipelineLibrary;
+    g.pipelineLibraries = profile.allowPipelineLibraries && CanUseCoreProps2();
     if (g.pipelineLibraries)
     {
         extensions.push_back(VK_KHR_PIPELINE_LIBRARY_EXTENSION_NAME);
@@ -536,7 +642,7 @@ bool vk::pipeline::CreateDevice(void* physicalDevice, uint32_t family,
     }
 
     VkPhysicalDeviceFaultFeaturesEXT fault{ VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FAULT_FEATURES_EXT };
-    if (DeviceHasExtension(physical, VK_EXT_DEVICE_FAULT_EXTENSION_NAME))
+    if (DeviceHasExtension(physical, VK_EXT_DEVICE_FAULT_EXTENSION_NAME) && CanUseCoreFeatures2())
     {
         VkPhysicalDeviceFeatures2 query{ VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2 };
         query.pNext = &fault;
@@ -630,6 +736,7 @@ namespace
         // runtime asks for negative viewport heights (maintenance1) and for
         // the pNext-chain properties2 the depth resolve read goes through.
         std::vector<const char*> instanceExtensions;
+        bool hasGetProps2Ext = false;
         if (app.apiVersion < VK_API_VERSION_1_1)
         {
             uint32_t offered = 0;
@@ -644,12 +751,16 @@ namespace
                         return false;
                     };
                     if (have(VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME))
+                    {
                         instanceExtensions.push_back(VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME);
+                        hasGetProps2Ext = true;
+                    }
                     if (have(VK_KHR_MAINTENANCE1_EXTENSION_NAME))
                         instanceExtensions.push_back(VK_KHR_MAINTENANCE1_EXTENSION_NAME);
                 }
             }
         }
+        vk::pipeline::SetInstanceApiInfo(app.apiVersion, hasGetProps2Ext);
 
         VkInstanceCreateInfo info{ VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO };
         info.pApplicationInfo = &app;
@@ -714,10 +825,12 @@ namespace
             constants[i].stageFlags = both;
         }
 
-        // The layout declares every texture slot, so every shader -- each
-        // declaring only the slots it samples -- is compatible with it.
+        // The layout declares every active texture slot (32 on GPUs supporting >= 32;
+        // safely clamped on devices reporting fewer combined-image-sampler slots),
+        // so every compatible shader shares one layout.
+        const uint32_t activeSlots = std::max(1u, std::min(kTextureSlots, g.activeTextureSlots));
         VkDescriptorSetLayoutBinding textures[kTextureSlots]{};
-        for (uint32_t i = 0; i < kTextureSlots; i++)
+        for (uint32_t i = 0; i < activeSlots; i++)
         {
             textures[i].binding = i;
             textures[i].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
@@ -736,7 +849,7 @@ namespace
         struct Set { const VkDescriptorSetLayoutBinding* bindings; uint32_t count; };
         Set sets[3];
         sets[bindings::kConstantSet] = { constants, bindings::kConstantBlocks };
-        sets[bindings::kTextureSet] = { textures, kTextureSlots };
+        sets[bindings::kTextureSet] = { textures, activeSlots };
         sets[bindings::kArenaSet] = { &memory, 1 };
         for (uint32_t i = 0; i < 3; i++)
         {
@@ -793,7 +906,11 @@ namespace
             // same version (Turnip vs PanVK, say) apart even before the folder
             // name is considered.
             uint32_t driverID = 0;
-            if (vkGetPhysicalDeviceProperties2 && g.physical)
+            const bool deviceHasDriverProps =
+                g.physical &&
+                (g.deviceProperties.apiVersion >= VK_API_VERSION_1_2 ||
+                 vk::pipeline::DeviceHasExtension(g.physical, VK_KHR_DRIVER_PROPERTIES_EXTENSION_NAME));
+            if (deviceHasDriverProps && CanUseCoreProps2())
             {
                 VkPhysicalDeviceDriverProperties driver{
                     VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES };
@@ -1088,6 +1205,15 @@ bool     vk::pipeline::HasDynamicRendering() { return g.hasDynamicRendering; }
 bool     vk::pipeline::HasExtendedDynamicState() { return g.hasExtendedDynamicState; }
 bool     vk::pipeline::LegacyMode() { return g.legacyMode; }
 bool     vk::pipeline::StaticStates() { return g.staticStates; }
+void     vk::pipeline::SetInstanceApiInfo(uint32_t apiVersion, bool hasGetProps2Ext)
+{
+    g.instanceApiInfoSet = true;
+    g.instanceApiVersion = apiVersion;
+    g.instanceHasGetProps2Ext = hasGetProps2Ext;
+}
+uint32_t vk::pipeline::ActiveTextureSlots() { return g.activeTextureSlots; }
+bool     vk::pipeline::ClampedTextureSlots() { return g.clampedTextureSlots; }
+const char* vk::pipeline::GpuProfileSummary() { return g.gpuProfileSummary.c_str(); }
 bool     vk::pipeline::TextureCompressionBC() { return g.textureCompressionBC; }
 bool     vk::pipeline::AstcSampled() { return g.astcSampled; }
 bool     vk::pipeline::BcFormatSampled(uint32_t xenosFormat)

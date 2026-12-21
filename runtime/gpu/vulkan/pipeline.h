@@ -59,6 +59,14 @@ namespace vk::pipeline
     // Culling and the depth/stencil tests are part of each pipeline (legacy mode, or
     // PES17_STATIC_DEPTH_STATE), not dynamic state set per draw.
     bool     StaticStates();
+    // Records the instance API version and VK_KHR_get_physical_device_properties2
+    // enablement so CreateDevice and cache keys gate *2 / driver-properties queries legally.
+    void     SetInstanceApiInfo(uint32_t apiVersion, bool hasGetProps2Ext);
+    // Active Set 1 texture descriptor binding count (32 on GPUs supporting >= 32;
+    // safely clamped down when device limits are lower).
+    uint32_t ActiveTextureSlots();
+    bool     ClampedTextureSlots();
+    const char* GpuProfileSummary();
     // Whether the device supports BC texture compression (BC1..BC5).
     bool     TextureCompressionBC();
     // Whether the driver samples this Xenos BC format (linear filtering, copy destination).

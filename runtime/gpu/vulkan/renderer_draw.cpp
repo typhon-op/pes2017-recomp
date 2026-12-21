@@ -1319,11 +1319,20 @@ void vk::renderer::Draw(const gpu::RegisterFile& r, const DrawCall& call)
         kinds[s] = (pixel->translation.textureMask & (1u << s))
                        ? pixel->translation.textureKinds[s]
                        : vertex->translation.textureKinds[s];
+    const uint32_t textureMask = vertex->translation.textureMask | pixel->translation.textureMask;
+    const uint32_t activeSlots = vk::pipeline::ActiveTextureSlots();
+    if (activeSlots < 32u && (textureMask & ~((uint32_t(1) << activeSlots) - 1u)) != 0u)
+    {
+        static std::atomic<uint32_t> slotWarnCount{ 0 };
+        if (slotWarnCount.fetch_add(1, std::memory_order_relaxed) < 8)
+            LOGW("renderer: shader textureMask 0x%08x exceeds clamped Set 1 limit (%u slots)",
+                 textureMask, activeSlots);
+    }
     uint32_t scaledSlots = 0, scaledSceneSlots = 0;
     float scaledCopyScale = 1.0f;
     gpu::detail::SetCurrentDrawStage("Draw_TextureSetFor");
     VkDescriptorSet textureSet = TextureSetFor(
-        r, vertex->translation.textureMask | pixel->translation.textureMask, kinds,
+        r, textureMask, kinds,
         scaledSlots, scaledSceneSlots, scaledCopyScale);
     if (!textureSet) { Skip("no texture descriptor set"); return; }
 

@@ -758,7 +758,15 @@ namespace vk::renderer::detail
             vkGetPhysicalDeviceProperties(physical, &properties);
             // driverID lives in VK_KHR_driver_properties, not the 1.0 struct.
             uint32_t driverID = 0;
-            if (vkGetPhysicalDeviceProperties2 && physical)
+#if defined(PES17_VULKAN_DYNAMIC)
+            const bool haveProps2 = (vkGetPhysicalDeviceProperties2 != nullptr);
+#else
+            const bool haveProps2 = true;
+#endif
+            const bool haveDriverProps =
+                properties.apiVersion >= VK_API_VERSION_1_2 ||
+                vk::pipeline::DeviceHasExtension(physical, VK_KHR_DRIVER_PROPERTIES_EXTENSION_NAME);
+            if (haveProps2 && haveDriverProps && physical)
             {
                 VkPhysicalDeviceDriverProperties driver{
                     VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES };
