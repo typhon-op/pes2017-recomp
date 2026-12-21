@@ -1,4 +1,5 @@
 #include "presenter.h"
+#include "stage0_diagnostics.h"
 #include "../../diagnostics.h"
 #include "../../env.h"
 #include "../../display_clock.h"
@@ -144,6 +145,12 @@ namespace
         // What each present showed, for PresenterReport: the frame through the upscaler, the frame
         // through the plain blit, a present with nothing to show, and frames let go unshown.
         std::atomic<uint64_t> upscaledPresents{ 0 }, blitPresents{ 0 }, emptyPresents{ 0 }, droppedFrames{ 0 };
+        // Stage 0 read-only diagnostics (never read by rendering or pacing logic).
+        std::atomic<uint64_t> stage0SubmitAttempts{ 0 };
+        std::atomic<int> stage0LastPresentResult{ int(VK_SUCCESS) };
+        std::mutex stage0FrameLock;
+        vk::stage0::FrameTimeRing stage0Frames;
+        uint64_t stage0LastPresentNs = 0;
 
         // The frames the renderer has finished and the window has not shown
         // yet, oldest first. Each is shown once, in order: the window used to
@@ -1268,10 +1275,12 @@ namespace
         // Out of date and suboptimal here mean the window changed under the
         // present: the swapchain is remade before the next frame. Only a lost
         // device is a failure.
+        g.stage0SubmitAttempts.fetch_add(1, std::memory_order_relaxed);
         const VkResult presented = [&] {
             std::lock_guard queueLock(vk::pipeline::QueueMutex());
             return vkQueuePresentKHR(g.queue, &present);
         }();
+        g.stage0LastPresentResult.store(int(presented), std::memory_order_relaxed);
         if (presented == VK_ERROR_OUT_OF_DATE_KHR ||
             (presented == VK_SUBOPTIMAL_KHR && !g.suboptimalIsExpected))
             g.remakeSwapchain = true;
@@ -1287,6 +1296,14 @@ namespace
 
         g.frameIndex = (g.frameIndex + 1) % kFramesInFlight;
         g.presented.fetch_add(1, std::memory_order_relaxed);
+        {
+            const uint64_t nowNs = uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
+                std::chrono::steady_clock::now().time_since_epoch()).count());
+            std::lock_guard lock(g.stage0FrameLock);
+            if (g.stage0LastPresentNs > 0 && nowNs > g.stage0LastPresentNs)
+                g.stage0Frames.Record(double(nowNs - g.stage0LastPresentNs) / 1e6);
+            g.stage0LastPresentNs = nowNs;
+        }
         return true;
     }
 
@@ -1944,6 +1961,41 @@ std::string vk::PresenterReport()
         add("limits: maxImageDimension2D %u, maxFramebufferWidth %u, maxColorAttachments %u, maxPerStageDescriptorSamplers %u\n",
             props.limits.maxImageDimension2D, props.limits.maxFramebufferWidth, props.limits.maxColorAttachments,
             props.limits.maxPerStageDescriptorSamplers);
+        add("stage0.descriptor_limits: maxPerStageSamplers %u, maxPerStageSampledImages %u, "
+            "maxSetSamplers %u, maxSetSampledImages %u, maxPerStageResources %u, "
+            "maxBoundSets %u, maxDynUBOs %u, maxDynSSBOs %u\n",
+            props.limits.maxPerStageDescriptorSamplers,
+            props.limits.maxPerStageDescriptorSampledImages,
+            props.limits.maxDescriptorSetSamplers,
+            props.limits.maxDescriptorSetSampledImages,
+            props.limits.maxPerStageResources,
+            props.limits.maxBoundDescriptorSets,
+            props.limits.maxDescriptorSetUniformBuffersDynamic,
+            props.limits.maxDescriptorSetStorageBuffersDynamic);
+        if (vkGetPhysicalDeviceProperties2)
+        {
+            VkPhysicalDeviceDriverProperties driver{ VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES };
+            VkPhysicalDeviceProperties2 props2{ VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2 };
+            props2.pNext = &driver;
+            vkGetPhysicalDeviceProperties2(g.physical, &props2);
+            add("stage0.driver: id %u, name '%s', info '%s'\n",
+                unsigned(driver.driverID), driver.driverName, driver.driverInfo);
+        }
+        {
+            constexpr VkFormatFeatureFlags kNeeded = VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT |
+                VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT | VK_FORMAT_FEATURE_TRANSFER_DST_BIT;
+            auto fmtOk = [&](VkFormat f) {
+                VkFormatProperties fp{};
+                vkGetPhysicalDeviceFormatProperties(g.physical, f, &fp);
+                return (fp.optimalTilingFeatures & kNeeded) == kNeeded ? 1 : 0;
+            };
+            add("stage0.formats: BC1=%d/%d BC2=%d/%d BC3=%d/%d BC4=%d BC5=%d ASTC4x4=%d/%d\n",
+                fmtOk(VK_FORMAT_BC1_RGBA_UNORM_BLOCK), fmtOk(VK_FORMAT_BC1_RGBA_SRGB_BLOCK),
+                fmtOk(VK_FORMAT_BC2_UNORM_BLOCK), fmtOk(VK_FORMAT_BC2_SRGB_BLOCK),
+                fmtOk(VK_FORMAT_BC3_UNORM_BLOCK), fmtOk(VK_FORMAT_BC3_SRGB_BLOCK),
+                fmtOk(VK_FORMAT_BC4_UNORM_BLOCK), fmtOk(VK_FORMAT_BC5_UNORM_BLOCK),
+                fmtOk(VK_FORMAT_ASTC_4x4_UNORM_BLOCK), fmtOk(VK_FORMAT_ASTC_4x4_SRGB_BLOCK));
+        }
         if (g.surface)
         {
             uint32_t modes = 0;
@@ -1961,6 +2013,24 @@ std::string vk::PresenterReport()
         out += "device extensions:";
         for (const VkExtensionProperties& e : extensions) { out += ' '; out += e.extensionName; }
         out += "\n";
+    }
+    {
+        vk::stage0::FrameStats stats{};
+        {
+            std::lock_guard lock(g.stage0FrameLock);
+            stats = g.stage0Frames.Snapshot();
+        }
+        const uint64_t attempts = g.stage0SubmitAttempts.load(std::memory_order_relaxed);
+        const uint64_t shown = g.presented.load(std::memory_order_relaxed);
+        const uint64_t empty = g.emptyPresents.load(std::memory_order_relaxed);
+        const char* reason = vk::stage0::SwapDiagnosticReason(
+            g.running.load(std::memory_order_relaxed), g.swapchain != VK_NULL_HANDLE,
+            g.swapchainsMade, shown, attempts, empty);
+        add("stage0.frames: samples %zu, fps %.1f, avg %.2f ms, p95 %.2f ms, p99 %.2f ms\n",
+            stats.samples, stats.fps, stats.avgMs, stats.p95Ms, stats.p99Ms);
+        add("stage0.swap: attempts %llu, presented %llu, empty %llu, lastResult %d, reason %s\n",
+            (unsigned long long)attempts, (unsigned long long)shown, (unsigned long long)empty,
+            g.stage0LastPresentResult.load(std::memory_order_relaxed), reason);
     }
     return out;
 }

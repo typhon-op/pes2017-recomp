@@ -425,9 +425,88 @@ class GameActivity : LocalizedActivity(), NativeListener {
                         append("  Internal Render: ${resW}×${resH}  •  Refresh: ${refreshHz().roundToInt()} Hz\n")
                     }
                 }
+
+                // Stage 0 read-only telemetry: bounded to once every 10 s, never per frame.
+                val nowMs = System.currentTimeMillis()
+                if (nowMs - lastStage0LogMs >= 10_000L) {
+                    lastStage0LogMs = nowMs
+                    val scaleLabel = scaleReport?.let { GraphicsOptions.scaleLabel(it.applied) } ?: "unavailable"
+                    val thermals = stage0ThermalSnapshot()
+                    Trail.note(
+                        this@GameActivity,
+                        String.format(
+                            Locale.US,
+                            "stage0: fps=%d ft=%.1fms presented=%d res=%dx%d scale=%s %s",
+                            fps, frameTimeMs, framesPresented, resW, resH, scaleLabel, thermals,
+                        ),
+                    )
+                }
             }
             handler.postDelayed(this, 500)
         }
+    }
+
+    private var lastStage0LogMs = 0L
+
+    /**
+     * Stage 0 read-only snapshot separating battery, SoC/CPU, GPU thermal zones,
+     * and Android thermal status. Invalid/missing readings are explicitly labeled
+     * "unavailable" or "invalid" and never silently mapped to 0.0 C.
+     */
+    private fun stage0ThermalSnapshot(): String {
+        val batt = try {
+            val intent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            if (intent == null || !intent.hasExtra(BatteryManager.EXTRA_TEMPERATURE)) {
+                "unavailable"
+            } else {
+                val raw = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
+                if (raw == Int.MIN_VALUE || raw <= -400 || raw <= 0 || raw > 1000) "invalid"
+                else String.format(Locale.US, "%.1fC", raw / 10.0f)
+            }
+        } catch (_: Throwable) {
+            "unavailable"
+        }
+
+        var soc = "unavailable"
+        var gpu = "unavailable"
+        for (i in 0..19) {
+            val typeFile = File("/sys/class/thermal/thermal_zone$i/type")
+            val tempFile = File("/sys/class/thermal/thermal_zone$i/temp")
+            if (!tempFile.exists()) continue
+            try {
+                val raw = tempFile.readText().trim().toLongOrNull() ?: continue
+                val c = if (raw > 1000L) raw / 1000.0f else raw.toFloat()
+                if (c < 10.0f || c > 125.0f) continue
+                val typeName = if (typeFile.exists()) typeFile.readText().trim().lowercase() else ""
+                if (gpu == "unavailable" && (typeName.contains("gpu") || typeName.contains("kgsl") || typeName.contains("gpuss"))) {
+                    gpu = String.format(Locale.US, "%.1fC(%s)", c, typeName)
+                } else if (soc == "unavailable" && (typeName.contains("cpu") || typeName.contains("soc") ||
+                        typeName.contains("ap") || typeName.contains("tsens") || typeName.contains("mtktscpu"))) {
+                    soc = String.format(Locale.US, "%.1fC(%s)", c, typeName)
+                }
+                if (soc != "unavailable" && gpu != "unavailable") break
+            } catch (_: Throwable) {}
+        }
+
+        val status = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            try {
+                val power = getSystemService(Context.POWER_SERVICE) as? android.os.PowerManager
+                when (power?.currentThermalStatus) {
+                    android.os.PowerManager.THERMAL_STATUS_NONE -> "NONE"
+                    android.os.PowerManager.THERMAL_STATUS_LIGHT -> "LIGHT"
+                    android.os.PowerManager.THERMAL_STATUS_MODERATE -> "MODERATE"
+                    android.os.PowerManager.THERMAL_STATUS_SEVERE -> "SEVERE"
+                    android.os.PowerManager.THERMAL_STATUS_CRITICAL -> "CRITICAL"
+                    android.os.PowerManager.THERMAL_STATUS_EMERGENCY -> "EMERGENCY"
+                    android.os.PowerManager.THERMAL_STATUS_SHUTDOWN -> "SHUTDOWN"
+                    else -> "unavailable"
+                }
+            } catch (_: Throwable) {
+                "unavailable"
+            }
+        } else "unavailable"
+
+        return "batt=$batt soc=$soc gpu=$gpu thermal=$status"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
