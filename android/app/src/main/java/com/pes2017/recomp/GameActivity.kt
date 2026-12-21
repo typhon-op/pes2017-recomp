@@ -426,7 +426,9 @@ class GameActivity : LocalizedActivity(), NativeListener {
                     }
                 }
 
-                // Stage 0 read-only telemetry: bounded to once every 10 s, never per frame.
+                // Stage 0.1 read-only telemetry: bounded to once every 10 s, never per frame.
+                // Values from nativeStats() are smoothed present-path metrics derived from
+                // vk::PresentedFrames() (not confirmed physical display FPS) and android::WindowSize().
                 val nowMs = System.currentTimeMillis()
                 if (nowMs - lastStage0LogMs >= 10_000L) {
                     lastStage0LogMs = nowMs
@@ -436,7 +438,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
                         this@GameActivity,
                         String.format(
                             Locale.US,
-                            "stage0: fps=%d ft=%.1fms presented=%d res=%dx%d scale=%s %s",
+                            "stage0: presentPathRate=%d/s presentPathEst=%.1fms presentPathCount=%d win=%dx%d scale=%s %s",
                             fps, frameTimeMs, framesPresented, resW, resH, scaleLabel, thermals,
                         ),
                     )

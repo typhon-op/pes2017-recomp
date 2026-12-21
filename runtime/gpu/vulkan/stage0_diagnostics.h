@@ -78,31 +78,94 @@ namespace vk::stage0
     }
 
     /**
-     * Classifies swap/present state for diagnosing first-frame / "0 swaps" failures.
+     * Classifies Vulkan swap/present diagnostic state strictly from observed counters.
+     *
+     * Never invents a root cause for zero presentations. Distinguishes only:
+     * - presenter not running
+     * - no swapchain (never created vs. previously created and currently absent)
+     * - no present attempts recorded
+     * - present attempts occurred, but zero presentations succeeded
+     * - presentations succeeded (vkQueuePresentKHR returned VK_SUCCESS or VK_SUBOPTIMAL_KHR)
+     * - unknown/insufficient or inconsistent diagnostic evidence
      */
     inline const char* SwapDiagnosticReason(bool running, bool hasSwapchain,
-                                            uint64_t swapchainsMade, uint64_t presented,
-                                            uint64_t submitted, uint64_t emptyPresents)
+                                            uint64_t swapchainsMade, uint64_t successfulPresents,
+                                            uint64_t presentAttempts, uint64_t emptyPresents)
     {
         if (!running) return "presenter-not-running";
-        if (!hasSwapchain) return swapchainsMade == 0 ? "swapchain-never-created" : "swapchain-missing";
-        if (presented > 0) return "ok";
-        if (submitted > 0) return "submitted-but-0-presented";
-        if (emptyPresents > 0) return "only-empty-presents";
-        return "0-submitted-0-presented";
+        if (!hasSwapchain) return swapchainsMade == 0 ? "no-swapchain-never-created" : "no-swapchain";
+        // Contradictory/torn snapshot states: avoid inventing an explanation.
+        if (swapchainsMade == 0) return "unknown-insufficient-evidence";
+        if (successfulPresents > presentAttempts) return "unknown-insufficient-evidence";
+        if (successfulPresents > 0) return "presentations-succeeded";
+        if (presentAttempts > 0) return "present-attempts-but-0-succeeded";
+        // Empty draw path entered with zero recorded vkQueuePresentKHR attempts
+        // (e.g. mid-frame snapshot or aborted before present): root cause unknown.
+        if (emptyPresents > 0) return "unknown-insufficient-evidence";
+        return "no-present-attempts";
     }
 
+    /**
+     * Selects the legal Vulkan query path for VkPhysicalDeviceDriverProperties.
+     *
+     * VkPhysicalDeviceDriverProperties requires either physical-device API >= 1.2
+     * or the VK_KHR_driver_properties device extension. Calling
+     * vkGetPhysicalDeviceProperties2 requires instance API >= 1.1 (core entry
+     * point) or instance API 1.0 with VK_KHR_get_physical_device_properties2
+     * enabled (KHR entry point).
+     */
+    enum class DriverPropsQueryPath : uint8_t
+    {
+        kUnavailable,
+        kCore11Plus,
+        kKhrProperties2Ext,
+    };
+
+    inline const char* DriverPropsQueryPathName(DriverPropsQueryPath path)
+    {
+        switch (path)
+        {
+        case DriverPropsQueryPath::kCore11Plus:        return "core-1.1+";
+        case DriverPropsQueryPath::kKhrProperties2Ext: return "khr-properties2-ext";
+        default:                                       return "unavailable";
+        }
+    }
+
+    inline DriverPropsQueryPath SelectDriverPropsQuery(
+        uint32_t instanceApiMajor, uint32_t instanceApiMinor,
+        bool hasGetProps2CoreFn, bool hasGetProps2ExtEnabled, bool hasGetProps2KhrFn,
+        uint32_t deviceApiMajor, uint32_t deviceApiMinor,
+        bool deviceHasDriverPropsExt)
+    {
+        const bool deviceSupportsDriverProps =
+            (deviceApiMajor > 1) || (deviceApiMajor == 1 && deviceApiMinor >= 2) ||
+            deviceHasDriverPropsExt;
+        if (!deviceSupportsDriverProps) return DriverPropsQueryPath::kUnavailable;
+
+        const bool instance11Plus =
+            (instanceApiMajor > 1) || (instanceApiMajor == 1 && instanceApiMinor >= 1);
+        if (instance11Plus && hasGetProps2CoreFn)
+            return DriverPropsQueryPath::kCore11Plus;
+        if (!instance11Plus && hasGetProps2ExtEnabled && hasGetProps2KhrFn)
+            return DriverPropsQueryPath::kKhrProperties2Ext;
+        return DriverPropsQueryPath::kUnavailable;
+    }
+
+    /**
+     * Statistics over intervals between consecutive present-path completions.
+     * These are NOT confirmed physical display scan-out / display FPS measurements.
+     */
     struct FrameStats
     {
         size_t samples = 0;
         double avgMs = 0.0;
         double p95Ms = 0.0;
         double p99Ms = 0.0;
-        double fps = 0.0;
+        double presentPathRateHz = 0.0; // 1000.0 / avgMs (present-path-derived rate)
     };
 
     /**
-     * Bounded fixed-capacity ring buffer for frame-to-frame durations (ms).
+     * Bounded fixed-capacity ring buffer for present-path completion intervals (ms).
      * Push is O(1) with zero heap allocation. Percentile sorting runs only on
      * explicit Snapshot() calls during report export.
      */
@@ -150,7 +213,7 @@ namespace vk::stage0
             out.avgMs = sum / double(count_);
             out.p95Ms = percentile(0.95);
             out.p99Ms = percentile(0.99);
-            out.fps = out.avgMs > 0.0 ? 1000.0 / out.avgMs : 0.0;
+            out.presentPathRateHz = out.avgMs > 0.0 ? 1000.0 / out.avgMs : 0.0;
             return out;
         }
 

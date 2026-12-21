@@ -145,12 +145,19 @@ namespace
         // What each present showed, for PresenterReport: the frame through the upscaler, the frame
         // through the plain blit, a present with nothing to show, and frames let go unshown.
         std::atomic<uint64_t> upscaledPresents{ 0 }, blitPresents{ 0 }, emptyPresents{ 0 }, droppedFrames{ 0 };
-        // Stage 0 read-only diagnostics (never read by rendering or pacing logic).
-        std::atomic<uint64_t> stage0SubmitAttempts{ 0 };
+        // Stage 0.1 read-only diagnostics (never read by rendering or pacing logic).
+        std::atomic<uint64_t> stage0PresentAttempts{ 0 };      // incremented before vkQueuePresentKHR
+        std::atomic<uint64_t> stage0SuccessfulPresents{ 0 };   // vkQueuePresentKHR returned VK_SUCCESS or VK_SUBOPTIMAL_KHR
+        std::atomic<bool> stage0HasPresentResult{ false };
         std::atomic<int> stage0LastPresentResult{ int(VK_SUCCESS) };
+        std::atomic<uint64_t> stage0QueueSubmitAttempts{ 0 };  // incremented before presenter primary vkQueueSubmit
+        std::atomic<bool> stage0HasQueueSubmitResult{ false };
+        std::atomic<int> stage0LastQueueSubmitResult{ int(VK_SUCCESS) };
+        uint32_t stage0InstanceApiVersion = VK_API_VERSION_1_0;
+        bool stage0HasGetProps2Ext = false;
         std::mutex stage0FrameLock;
-        vk::stage0::FrameTimeRing stage0Frames;
-        uint64_t stage0LastPresentNs = 0;
+        vk::stage0::FrameTimeRing stage0Frames;                // present-path completion intervals (not display FPS)
+        uint64_t stage0LastPresentPathNs = 0;
 
         // The frames the renderer has finished and the window has not shown
         // yet, oldest first. Each is shown once, in order: the window used to
@@ -311,14 +318,20 @@ namespace
         // (properties2's pNext chain, the depth resolve and driver
         // properties read here and in pipeline.cpp) and those are pre-1.1
         // extensions behind both.
+        bool hasGetProps2Ext = false;
         if (app.apiVersion < VK_API_VERSION_1_1)
         {
             if (vkGetInstanceProcAddr(VK_NULL_HANDLE, "vkEnumerateInstanceExtensionProperties") &&
                 InstanceHasExtension(VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME))
+            {
                 extensions.push_back(VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME);
+                hasGetProps2Ext = true;
+            }
             if (InstanceHasExtension(VK_KHR_MAINTENANCE1_EXTENSION_NAME))
                 extensions.push_back(VK_KHR_MAINTENANCE1_EXTENSION_NAME);
         }
+        g.stage0InstanceApiVersion = app.apiVersion;
+        g.stage0HasGetProps2Ext = hasGetProps2Ext;
 
         VkDebugUtilsMessengerCreateInfoEXT messenger{
             VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT };
@@ -1224,10 +1237,13 @@ namespace
         // holds rather than one, so a submission of the renderer's can go
         // between them.
         VkResult submitRes = VK_SUCCESS;
+        g.stage0QueueSubmitAttempts.fetch_add(1, std::memory_order_relaxed);
         {
             std::lock_guard queueLock(vk::pipeline::QueueMutex());
             submitRes = vkQueueSubmit(g.queue, 1, &submit, frame.inFlight);
         }
+        g.stage0LastQueueSubmitResult.store(int(submitRes), std::memory_order_relaxed);
+        g.stage0HasQueueSubmitResult.store(true, std::memory_order_relaxed);
         if (submitRes != VK_SUCCESS)
         {
             vk::pipeline::Failed(submitRes, "the presenter's submission");
@@ -1275,12 +1291,15 @@ namespace
         // Out of date and suboptimal here mean the window changed under the
         // present: the swapchain is remade before the next frame. Only a lost
         // device is a failure.
-        g.stage0SubmitAttempts.fetch_add(1, std::memory_order_relaxed);
+        g.stage0PresentAttempts.fetch_add(1, std::memory_order_relaxed);
         const VkResult presented = [&] {
             std::lock_guard queueLock(vk::pipeline::QueueMutex());
             return vkQueuePresentKHR(g.queue, &present);
         }();
         g.stage0LastPresentResult.store(int(presented), std::memory_order_relaxed);
+        g.stage0HasPresentResult.store(true, std::memory_order_relaxed);
+        if (presented == VK_SUCCESS || presented == VK_SUBOPTIMAL_KHR)
+            g.stage0SuccessfulPresents.fetch_add(1, std::memory_order_relaxed);
         if (presented == VK_ERROR_OUT_OF_DATE_KHR ||
             (presented == VK_SUBOPTIMAL_KHR && !g.suboptimalIsExpected))
             g.remakeSwapchain = true;
@@ -1295,14 +1314,17 @@ namespace
         }
 
         g.frameIndex = (g.frameIndex + 1) % kFramesInFlight;
+        // Existing counter: counts present-path completions regardless of VkResult.
+        // Stage 0.1 tracks successful presentations separately in stage0SuccessfulPresents.
         g.presented.fetch_add(1, std::memory_order_relaxed);
         {
+            // Intervals between consecutive present-path completions (NOT confirmed display FPS).
             const uint64_t nowNs = uint64_t(std::chrono::duration_cast<std::chrono::nanoseconds>(
                 std::chrono::steady_clock::now().time_since_epoch()).count());
             std::lock_guard lock(g.stage0FrameLock);
-            if (g.stage0LastPresentNs > 0 && nowNs > g.stage0LastPresentNs)
-                g.stage0Frames.Record(double(nowNs - g.stage0LastPresentNs) / 1e6);
-            g.stage0LastPresentNs = nowNs;
+            if (g.stage0LastPresentPathNs > 0 && nowNs > g.stage0LastPresentPathNs)
+                g.stage0Frames.Record(double(nowNs - g.stage0LastPresentPathNs) / 1e6);
+            g.stage0LastPresentPathNs = nowNs;
         }
         return true;
     }
@@ -1972,14 +1994,59 @@ std::string vk::PresenterReport()
             props.limits.maxBoundDescriptorSets,
             props.limits.maxDescriptorSetUniformBuffersDynamic,
             props.limits.maxDescriptorSetStorageBuffersDynamic);
-        if (vkGetPhysicalDeviceProperties2)
         {
-            VkPhysicalDeviceDriverProperties driver{ VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES };
-            VkPhysicalDeviceProperties2 props2{ VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2 };
-            props2.pNext = &driver;
-            vkGetPhysicalDeviceProperties2(g.physical, &props2);
-            add("stage0.driver: id %u, name '%s', info '%s'\n",
-                unsigned(driver.driverID), driver.driverName, driver.driverInfo);
+            const bool deviceHasDriverPropsExt =
+                vk::pipeline::DeviceHasExtension(g.physical, VK_KHR_DRIVER_PROPERTIES_EXTENSION_NAME);
+#if defined(PES17_VULKAN_DYNAMIC)
+            const bool hasGetProps2CoreFn = (vkGetPhysicalDeviceProperties2 != nullptr);
+#else
+            const bool hasGetProps2CoreFn = true;
+#endif
+            PFN_vkGetPhysicalDeviceProperties2KHR getProps2Khr = nullptr;
+            if (g.stage0InstanceApiVersion < VK_API_VERSION_1_1 &&
+                g.stage0HasGetProps2Ext && g.instance
+#if defined(PES17_VULKAN_DYNAMIC)
+                && vkGetInstanceProcAddr
+#endif
+                )
+            {
+                getProps2Khr = reinterpret_cast<PFN_vkGetPhysicalDeviceProperties2KHR>(
+                    vkGetInstanceProcAddr(g.instance, "vkGetPhysicalDeviceProperties2KHR"));
+            }
+            const auto queryPath = vk::stage0::SelectDriverPropsQuery(
+                VK_API_VERSION_MAJOR(g.stage0InstanceApiVersion),
+                VK_API_VERSION_MINOR(g.stage0InstanceApiVersion),
+                hasGetProps2CoreFn,
+                g.stage0HasGetProps2Ext,
+                getProps2Khr != nullptr,
+                VK_API_VERSION_MAJOR(props.apiVersion),
+                VK_API_VERSION_MINOR(props.apiVersion),
+                deviceHasDriverPropsExt);
+            if (queryPath != vk::stage0::DriverPropsQueryPath::kUnavailable)
+            {
+                VkPhysicalDeviceDriverProperties driver{ VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES };
+                VkPhysicalDeviceProperties2 props2{ VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2 };
+                props2.pNext = &driver;
+                if (queryPath == vk::stage0::DriverPropsQueryPath::kCore11Plus)
+                    vkGetPhysicalDeviceProperties2(g.physical, &props2);
+                else
+                    getProps2Khr(g.physical, &props2);
+                add("stage0.driver: id %u, name '%s', info '%s' (via %s)\n",
+                    unsigned(driver.driverID), driver.driverName, driver.driverInfo,
+                    vk::stage0::DriverPropsQueryPathName(queryPath));
+            }
+            else
+            {
+                add("stage0.driver: unavailable (instanceApi %u.%u, deviceApi %u.%u, "
+                    "hasDriverPropsExt %d, hasProps2Core %d, hasProps2Ext %d)\n",
+                    VK_API_VERSION_MAJOR(g.stage0InstanceApiVersion),
+                    VK_API_VERSION_MINOR(g.stage0InstanceApiVersion),
+                    VK_API_VERSION_MAJOR(props.apiVersion),
+                    VK_API_VERSION_MINOR(props.apiVersion),
+                    int(deviceHasDriverPropsExt),
+                    int(hasGetProps2CoreFn),
+                    int(g.stage0HasGetProps2Ext));
+            }
         }
         {
             constexpr VkFormatFeatureFlags kNeeded = VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT |
@@ -2020,17 +2087,35 @@ std::string vk::PresenterReport()
             std::lock_guard lock(g.stage0FrameLock);
             stats = g.stage0Frames.Snapshot();
         }
-        const uint64_t attempts = g.stage0SubmitAttempts.load(std::memory_order_relaxed);
-        const uint64_t shown = g.presented.load(std::memory_order_relaxed);
+        const uint64_t presentAttempts = g.stage0PresentAttempts.load(std::memory_order_relaxed);
+        const uint64_t successfulPresents = g.stage0SuccessfulPresents.load(std::memory_order_relaxed);
+        const uint64_t presentPathCompletions = g.presented.load(std::memory_order_relaxed);
+        const uint64_t queueSubmitAttempts = g.stage0QueueSubmitAttempts.load(std::memory_order_relaxed);
         const uint64_t empty = g.emptyPresents.load(std::memory_order_relaxed);
+        const bool hasPresentResult = g.stage0HasPresentResult.load(std::memory_order_relaxed);
+        const bool hasQueueSubmitResult = g.stage0HasQueueSubmitResult.load(std::memory_order_relaxed);
         const char* reason = vk::stage0::SwapDiagnosticReason(
             g.running.load(std::memory_order_relaxed), g.swapchain != VK_NULL_HANDLE,
-            g.swapchainsMade, shown, attempts, empty);
-        add("stage0.frames: samples %zu, fps %.1f, avg %.2f ms, p95 %.2f ms, p99 %.2f ms\n",
-            stats.samples, stats.fps, stats.avgMs, stats.p95Ms, stats.p99Ms);
-        add("stage0.swap: attempts %llu, presented %llu, empty %llu, lastResult %d, reason %s\n",
-            (unsigned long long)attempts, (unsigned long long)shown, (unsigned long long)empty,
-            g.stage0LastPresentResult.load(std::memory_order_relaxed), reason);
+            g.swapchainsMade, successfulPresents, presentAttempts, empty);
+        char lastPresentBuf[32];
+        if (hasPresentResult)
+            snprintf(lastPresentBuf, sizeof(lastPresentBuf), "%d",
+                     g.stage0LastPresentResult.load(std::memory_order_relaxed));
+        else
+            snprintf(lastPresentBuf, sizeof(lastPresentBuf), "unavailable");
+        char lastQueueSubmitBuf[32];
+        if (hasQueueSubmitResult)
+            snprintf(lastQueueSubmitBuf, sizeof(lastQueueSubmitBuf), "%d",
+                     g.stage0LastQueueSubmitResult.load(std::memory_order_relaxed));
+        else
+            snprintf(lastQueueSubmitBuf, sizeof(lastQueueSubmitBuf), "unavailable");
+        add("stage0.present_path: samples %zu, derivedRate %.1f/s, avg %.2f ms, p95 %.2f ms, p99 %.2f ms\n",
+            stats.samples, stats.presentPathRateHz, stats.avgMs, stats.p95Ms, stats.p99Ms);
+        add("stage0.swap: presentAttempts %llu, successfulPresents %llu, presentPathCompletions %llu, "
+            "empty %llu, queueSubmitAttempts %llu, lastQueueSubmitResult %s, lastPresentResult %s, reason %s\n",
+            (unsigned long long)presentAttempts, (unsigned long long)successfulPresents,
+            (unsigned long long)presentPathCompletions, (unsigned long long)empty,
+            (unsigned long long)queueSubmitAttempts, lastQueueSubmitBuf, lastPresentBuf, reason);
     }
     return out;
 }
