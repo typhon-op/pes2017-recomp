@@ -653,6 +653,53 @@
 
                 <LinearLayout style="@style/SettingGroup">
 
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/temp_limit"
+                        android:textColor="?attr/pesText" />
+
+                    <RadioGroup
+                        android:id="@+id/temp_limit"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <RadioButton
+                            android:id="@+id/temp_limit_none"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/temp_limit_none"
+                            android:textColor="?attr/pesText" />
+
+                        <RadioButton
+                            android:id="@+id/temp_limit_42"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="42 °C"
+                            android:textColor="?attr/pesText" />
+
+                        <RadioButton
+                            android:id="@+id/temp_limit_40"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="40 °C"
+                            android:textColor="?attr/pesText" />
+
+                        <RadioButton
+                            android:id="@+id/temp_limit_38"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="38 °C"
+                            android:textColor="?attr/pesText" />
+
+                    </RadioGroup>
+
+                    <TextView
+                        style="@style/SettingHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/temp_limit_hint" />
+
                     <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/heat_scale"
                         style="@style/SettingSwitch"

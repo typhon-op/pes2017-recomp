@@ -886,4 +886,7 @@
     <string name="act_lt_hold">Удержание LT</string>
     <string name="act_lb_hold">Удержание LB</string>
     <string name="act_rb_hold">Удержание RB</string>
+    <string name="temp_limit">Лимит температуры</string>
+    <string name="temp_limit_none">Без лимита</string>
+    <string name="temp_limit_hint">Используется температура батареи. Выше лимита изображение уменьшается на ступень каждые 45 секунд и восстанавливается по мере остывания. 42 °C: теплее, картинка лучше. 40 °C: баланс. 38 °C: холоднее.</string>
 </resources>

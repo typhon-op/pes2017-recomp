@@ -342,3 +342,10 @@ add_executable(ball-state-test
     "${CMAKE_CURRENT_SOURCE_DIR}/ball_state_test.cpp")
 target_include_directories(ball-state-test PRIVATE "${PES17_RUNTIME}")
 add_test(NAME ball-state COMMAND ball-state-test)
+
+# ---- the battery temperature limit ------------------------------------------
+# PES17_TEMP_LIMIT (runtime/gpu/vulkan/temp_limit.h). Header-only policy.
+add_executable(temp-limit-test
+    "${CMAKE_CURRENT_SOURCE_DIR}/temp_limit_test.cpp")
+target_include_directories(temp-limit-test PRIVATE "${PES17_RUNTIME}")
+add_test(NAME temp-limit COMMAND temp-limit-test)

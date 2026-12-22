@@ -10,6 +10,7 @@ bool vk::renderer::Initialise() { return false; }
 void vk::renderer::Shutdown() {}
 bool vk::renderer::Ready() { return false; }
 void vk::renderer::SetThermalStatus(int) {}
+void vk::renderer::SetBatteryTemperature(float) {}
 void vk::renderer::Draw(const gpu::RegisterFile&, const DrawCall&) {}
 void vk::renderer::Resolve(const gpu::RegisterFile&) {}
 void vk::renderer::Swap(uint32_t) {}
@@ -296,12 +297,16 @@ bool vk::renderer::Initialise()
             const bool both = env::Flag("PES17_DYNAMIC_SCALE");
             g.heatScale = both || env::Flag("PES17_HEAT_SCALE");
             g.loadScale = both || env::Flag("PES17_LOAD_SCALE");
-            g.dynamicScale = g.heatScale || g.loadScale;
+            const int chosen = int(std::lround(g.sceneScale * 16.0f));
+            g.tempLimit.Configure(float(env::Real("PES17_TEMP_LIMIT", 0.0)), chosen);
+            g.dynamicScale = g.heatScale || g.loadScale || g.tempLimit.On();
+            if (g.tempLimit.On())
+                LOGI("renderer: battery temperature limit %.0f C", g.tempLimit.Limit());
             if (g.dynamicScale)
             {
                 const uint32_t limit = frame_rate::Limit();
                 const double period = 1000.0 / double(limit ? std::min(limit, 240u) : 60u);
-                g.dynScale.Configure(int(std::lround(g.sceneScale * 16.0f)), 8, period * 0.78);
+                g.dynScale.Configure(chosen, g.tempLimit.On() ? std::min(8, g.tempLimit.Floor()) : 8, period * 0.78);
                 g.dynScale.SetRules(g.heatScale, g.loadScale);
                 g.dynScale.SetThermal(g.thermalStatus.load());
                 LOGI("renderer: the scene scale moves with %s%s%s: %u/16 to %u/16, passes under %.1f ms",
@@ -395,7 +400,7 @@ bool vk::renderer::Initialise()
             LOGW("renderer: the device cannot timestamp render passes, so the scene scale cannot follow the GPU time");
             g.loadScale = false;
             g.dynScale.SetRules(g.heatScale, false);
-            g.dynamicScale = g.heatScale;
+            g.dynamicScale = g.heatScale || g.tempLimit.On();
         }
     }
 
@@ -693,5 +698,7 @@ bool vk::renderer::Ready() { return g.ready; }
 // The phone's thermal status (PowerManager THERMAL_STATUS_*), from the Java side. Read by the
 // dynamic scene scale at the next frame.
 void vk::renderer::SetThermalStatus(int status) { g.thermalStatus.store(status, std::memory_order_relaxed); }
+
+void vk::renderer::SetBatteryTemperature(float celsius) { g.batteryTemperature.store(celsius, std::memory_order_relaxed); }
 
 #endif  // PES17_HAVE_VULKAN

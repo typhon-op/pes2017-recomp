@@ -142,6 +142,14 @@ class Prefs(context: Context) {
         set(value) = store.edit().putBoolean(KEY_LOAD_SCALE, value).apply()
 
     /**
+     * Battery temperature the game tries to stay under, in C (PES17_TEMP_LIMIT); 0 is none.
+     * The choices and the default of 40 are the PES 2018 port's.
+     */
+    var tempLimit: Int
+        get() = store.getInt(KEY_TEMP_LIMIT, 40).let { if (it in TEMP_LIMITS) it else 40 }
+        set(value) = store.edit().putInt(KEY_TEMP_LIMIT, value).apply()
+
+    /**
      * The system's performance hint (PES17_HINT): the frame threads report how long each frame
      * took so Android can raise or lower the CPU and GPU clock to suit. Does nothing on a phone
      * that refuses it (a Snapdragon 865 phone on Android 13 does). On by default.
@@ -991,6 +999,8 @@ class Prefs(context: Context) {
         private const val KEY_EXP_BC_HW = "expBcHw"
         private const val KEY_EXP_DYNAMIC_DEPTH = "expDynamicDepth"
         private const val KEY_DYNAMIC_SCALE = "dynamicScale"   // the first, single adaptive switch
+        val TEMP_LIMITS = listOf(0, 42, 40, 38)
+        private const val KEY_TEMP_LIMIT = "tempLimit"
         private const val KEY_HEAT_SCALE = "heatScale"
         private const val KEY_LOAD_SCALE = "loadScale"
         private const val KEY_PERF_HINT = "perfHint"

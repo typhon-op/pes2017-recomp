@@ -17,6 +17,7 @@
 #include "../../diagnostics.h"
 #include "bindings.h"
 #include "dynamic_scale.h"
+#include "temp_limit.h"
 #include "scale_math.h"
 #include "texture_cache.h"
 #include "pipeline.h"
@@ -298,6 +299,8 @@ namespace vk::renderer::detail
         bool heatScale = false, loadScale = false; // the rules (dynamic_scale.h SetRules)
         vk::dynscale::Controller dynScale;
         std::atomic<int> thermalStatus{ 0 };
+        vk::templimit::Governor tempLimit;         // PES17_TEMP_LIMIT (temp_limit.h)
+        std::atomic<float> batteryTemperature{ 0.0f };
         // Whether the passes' timing is written to the log (files/gpu_timing); with the
         // dynamic scale it is collected without being reported.
         bool timingReport = false;

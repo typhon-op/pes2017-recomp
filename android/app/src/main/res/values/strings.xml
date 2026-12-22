@@ -1057,4 +1057,7 @@
     <string name="act_lt_hold">LT Hold</string>
     <string name="act_lb_hold">LB Hold</string>
     <string name="act_rb_hold">RB Hold</string>
+    <string name="temp_limit">Temperature limit</string>
+    <string name="temp_limit_none">No limit</string>
+    <string name="temp_limit_hint">Uses the battery temperature. Over the limit the picture is drawn smaller, one step every 45 seconds, and comes back as the battery cools. 42 °C: warmer, better picture. 40 °C: balanced. 38 °C: cooler.</string>
 </resources>

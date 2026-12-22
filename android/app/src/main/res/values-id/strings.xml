@@ -886,4 +886,7 @@
     <string name="act_lt_hold">Tahan LT</string>
     <string name="act_lb_hold">Tahan LB</string>
     <string name="act_rb_hold">Tahan RB</string>
+    <string name="temp_limit">Batas suhu</string>
+    <string name="temp_limit_none">Tanpa batas</string>
+    <string name="temp_limit_hint">Memakai suhu baterai. Di atas batas, gambar dibuat lebih kecil satu tingkat tiap 45 detik, lalu kembali saat baterai mendingin. 42 °C: lebih hangat, gambar lebih bagus. 40 °C: seimbang. 38 °C: lebih dingin.</string>
 </resources>

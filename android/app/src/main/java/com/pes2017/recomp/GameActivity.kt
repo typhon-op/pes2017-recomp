@@ -532,6 +532,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
         window.setSustainedPerformanceMode(!noSustained)
         Trail.note(this, "game: sustained performance mode ${if (noSustained) "off" else "on"}")
         watchThermalStatus()
+        watchBatteryTemperature()
         // The panel is asked for the rate the match is paced at (Prefs.matchRefresh):
         // a 30 fps match on a 30 Hz mode is one screen tick a frame, so the phone stops
         // showing every frame twice. Frame generation is the exception -- it fills the
@@ -1060,6 +1061,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
         NativeBridge.nativeSetOption("PES17_BALL_SCALE", String.format(Locale.US, "%.2f", prefs.ballScalePercent / 100.0))
         NativeBridge.nativeSetOption("PES17_HEAT_SCALE", if (prefs.heatScale) "1" else "")
         NativeBridge.nativeSetOption("PES17_LOAD_SCALE", if (prefs.loadScale) "1" else "")
+        NativeBridge.nativeSetOption("PES17_TEMP_LIMIT", if (prefs.tempLimit > 0) prefs.tempLimit.toString() else "")
         NativeBridge.nativeSetOption("PES17_HINT", if (prefs.perfHint) "" else "0")
         NativeBridge.nativeSetOption("PES17_NO_CROWD", if (prefs.crowd) "" else "1")
         NativeBridge.nativeSetOption("PES17_UPSCALER", if (prefs.fsr) "fsr" else "")
@@ -2417,6 +2419,32 @@ class GameActivity : LocalizedActivity(), NativeListener {
 
     private fun toast(text: String) = android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_SHORT).show()
 
+    private var batteryReceiver: android.content.BroadcastReceiver? = null
+
+    /** ACTION_BATTERY_CHANGED carries the battery's temperature in tenths of a degree. */
+    private fun watchBatteryTemperature() {
+        if (batteryReceiver != null) return
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: android.content.Intent) {
+                val tenths = intent.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)
+                if (tenths <= -400) return
+                // An engine built before the limit existed does not export this.
+                try { NativeBridge.nativeSetBatteryTemperature(tenths / 10f) } catch (_: UnsatisfiedLinkError) {}
+            }
+        }
+        try {
+            registerReceiver(receiver, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+            batteryReceiver = receiver
+        } catch (e: Exception) {
+            Trail.note(this, "game: no battery temperature (${e.javaClass.simpleName})")
+        }
+    }
+
+    private fun stopWatchingBatteryTemperature() {
+        batteryReceiver?.let { try { unregisterReceiver(it) } catch (_: IllegalArgumentException) {} }
+        batteryReceiver = null
+    }
+
     private var thermalListener: Any? = null
 
     /**
@@ -2458,6 +2486,7 @@ class GameActivity : LocalizedActivity(), NativeListener {
     override fun onDestroy() {
         applySurfaceFrameRate(0f)
         stopWatchingThermalStatus()
+        stopWatchingBatteryTemperature()
         try { unregisterReceiver(macroControl) } catch (_: Throwable) {}
         Macro.stopPlayback()
         super.onDestroy()

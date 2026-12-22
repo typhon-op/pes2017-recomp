@@ -597,6 +597,11 @@ PES17_NATIVE(void, nativeSetThermalStatus)(JNIEnv*, jobject, jint status)
     kernel::SetYieldHeat(int(status));
 }
 
+PES17_NATIVE(void, nativeSetBatteryTemperature)(JNIEnv*, jobject, jfloat celsius)
+{
+    vk::renderer::SetBatteryTemperature(float(celsius));
+}
+
 PES17_NATIVE(void, nativeSetRefreshRate)(JNIEnv*, jobject, jfloat hz)
 {
     android::detail::SetRefreshHz(double(hz));

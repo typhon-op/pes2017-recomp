@@ -399,7 +399,17 @@ namespace vk::renderer::detail
         }
         // The scale moves after a frame that drew the world, so the next one draws it again into
         // the surfaces made at the new size rather than showing them empty.
-        if (g.heatScale)
+        if (g.tempLimit.On())
+        {
+            const float battery = g.batteryTemperature.load(std::memory_order_relaxed);
+            const int64_t now = std::chrono::duration_cast<std::chrono::nanoseconds>(
+                std::chrono::steady_clock::now().time_since_epoch()).count();
+            if (g.tempLimit.Frame(now, battery))
+                LOGI("renderer: temperature limit %.0f C, battery %.1f C, step %d",
+                     g.tempLimit.Limit(), battery, g.tempLimit.Steps());
+            g.dynScale.SetLimit(g.tempLimit.Cap());
+        }
+        if (g.heatScale || g.tempLimit.On())
         {
             g.dynScale.SetThermal(g.thermalStatus.load(std::memory_order_relaxed));
             g.dynScale.Frame();

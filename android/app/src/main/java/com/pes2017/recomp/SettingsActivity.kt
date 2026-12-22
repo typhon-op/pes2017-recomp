@@ -190,6 +190,13 @@ class SettingsActivity : LocalizedActivity() {
         hudLevel.setOnCheckedChangeListener { _, id -> prefs.hudLevel = hudChoices.indexOf(id).coerceAtLeast(0) }
         switch(R.id.heat_scale, prefs.heatScale) { prefs.heatScale = it; presetTouched() }
         showSceneScaleOptions()
+        val tempLimit: android.widget.RadioGroup = findViewById(R.id.temp_limit)
+        val tempIds = intArrayOf(R.id.temp_limit_none, R.id.temp_limit_42, R.id.temp_limit_40, R.id.temp_limit_38)
+        tempLimit.check(tempIds[Prefs.TEMP_LIMITS.indexOf(prefs.tempLimit)])
+        tempLimit.setOnCheckedChangeListener { _, id ->
+            val index = tempIds.indexOf(id)
+            if (index >= 0) prefs.tempLimit = Prefs.TEMP_LIMITS[index]
+        }
         switch(R.id.perf_hint, prefs.perfHint) { prefs.perfHint = it }
         switch(R.id.crowd, prefs.crowd) { prefs.crowd = it }
 

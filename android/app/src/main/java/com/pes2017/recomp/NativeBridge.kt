@@ -174,6 +174,9 @@ object NativeBridge {
     /** PowerManager.THERMAL_STATUS_* (0 none .. 6 shutdown), for the adaptive scene scale. */
     external fun nativeSetThermalStatus(status: Int)
 
+    /** Battery temperature in C, for the temperature limit (PES17_TEMP_LIMIT). */
+    external fun nativeSetBatteryTemperature(celsius: Float)
+
     // ---- input ------------------------------------------------------------
 
     external fun nativeTouchState(

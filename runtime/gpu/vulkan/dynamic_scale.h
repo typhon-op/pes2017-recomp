@@ -43,6 +43,7 @@ namespace vk::dynscale
             ceiling_ = std::clamp(ceiling, floor_, 16);
             budget_ = std::max(budgetMs, 1.0);
             current_ = ceiling_;
+            limit_ = 16;
             ResetWindow();
             calm_ = 0;
             cooldown_ = 0;
@@ -61,17 +62,21 @@ namespace vk::dynscale
         // 3 severe, 4 critical, 5 emergency, 6 shutdown.
         void SetThermal(int status) { thermal_ = std::clamp(status, 0, 6); }
 
-        // The cap the phone's own heat allows, as a share of the room between the player's
+        // The player's temperature limit (temp_limit.h), in sixteenths; 16 is no cap.
+        void SetLimit(int cap) { limit_ = cap; }
+
+        // The cap the phone's own heat and the temperature limit allow. The heat part, as a share of the room between the player's
         // scale and the floor: nothing below MODERATE, a quarter at MODERATE, half at SEVERE and
         // all of it from CRITICAL. (A measured run: the phone sat at SEVERE from the first minute
         // of a match, and a table that took the picture to the floor there held it at the floor
         // for the whole match.) It is a ceiling, not a target: a GPU with no room still goes lower.
         int ThermalCeiling() const
         {
-            if (!heat_) return ceiling_;
+            const int limited = std::clamp(limit_, floor_, ceiling_);
+            if (!heat_) return limited;
             static constexpr int kQuarters[7] = { 0, 0, 1, 2, 4, 4, 4 };
             const int range = ceiling_ - floor_;
-            return ceiling_ - (range * kQuarters[thermal_] + 3) / 4;
+            return std::min(limited, ceiling_ - (range * kQuarters[thermal_] + 3) / 4);
         }
 
         int Current() const { return current_; }
@@ -91,7 +96,9 @@ namespace vk::dynscale
                 recover_ = 0;
                 return true;
             }
-            if (!heat_ || load_ || current_ >= hot) { recover_ = 0; return false; }
+            if (load_ || current_ >= hot) { recover_ = 0; return false; }
+            // Neither rule: only the temperature limit moves the scale, straight to its cap.
+            if (!heat_) { Move(hot); return true; }
             if (++recover_ < 2 * kWindow) return false;
             recover_ = 0;
             Move(current_ + 1);
@@ -194,6 +201,7 @@ namespace vk::dynscale
         void ResetWindow() { sum_ = 0; frames_ = 0; }
 
         bool heat_ = true, load_ = true;
+        int limit_ = 16;
         int recover_ = 0;
         int floor_ = 8, ceiling_ = 12, current_ = 12;
         double budget_ = 13.0;

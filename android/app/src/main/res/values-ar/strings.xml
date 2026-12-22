@@ -886,4 +886,7 @@
     <string name="act_lt_hold">استمرار LT</string>
     <string name="act_lb_hold">استمرار LB</string>
     <string name="act_rb_hold">استمرار RB</string>
+    <string name="temp_limit">حد درجة الحرارة</string>
+    <string name="temp_limit_none">بلا حد</string>
+    <string name="temp_limit_hint">يعتمد على حرارة البطارية. فوق الحد تُرسم الصورة أصغر بدرجة واحدة كل 45 ثانية، وتعود مع برودة البطارية. 42 °C: أدفأ وصورة أفضل. 40 °C: متوازن. 38 °C: أبرد.</string>
 </resources>
