@@ -52,3 +52,9 @@ extended_dynamic_state (it does require dynamic rendering). Non-Adreno GPUs now 
 states and no pipeline libraries, the path Adreno already takes. PES17_GPU_COMPAT=0 (via
 files/env_override) restores the old path for A/B. Expect more first-use shader stutter.
 The cause is a hypothesis: get pes-recomp.log, the phone model and symptom from the owner.
+
+## Performance items
+- Sustained performance mode is now a setting (default on, unchanged behaviour).
+- ADPF updateTargetWorkDuration not added: the target follows the FPS limit, which is fixed for a run.
+- Pipeline cache: already saved atomically and keyed to device and driver; not persisted on Mali
+  by design. Memory trimming already exists (perf.cpp). No change. No FPS or heat was measured.

@@ -198,6 +198,7 @@ class SettingsActivity : LocalizedActivity() {
             if (index >= 0) prefs.tempLimit = Prefs.TEMP_LIMITS[index]
         }
         switch(R.id.perf_hint, prefs.perfHint) { prefs.perfHint = it }
+        switch(R.id.sustained_mode, prefs.sustainedPerformance) { prefs.sustainedPerformance = it }
         switch(R.id.crowd, prefs.crowd) { prefs.crowd = it }
 
         // ---- controls and sound ----

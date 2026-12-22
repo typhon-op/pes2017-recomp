@@ -723,6 +723,13 @@
                         android:visibility="gone" />
 
                     <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/sustained_mode"
+                        style="@style/SettingSwitch"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/sustained_mode" />
+
+                    <androidx.appcompat.widget.SwitchCompat
                         android:id="@+id/perf_hint"
                         style="@style/SettingSwitch"
                         android:layout_width="match_parent"

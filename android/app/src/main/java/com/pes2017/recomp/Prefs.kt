@@ -150,6 +150,14 @@ class Prefs(context: Context) {
         set(value) = store.edit().putInt(KEY_TEMP_LIMIT, value).apply()
 
     /**
+     * Android's sustained performance mode: steadier clocks, at a lower ceiling on some phones.
+     * On by default, as before this was a setting.
+     */
+    var sustainedPerformance: Boolean
+        get() = store.getBoolean("sustainedPerformance", true)
+        set(value) = store.edit().putBoolean("sustainedPerformance", value).apply()
+
+    /**
      * The system's performance hint (PES17_HINT): the frame threads report how long each frame
      * took so Android can raise or lower the CPU and GPU clock to suit. Does nothing on a phone
      * that refuses it (a Snapdragon 865 phone on Android 13 does). On by default.

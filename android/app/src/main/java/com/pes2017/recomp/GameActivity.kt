@@ -529,8 +529,9 @@ class GameActivity : LocalizedActivity(), NativeListener {
         // to prevent erratic thermal throttling mid-gameplay. On some phones that
         // steady level is a low ceiling, so files/no_sustained turns it off for A/B runs.
         val noSustained = getExternalFilesDir(null)?.let { File(it, "no_sustained") }?.isFile == true
-        window.setSustainedPerformanceMode(!noSustained)
-        Trail.note(this, "game: sustained performance mode ${if (noSustained) "off" else "on"}")
+        val sustained = prefs.sustainedPerformance && !noSustained
+        window.setSustainedPerformanceMode(sustained)
+        Trail.note(this, "game: sustained performance mode ${if (sustained) "on" else "off"}")
         watchThermalStatus()
         watchBatteryTemperature()
         // The panel is asked for the rate the match is paced at (Prefs.matchRefresh):
