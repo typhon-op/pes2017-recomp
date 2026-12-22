@@ -31,6 +31,11 @@ bool     vk::pipeline::HasDynamicRendering() { return false; }
 bool     vk::pipeline::HasExtendedDynamicState() { return false; }
 bool     vk::pipeline::LegacyMode() { return false; }
 bool     vk::pipeline::StaticStates() { return true; }
+bool     vk::pipeline::WaitForPipelines()
+{
+    const char* compat = std::getenv("PES17_GPU_COMPAT");
+    return g.deviceProperties.vendorID == 0x13B5 && !(compat && compat[0] == '0');
+}
 void     vk::pipeline::SetInstanceApiInfo(uint32_t, bool) {}
 uint32_t vk::pipeline::ActiveTextureSlots() { return vk::bindings::kTextureSlots; }
 bool     vk::pipeline::ClampedTextureSlots() { return false; }

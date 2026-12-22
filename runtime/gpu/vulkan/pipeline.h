@@ -59,6 +59,8 @@ namespace vk::pipeline
     // Culling and the depth/stencil tests are part of each pipeline (legacy mode, or
     // PES17_STATIC_DEPTH_STATE), not dynamic state set per draw.
     bool     StaticStates();
+    // Mali: a draw waits for its pipeline instead of being left out of the frame.
+    bool     WaitForPipelines();
     // Records the instance API version and VK_KHR_get_physical_device_properties2
     // enablement so CreateDevice and cache keys gate *2 / driver-properties queries legally.
     void     SetInstanceApiInfo(uint32_t apiVersion, bool hasGetProps2Ext);

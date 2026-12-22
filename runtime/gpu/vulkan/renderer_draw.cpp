@@ -1262,7 +1262,7 @@ void vk::renderer::Draw(const gpu::RegisterFile& r, const DrawCall& call)
     // lost for good (one player, always the same, played in black). Those are
     // compiled now, waiting for it; full-screen passes still skip a frame
     // rather than stall the game.
-    if (!built && colourTarget->width < 640)
+    if (!built && (colourTarget->width < 640 || vk::pipeline::WaitForPipelines()))
     {
         Stopwatch watch(g.pipelineNanoseconds);
         built = EnsurePipeline(key, *vertex, *pixel, &newPipeline);

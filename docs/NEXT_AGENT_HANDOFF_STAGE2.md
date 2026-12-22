@@ -58,3 +58,11 @@ The cause is a hypothesis: get pes-recomp.log, the phone model and symptom from 
 - ADPF updateTargetWorkDuration not added: the target follows the FPS limit, which is fixed for a run.
 - Pipeline cache: already saved atomically and keyed to device and driver; not persisted on Mali
   by design. Memory trimming already exists (perf.cpp). No change. No FPS or heat was measured.
+
+## Report comparison (owner's tfix30 investigation report)
+- Mali now waits for a pipeline instead of skipping the draw, as PES 2018's Mali profile does.
+  Costs stutter on first use. Off with PES17_GPU_COMPAT=0. Untested on device.
+- The report says PES 2018 checks temperature every 45 frames. Both libmain100 and libmain105
+  call the routine once a second, so it is 45 s; the implementation here is correct.
+- Not adopted: forcing CPU BC on Mali (ours already transcodes to ASTC where BC is missing),
+  bindless, automatic FPS limit, dynamic resolution on by default. All need device measurements.
