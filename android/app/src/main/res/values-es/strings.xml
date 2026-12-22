@@ -889,4 +889,5 @@
     <string name="temp_limit">Límite de temperatura</string>
     <string name="temp_limit_none">Sin límite</string>
     <string name="temp_limit_hint">Usa la temperatura de la batería. Por encima del límite la imagen se dibuja más pequeña, un paso cada 45 segundos, y se recupera al enfriarse. 42 °C: más caliente, mejor imagen. 40 °C: equilibrado. 38 °C: más frío.</string>
+    <string name="sustained_mode">Modo de rendimiento sostenido</string>
 </resources>

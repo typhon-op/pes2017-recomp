@@ -889,4 +889,5 @@
     <string name="temp_limit">तापमान सीमा</string>
     <string name="temp_limit_none">कोई सीमा नहीं</string>
     <string name="temp_limit_hint">बैटरी के तापमान का उपयोग करता है। सीमा से ऊपर हर 45 सेकंड में तस्वीर एक स्तर छोटी बनती है और बैटरी ठंडी होने पर लौट आती है। 42 °C: थोड़ा गर्म, बेहतर तस्वीर। 40 °C: संतुलित। 38 °C: ज़्यादा ठंडा।</string>
+    <string name="sustained_mode">निरंतर प्रदर्शन मोड</string>
 </resources>
