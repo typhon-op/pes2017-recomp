@@ -31,11 +31,7 @@ bool     vk::pipeline::HasDynamicRendering() { return false; }
 bool     vk::pipeline::HasExtendedDynamicState() { return false; }
 bool     vk::pipeline::LegacyMode() { return false; }
 bool     vk::pipeline::StaticStates() { return true; }
-bool     vk::pipeline::WaitForPipelines()
-{
-    const char* compat = std::getenv("PES17_GPU_COMPAT");
-    return g.deviceProperties.vendorID == 0x13B5 && !(compat && compat[0] == '0');
-}
+bool     vk::pipeline::WaitForPipelines() { return false; }
 void     vk::pipeline::SetInstanceApiInfo(uint32_t, bool) {}
 uint32_t vk::pipeline::ActiveTextureSlots() { return vk::bindings::kTextureSlots; }
 bool     vk::pipeline::ClampedTextureSlots() { return false; }
@@ -1211,6 +1207,12 @@ bool     vk::pipeline::PipelineLibraries()
 bool     vk::pipeline::HasDynamicRendering() { return g.hasDynamicRendering; }
 bool     vk::pipeline::HasExtendedDynamicState() { return g.hasExtendedDynamicState; }
 bool     vk::pipeline::LegacyMode() { return g.legacyMode; }
+bool     vk::pipeline::WaitForPipelines()
+{
+    const char* compat = std::getenv("PES17_GPU_COMPAT");
+    return g.deviceProperties.vendorID == 0x13B5 && !(compat && compat[0] == '0');
+}
+
 bool     vk::pipeline::StaticStates() { return g.staticStates; }
 void     vk::pipeline::SetInstanceApiInfo(uint32_t apiVersion, bool hasGetProps2Ext)
 {
