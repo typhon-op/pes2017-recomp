@@ -21,7 +21,7 @@ final-APK-only policy still apply. Base of this work: 67aef27.
 
 Differences from PES 2018: steps apply to the scene scale (above 1x internal
 resolution a step is a larger share of pixels); no PES_DYNAMIC_MIN; the setting is in
-the launcher's Settings only, not the in-game quick panel; applies from the next start.
+the launcher's Settings and the in-game quick graphics menu; applies from the next start.
 
 ## Verification
 - Host tests: 30/30 pass (g++, Khronos Vulkan headers).

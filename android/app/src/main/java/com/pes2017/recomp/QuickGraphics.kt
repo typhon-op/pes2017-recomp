@@ -36,6 +36,7 @@ object QuickGraphics {
         var heat: Boolean, var loadScale: Boolean, var crowd: Boolean, var lowMemory: Boolean,
         var aniso: Int, var refresh: Boolean, var preset: String,
         var pacing: String, var pacingRefresh: String,
+        var tempLimit: Int,
     )
 
     /**
@@ -60,6 +61,7 @@ object QuickGraphics {
             prefs.heatScale, prefs.loadScale, prefs.crowd, prefs.lowMemory,
             prefs.maxAniso, prefs.matchRefresh, prefs.preset,
             prefs.framePacing, prefs.framePacingRefresh,
+            prefs.tempLimit,
         )
         private val tiers = DeviceProfile.Tier.values()
 
@@ -202,6 +204,20 @@ object QuickGraphics {
             toggle(activity.getString(R.string.qg_crowd), { v.crowd }) { v.crowd = it }
             toggle(activity.getString(R.string.qg_lowmem), { v.lowMemory }) { v.lowMemory = it }
             toggle(activity.getString(R.string.match_refresh), { v.refresh }) { v.refresh = it }
+
+            // Not a preset setting either: saved at once, read when the next run starts.
+            rows += PesMenu.Row(
+                activity.getString(R.string.temp_limit),
+                detail = if (v.tempLimit > 0) "${v.tempLimit} °C"
+                         else activity.getString(R.string.temp_limit_none),
+                onAdjust = { m, d ->
+                    val count = Prefs.TEMP_LIMITS.size
+                    val next = Prefs.TEMP_LIMITS.indexOf(v.tempLimit) + if (d < 0) -1 else 1
+                    v.tempLimit = Prefs.TEMP_LIMITS[Math.floorMod(next, count)]
+                    prefs.tempLimit = v.tempLimit
+                    m.refresh()
+                },
+            )
 
             // Frame pacing lives on its own keys, shared with SettingsActivity.
             // It is not a preset setting, so these rows do not call touched():
