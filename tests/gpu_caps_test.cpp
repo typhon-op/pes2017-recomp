@@ -161,6 +161,22 @@ int main()
         Check(std::strstr(buf, "slots=32(clamped=no,ok)") != nullptr, "summary includes slots");
     }
 
+    {
+        DeviceCapabilityInput in{};
+        in.hasDynamicRendering = in.hasExtendedDynamicState = in.hasPipelineLibraries = true;
+        in.simplePipelines = true;
+        for (uint32_t id : { 0x13B5u, 0x144Du, 0x1010u, 0x9999u })
+        {
+            in.vendorID = id;
+            const GpuProfile p = BuildProfile(in);
+            Check(p.staticStates && !p.allowPipelineLibraries && !p.legacyMode && p.hasDynamicRendering,
+                  "compatibility mode: static states, no GPL, dynamic rendering kept");
+        }
+        in.vendorID = 0x5143;
+        in.allowAdrenoDynamicDepthState = true;
+        Check(!BuildProfile(in).staticStates, "compatibility mode leaves Adreno alone");
+    }
+
     std::printf("%d checks, %d failures\n", g_checks, g_failures);
     return g_failures ? 1 : 0;
 }

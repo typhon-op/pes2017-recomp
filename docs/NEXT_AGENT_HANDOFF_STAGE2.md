@@ -43,3 +43,12 @@ there. default.xex SHA-256 starts b914ec9a; reference libpes17.so matches engine
    pipeline cache and memory audit).
 4. Final APK only after the above. Settle the signing key first: an APK signed with
    another key cannot install over the one on the owner's phone.
+
+## Non-Adreno compatibility mode (unproven on device)
+Owner reports that the game does not run well outside Snapdragon. The installed reference
+engine predates Stage 1, so none of the Stage 1 changes had reached a phone.
+Extension strings in PES 2018's engine lack graphics_pipeline_library and
+extended_dynamic_state (it does require dynamic rendering). Non-Adreno GPUs now use static
+states and no pipeline libraries, the path Adreno already takes. PES17_GPU_COMPAT=0 (via
+files/env_override) restores the old path for A/B. Expect more first-use shader stutter.
+The cause is a hypothesis: get pes-recomp.log, the phone model and symptom from the owner.

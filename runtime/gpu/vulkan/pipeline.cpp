@@ -556,6 +556,8 @@ bool vk::pipeline::CreateDevice(void* physicalDevice, uint32_t family,
     capInput.limits.maxPushConstantsSize = physicalProperties.limits.maxPushConstantsSize;
     capInput.forceLegacyRendering = forceLegacy;
     capInput.forceStaticDepthState = forceStaticDepth;
+    const char* compat = std::getenv("PES17_GPU_COMPAT");
+    capInput.simplePipelines = !(compat && compat[0] == '0');
     capInput.allowAdrenoDynamicDepthState = allowAdrenoDynamicDepth;
     capInput.forceBcHardware = env::Flag("PES17_FORCE_BC_HW");
     capInput.adrenoBcModeIsAll = (adrenoBc == vk::bc::AdrenoBC::kAll);

@@ -122,6 +122,9 @@ namespace vk::caps
         // Runtime env overrides (matching existing tfix31 flags).
         bool forceLegacyRendering = false;
         bool forceStaticDepthState = false;
+        // Non-Adreno only: no per-draw depth/cull state and no pipeline libraries. The PES 2018
+        // port, which runs well across GPUs, carries neither extension. PES17_GPU_COMPAT=0 is off.
+        bool simplePipelines = false;
         bool allowAdrenoDynamicDepthState = false;
         bool forceBcHardware = false;
         bool adrenoBcModeIsAll = true; // true == default Adreno workaround mode
@@ -174,6 +177,7 @@ namespace vk::caps
 
         // Preserve Adreno static depth/stencil state default unless explicitly overridden.
         out.staticStates = out.legacyMode || in.forceStaticDepthState ||
+                           (!isAdreno && in.simplePipelines) ||
                            (isAdreno && !in.allowAdrenoDynamicDepthState);
 
         // Graphics Pipeline Libraries require dynamic state (matching pipeline.cpp:504).
